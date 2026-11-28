@@ -757,7 +757,7 @@ class RelatedSettingTab extends PluginSettingTab {
     });
     textSetting("Ollama 주소", "예: https://ollama.example.com (환경변수 VAULT_SEARCH_OLLAMA_URL)", "ollamaUrl", "https://ollama.example.com");
     secretSetting("Ollama Basic 계정", "ollama-api 경로의 \"사용자:비밀번호\" (환경변수 VAULT_SEARCH_OLLAMA_BASIC_AUTH).", SECRET_OLLAMA_BASIC);
-    secretSetting("Qdrant 쓰기 키", "색인에만 쓰는 qdrant_api_key (환경변수 VAULT_SEARCH_QDRANT_API_KEY).", SECRET_WRITE_KEY);
+    secretSetting("Qdrant 쓰기 키", "색인에만 쓰는 vault-notes 읽기·쓰기 token. Qdrant 관리 key는 넣지 마세요 (환경변수 VAULT_SEARCH_QDRANT_API_KEY).", SECRET_WRITE_KEY);
     textSetting("Node 실행 파일", "기본 node (PATH에서 찾음). 다르면 전체 경로", "nodePath", "node");
     new Setting(containerEl)
       .setName("시작할 때 색인 업데이트")
