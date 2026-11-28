@@ -16,7 +16,14 @@ const source = readFileSync(
 
 function load() {
   const module = { exports: {} };
-  const obsidian = { Plugin: class {}, ItemView: class {}, Notice: class {}, requestUrl() {} };
+  const obsidian = {
+    Plugin: class {},
+    ItemView: class {},
+    PluginSettingTab: class {},
+    Setting: class {},
+    Notice: class {},
+    requestUrl() {},
+  };
   new Function("require", "module", "exports", "Buffer", "process", source)(
     (id) => {
       assert.equal(id, "obsidian", `unexpected require(${id})`);
@@ -62,9 +69,10 @@ function fakeSend(points, calls) {
   };
 }
 
-const point = (id, notePath, score, heading = "") => ({
+const point = (id, notePath, score, heading = "", vector = [1, 0]) => ({
   id,
   score,
+  vector,
   payload: { path: notePath, title: notePath.split("/").pop(), heading },
 });
 
@@ -78,25 +86,56 @@ test("uses only the read-only key and the Basic credential", () => {
   });
 });
 
+test("values saved in settings win over environment variables, empty ones fall back", () => {
+  const saved = {
+    url: "https://saved.example/",
+    collection: "notes-b",
+    basic: "saved:pw",
+    key: "saved-key",
+  };
+  const config = core.readConfig(env, saved);
+  assert.equal(config.url, "https://saved.example");
+  assert.equal(config.collection, "notes-b");
+  assert.deepEqual(config.headers, {
+    authorization: `Basic ${Buffer.from("saved:pw").toString("base64")}`,
+    "api-key": "saved-key",
+  });
+  const fallback = core.readConfig(env, { url: "", collection: "", basic: "", key: "" });
+  assert.deepEqual(fallback, core.readConfig(env));
+  assert.deepEqual(core.readConfig({}, {}).headers, {});
+});
+
 test("related notes come from the note's own chunks, one row per other note", async () => {
   const points = [
     point("a0", "20_ZK/a.md", 1),
     point("a1", "20_ZK/a.md", 1),
-    point("b0", "20_ZK/b.md", 0.71, "Intro"),
-    point("b1", "20_ZK/b.md", 0.93, "Detail"),
-    point("c0", "30_PARA/c.md", 0.8),
+    point("b0", "20_ZK/b.md", 0.71, "Intro", [0, 1]),
+    point("b1", "20_ZK/b.md", 0.93, "Detail", [1, 0.1]),
+    point("c0", "30_PARA/c.md", 0.8, "", [1, 0]),
+    point("d0", "10_Inbox/d.md", 0.6, "", [0, 1]),
   ];
   const calls = [];
   const call = core.client(core.readConfig(env), fakeSend(points, calls));
-  const items = await core.related(call, "20_ZK/a.md", 10);
+  const { items, edges } = await core.related(call, "20_ZK/a.md", 10);
   assert.deepEqual(
     items.map((i) => [i.path, i.score, i.heading]),
     [
       ["20_ZK/b.md", 0.93, "Detail"],
       ["30_PARA/c.md", 0.8, ""],
+      ["10_Inbox/d.md", 0.6, ""],
     ],
   );
+  assert.ok(
+    items.every((i) => !("vector" in i)),
+    "vectors are not kept after the edges",
+  );
+  // b's best chunk [1, 0.1] is close to c [1, 0]; d [0, 1] is close to neither.
+  assert.deepEqual(
+    edges.map(([i, j]) => [i, j]),
+    [[0, 1]],
+  );
   const query = JSON.parse(calls[1].body);
+  assert.equal(query.with_vector, true);
   assert.deepEqual(query.query.recommend.positive, ["a0", "a1"]);
   assert.ok(
     calls.every((c) => c.url.startsWith("https://qdrant.example/collections/vault-notes/")),
@@ -122,4 +161,29 @@ test("login pages and HTTP errors fail without echoing credentials", async () =>
       return true;
     });
   }
+});
+
+test("edges keep only close pairs, strongest first, up to the cap", () => {
+  const v = [[1, 0], [0.9, 0.1], [0, 1], [0.95, 0.05], null];
+  const edges = core.edges(v, 0.6, 2);
+  assert.equal(edges.length, 2);
+  assert.ok(edges[0][2] >= edges[1][2]);
+  assert.ok(edges.every(([i, j]) => ![i, j].includes(2) && ![i, j].includes(4)));
+  assert.equal(core.cosine([0, 0], [1, 0]), 0);
+});
+
+test("layout puts closer notes nearer the centre and keeps every node in the box", () => {
+  const items = [0.9, 0.8, 0.7, 0.5].map((score, i) => ({ path: `20_ZK/${i}.md`, score }));
+  const pos = core.layout(items);
+  const dist = pos.map((p) => Math.hypot(p.x - 100, p.y - 100));
+  assert.deepEqual(
+    [...dist].sort((a, b) => a - b),
+    dist,
+    "radius grows as score falls",
+  );
+  assert.ok(pos.every((p) => p.x >= 0 && p.x <= 200 && p.y >= 0 && p.y <= 200));
+  const one = core.layout([{ path: "20_ZK/x.md", score: 0.7 }]);
+  assert.ok(Number.isFinite(one[0].x) && Number.isFinite(one[0].y));
+  assert.equal(core.rootClass("20_ZK/a.md"), "vrn-zk");
+  assert.equal(core.rootClass("40_Journal/a.md"), "vrn-other");
 });
