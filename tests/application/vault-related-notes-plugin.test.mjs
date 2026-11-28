@@ -46,7 +46,7 @@ const env = {
   VAULT_SEARCH_QDRANT_URL: "https://qdrant.example/",
   VAULT_SEARCH_QDRANT_BASIC_AUTH: BASIC,
   VAULT_RELATED_QDRANT_API_KEY: KEY,
-  VAULT_SEARCH_QDRANT_API_KEY: "write-key-must-not-be-used",
+  VAULT_SEARCH_QDRANT_API_KEY: "fake-write-key",
 };
 
 function fakeSend(points, calls) {
@@ -144,7 +144,7 @@ test("related notes come from the note's own chunks, one row per other note", as
   assert.ok(
     calls.every((c) => c.url.startsWith("https://qdrant.example/collections/vault-notes/")),
   );
-  assert.ok(calls.every((c) => !JSON.stringify(c).includes("write-key-must-not-be-used")));
+  assert.ok(calls.every((c) => !JSON.stringify(c).includes("fake-write-key")));
 });
 
 test("an unindexed note returns null without a query", async () => {
