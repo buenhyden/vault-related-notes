@@ -716,7 +716,8 @@ class RelatedSettingTab extends PluginSettingTab {
         "관련 노트, 검색, 색인에서 뺍니다. 한 줄(또는 쉼표)에 하나씩: 폴더나 파일 경로(30_PARA/39_Archives), 어느 폴더에서나 같은 파일 이름(AGENTS.md), 패턴(**/README.md, *-Dashboard.md). 색인에서 빼면 다음 색인 업데이트 때 이미 들어간 것도 지웁니다.",
       )
       .addTextArea((text) =>
-        text.setPlaceholder("AGENTS.md\nCLAUDE.md").setValue(plugin.settings.exclude).onChange(async (value) => {
+        // The placeholder must not look like a value: an empty field excludes nothing.
+        text.setPlaceholder("비어 있으면 아무것도 빼지 않음 (예: AGENTS.md)").setValue(plugin.settings.exclude).onChange(async (value) => {
           plugin.settings.exclude = value;
           await plugin.saveSettings();
         }),
