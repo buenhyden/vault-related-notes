@@ -20,6 +20,8 @@ function load() {
     Plugin: class {},
     ItemView: class {},
     PluginSettingTab: class {},
+    Modal: class {},
+    Menu: class {},
     Setting: class {},
     Notice: class {},
     requestUrl() {},
@@ -59,6 +61,8 @@ function fakeSend(points, calls) {
         json: { result: { points: own } },
       };
     }
+    // Only routes on the gateway's qdrant-api path list are used.
+    assert.ok(request.url.endsWith("/points/query"));
     const skip = body.filter.must_not[0].match.value;
     const scored = points.filter((p) => p.payload.path !== skip).slice(0, body.limit);
     return {
@@ -186,4 +190,124 @@ test("layout puts closer notes nearer the centre and keeps every node in the box
   assert.ok(Number.isFinite(one[0].x) && Number.isFinite(one[0].y));
   assert.equal(core.rootClass("20_ZK/a.md"), "vrn-zk");
   assert.equal(core.rootClass("40_Journal/a.md"), "vrn-other");
+});
+
+test("excluded folders and files drop out; a heading-only best chunk borrows the next excerpt", async () => {
+  const points = [
+    point("a0", "20_ZK/a.md", 1),
+    {
+      ...point("b0", "30_PARA/39_Archives/b.md", 0.95),
+      payload: { path: "30_PARA/39_Archives/b.md", title: "b" },
+    },
+    { ...point("g0", "20_ZK/AGENTS.md", 0.94), payload: { path: "20_ZK/AGENTS.md", title: "g" } },
+    {
+      ...point("c0", "20_ZK/c.md", 0.9),
+      payload: { path: "20_ZK/c.md", title: "c", text: "## 상세 설명" },
+    },
+    {
+      ...point("c1", "20_ZK/c.md", 0.85),
+      payload: { path: "20_ZK/c.md", title: "c", text: "### H\nfirst   line\nsecond" },
+    },
+  ];
+  const call = core.client(core.readConfig(env), fakeSend(points, []));
+  const exclude = core.patterns("30_PARA/39_Archives, ,\nAGENTS.md");
+  assert.deepEqual(exclude, ["30_PARA/39_Archives", "AGENTS.md"]);
+  const { items } = await core.related(call, "20_ZK/a.md", 10, exclude);
+  assert.deepEqual(
+    items.map((i) => [i.path, i.score, i.excerpt]),
+    [["20_ZK/c.md", 0.9, "first line second"]],
+  );
+  assert.equal(core.excerpt("x".repeat(300)).length, 160);
+});
+
+test("exclusion patterns mean the same as the CLI's", async () => {
+  const { isExcluded } = await import("../../scripts/lib/search/vault-semantic-search.mjs");
+  const files = [
+    "30_PARA/39_Archives/x.md",
+    "30_PARA/39_ArchivesX/x.md",
+    "20_ZK/AGENTS.md",
+    "README.md",
+    "30_PARA/a/README.md",
+    "20_ZK/20_ZK-Dashboard.md",
+    "20_ZK/sub/n.md",
+    "10_Inbox/a.md",
+  ];
+  const patterns = [
+    "30_PARA/39_Archives",
+    "AGENTS.md",
+    "**/README.md",
+    "*-Dashboard.md",
+    "20_ZK/*.md",
+    "10_Inbox",
+  ];
+  for (const file of files) {
+    for (const pattern of patterns) {
+      assert.equal(
+        core.excluded(file, [pattern]),
+        isExcluded(file, [pattern]),
+        `${pattern} vs ${file}`,
+      );
+    }
+  }
+});
+
+test("force layout settles every note inside the box with a gap between them", () => {
+  const items = [0.92, 0.91, 0.9, 0.89, 0.88, 0.87, 0.86, 0.85, 0.84, 0.83].map((score, i) => ({
+    path: `20_ZK/${i}.md`,
+    score,
+  }));
+  const pos = core.forceLayout(items, [
+    [0, 1, 0.95],
+    [2, 3, 0.93],
+  ]);
+  assert.equal(pos.length, 10);
+  assert.ok(pos.every((p) => p.x >= 10 && p.x <= 190 && p.y >= 10 && p.y <= 190));
+  let min = Infinity;
+  for (let i = 0; i < pos.length; i++)
+    for (let j = i + 1; j < pos.length; j++)
+      min = Math.min(min, Math.hypot(pos[i].x - pos[j].x, pos[i].y - pos[j].y));
+  assert.ok(min >= 18, `closest pair ${min.toFixed(1)}`);
+  assert.ok(
+    pos.every((p) => Math.hypot(p.x - 100, p.y - 100) >= 25),
+    "no note sits on the centre",
+  );
+  assert.deepEqual(core.forceLayout([], []), []);
+});
+
+test("link list, CLI environment and CLI output parsing", () => {
+  assert.equal(
+    core.linkList([
+      { path: "20_ZK/a.md", title: "A" },
+      { path: "30_PARA/b c.md", title: "B" },
+    ]),
+    "- [[20_ZK/a|A]]\n- [[30_PARA/b c|B]]",
+  );
+  const childEnv = core.cliEnv(
+    { PATH: "p", VAULT_SEARCH_QDRANT_URL: "env-url" },
+    {
+      url: "",
+      basic: "u:p",
+      writeKey: "w",
+      ollamaUrl: "https://o",
+      ollamaBasic: "",
+      collection: "",
+    },
+  );
+  assert.equal(childEnv.PATH, "p");
+  assert.equal(childEnv.NODE_USE_SYSTEM_CA, "1");
+  assert.equal(
+    childEnv.VAULT_SEARCH_QDRANT_URL,
+    "env-url",
+    "empty saved value keeps the inherited one",
+  );
+  assert.equal(childEnv.VAULT_SEARCH_QDRANT_BASIC_AUTH, "u:p");
+  assert.equal(childEnv.VAULT_SEARCH_QDRANT_API_KEY, "w");
+  assert.equal(childEnv.VAULT_SEARCH_OLLAMA_URL, "https://o");
+  assert.ok(!("VAULT_SEARCH_OLLAMA_BASIC_AUTH" in childEnv));
+  assert.ok(
+    !("VAULT_RELATED_QDRANT_API_KEY" in childEnv),
+    "the read-only key is not passed to the indexer",
+  );
+  assert.deepEqual(core.parseCliJson('{"files":3,"skipped":3}\n'), { files: 3, skipped: 3 });
+  assert.deepEqual(core.parseCliJson("noise\n[1,2]\n"), [1, 2]);
 });
