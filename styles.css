@@ -1,0 +1,32 @@
+.vrn-view {
+  padding: 8px 12px;
+}
+.vrn-title {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.vrn-status {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  margin-bottom: 8px;
+}
+.vrn-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.vrn-list li {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+.vrn-score {
+  float: right;
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
+}
+.vrn-meta {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  overflow-wrap: anywhere;
+}
