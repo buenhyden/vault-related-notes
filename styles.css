@@ -114,3 +114,100 @@
 .vrn-key.vrn-other::before {
   background: var(--text-faint);
 }
+.vrn-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.vrn-menu {
+  font-size: var(--font-ui-medium);
+  line-height: 1;
+  padding: 2px 8px;
+}
+.vrn-excerpt {
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+.vrn-search input {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.vrn-graph {
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.vrn-graph:active {
+  cursor: grabbing;
+}
+.vrn-edge {
+  stroke: var(--graph-line, var(--background-modifier-border));
+}
+.vrn-edge-linked {
+  stroke: var(--graph-node-focused, var(--interactive-accent));
+  stroke-width: 1.1;
+}
+.vrn-label {
+  fill: var(--graph-text, var(--text-muted));
+}
+.vrn-center {
+  fill: var(--graph-node-focused, var(--interactive-accent));
+}
+.vrn-label-center {
+  font-weight: 600;
+  fill: var(--text-normal);
+}
+.vrn-graph line,
+.vrn-graph .vrn-node-group {
+  transition: opacity 120ms ease;
+}
+.vrn-focusing line:not(.vrn-hl),
+.vrn-focusing .vrn-node-group:not(.vrn-hl) {
+  opacity: 0.15;
+}
+.vrn-focusing .vrn-hl .vrn-label,
+.vrn-node-group:focus-visible .vrn-label {
+  fill: var(--text-normal);
+}
+.vrn-focusing line.vrn-hl {
+  stroke: var(--graph-node-focused, var(--interactive-accent));
+  stroke-opacity: 1;
+}
+.vrn-badge {
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 8px;
+  font-size: var(--font-ui-smaller);
+  color: var(--text-on-accent);
+  background: var(--interactive-accent);
+}
+.vrn-key-line::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 0;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+.vrn-key-linked::before {
+  border-top: 2px solid var(--graph-node-focused, var(--interactive-accent));
+}
+.vrn-key-peer::before {
+  border-top: 1px dashed var(--text-faint);
+}
+.vrn-legend {
+  flex-wrap: wrap;
+}
+.vrn-hint {
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+  margin-top: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vrn-graph line,
+  .vrn-graph .vrn-node-group {
+    transition: none;
+  }
+}
