@@ -2,8 +2,8 @@
 // Related notes from the shared Qdrant index that scripts/ops/vault-semantic-search.mjs
 // builds. The panel is read-only: it finds the open note's stored chunks and asks Qdrant for
 // their nearest neighbours, so no embedding call is made and only the read-only key is used.
-// Index updates and semantic search run that same CLI as a child process; its write key and
-// Ollama account stay in SecretStorage and reach only the child's environment.
+// Index updates and semantic search run that same CLI as a child process; its write key
+// stays in SecretStorage and reaches only the child's environment. Ollama is local, without auth.
 const { Plugin, ItemView, Modal, Menu, Notice, PluginSettingTab, Setting, requestUrl } = require("obsidian");
 
 const VIEW_TYPE = "vault-related-notes";
@@ -21,7 +21,8 @@ const AUTO_INDEX_HOURS = 20;
 const SECRET_BASIC = "vault-related-notes-basic";
 const SECRET_KEY = "vault-related-notes-read-key";
 const SECRET_WRITE_KEY = "vault-related-notes-write-key";
-const SECRET_OLLAMA_BASIC = "vault-related-notes-ollama-basic";
+// Retired with the move to server B's local Ollama; onload deletes any stored value.
+const LEGACY_SECRET_OLLAMA_BASIC = "vault-related-notes-ollama-basic";
 const DEFAULTS = {
   url: "",
   collection: "",
@@ -53,7 +54,6 @@ const core = {
   cliEnv(env, saved) {
     const set = {
       VAULT_SEARCH_OLLAMA_URL: saved.ollamaUrl,
-      VAULT_SEARCH_OLLAMA_BASIC_AUTH: saved.ollamaBasic,
       VAULT_SEARCH_QDRANT_URL: saved.url,
       VAULT_SEARCH_QDRANT_BASIC_AUTH: saved.basic,
       VAULT_SEARCH_QDRANT_API_KEY: saved.writeKey,
@@ -755,8 +755,7 @@ class RelatedSettingTab extends PluginSettingTab {
       cls: "setting-item-description",
       text: `저장소의 ${CLI}를 Node로 실행합니다. 아래 계정과 쓰기 키는 그 실행에만 환경변수로 넘기고 패널은 쓰지 않습니다.`,
     });
-    textSetting("Ollama 주소", "예: https://ollama.example.com (환경변수 VAULT_SEARCH_OLLAMA_URL)", "ollamaUrl", "https://ollama.example.com");
-    secretSetting("Ollama Basic 계정", "ollama-api 경로의 \"사용자:비밀번호\" (환경변수 VAULT_SEARCH_OLLAMA_BASIC_AUTH).", SECRET_OLLAMA_BASIC);
+    textSetting("Ollama 주소", "서버 B 로컬 Ollama, 인증 없음. 예: http://127.0.0.1:11434 (환경변수 VAULT_SEARCH_OLLAMA_URL)", "ollamaUrl", "http://127.0.0.1:11434");
     secretSetting("Qdrant 쓰기 키", "색인에만 쓰는 vault-notes 읽기·쓰기 token. Qdrant 관리 key는 넣지 마세요 (환경변수 VAULT_SEARCH_QDRANT_API_KEY).", SECRET_WRITE_KEY);
     textSetting("Node 실행 파일", "기본 node (PATH에서 찾음). 다르면 전체 경로", "nodePath", "node");
     new Setting(containerEl)
@@ -781,6 +780,7 @@ class RelatedNotesPlugin extends Plugin {
     this.cache = new Map();
     this.indexing = false;
     this.settings = Object.assign({}, DEFAULTS, await this.loadData());
+    if (this.getSecret(LEGACY_SECRET_OLLAMA_BASIC)) this.setSecret(LEGACY_SECRET_OLLAMA_BASIC, "");
     this.addSettingTab(new RelatedSettingTab(this.app, this));
     try {
       this.mode = this.app.loadLocalStorage(MODE_KEY) === "graph" ? "graph" : "list";
@@ -899,7 +899,6 @@ class RelatedNotesPlugin extends Plugin {
     const env = core.cliEnv(process.env, {
       ...this.settings,
       basic: this.getSecret(SECRET_BASIC),
-      ollamaBasic: this.getSecret(SECRET_OLLAMA_BASIC),
       writeKey: this.getSecret(SECRET_WRITE_KEY),
     });
     return new Promise((resolve, reject) => {

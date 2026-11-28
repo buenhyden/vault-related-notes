@@ -289,7 +289,7 @@ test("link list, CLI environment and CLI output parsing", () => {
       basic: "u:p",
       writeKey: "w",
       ollamaUrl: "https://o",
-      ollamaBasic: "",
+      ollamaBasic: "leftover:basic",
       collection: "",
     },
   );
