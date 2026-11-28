@@ -7,9 +7,10 @@ const { Plugin, ItemView, Notice, PluginSettingTab, Setting, requestUrl } = requ
 const VIEW_TYPE = "vault-related-notes";
 const LIMIT = 10;
 const MAX_SOURCE_CHUNKS = 16;
-// ponytail: fixed edge cut-off between neighbours; tune once the real index shows its score range.
-const EDGE_MIN = 0.6;
-const MAX_EDGES = 15;
+// A peer link is drawn only when two neighbours are closer to each other than the open
+// note is to its best match; embedding scores sit high (0.8–0.99), so a fixed cut-off fails.
+const EDGE_MIN = 0.6; // floor for an empty or very weak neighbour set
+const MAX_EDGES = 10;
 const MODE_KEY = "vault-related-notes-mode";
 const SVG_NS = "http://www.w3.org/2000/svg";
 // Secret ids in Obsidian's SecretStorage; the values never touch data.json.
@@ -62,15 +63,18 @@ const core = {
     });
     const ids = (own?.points || []).map((p) => p.id);
     if (ids.length === 0) return null;
+    // Several chunks of one note often rank together; 8 per wanted note keeps `limit`
+    // distinct notes in practice. (query/groups would be exact but is not on the gateway route.)
     const found = await call("/points/query", {
       query: { recommend: { positive: ids, strategy: "average_vector" } },
       filter: { must_not: [{ key: "path", match: { value: notePath } }] },
-      limit: limit * 4,
+      limit: limit * 8,
       with_payload: ["path", "title", "heading"],
       with_vector: true,
     });
     const grouped = core.groupByNote(found?.points || [], notePath, limit);
-    const edges = core.edges(grouped.map((g) => g.vector));
+    const floor = Math.max(EDGE_MIN, grouped[0]?.score ?? EDGE_MIN);
+    const edges = core.edges(grouped.map((g) => g.vector), floor);
     return { items: grouped.map(({ vector, ...item }) => item), edges };
   },
 
@@ -206,7 +210,7 @@ class RelatedView extends ItemView {
     el("title", {}, svg).textContent = `${file.basename}와 관련 노트 ${items.length}개`;
     const pos = core.layout(items);
     for (const [i, j, s] of edges) {
-      const opacity = Math.min(1, s - EDGE_MIN + 0.2).toFixed(2);
+      const opacity = (0.35 + 0.65 * Math.min(1, (s - edges.at(-1)[2]) / (edges[0][2] - edges.at(-1)[2] || 1))).toFixed(2);
       el("line", { x1: pos[i].x, y1: pos[i].y, x2: pos[j].x, y2: pos[j].y, class: "vrn-edge-peer", "stroke-opacity": opacity }, svg);
     }
     pos.forEach((p) => el("line", { x1: 100, y1: 100, x2: p.x, y2: p.y, class: "vrn-edge" }, svg));

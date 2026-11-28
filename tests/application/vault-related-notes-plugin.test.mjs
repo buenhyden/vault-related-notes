@@ -59,6 +59,8 @@ function fakeSend(points, calls) {
         json: { result: { points: own } },
       };
     }
+    // Only routes on the gateway's qdrant-api path list are used.
+    assert.ok(request.url.endsWith("/points/query"));
     const skip = body.filter.must_not[0].match.value;
     const scored = points.filter((p) => p.payload.path !== skip).slice(0, body.limit);
     return {
