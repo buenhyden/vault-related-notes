@@ -77,7 +77,7 @@ const point = (id, notePath, score, heading = "", vector = [1, 0]) => ({
   id,
   score,
   vector,
-  payload: { path: notePath, title: notePath.split("/").pop(), heading },
+  payload: { path: notePath, title: notePath.split("/").pop(), heading, embed_contract: "c1" },
 });
 
 test("uses only the read-only key and the Basic credential", () => {
@@ -120,6 +120,23 @@ test("neighbours are limited to the open note's embedding contract", async () =>
   await core.related(call, "20_ZK/a.md", 10);
   const query = JSON.parse(calls.find((c) => c.url.endsWith("/points/query")).body);
   assert.deepEqual(query.filter.must, [{ key: "embed_contract", match: { value: "c2" } }]);
+});
+
+test("a note without a contract is not indexed; a mixed note averages one contract only", async () => {
+  const legacy = point("p1", "20_ZK/a.md", 1);
+  delete legacy.payload.embed_contract;
+  const call = core.client(core.readConfig(env), fakeSend([legacy], []));
+  assert.equal(await core.related(call, "20_ZK/a.md", 10), null);
+  const calls = [];
+  const older = point("p2", "20_ZK/a.md", 1);
+  older.payload.embed_contract = "c0";
+  const mixed = core.client(
+    core.readConfig(env),
+    fakeSend([point("p1", "20_ZK/a.md", 1), older], calls),
+  );
+  await core.related(mixed, "20_ZK/a.md", 10);
+  const query = JSON.parse(calls.find((c) => c.url.endsWith("/points/query")).body);
+  assert.deepEqual(query.query.recommend.positive, ["p1"]);
 });
 
 test("related notes come from the note's own chunks, one row per other note", async () => {

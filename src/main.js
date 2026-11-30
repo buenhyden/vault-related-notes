@@ -57,6 +57,8 @@ const core = {
       VAULT_SEARCH_QDRANT_URL: saved.url,
       VAULT_SEARCH_QDRANT_BASIC_AUTH: saved.basic,
       VAULT_SEARCH_QDRANT_API_KEY: saved.writeKey,
+      // query reads with the read-only key; only index uses the write key.
+      VAULT_SEARCH_QDRANT_READ_KEY: saved.key,
       VAULT_SEARCH_COLLECTION: saved.collection,
     };
     const out = { ...env, NODE_USE_SYSTEM_CA: "1" };
@@ -151,12 +153,13 @@ const core = {
       with_payload: ["embed_contract"],
       with_vector: false,
     });
-    const ids = (own?.points || []).map((p) => p.id);
-    if (ids.length === 0) return null;
-    // Neighbours come only from vectors made under the same embedding contract (model
-    // digest, chunker, schema); while a re-index is under way the other kind never mixes in.
-    const contract = own.points[0].payload?.embed_contract;
-    const must = contract ? [{ key: "embed_contract", match: { value: contract } }] : [];
+    // Neighbours come only from vectors made under one embedding contract (model digest,
+    // chunker, input format, schema). A note indexed before contracts existed is shown as
+    // not indexed; a note half re-indexed averages only its chunks of the first contract.
+    const contract = own?.points?.[0]?.payload?.embed_contract;
+    if (!contract) return null;
+    const ids = own.points.filter((p) => p.payload?.embed_contract === contract).map((p) => p.id);
+    const must = [{ key: "embed_contract", match: { value: contract } }];
     // Several chunks of one note often rank together; 8 per wanted note keeps `limit`
     // distinct notes in practice. (query/groups would be exact but is not on the gateway route.)
     const found = await call("/points/query", {
@@ -903,6 +906,7 @@ class RelatedNotesPlugin extends Plugin {
     const env = core.cliEnv(process.env, {
       ...this.settings,
       basic: this.getSecret(SECRET_BASIC),
+      key: this.getSecret(SECRET_KEY),
       writeKey: this.getSecret(SECRET_WRITE_KEY),
     });
     return new Promise((resolve, reject) => {
