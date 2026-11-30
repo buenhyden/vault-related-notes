@@ -132,11 +132,13 @@ test("a note without a contract is not indexed; a mixed note averages one contra
   older.payload.embed_contract = "c0";
   const mixed = core.client(
     core.readConfig(env),
-    fakeSend([point("p1", "20_ZK/a.md", 1), older], calls),
+    // The stale chunk comes back first; the contract most chunks carry still wins.
+    fakeSend([older, point("p1", "20_ZK/a.md", 1), point("p3", "20_ZK/a.md", 1)], calls),
   );
   await core.related(mixed, "20_ZK/a.md", 10);
   const query = JSON.parse(calls.find((c) => c.url.endsWith("/points/query")).body);
-  assert.deepEqual(query.query.recommend.positive, ["p1"]);
+  assert.deepEqual(query.query.recommend.positive, ["p1", "p3"]);
+  assert.deepEqual(query.filter.must, [{ key: "embed_contract", match: { value: "c1" } }]);
 });
 
 test("related notes come from the note's own chunks, one row per other note", async () => {
