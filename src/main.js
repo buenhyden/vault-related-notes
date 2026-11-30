@@ -148,16 +148,20 @@ const core = {
     const own = await call("/points/scroll", {
       filter: { must: [{ key: "path", match: { value: notePath } }] },
       limit: MAX_SOURCE_CHUNKS,
-      with_payload: false,
+      with_payload: ["embed_contract"],
       with_vector: false,
     });
     const ids = (own?.points || []).map((p) => p.id);
     if (ids.length === 0) return null;
+    // Neighbours come only from vectors made under the same embedding contract (model
+    // digest, chunker, schema); while a re-index is under way the other kind never mixes in.
+    const contract = own.points[0].payload?.embed_contract;
+    const must = contract ? [{ key: "embed_contract", match: { value: contract } }] : [];
     // Several chunks of one note often rank together; 8 per wanted note keeps `limit`
     // distinct notes in practice. (query/groups would be exact but is not on the gateway route.)
     const found = await call("/points/query", {
       query: { recommend: { positive: ids, strategy: "average_vector" } },
-      filter: { must_not: [{ key: "path", match: { value: notePath } }] },
+      filter: { must, must_not: [{ key: "path", match: { value: notePath } }] },
       limit: limit * 8,
       with_payload: ["path", "title", "heading", "text"],
       with_vector: true,
