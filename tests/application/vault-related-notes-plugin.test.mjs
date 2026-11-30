@@ -109,6 +109,19 @@ test("values saved in settings win over environment variables, empty ones fall b
   assert.deepEqual(core.readConfig({}, {}).headers, {});
 });
 
+test("neighbours are limited to the open note's embedding contract", async () => {
+  const calls = [];
+  const own = point("p1", "20_ZK/a.md", 1);
+  own.payload.embed_contract = "c2";
+  const call = core.client(
+    core.readConfig(env),
+    fakeSend([own, point("p2", "20_ZK/b.md", 0.9)], calls),
+  );
+  await core.related(call, "20_ZK/a.md", 10);
+  const query = JSON.parse(calls.find((c) => c.url.endsWith("/points/query")).body);
+  assert.deepEqual(query.filter.must, [{ key: "embed_contract", match: { value: "c2" } }]);
+});
+
 test("related notes come from the note's own chunks, one row per other note", async () => {
   const points = [
     point("a0", "20_ZK/a.md", 1),
