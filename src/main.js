@@ -156,7 +156,14 @@ const core = {
     // Neighbours come only from vectors made under one embedding contract (model digest,
     // chunker, input format, schema). A note indexed before contracts existed is shown as
     // not indexed; a note half re-indexed averages only its chunks of the first contract.
-    const contract = own?.points?.[0]?.payload?.embed_contract;
+    // The contract most of the note's chunks carry; a half re-indexed note leans to the
+    // side the index run has reached, not to whichever chunk the scroll returns first.
+    const counts = new Map();
+    for (const p of own?.points || []) {
+      const c = p.payload?.embed_contract;
+      if (c) counts.set(c, (counts.get(c) || 0) + 1);
+    }
+    const contract = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
     if (!contract) return null;
     const ids = own.points.filter((p) => p.payload?.embed_contract === contract).map((p) => p.id);
     const must = [{ key: "embed_contract", match: { value: contract } }];
