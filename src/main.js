@@ -57,6 +57,8 @@ const core = {
       VAULT_SEARCH_QDRANT_URL: saved.url,
       VAULT_SEARCH_QDRANT_BASIC_AUTH: saved.basic,
       VAULT_SEARCH_QDRANT_API_KEY: saved.writeKey,
+      // query reads with the read-only key; only index uses the write key.
+      VAULT_SEARCH_QDRANT_READ_KEY: saved.key,
       VAULT_SEARCH_COLLECTION: saved.collection,
     };
     const out = { ...env, NODE_USE_SYSTEM_CA: "1" };
@@ -148,16 +150,28 @@ const core = {
     const own = await call("/points/scroll", {
       filter: { must: [{ key: "path", match: { value: notePath } }] },
       limit: MAX_SOURCE_CHUNKS,
-      with_payload: false,
+      with_payload: ["embed_contract"],
       with_vector: false,
     });
-    const ids = (own?.points || []).map((p) => p.id);
-    if (ids.length === 0) return null;
+    // Neighbours come only from vectors made under one embedding contract (model digest,
+    // chunker, input format, schema). A note indexed before contracts existed is shown as
+    // not indexed; a note half re-indexed averages only its chunks of the first contract.
+    // The contract most of the note's chunks carry; a half re-indexed note leans to the
+    // side the index run has reached, not to whichever chunk the scroll returns first.
+    const counts = new Map();
+    for (const p of own?.points || []) {
+      const c = p.payload?.embed_contract;
+      if (c) counts.set(c, (counts.get(c) || 0) + 1);
+    }
+    const contract = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
+    if (!contract) return null;
+    const ids = own.points.filter((p) => p.payload?.embed_contract === contract).map((p) => p.id);
+    const must = [{ key: "embed_contract", match: { value: contract } }];
     // Several chunks of one note often rank together; 8 per wanted note keeps `limit`
     // distinct notes in practice. (query/groups would be exact but is not on the gateway route.)
     const found = await call("/points/query", {
       query: { recommend: { positive: ids, strategy: "average_vector" } },
-      filter: { must_not: [{ key: "path", match: { value: notePath } }] },
+      filter: { must, must_not: [{ key: "path", match: { value: notePath } }] },
       limit: limit * 8,
       with_payload: ["path", "title", "heading", "text"],
       with_vector: true,
@@ -899,6 +913,7 @@ class RelatedNotesPlugin extends Plugin {
     const env = core.cliEnv(process.env, {
       ...this.settings,
       basic: this.getSecret(SECRET_BASIC),
+      key: this.getSecret(SECRET_KEY),
       writeKey: this.getSecret(SECRET_WRITE_KEY),
     });
     return new Promise((resolve, reject) => {

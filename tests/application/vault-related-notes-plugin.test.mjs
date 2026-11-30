@@ -77,7 +77,7 @@ const point = (id, notePath, score, heading = "", vector = [1, 0]) => ({
   id,
   score,
   vector,
-  payload: { path: notePath, title: notePath.split("/").pop(), heading },
+  payload: { path: notePath, title: notePath.split("/").pop(), heading, embed_contract: "c1" },
 });
 
 test("uses only the read-only key and the Basic credential", () => {
@@ -107,6 +107,38 @@ test("values saved in settings win over environment variables, empty ones fall b
   const fallback = core.readConfig(env, { url: "", collection: "", basic: "", key: "" });
   assert.deepEqual(fallback, core.readConfig(env));
   assert.deepEqual(core.readConfig({}, {}).headers, {});
+});
+
+test("neighbours are limited to the open note's embedding contract", async () => {
+  const calls = [];
+  const own = point("p1", "20_ZK/a.md", 1);
+  own.payload.embed_contract = "c2";
+  const call = core.client(
+    core.readConfig(env),
+    fakeSend([own, point("p2", "20_ZK/b.md", 0.9)], calls),
+  );
+  await core.related(call, "20_ZK/a.md", 10);
+  const query = JSON.parse(calls.find((c) => c.url.endsWith("/points/query")).body);
+  assert.deepEqual(query.filter.must, [{ key: "embed_contract", match: { value: "c2" } }]);
+});
+
+test("a note without a contract is not indexed; a mixed note averages one contract only", async () => {
+  const legacy = point("p1", "20_ZK/a.md", 1);
+  delete legacy.payload.embed_contract;
+  const call = core.client(core.readConfig(env), fakeSend([legacy], []));
+  assert.equal(await core.related(call, "20_ZK/a.md", 10), null);
+  const calls = [];
+  const older = point("p2", "20_ZK/a.md", 1);
+  older.payload.embed_contract = "c0";
+  const mixed = core.client(
+    core.readConfig(env),
+    // The stale chunk comes back first; the contract most chunks carry still wins.
+    fakeSend([older, point("p1", "20_ZK/a.md", 1), point("p3", "20_ZK/a.md", 1)], calls),
+  );
+  await core.related(mixed, "20_ZK/a.md", 10);
+  const query = JSON.parse(calls.find((c) => c.url.endsWith("/points/query")).body);
+  assert.deepEqual(query.query.recommend.positive, ["p1", "p3"]);
+  assert.deepEqual(query.filter.must, [{ key: "embed_contract", match: { value: "c1" } }]);
 });
 
 test("related notes come from the note's own chunks, one row per other note", async () => {
