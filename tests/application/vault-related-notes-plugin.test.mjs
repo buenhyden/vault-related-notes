@@ -1,5 +1,6 @@
 /**
- * The tracked related-notes plugin: its core logic runs here against a fake Qdrant.
+ * The related-notes plugin, tracked in scripts/obsidian-plugins/ (installed by copying to
+ * .obsidian/plugins/vault-related-notes/): its core logic runs here against a fake Qdrant.
  * main.js is a plain CommonJS Obsidian plugin, so it is evaluated with a stub
  * `obsidian` module instead of being imported.
  */
@@ -10,7 +11,7 @@ import test from "node:test";
 
 const repoRoot = path.resolve(import.meta.dirname, "../..");
 const source = readFileSync(
-  path.join(repoRoot, ".obsidian/plugins/vault-related-notes/main.js"),
+  path.join(repoRoot, "scripts/obsidian-plugins/vault-related-notes/main.js"),
   "utf8",
 );
 
