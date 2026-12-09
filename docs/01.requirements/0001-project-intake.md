@@ -1,8 +1,8 @@
 ---
 title: "Project Initialization Intake"
-version: "1.1.0"
+version: "1.2.0"
 type: "sdlc/requirement"
-status: "in-review"
+status: "approved"
 owner: "Product Manager"
 updated: "2026-12-09"
 layer: "requirements"
@@ -31,7 +31,7 @@ Inputs and assumptions: [Scope](#scope).
 
 #### Overview
 
-This draft Requirement Package records the reviewed initialization inputs for Vault Related Notes. It authorizes no downstream decision until review.
+This Requirement Package records the reviewed initialization inputs for Vault Related Notes. The project owner approved it on 2026-12-09 by directing the Requirement, Spec and implementation sequence for the plugin migration.
 
 Product purpose: Show notes related to the open Obsidian note from the vault's Qdrant index, read-only, and run semantic search through the vault's search CLI; behaviour equals blog-data vault-related-notes 0.4.0, now maintained in its own repository and installed through BRAT.
 
