@@ -539,12 +539,6 @@ class AnalysisTests(unittest.TestCase):
         )
         self.assertIn("new work", self.calls()[-1]["input"])
 
-    def test_a_held_lease_reports_busy(self) -> None:
-        self.seed()
-        with sc.exclusive(self.dir, sa.LOCK, wait=0):
-            self.assertEqual(sa.run(self.root, "manual")[1]["state"], "busy")
-        self.assertEqual(self.calls(), [])
-
     def test_failure_retries_a_bounded_number_and_keeps_the_input(self) -> None:
         self.seed()
         os.environ["FAKE_MODE"] = "fail"

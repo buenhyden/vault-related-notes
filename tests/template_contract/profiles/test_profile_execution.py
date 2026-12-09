@@ -519,9 +519,10 @@ class ProfileExecutionTests(unittest.TestCase):
                 os.chdir(previous_cwd)
 
         self.assertEqual(0, status)
+        # A `python3` leaf runs under this interpreter on every OS.
         run.assert_called_once_with(
             (
-                "python3",
+                _sys.executable,
                 "scripts/validation/documents.py",
                 "contracts",
                 "--mode",
@@ -529,7 +530,7 @@ class ProfileExecutionTests(unittest.TestCase):
             ),
             cwd=ROOT,
             stdin=member_stdin,
-            start_new_session=True,
+            start_new_session=os.name != "nt",
         )
         process.wait.assert_called_once_with()
 

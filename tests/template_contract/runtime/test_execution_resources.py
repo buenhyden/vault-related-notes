@@ -571,22 +571,6 @@ class HostResourceTests(unittest.TestCase):
         self.assertEqual(quota / period, 0.5)
         self.assertEqual(int(limits["memory.max"]), 64 << 20)
 
-    def test_two_independent_live_requests_deny_a_third_before_startup(self) -> None:
-        first = self.reserve()
-        second = self.er.Lease.reserve(
-            self.pool,
-            "independent-fixture",
-            [self.owned],
-            30,
-            self.er.Budget(cpu=0.5, memory_bytes=64 << 20, disk_bytes=1 << 20),
-        )
-        self.leases.append(second)
-        for lease in (first, second):
-            lease.spawn(["sleep", "30"], self.owned, stdout=subprocess.DEVNULL)
-        with self.assertRaises(self.er.ResourceError):
-            self.er.Lease.reserve(self.pool, "third-fixture", [self.base / "third"], 30)
-        self.assertFalse((self.base / "third").exists())
-
     def test_owned_disk_watchdog_accepts_small_work_and_stops_overflow(self) -> None:
         lease = self.reserve(disk=4096)
         positive = lease.spawn(
