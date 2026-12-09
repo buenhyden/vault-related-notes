@@ -104,3 +104,6 @@ graphify-out/
 /.workspace-memory/
 /.workspace-capture/
 /.workspace-env/
+
+# Plugin build output (published only as a release asset)
+/main.js

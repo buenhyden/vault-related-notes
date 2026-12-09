@@ -1,8 +1,8 @@
 ---
 title: "Vault Related Notes Plugin Migration"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
-status: "ready"
+status: "in-progress"
 owner: "Frontend Engineer"
 updated: "2026-12-09"
 layer: "specs"
@@ -60,6 +60,8 @@ Frontend Engineer owns the work; the project owner accepts it.
 ##### Work Performed
 
 2026-12-09: the Spec, Plan and this Task were drafted. Before them, under the same instruction, the template was changed for Windows and the owner's later decisions (commits `13375e4`, `ac71aa4`, `4fae722`, `d4a40bb`), bootstrap ran (`1b55636`) and REQ-0001 was approved (`d3ce417`).
+
+2026-12-09, WU1: activated the npm stack (`package.json`, `package-lock.json`, `tsconfig.json`, `esbuild.config.mjs`, `/main.js` ignored as build output) with exact devDependencies `esbuild` 0.28.2, `typescript` 7.0.2, `obsidian` 1.16.0 and `@types/node` 26.6.11; prettier is not added, by the owner's decision.
 
 ##### Blockers and Decisions
 
