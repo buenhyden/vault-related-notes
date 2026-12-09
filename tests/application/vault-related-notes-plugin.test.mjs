@@ -4,11 +4,12 @@
  * panel never does.
  */
 import assert from "node:assert/strict";
+import { EventEmitter } from "node:events";
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import test from "node:test";
-import { core, DEFAULT_CLI, DEFAULTS } from "../../src/core.ts";
+import { core, DEFAULT_CLI, DEFAULTS, RevisionCache } from "../../src/core.ts";
 
 const repoRoot = path.resolve(import.meta.dirname, "../..");
 const source = ["src/main.ts", "src/core.ts"]
@@ -82,6 +83,15 @@ test("values saved in settings win over environment variables, empty ones fall b
   const fallback = core.readConfig(env, { url: "", collection: "", basic: "", key: "" });
   assert.deepEqual(fallback, core.readConfig(env));
   assert.deepEqual(core.readConfig({}, {}).headers, {});
+});
+
+test("invalid or non-HTTPS Qdrant addresses do not reach the transport", async () => {
+  for (const url of ["http://qdrant.example", "https://u:p@qdrant.example", "https://qdrant.example/?x=1", "https://qdrant.example/?", "https://qdrant.example/#", "invalid"]) {
+    const config = core.readConfig(env, { url });
+    assert.equal(config.url, "");
+    assert.equal(core.cliEnv(env, { url }).VAULT_SEARCH_QDRANT_URL, undefined);
+    await assert.rejects(core.client({ ...config, url }, () => assert.fail("request was sent"))("/points/scroll", {}), /HTTPS/u);
+  }
 });
 
 test("neighbours are limited to the open note's embedding contract", async () => {
@@ -159,6 +169,41 @@ test("an unindexed note returns null without a query", async () => {
   const call = core.client(core.readConfig(env), fakeSend([], calls));
   assert.equal(await core.related(call, "10_Inbox/new.md"), null);
   assert.equal(calls.length, 1);
+});
+
+test("only current source chunks and current existing neighbours are displayed", async () => {
+  const own = point("a", "20_ZK/a.md", 1);
+  own.payload.file_sha256 = "current-a";
+  const current = point("b", "20_ZK/b.md", 0.9);
+  current.payload.file_sha256 = "current-b";
+  const stale = point("c", "20_ZK/c.md", 0.8);
+  stale.payload.file_sha256 = "old";
+  const missing = point("d", "20_ZK/deleted.md", 0.7);
+  missing.payload.file_sha256 = "gone";
+  const read = async (p, sha) => ({ "20_ZK/a.md": "current-a", "20_ZK/b.md": "current-b", "20_ZK/c.md": "new" }[p] === sha);
+  const calls = [];
+  const call = core.client(core.readConfig(env), fakeSend([own, current, stale, missing], calls));
+  const result = await core.related(call, "20_ZK/a.md", 10, [], read);
+  assert.deepEqual(result.items.map((item) => item.path), ["20_ZK/b.md"]);
+  assert.equal(result.withheld, 2);
+  assert.equal(await core.related(call, "20_ZK/a.md", 10, [], async () => false), null);
+  const before = calls.length;
+  assert.equal(await core.related(call, "20_ZK/a.md", 10, ["20_ZK"], read), null);
+  assert.equal(calls.length, before, "an excluded source does not query Qdrant");
+});
+
+test("an invalidated pending lookup cannot repopulate the path cache", async () => {
+  const cache = new RevisionCache();
+  let finish;
+  const old = cache.get("a", () => new Promise((resolve) => { finish = resolve; }));
+  cache.clear();
+  const fresh = await cache.get("a", async () => "fresh");
+  finish("old");
+  await old;
+  assert.equal(fresh, "fresh");
+  assert.equal(await cache.get("a", async () => "wrong"), "fresh");
+  cache.clear();
+  assert.equal(await cache.get("a", async () => "changed"), "changed");
 });
 
 test("login pages and HTTP errors fail without echoing credentials", async () => {
@@ -259,6 +304,13 @@ test("exclusion patterns mean the same as the CLI's", () => {
   }
 });
 
+test("synthetic exclusion contract matches the pinned blog-data implementation", () => {
+  const fixture = JSON.parse(readFileSync(path.join(repoRoot, "tests/application/fixtures/exclusion-contract.json"), "utf8"));
+  for (const [i, file] of fixture.files.entries()) {
+    assert.deepEqual(fixture.patterns.map((pattern) => core.excluded(file, [pattern])), fixture.expected[i], file);
+  }
+});
+
 test("force layout settles every note inside the box with a gap between them", () => {
   const items = [0.92, 0.91, 0.9, 0.89, 0.88, 0.87, 0.86, 0.85, 0.84, 0.83].map((score, i) => ({
     path: `20_ZK/${i}.md`,
@@ -291,7 +343,7 @@ test("link list, CLI environment and CLI output parsing", () => {
     "- [[20_ZK/a|A]]\n- [[30_PARA/b c|B]]",
   );
   const childEnv = core.cliEnv(
-    { PATH: "p", VAULT_SEARCH_QDRANT_URL: "env-url" },
+    { Path: "p", VAULT_SEARCH_QDRANT_URL: "https://env.example", VAULT_SEARCH_EXCLUDE: "" },
     {
       url: "",
       basic: "u:p",
@@ -304,18 +356,19 @@ test("link list, CLI environment and CLI output parsing", () => {
   assert.equal(childEnv.NODE_USE_SYSTEM_CA, "1");
   assert.equal(
     childEnv.VAULT_SEARCH_QDRANT_URL,
-    "env-url",
+    "https://env.example",
     "empty saved value keeps the inherited one",
   );
   assert.equal(childEnv.VAULT_SEARCH_QDRANT_BASIC_AUTH, "u:p");
   assert.equal(childEnv.VAULT_SEARCH_OLLAMA_URL, "https://o");
+  assert.equal(childEnv.VAULT_SEARCH_EXCLUDE, "", "explicitly disabling default exclusions is preserved");
   assert.ok(!("VAULT_SEARCH_OLLAMA_BASIC_AUTH" in childEnv));
   assert.deepEqual(core.parseCliJson('{"files":3,"skipped":3}\n'), { files: 3, skipped: 3 });
   assert.deepEqual(core.parseCliJson("noise\n[1,2]\n"), [1, 2]);
 });
 
 test("the CLI child never carries a write key; the panel has no index path", () => {
-  const parent = { PATH: "p", VAULT_SEARCH_QDRANT_API_KEY: "fake-env-write" };
+  const parent = { PATH: "p", VAULT_SEARCH_QDRANT_API_KEY: "fake-env-write", Vault_Search_Qdrant_Api_Key: "fake-case-write", CUSTOM_QDRANT_ADMIN_TOKEN: "fake-admin", NODE_OPTIONS: "fake-runtime-override" };
   const storage = { key: "fake-read", writeKey: "fake-store-write" };
   const cases = [
     ["storage only", {}, storage],
@@ -324,7 +377,9 @@ test("the CLI child never carries a write key; the panel has no index path", () 
   ];
   for (const [name, env, saved] of cases) {
     const child = core.cliEnv(env, saved);
-    assert.ok(!("VAULT_SEARCH_QDRANT_API_KEY" in child), `${name}: no write key`);
+    assert.ok(!Object.keys(child).some((key) => key.toUpperCase() === "VAULT_SEARCH_QDRANT_API_KEY"), `${name}: no write key`);
+    assert.equal(child.CUSTOM_QDRANT_ADMIN_TOKEN, undefined, `${name}: no unrelated admin key`);
+    assert.equal(child.NODE_OPTIONS, undefined, `${name}: no inherited Node startup flags`);
     assert.equal(child.VAULT_SEARCH_QDRANT_READ_KEY, "fake-read", `${name}: read key kept`);
     assert.equal(child.NODE_USE_SYSTEM_CA, "1", `${name}: system CA kept`);
   }
@@ -365,4 +420,240 @@ test("the built main.js loads with a stub obsidian module", { skip: !existsSync(
   );
   assert.equal(typeof module.exports.default, "function");
   assert.ok(required.every((id) => id === "obsidian" || id.startsWith("node:")), required.join(", "));
+});
+
+test("built plugin invalidates cached results on file and settings changes", async () => {
+  const bundle = readFileSync(path.join(repoRoot, "main.js"), "utf8");
+  const module = { exports: {} };
+  const handlers = {};
+  let viewFactory;
+  let layoutReady;
+  class File { constructor(path) { this.path = path; this.extension = "md"; } }
+  class Plugin {
+    constructor(app) { this.app = app; }
+    async loadData() { return {}; }
+    addSettingTab() {} registerView(_type, factory) { viewFactory = factory; } registerHoverLinkSource() {} addRibbonIcon() {}
+    addCommand() {} registerEvent() {} register() {}
+  }
+  let modal;
+  let copy;
+  class Adapter { getBasePath() { return repoRoot; } }
+  class Modal { constructor(app) { this.app = app; } open() { modal = this; } }
+  class ItemView { constructor(leaf) { this.app = leaf.app; } }
+  class Menu {
+    addItem(define) {
+      define({
+        setTitle(title) { this.title = title; return this; },
+        setIcon() { return this; },
+        setDisabled() { return this; },
+        onClick(fn) { if (this.title === "관련 노트 링크 복사") copy = fn; return this; },
+      });
+    }
+    addSeparator() {} showAtMouseEvent() {}
+  }
+  let sendPanel;
+  const spawns = [];
+  const stub = new Proxy({ Plugin, Modal, Menu, ItemView, FileSystemAdapter: Adapter, TFile: File, requestUrl: (request) => sendPanel(request) }, { get: (target, name) => target[name] || class {} });
+  new Function("require", "module", "exports", bundle)(
+    (id) => {
+      if (id === "obsidian") return stub;
+      if (id === "node:child_process") return { spawn(command, argv, options) {
+        spawns.push({ command, argv, options });
+        const child = Object.assign(new EventEmitter(), { stdout: new EventEmitter(), stderr: new EventEmitter() });
+        queueMicrotask(() => { child.stdout.emit("data", "[]"); child.emit("close", 0); });
+        return child;
+      } };
+      return createRequire(import.meta.url)(id);
+    }, module, module.exports,
+  );
+  const file = new File("20_ZK/a.md");
+  const deleted = [];
+  const readSecrets = [];
+  let bytes = Buffer.from("current");
+  const app = {
+    vault: { on: (name, fn) => { handlers[name] = fn; }, getAbstractFileByPath: (name) => name === file.path ? file : null, readBinary: async () => bytes },
+    workspace: { on: () => ({}), getLeavesOfType: () => [], onLayoutReady: (fn) => { layoutReady = fn; } },
+    secretStorage: {
+      isEncryptionAvailable: () => true,
+      getSecret: (id) => { readSecrets.push(id); return null; },
+      deleteSecret: (id) => deleted.push(id),
+    },
+  };
+  const plugin = new module.exports.default(app);
+  await plugin.onload();
+  const makeView = viewFactory;
+  assert.equal(handlers.create, undefined, "do not process startup create events before the layout is ready");
+  layoutReady();
+  assert.ok(deleted.includes("vault-related-notes-write-key"));
+  assert.deepEqual(readSecrets, [], "retired secrets are deleted without fetching their values");
+  await assert.rejects(plugin.runCli("index", ""), /query만/);
+  app.vault.adapter = new Adapter();
+  plugin.settings.cliPath = path.join(repoRoot, "package.json");
+  plugin.saved = () => ({ url: "http://qdrant.example", key: KEY });
+  await assert.rejects(plugin.runCli("query", "-term"), /HTTPS/);
+  assert.equal(spawns.length, 0);
+  plugin.saved = () => ({ url: "https://qdrant.example", key: KEY });
+  assert.deepEqual(await plugin.runCli("query", "-term"), []);
+  assert.deepEqual(spawns[0].argv, [plugin.settings.cliPath, "query", "--json", "--limit", "30", "--vault", repoRoot, "--", "-term"]);
+  assert.equal(spawns[0].options.env.VAULT_SEARCH_QDRANT_READ_KEY, KEY);
+  const secrets = new Map();
+  const migrationApp = {
+    vault: { on: () => ({}) },
+    workspace: { on: () => ({}), onLayoutReady() {}, getLeavesOfType: () => [] },
+    secretStorage: {
+      isEncryptionAvailable: () => true,
+      getSecret: (id) => secrets.get(id),
+      setSecret: (id, value) => secrets.set(id, value),
+    },
+  };
+  const migrating = new module.exports.default(migrationApp);
+  migrating.loadData = async () => ({ url: "https://legacy.example/", exclude: "private" });
+  let persisted;
+  migrating.saveData = async (settings) => { persisted = { ...settings }; };
+  await migrating.onload();
+  assert.equal(migrating.saved().url, "https://legacy.example");
+  assert.equal(persisted.url, undefined);
+  assert.equal(persisted.exclude, "private");
+  const unavailable = new module.exports.default(migrationApp);
+  unavailable.loadData = migrating.loadData;
+  let writes = 0;
+  unavailable.saveData = async () => { writes++; };
+  migrationApp.secretStorage.isEncryptionAvailable = () => false;
+  await unavailable.onload();
+  assert.equal(unavailable.saved().url, "");
+  assert.equal(writes, 0, "do not overwrite the settings when the address could not be moved");
+  unavailable.settings.exclude = "changed after a failed migration";
+  await unavailable.saveSettings();
+  assert.equal(writes, 0, "later settings edits must not erase the only persisted address");
+  migrationApp.secretStorage.isEncryptionAvailable = () => true;
+  await unavailable.saveSettings();
+  assert.equal(writes, 1, "once the address is secure, persist the pending settings once");
+  const priorUrl = process.env.VAULT_SEARCH_QDRANT_URL;
+  try {
+    process.env.VAULT_SEARCH_QDRANT_URL = "https://legacy.example";
+    let writesWithEnv = 0;
+    migrationApp.secretStorage.getSecret = () => null;
+    migrationApp.secretStorage.setSecret = () => { throw new Error("SecretStorage unavailable"); };
+    const withEnv = new module.exports.default(migrationApp);
+    withEnv.loadData = migrating.loadData;
+    withEnv.saveData = async (settings) => { assert.equal(settings.url, undefined); writesWithEnv++; };
+    await withEnv.onload();
+    assert.equal(writesWithEnv, 1, "a matching environment address permits cleanup even if SecretStorage cannot write");
+  } finally {
+    if (priorUrl === undefined) delete process.env.VAULT_SEARCH_QDRANT_URL;
+    else process.env.VAULT_SEARCH_QDRANT_URL = priorUrl;
+  }
+  const hash = createRequire(import.meta.url)("node:crypto").createHash("sha256").update(bytes).digest("hex");
+  assert.equal(await plugin.isCurrent(file.path, hash), true);
+  bytes = Buffer.from("changed");
+  assert.equal(await plugin.isCurrent(file.path, hash), false);
+  for (const event of ["create", "modify", "rename", "delete"]) {
+    await plugin.cache.get("a", async () => "old");
+    handlers[event](file);
+    assert.equal(await plugin.cache.get("a", async () => "new"), "new", event);
+    plugin.cache.clear();
+  }
+  await plugin.cache.get("a", async () => "old");
+  plugin.configChanged();
+  assert.equal(await plugin.cache.get("a", async () => "new"), "new");
+  plugin.openSearch();
+  let message = "";
+  const rendered = [];
+  modal.status = { setText: (value) => { message = value; } };
+  modal.results = {
+    empty() { rendered.length = 0; },
+    createEl() {
+      return { createEl(kind, { text }) {
+        if (kind === "a") rendered.push(text);
+        return { addEventListener() {} };
+      } };
+    },
+  };
+  plugin.settings.exclude = "hidden";
+  const current = { path: file.path, score: 0.7, source: "current", file_sha256: hash };
+  plugin.runCli = async () => [
+    { ...current, path: "hidden/a.md", score: 0.9 },
+    { path: "20_ZK/edited.md", score: 0.8, source: "changed" },
+    current,
+    { ...current, path: "20_ZK/deleted.md" },
+  ];
+  await modal.search("test");
+  assert.match(message, /색인/);
+  assert.deepEqual(rendered, [], "excluded, modified and deleted rows are not rendered");
+  bytes = Buffer.from("current");
+  await modal.search("test");
+  assert.deepEqual(rendered, [file.path], "a genuinely current result is rendered");
+  handlers.rename(file);
+  assert.deepEqual(rendered, [], "a file event invalidates displayed search rows");
+  let oldRequest;
+  plugin.runCli = (command, text) => {
+    assert.equal(command, "query");
+    return text === "old" ? new Promise((resolve) => { oldRequest = resolve; }) : Promise.resolve([current]);
+  };
+  const old = modal.search("old");
+  await modal.search("new");
+  oldRequest([{ ...current, title: "old result" }]);
+  await old;
+  assert.deepEqual(rendered, [file.path], "a slow response cannot supersede a newer query");
+  const stale = modal.search("old");
+  plugin.configChanged();
+  oldRequest([current]);
+  await stale;
+  assert.deepEqual(rendered, [], "an in-flight response cannot restore results after a settings change");
+  plugin.runCli = async () => [{ path: "20_ZK/a.md", score: 0.9 }];
+  await modal.search("test");
+  assert.match(message, /호환되지/);
+  const view = makeView({ app });
+  view.render = (message, active, result) => { view.last = { message, file: active, result }; };
+  app.workspace.getLeavesOfType = () => [{ view }];
+  app.workspace.getActiveFile = () => file;
+  plugin.config = () => core.readConfig(env);
+  const neighbour = new File("20_ZK/b.md");
+  const originalPath = neighbour.path;
+  const own = point("own", file.path, 1);
+  const candidate = point("candidate", originalPath, 0.9);
+  own.payload.file_sha256 = candidate.payload.file_sha256 = hash;
+  let neighbourBytes = Buffer.from("current");
+  let present = true;
+  app.vault.getAbstractFileByPath = (name) => name === file.path ? file : (present && name === neighbour.path ? neighbour : null);
+  app.vault.readBinary = async (note) => note === file ? bytes : neighbourBytes;
+  const calls = [];
+  sendPanel = fakeSend([own, candidate], calls);
+  const shown = () => view.last.result?.items.map((item) => item.path);
+  await plugin.refresh();
+  assert.deepEqual(shown(), [originalPath]);
+  await plugin.refresh();
+  assert.equal(calls.length, 2, "a repeated refresh uses the same-path cache");
+  let copied;
+  plugin.copyLinks = (items) => { copied = items; };
+  view.openMenu({});
+  neighbourBytes = Buffer.from("modified");
+  handlers.modify(neighbour);
+  assert.equal(view.last.result, undefined, "the rendered result clears before the lookup resolves");
+  copy();
+  assert.deepEqual(copied, [], "a menu opened before invalidation cannot copy stale results");
+  await plugin.refresh();
+  assert.deepEqual(shown(), [], "an edited neighbour is not current");
+  neighbourBytes = bytes;
+  neighbour.path = "20_ZK/moved.md";
+  handlers.rename(neighbour, originalPath);
+  await plugin.refresh();
+  assert.deepEqual(shown(), [], "the old path of a moved neighbour is not displayed");
+  neighbour.path = originalPath;
+  present = false;
+  handlers.delete(neighbour);
+  await plugin.refresh();
+  assert.deepEqual(shown(), [], "a deleted neighbour is not displayed");
+  present = true;
+  handlers.create(neighbour);
+  await plugin.refresh();
+  assert.deepEqual(shown(), [originalPath], "restoring current bytes at the path invalidates a cached miss");
+  plugin.settings.exclude = "b.md";
+  plugin.configChanged();
+  await plugin.refresh();
+  assert.deepEqual(shown(), [], "a settings change invalidates the existing recommendation");
+  assert.ok(calls.every(({ url, method, headers }) => /\/points\/(scroll|query)$/u.test(url) && method === "POST" && headers["api-key"] === KEY));
+  app.workspace.getActiveFile = () => null;
+  await plugin.refresh();
+  assert.equal(view.last.result, undefined, "a deleted or closed active file clears old results");
 });

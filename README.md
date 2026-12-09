@@ -1,10 +1,10 @@
 ---
 title: "Vault Related Notes"
-version: "3.1.0"
+version: "3.1.1"
 type: "common/readme"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-12-09"
+updated: "2026-12-10"
 scope: {"subject": "Vault Related Notes", "layer": "product"}
 ---
 # Vault Related Notes
@@ -49,8 +49,9 @@ TypeScript로 관리하며 GitHub Release로 배포합니다.
   색인은 운영자가 검색 CLI의 `index`로 따로 실행합니다.
 - 네트워크는 설정한 Qdrant와, 플러그인이 실행하는 로컬 검색 CLI(그리고 그 CLI의 로컬
   Ollama)뿐입니다.
-- Qdrant 주소·계정·키는 Obsidian SecretStorage나 사용자 환경변수에만 둡니다.
-  `data.json`과 이 저장소에는 비밀값이 없습니다.
+- 후보는 Qdrant HTTPS 주소·계정·키를 Obsidian SecretStorage나 사용자 환경변수에서만 읽습니다.
+  공개 0.5.0은 설정에 입력한 주소를 `data.json`에 두므로, 그 버전에서 주소를 비공개로 유지하려면
+  `VAULT_SEARCH_QDRANT_URL`을 사용하고 주소 필드를 비웁니다. 어느 버전에서든 주소에 자격 증명을 넣지 않습니다.
 - 데스크톱 전용입니다(`isDesktopOnly`).
 
 #### Getting Started
@@ -79,8 +80,61 @@ Troubleshoot를 봅니다.
 5. 검색 CLI가 기본 위치가 아니면 `검색 CLI 경로`에 볼트 기준 상대 경로나 절대 경로를 넣습니다.
 
 업데이트는 BRAT의 `Check for updates to all beta plugins`(또는 자동 업데이트)로 받습니다.
-blog-data에서 파일을 복사해 쓰던 `.obsidian/plugins/vault-related-notes/`는 BRAT 설치 전에
-지우고, `data.json`의 설정은 그대로 두면 이어서 쓰입니다.
+수동 사본에서 BRAT으로 전환할 때는 한 Vault에 실행 사본과 업데이트 관리자를 하나만 둡니다.
+
+1. 이전 설정 파일에 비공개 Qdrant 주소가 들어 있다면 먼저 `VAULT_SEARCH_QDRANT_URL`로
+   옮기고 플러그인의 주소 필드를 비웁니다. Obsidian에서 Vault Related Notes를 비활성화합니다.
+   기존 플러그인 폴더의 `main.js`,
+   `manifest.json`, `styles.css`와 `data.json`을 안전한 별도 위치에 복구용으로 백업합니다.
+   비밀은 SecretStorage에 두고 설정 파일이나 로그로 복사하지 않습니다.
+2. 복구 사본을 확인한 뒤 기존 플러그인 폴더에서는 실행 자산 세 파일만 제거하고, BRAT에
+   `buenhyden/vault-related-notes`를 등록합니다. 플러그인 폴더와 `data.json`은 보존합니다.
+3. 설정이 사라졌으면 백업한 `data.json`을 복원하고, 플러그인을 활성화한 뒤 Obsidian을
+   다시 불러옵니다. SecretStorage는 별도로 관리하며 비밀 값을 설정 파일로 옮기지 않습니다.
+   후보는 기존의 유효한 HTTPS 주소를 SecretStorage에 보존하거나 같은 환경변수 주소를 확인한
+   뒤 설정 파일에서 지웁니다. 둘 다 안 되면 기존 파일을 보존하고 다른 설정 저장도 보류합니다.
+   기존 HTTPS 주소를 환경변수에 설정하거나 유효한 주소를 SecretStorage에 저장한 뒤 다시 저장합니다.
+4. 설치된 `manifest.json`의 버전과 해당 GitHub Release의 태그가 같은지 확인합니다.
+   설치된 세 자산의 SHA-256을 해당 릴리스와 비교합니다. manifest의 해시만 다르면 JSON 필드가
+   모두 같은지 확인합니다. 필드까지 다르거나 `main.js`·`styles.css`가 다르면 전환을 중단합니다.
+   마지막으로 연결 확인과 패널을 확인합니다.
+5. 실패하면 플러그인을 비활성화하고 BRAT의 이 플러그인 등록을 해제해 다시 덮어쓰지 않게 한 뒤,
+   백업한 세 자산과 필요한 `data.json`을 복원합니다. 한 번만 활성화하고 Obsidian을 다시 불러와
+   이전 버전·연결·패널을 확인합니다. 수동 사본으로 복구한 동안 BRAT에는 재등록하지 않습니다.
+   이전 패널 색인용 쓰기 키는 복구 대상이 아닙니다. 필요한 운영 색인은 CLI에서 실행합니다.
+
+###### 소비 계약과 현재 한계
+
+플러그인은 blog-data `dev`의 `0e85df3e73b2190473fa60a47e10ad0091f1c398`에서 확인한
+검색 CLI의 `query --json --limit 30 --vault <경로> -- <질의>`를 소비합니다. `-`로 시작하는
+질의도 옵션이 아닌 검색어로 전달합니다. 종료 0이면 stdout은
+Qdrant에 저장된 `path`, `title`, `heading`, `score`, `file_sha256`, `text`에 `source`를 붙인 JSON
+배열입니다. CLI는 삭제·제외 노트를 숨기고 수정된 노트는 `source: changed`, `text: null`로
+반환합니다. 이 후보는 `current` 중 Vault 상대 Markdown 경로·유한 점수·SHA-256이 유효하고
+표시 시점에 로컬 해시가 일치하는 결과만 보여 줍니다. 호환되지 않는 응답과 0이 아닌 종료는
+검색 실패입니다(CLI 종료 2: 인자·설정 오류, 1: 실행 실패). stderr의 경고는 결과가 일부
+빠졌을 수 있음을 나타냅니다. CLI `query --provided`는
+Wiki용 제공 규칙과 커밋된 `dev` 원문을 별도로 대조하며, 패널과 플러그인 검색은 이 보장을 제공하지 않습니다.
+
+이 소스의 패널은 Qdrant의 `path`, `title`, `heading`, `text`, `embed_contract`,
+`file_sha256` payload를 사용합니다. 열린 노트와 추천 노트의 현재 파일 해시를 색인과
+대조하고 일치하지 않거나 파일이 없는 결과는 숨깁니다. 해시가 없는 이전 색인도 숨기므로
+운영자의 색인 갱신이 필요합니다. 로컬 파일 변경과 설정 변경은 패널 캐시를 비웁니다.
+패널은 열린 노트에서 선택한 임베딩 계약과 같은 계약의 벡터만 추천합니다. 패널의 새로
+고침은 캐시를 비울 뿐 색인을 갱신하지 않습니다. 인덱스 갱신과
+삭제된 자료 정리는 blog-data 운영자가 CLI `index`와 필요한 `--prune`으로 수행합니다.
+이 설명은 현재 소스의 후보 동작이며 0.5.0 릴리스에는 아직 반영되지 않았습니다.
+
+CLI는 `VAULT_SEARCH_QDRANT_URL`, `VAULT_SEARCH_COLLECTION`, 선택적인 `VAULT_SEARCH_QDRANT_BASIC_AUTH`,
+로컬 `VAULT_SEARCH_OLLAMA_URL`, 선택적인 `VAULT_SEARCH_MODEL`을 사용합니다. 검색에는
+`VAULT_SEARCH_QDRANT_READ_KEY`가 필요합니다. 설정에 저장한 읽기 키나
+`VAULT_RELATED_QDRANT_API_KEY`를 이 이름으로 전달합니다. 자식에는 명시한 읽기 설정과 Node 실행에
+필요한 환경변수만 전달하므로 `VAULT_SEARCH_QDRANT_API_KEY`나 다른 상속 자격은 넘기지 않습니다.
+CLI의 기본 색인 범위는 `10_Inbox`, `20_ZK`, `30_PARA`이며,
+`VAULT_SEARCH_EXCLUDE`를 따로 지정하지 않으면 `AGENTS.md`, `CLAUDE.md`를 제외합니다.
+플러그인의 제외 설정은 표시만 제한하므로 운영자가 양쪽을 일치시켜야 합니다. 경로는 `/` 구분자를
+쓰며 `\`로 적힌 경로를 변환하지 않습니다. 폴더 경계·파일명과 `*`, `?`, `**/` 패턴은
+해당 CLI 버전의 `isExcluded` 의미를 따릅니다.
 
 ###### Verify
 
@@ -105,8 +159,8 @@ npm test        # 0.4.0 동작 시험과 빌드된 main.js 로딩 시험
 
 ###### Troubleshoot
 
-- "색인에 없는 노트입니다": 그 노트가 아직 색인되지 않았거나 색인 범위·제외 대상입니다.
-  운영자가 검색 CLI의 `index`로 색인합니다.
+- "현재 노트와 일치하는 색인이 없습니다": 아직 색인되지 않았거나 색인 뒤 바뀌었거나,
+  색인 범위 밖 또는 제외 대상입니다. 색인할 자료라면 운영자가 검색 CLI의 `index`로 갱신합니다.
 - "로그인 페이지가 돌아왔습니다": Qdrant 주소가 사람이 로그인하는 경로입니다. 기계 접근
   경로와 Basic 계정을 넣습니다.
 - 의미 검색이 "…가 없습니다"로 실패: `검색 CLI 경로`가 가리키는 스크립트가 없습니다.

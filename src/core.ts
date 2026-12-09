@@ -11,7 +11,6 @@ const MAX_EDGES = 10;
 export const DEFAULT_CLI = "scripts/ops/vault-semantic-search.mjs";
 
 export interface Settings {
-  url: string;
   collection: string;
   exclude: string;
   showExcerpt: boolean;
@@ -21,7 +20,6 @@ export interface Settings {
 }
 
 export const DEFAULTS: Settings = {
-  url: "",
   collection: "",
   exclude: "AGENTS.md\nCLAUDE.md",
   showExcerpt: true,
@@ -30,8 +28,8 @@ export const DEFAULTS: Settings = {
   cliPath: DEFAULT_CLI,
 };
 
-/** Settings plus the two SecretStorage values. */
-export type Saved = Partial<Settings> & { basic?: string; key?: string };
+/** Settings plus values from SecretStorage. */
+export type Saved = Partial<Settings> & { url?: string; basic?: string; key?: string };
 export type Env = Record<string, string | undefined>;
 
 export interface Config {
@@ -68,6 +66,7 @@ export interface Point {
     heading?: string;
     text?: string;
     embed_contract?: string;
+    file_sha256?: string;
   };
 }
 
@@ -85,7 +84,11 @@ export type Edge = [number, number, number];
 export interface Related {
   items: Item[];
   edges: Edge[];
+  withheld?: number;
 }
+
+type SearchRow = { path: string; score: number; title?: string; heading?: string } &
+  ({ source: "current"; file_sha256: string } | { source: "changed" });
 
 export interface XY {
   x: number;
@@ -94,14 +97,45 @@ export interface XY {
 
 type Grouped = Item & { vector: number[] | null };
 
+// A clear invalidates pending writes as well as already cached entries.
+export class RevisionCache<T> {
+  private revision = 0;
+  private values = new Map<string, T>();
+
+  clear() {
+    this.revision++;
+    this.values.clear();
+  }
+
+  async get(path: string, load: () => Promise<T>): Promise<T> {
+    if (this.values.has(path)) return this.values.get(path)!;
+    const revision = this.revision;
+    const value = await load();
+    if (revision === this.revision) this.values.set(path, value);
+    return value;
+  }
+}
+
 export const core = {
+  qdrantUrl(value?: string): string {
+    try {
+      const url = new URL(value || "");
+      if (url.protocol === "https:" && !url.username && !url.password && !/[?#]/u.test(url.href)) {
+        return url.href.replace(/\/+$/u, "");
+      }
+    } catch {
+      // Empty or malformed settings must not produce a network request.
+    }
+    return "";
+  },
+
   // Values saved in the settings tab win; user environment variables are the fallback.
-  // `saved` holds url and collection from data.json and basic and key from SecretStorage.
+  // URL, Basic credentials and key come from SecretStorage, not data.json.
   readConfig(env: Env, saved: Saved = {}): Config {
     const basic = saved.basic || env.VAULT_SEARCH_QDRANT_BASIC_AUTH || "";
     const key = saved.key || env.VAULT_RELATED_QDRANT_API_KEY || "";
     return {
-      url: (saved.url || env.VAULT_SEARCH_QDRANT_URL || "").replace(/\/+$/u, ""),
+      url: core.qdrantUrl(saved.url || env.VAULT_SEARCH_QDRANT_URL),
       collection: saved.collection || env.VAULT_SEARCH_COLLECTION || "vault-notes",
       headers: {
         ...(basic ? { authorization: `Basic ${Buffer.from(basic, "utf8").toString("base64")}` } : {}),
@@ -110,20 +144,26 @@ export const core = {
     };
   },
 
-  // Environment for the CLI child: saved values override inherited ones, empty ones are left out.
-  // The child reads with the read-only key only; a write key in the parent environment never
-  // reaches it.
+  // Pass only the runtime essentials and the supported CLI's read-side inputs.
   cliEnv(env: Env, saved: Saved): Env {
+    const names = new Map(Object.keys(env).map((key) => [key.toUpperCase(), key]));
+    const inherited = (key: string) => env[names.get(key) ?? key];
     const set: Env = {
-      VAULT_SEARCH_OLLAMA_URL: saved.ollamaUrl,
-      VAULT_SEARCH_QDRANT_URL: saved.url,
-      VAULT_SEARCH_QDRANT_BASIC_AUTH: saved.basic,
-      VAULT_SEARCH_QDRANT_READ_KEY: saved.key || env.VAULT_RELATED_QDRANT_API_KEY,
-      VAULT_SEARCH_COLLECTION: saved.collection,
+      VAULT_SEARCH_OLLAMA_URL: saved.ollamaUrl || inherited("VAULT_SEARCH_OLLAMA_URL"),
+      VAULT_SEARCH_QDRANT_URL: core.qdrantUrl(saved.url || inherited("VAULT_SEARCH_QDRANT_URL")),
+      VAULT_SEARCH_QDRANT_BASIC_AUTH: saved.basic || inherited("VAULT_SEARCH_QDRANT_BASIC_AUTH"),
+      VAULT_SEARCH_QDRANT_READ_KEY: saved.key || inherited("VAULT_RELATED_QDRANT_API_KEY") || inherited("VAULT_SEARCH_QDRANT_READ_KEY"),
+      VAULT_SEARCH_COLLECTION: saved.collection || inherited("VAULT_SEARCH_COLLECTION"),
+      VAULT_SEARCH_MODEL: inherited("VAULT_SEARCH_MODEL"),
+      VAULT_SEARCH_EXCLUDE: inherited("VAULT_SEARCH_EXCLUDE"),
     };
-    const out: Env = { ...env, NODE_USE_SYSTEM_CA: "1" };
-    delete out.VAULT_SEARCH_QDRANT_API_KEY;
+    const out: Env = { NODE_USE_SYSTEM_CA: "1" };
+    for (const key of ["PATH", "PATHEXT", "SYSTEMROOT", "WINDIR", "TMP", "TEMP", "TMPDIR", "NODE_EXTRA_CA_CERTS"]) {
+      const value = inherited(key);
+      if (value) out[key] = value;
+    }
     for (const [k, v] of Object.entries(set)) if (v) out[k] = v;
+    if (set.VAULT_SEARCH_EXCLUDE === "") out.VAULT_SEARCH_EXCLUDE = "";
     return out;
   },
 
@@ -143,6 +183,21 @@ export const core = {
       const last = text.split(/\r?\n/u).filter(Boolean).at(-1) || "";
       return JSON.parse(last);
     }
+  },
+
+  isVaultMarkdownPath(value: unknown): value is string {
+    return typeof value === "string" && value.endsWith(".md") && !/[:\\\u0000]/u.test(value) &&
+      value.split("/").every((part) => part && part !== "." && part !== "..");
+  },
+
+  isSearchRow(value: unknown): value is SearchRow {
+    if (!value || typeof value !== "object") return false;
+    const row = value as Partial<SearchRow>;
+    if (!core.isVaultMarkdownPath(row.path) || !Number.isFinite(row.score) ||
+        (row.title !== undefined && typeof row.title !== "string") ||
+        (row.heading !== undefined && typeof row.heading !== "string")) return false;
+    return row.source === "changed" || (row.source === "current" &&
+      typeof row.file_sha256 === "string" && /^[a-f0-9]{64}$/u.test(row.file_sha256));
   },
 
   patterns(value: unknown): string[] {
@@ -196,8 +251,10 @@ export const core = {
   // Returns async (route, body) => result, with errors that carry no secret.
   client(config: Config, send: Send): Call {
     return async (route, body) => {
+      const url = core.qdrantUrl(config.url);
+      if (!url) throw new Error("Qdrant HTTPS 주소가 필요합니다.");
       const response = await send({
-        url: `${config.url}/collections/${encodeURIComponent(config.collection)}${route}`,
+        url: `${url}/collections/${encodeURIComponent(config.collection)}${route}`,
         method: "POST",
         headers: { ...config.headers, accept: "application/json" },
         contentType: "application/json",
@@ -214,11 +271,13 @@ export const core = {
 
   // null: the note is not indexed. Otherwise { items, edges }: up to `limit` other notes
   // (best chunk each, outside `exclude`) and the neighbour pairs whose best chunks are close.
-  async related(call: Call, notePath: string, limit = LIMIT, exclude: string[] = []): Promise<Related | null> {
+  async related(call: Call, notePath: string, limit = LIMIT, exclude: string[] = [],
+    isCurrent?: (path: string, sha: string) => Promise<boolean>): Promise<Related | null> {
+    if (core.excluded(notePath, exclude)) return null;
     const own = await call("/points/scroll", {
       filter: { must: [{ key: "path", match: { value: notePath } }] },
       limit: MAX_SOURCE_CHUNKS,
-      with_payload: ["embed_contract"],
+      with_payload: ["embed_contract", "file_sha256"],
       with_vector: false,
     });
     // Neighbours come only from vectors made under one embedding contract (model digest,
@@ -227,6 +286,10 @@ export const core = {
     // The contract most of the note's chunks carry; a half re-indexed note leans to the
     // side the index run has reached, not to whichever chunk the scroll returns first.
     const ownPoints: Point[] = own?.points || [];
+    if (isCurrent) {
+      const hashes = new Set(ownPoints.map((p) => p.payload?.file_sha256));
+      if (hashes.size !== 1 || ![...hashes][0] || !(await isCurrent(notePath, [...hashes][0]!))) return null;
+    }
     const counts = new Map<string, number>();
     for (const p of ownPoints) {
       const c = p.payload?.embed_contract;
@@ -242,17 +305,26 @@ export const core = {
       query: { recommend: { positive: ids, strategy: "average_vector" } },
       filter: { must, must_not: [{ key: "path", match: { value: notePath } }] },
       limit: limit * 8,
-      with_payload: ["path", "title", "heading", "text"],
+      with_payload: ["path", "title", "heading", "text", "file_sha256"],
       with_vector: true,
     });
-    const kept = ((found?.points || []) as Point[]).filter((p) => !core.excluded(p.payload?.path || "", exclude));
+    const candidates = ((found?.points || []) as Point[]).filter((p) => !core.excluded(p.payload?.path || "", exclude));
+    const validity = new Map<string, Promise<boolean>>();
+    const kept = isCurrent ? (await Promise.all(candidates.map(async (p) => {
+      const file = p.payload?.path;
+      const sha = p.payload?.file_sha256;
+      if (!file || !sha) return null;
+      const key = JSON.stringify([file, sha]);
+      if (!validity.has(key)) validity.set(key, isCurrent(file, sha));
+      return await validity.get(key) ? p : null;
+    }))).filter((p): p is Point => p !== null) : candidates;
     const grouped = core.groupByNote(kept, notePath, limit);
     const floor = Math.max(EDGE_MIN, grouped[0]?.score ?? EDGE_MIN);
     const edges = core.edges(
       grouped.map((g) => g.vector),
       floor,
     );
-    return { items: grouped.map(({ vector: _vector, ...item }) => item), edges };
+    return { items: grouped.map(({ vector: _vector, ...item }) => item), edges, withheld: candidates.length - kept.length };
   },
 
   groupByNote(points: Point[], notePath: string, limit: number): Grouped[] {

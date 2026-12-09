@@ -4,6 +4,7 @@
 // runs that CLI's query as a child process with the read-only key. The panel never indexes:
 // the operator runs the CLI's index with their own write key. Ollama is local.
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import {
   App,
@@ -19,14 +20,15 @@ import {
   WorkspaceLeaf,
   requestUrl,
 } from "obsidian";
-import { core, DEFAULT_CLI, DEFAULTS, LIMIT, VIEW_TYPE, type Item, type Related, type Saved, type Send, type Settings } from "./core.ts";
+import { core, DEFAULT_CLI, DEFAULTS, LIMIT, RevisionCache, VIEW_TYPE, type Item, type Related, type Saved, type Send, type Settings } from "./core.ts";
 
 const MODE_KEY = "vault-related-notes-mode";
 const SVG_NS = "http://www.w3.org/2000/svg";
 // Secret ids in Obsidian's SecretStorage; the values never touch data.json.
+const SECRET_URL = "vault-related-notes-qdrant-url";
 const SECRET_BASIC = "vault-related-notes-basic";
 const SECRET_KEY = "vault-related-notes-read-key";
-// Retired secrets; onload deletes any stored value. The write key left with panel indexing.
+// Retired secrets; onload requests removal where SecretStorage supports it.
 const LEGACY_SECRETS = ["vault-related-notes-ollama-basic", "vault-related-notes-write-key"];
 
 type Mode = "list" | "graph";
@@ -149,7 +151,7 @@ class RelatedView extends ItemView {
         .setTitle("관련 노트 링크 복사")
         .setIcon("copy")
         .setDisabled(!items.length)
-        .onClick(() => plugin.copyLinks(items)),
+        .onClick(() => plugin.copyLinks(this.last?.result?.items || [])),
     );
     menu.addSeparator();
     menu.addItem((i) =>
@@ -369,6 +371,7 @@ class SearchModal extends Modal {
   plugin: RelatedNotesPlugin;
   status!: HTMLElement;
   results!: HTMLElement;
+  ticket?: symbol;
 
   constructor(app: App, plugin: RelatedNotesPlugin) {
     super(app);
@@ -391,23 +394,32 @@ class SearchModal extends Modal {
 
   async search(text: string) {
     if (!text) return;
+    const ticket = (this.ticket = Symbol("query"));
     this.status.setText("찾는 중…");
     this.results.empty();
     try {
-      const rows: { path?: string; title?: string; heading?: string; score: number }[] = await this.plugin.runCli([
-        "query",
-        text,
-        "--json",
-        "--limit",
-        "30",
-      ]);
+      const rows = await this.plugin.runCli("query", text);
+      if (ticket !== this.ticket) return;
+      if (!Array.isArray(rows) || !rows.every(core.isSearchRow)) {
+        throw new Error("검색 CLI 응답 계약이 호환되지 않습니다. CLI와 플러그인 버전을 확인하세요.");
+      }
       const exclude = core.patterns(this.plugin.settings.exclude);
+      const allowed = rows.filter((row) => !core.excluded(row.path, exclude));
+      const candidates = allowed.filter((row) => row.source === "current");
+      const freshness = new Map<string, Promise<boolean>>();
+      const verified = await Promise.all(candidates.map(({ path, file_sha256 }) => {
+        const key = JSON.stringify([path, file_sha256]);
+        const prior = freshness.get(key);
+        if (prior) return prior;
+        const check = this.plugin.isCurrent(path, file_sha256);
+        freshness.set(key, check);
+        return check;
+      }));
+      if (ticket !== this.ticket) return;
       const seen = new Set<string>();
-      const notes = rows.filter(
-        (r): r is typeof r & { path: string } =>
-          Boolean(r.path) && !core.excluded(r.path!, exclude) && !seen.has(r.path!) && Boolean(seen.add(r.path!)),
-      );
-      this.status.setText(notes.length ? "" : "결과가 없습니다.");
+      const notes = candidates.filter((row, i) => verified[i] && !seen.has(row.path) && seen.add(row.path));
+      const withheld = allowed.length !== candidates.length || verified.includes(false);
+      this.status.setText(withheld ? "삭제됐거나 색인 뒤 수정된 검색 결과를 숨겼습니다. 운영자에게 색인 갱신을 요청하세요." : notes.length ? "" : "결과가 없습니다.");
       for (const row of notes.slice(0, 15)) {
         const li = this.results.createEl("li");
         const link = li.createEl("a", { cls: "vrn-link", text: row.title || row.path, href: "#" });
@@ -420,11 +432,21 @@ class SearchModal extends Modal {
         li.createEl("div", { cls: "vrn-meta", text: row.heading ? `${row.path} › ${row.heading}` : row.path });
       }
     } catch (error) {
+      if (ticket !== this.ticket) return;
       this.status.setText(`검색하지 못했습니다: ${(error as Error).message}`);
     }
   }
 
+  invalidate() {
+    if (!this.ticket) return;
+    this.ticket = undefined;
+    this.results.empty();
+    this.status.setText("노트나 설정이 변경됐습니다. 다시 검색하세요.");
+  }
+
   onClose() {
+    this.ticket = undefined;
+    this.plugin.searchModals.delete(this);
     this.contentEl.empty();
   }
 }
@@ -442,7 +464,7 @@ class RelatedSettingTab extends PluginSettingTab {
     const plugin = this.plugin;
     containerEl.empty();
     containerEl.createEl("p", {
-      text: "서버 A 연결 값입니다. 비워 두면 같은 이름의 사용자 환경변수를 씁니다. 계정과 키는 Obsidian의 암호화된 비밀 저장소에 두며 data.json과 Git에는 들어가지 않습니다.",
+      text: "서버 A 연결 값입니다. 값을 저장하지 않으면 사용자 환경변수를 씁니다. Qdrant 주소, 계정과 키는 Obsidian의 암호화된 비밀 저장소에 둡니다.",
     });
 
     type TextKey = { [K in keyof Settings]: Settings[K] extends string ? K : never }[keyof Settings];
@@ -470,13 +492,19 @@ class RelatedSettingTab extends PluginSettingTab {
           text.setPlaceholder(plugin.getSecret(id) ? "저장됨 (바꾸려면 새 값 입력)" : "비어 있음");
           text.setDisabled(!canEncrypt);
           // Saved on change (blur or Enter), not on every keystroke; the field never shows the value.
-          text.inputEl.addEventListener("change", () => {
+          text.inputEl.addEventListener("change", async () => {
             const value = text.inputEl.value.trim();
             if (!value) return;
+            if (id === SECRET_URL && !core.qdrantUrl(value)) {
+              text.inputEl.value = "";
+              new Notice("자격 증명, 쿼리, 프래그먼트가 없는 Qdrant HTTPS 주소를 넣으세요.");
+              return;
+            }
             plugin.setSecret(id, value);
             text.inputEl.value = "";
             text.setPlaceholder("저장됨 (바꾸려면 새 값 입력)");
-            plugin.configChanged();
+            if (id === SECRET_URL) await plugin.saveSettings();
+            else plugin.configChanged();
           });
         })
         .addExtraButton((button) =>
@@ -492,7 +520,7 @@ class RelatedSettingTab extends PluginSettingTab {
         );
 
     new Setting(containerEl).setName("관련 노트 패널 (읽기 전용)").setHeading();
-    textSetting("Qdrant 주소", "예: https://qdrant.example.com (환경변수 VAULT_SEARCH_QDRANT_URL)", "url", "https://qdrant.example.com");
+    secretSetting("Qdrant HTTPS 주소", "예: https://qdrant.example.com (환경변수 VAULT_SEARCH_QDRANT_URL).", SECRET_URL);
     textSetting("컬렉션", "색인 CLI와 같은 이름 (환경변수 VAULT_SEARCH_COLLECTION, 기본 vault-notes)", "collection", "vault-notes");
     secretSetting("Basic 계정", "서버 A qdrant-api 경로의 \"사용자:비밀번호\" (환경변수 VAULT_SEARCH_QDRANT_BASIC_AUTH).", SECRET_BASIC);
     secretSetting(
@@ -503,7 +531,7 @@ class RelatedSettingTab extends PluginSettingTab {
     new Setting(containerEl)
       .setName("제외할 폴더·파일")
       .setDesc(
-        "관련 노트, 검색, 색인에서 뺍니다. 한 줄(또는 쉼표)에 하나씩: 폴더나 파일 경로(30_PARA/39_Archives), 어느 폴더에서나 같은 파일 이름(AGENTS.md), 패턴(**/README.md, *-Dashboard.md). 색인에서 빼면 다음 색인 업데이트 때 이미 들어간 것도 지웁니다.",
+        "패널과 의미 검색에서 뺍니다. 한 줄(또는 쉼표)에 하나씩: 폴더나 파일 경로(30_PARA/39_Archives), 어느 폴더에서나 같은 파일 이름(AGENTS.md), 패턴(**/README.md, *-Dashboard.md). 색인 제외 및 정리는 운영자가 검색 CLI에서 별도로 설정합니다.",
       )
       .addTextArea((text) =>
         // The placeholder must not look like a value: an empty field excludes nothing.
@@ -565,19 +593,21 @@ class RelatedSettingTab extends PluginSettingTab {
 }
 
 export default class RelatedNotesPlugin extends Plugin {
-  cache = new Map<string, Related | null>();
+  cache = new RevisionCache<Related | null>();
+  searchModals = new Set<SearchModal>();
   settings: Settings = { ...DEFAULTS };
   mode: Mode = "list";
   ticket?: symbol;
+  private pendingLegacyUrl?: string;
 
   async onload() {
-    this.cache = new Map();
-    this.settings = Object.assign({}, DEFAULTS, await this.loadData());
-    // Settings of the retired panel indexing leave data.json on the next save.
-    const stored = this.settings as Settings & { autoIndex?: unknown; lastIndexAt?: unknown };
-    delete stored.autoIndex;
-    delete stored.lastIndexAt;
-    for (const id of LEGACY_SECRETS) if (this.getSecret(id)) this.setSecret(id, "");
+    this.cache = new RevisionCache();
+    const stored = await this.loadData() as (Partial<Settings> & { url?: string; autoIndex?: unknown; lastIndexAt?: unknown }) | null;
+    const { url: legacyUrl, autoIndex: _autoIndex, lastIndexAt: _lastIndexAt, ...settings } = stored ?? {};
+    this.settings = { ...DEFAULTS, ...settings };
+    this.pendingLegacyUrl = legacyUrl || undefined;
+    if (this.pendingLegacyUrl) await this.migrateQdrantUrl();
+    for (const id of LEGACY_SECRETS) this.setSecret(id, "");
     this.addSettingTab(new RelatedSettingTab(this.app, this));
     try {
       this.mode = extra(this.app).loadLocalStorage(MODE_KEY) === "graph" ? "graph" : "list";
@@ -603,16 +633,60 @@ export default class RelatedNotesPlugin extends Plugin {
       callback: () => this.copyLinks(this.view()?.last?.result?.items || []),
     });
     this.registerEvent(this.app.workspace.on("file-open", () => this.refresh()));
+    // Obsidian emits create for existing files during vault startup.
+    let loaded = true;
+    this.register(() => { loaded = false; });
+    this.app.workspace.onLayoutReady(() => {
+      if (loaded) this.registerEvent(this.app.vault.on("create", () => this.configChanged()));
+    });
+    this.registerEvent(this.app.vault.on("modify", () => this.configChanged()));
+    this.registerEvent(this.app.vault.on("delete", () => this.configChanged()));
+    this.registerEvent(this.app.vault.on("rename", () => this.configChanged()));
   }
 
   async saveSettings() {
-    await this.saveData(this.settings);
     this.configChanged();
+    if (this.pendingLegacyUrl) await this.migrateQdrantUrl();
+    else await this.saveData(this.settings);
+  }
+
+  private async migrateQdrantUrl() {
+    try {
+      const url = core.qdrantUrl(this.pendingLegacyUrl);
+      const fromEnv = core.qdrantUrl(process.env.VAULT_SEARCH_QDRANT_URL);
+      let secured = Boolean(url && url === fromEnv);
+      if (!secured) {
+        if (!core.qdrantUrl(this.getSecret(SECRET_URL)) && url) this.setSecret(SECRET_URL, url);
+        secured = Boolean(core.qdrantUrl(this.getSecret(SECRET_URL)));
+      }
+      if (secured) {
+        await this.saveData(this.settings);
+        this.pendingLegacyUrl = undefined;
+        return;
+      }
+    } catch {
+      // If persistence fails, leave the legacy data in place for operator recovery.
+    }
+    new Notice("기존 Qdrant 주소를 옮기지 못해 설정 파일을 변경하지 않았습니다. HTTPS 주소를 SecretStorage에 저장하거나 기존 주소를 환경변수에 설정하세요.");
   }
 
   configChanged() {
+    this.ticket = Symbol("invalidate");
     this.cache.clear();
+    for (const modal of this.searchModals) modal.invalidate();
     this.refresh();
+  }
+
+  async isCurrent(path: string, sha: string): Promise<boolean> {
+    if (!core.isVaultMarkdownPath(path)) return false;
+    const file = this.app.vault.getAbstractFileByPath(path);
+    if (!(file instanceof TFile) || file.extension !== "md") return false;
+    try {
+      const bytes = await this.app.vault.readBinary(file);
+      return createHash("sha256").update(Buffer.from(bytes)).digest("hex") === sha;
+    } catch {
+      return false;
+    }
   }
 
   secretsAvailable() {
@@ -639,7 +713,7 @@ export default class RelatedNotesPlugin extends Plugin {
   }
 
   saved(): Saved {
-    return { ...this.settings, basic: this.getSecret(SECRET_BASIC), key: this.getSecret(SECRET_KEY) };
+    return { ...this.settings, url: this.getSecret(SECRET_URL), basic: this.getSecret(SECRET_BASIC), key: this.getSecret(SECRET_KEY) };
   }
 
   config() {
@@ -673,7 +747,9 @@ export default class RelatedNotesPlugin extends Plugin {
   }
 
   openSearch() {
-    new SearchModal(this.app, this).open();
+    const modal = new SearchModal(this.app, this);
+    this.searchModals.add(modal);
+    modal.open();
   }
 
   async copyLinks(items: Item[]) {
@@ -686,7 +762,8 @@ export default class RelatedNotesPlugin extends Plugin {
   }
 
   // Runs the CLI with the saved values in its environment and returns its parsed JSON output.
-  runCli(args: string[]): Promise<any> {
+  runCli(command: "query", text: string): Promise<unknown> {
+    if (command !== "query") return Promise.reject(new Error("플러그인은 검색 CLI의 query만 실행합니다."));
     const adapter = this.app.vault.adapter;
     if (!(adapter instanceof FileSystemAdapter)) return Promise.reject(new Error("데스크톱 볼트가 아닙니다"));
     const vault = adapter.getBasePath();
@@ -694,8 +771,14 @@ export default class RelatedNotesPlugin extends Plugin {
     const shown = (this.settings.cliPath || "").trim() || DEFAULT_CLI;
     if (!fs.existsSync(script)) return Promise.reject(new Error(`${shown}가 없습니다`));
     const env = core.cliEnv(process.env, this.saved());
+    if (!env.VAULT_SEARCH_QDRANT_READ_KEY) {
+      return Promise.reject(new Error("검색에 Qdrant 읽기 전용 키가 필요합니다."));
+    }
+    if (!env.VAULT_SEARCH_QDRANT_URL) {
+      return Promise.reject(new Error("검색에 Qdrant HTTPS 주소가 필요합니다."));
+    }
     return new Promise((resolve, reject) => {
-      const child = spawn(this.settings.nodePath || "node", [script, ...args, "--vault", vault], {
+      const child = spawn(this.settings.nodePath || "node", [script, "query", "--json", "--limit", "30", "--vault", vault, "--", text], {
         cwd: vault,
         env,
         windowsHide: true,
@@ -714,6 +797,7 @@ export default class RelatedNotesPlugin extends Plugin {
           return;
         }
         try {
+          if (stderr.trim()) new Notice("검색 CLI가 경고를 반환했습니다. 결과가 일부 빠졌을 수 있습니다.");
           resolve(core.parseCliJson(stdout));
         } catch {
           reject(new Error("CLI 출력을 읽지 못했습니다"));
@@ -733,12 +817,17 @@ export default class RelatedNotesPlugin extends Plugin {
   }
 
   async refresh() {
+    const ticket = (this.ticket = Symbol("refresh"));
     // A hidden sidebar leaf stays deferred (no real view) until it is shown.
     const leaf = this.app.workspace.getLeavesOfType(VIEW_TYPE)[0];
     if (!leaf || leaf.isDeferred) return;
     const view = leaf.view;
     const file = this.app.workspace.getActiveFile();
-    if (!(view instanceof RelatedView) || !file || file.extension !== "md") return;
+    if (!(view instanceof RelatedView)) return;
+    if (!file || file.extension !== "md") {
+      view.render("마크다운 노트를 열면 관련 노트를 표시합니다.");
+      return;
+    }
     const config = this.config();
     if (!config.url || !config.headers["api-key"]) {
       view.render(
@@ -747,23 +836,25 @@ export default class RelatedNotesPlugin extends Plugin {
       );
       return;
     }
-    const ticket = (this.ticket = Symbol("refresh"));
     view.render("찾는 중…", file);
     try {
-      if (!this.cache.has(file.path)) {
+      const result = await this.cache.get(file.path, async () => {
         const exclude = core.patterns(this.settings.exclude);
-        this.cache.set(file.path, await core.related(core.client(config, send), file.path, LIMIT, exclude));
-      }
+        return core.related(core.client(config, send), file.path, LIMIT, exclude, (path, sha) => this.isCurrent(path, sha));
+      });
       if (ticket !== this.ticket) return;
-      const result = this.cache.get(file.path);
       if (!result) {
         view.render(
-          "색인에 없는 노트입니다. 새로 만들었거나 고친 노트는 메뉴의 \"색인 업데이트\"로 넣습니다. 색인 범위(10_Inbox, 20_ZK, 30_PARA) 밖이거나 제외한 파일이면 관련 노트를 보이지 않습니다.",
+          "현재 노트와 일치하는 색인이 없습니다. 수정된 노트라면 운영자가 Vault 검색 CLI의 index로 갱신해야 합니다. 색인 범위 밖이거나 제외한 파일이면 관련 노트를 표시하지 않습니다.",
           file,
         );
-      } else view.render(result.items.length ? "" : "관련 노트가 없습니다.", file, result);
+      } else {
+        const message = result.withheld
+          ? "삭제됐거나 색인 뒤 수정된 자료를 숨겼습니다. 운영자에게 색인 갱신을 요청하세요."
+          : result.items.length ? "" : "관련 노트가 없습니다.";
+        view.render(message, file, result);
+      }
     } catch (error) {
-      this.cache.delete(file.path);
       if (ticket !== this.ticket) return;
       view.render(`불러오지 못했습니다: ${(error as Error).message}`, file);
       new Notice("관련 노트: 서버 A Qdrant에 닿지 못했습니다");
@@ -771,6 +862,8 @@ export default class RelatedNotesPlugin extends Plugin {
   }
 
   onunload() {
+    this.ticket = Symbol("unload");
     this.cache?.clear();
+    for (const modal of this.searchModals) modal.close();
   }
 }
