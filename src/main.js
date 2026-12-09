@@ -2,8 +2,8 @@
 // Related notes from the shared Qdrant index that scripts/ops/vault-semantic-search.mjs
 // builds. The panel is read-only: it finds the open note's stored chunks and asks Qdrant for
 // their nearest neighbours, so no embedding call is made and only the read-only key is used.
-// Index updates and semantic search run that same CLI as a child process; its write key
-// stays in SecretStorage and reaches only the child's environment. Ollama is local, without auth.
+// Semantic search runs that CLI's query as a child process with the read-only key. The panel
+// never indexes: the operator runs the CLI's index with their own write key. Ollama is local.
 const { Plugin, ItemView, Modal, Menu, Notice, PluginSettingTab, Setting, requestUrl } = require("obsidian");
 
 const VIEW_TYPE = "vault-related-notes";
@@ -16,13 +16,11 @@ const MAX_EDGES = 10;
 const MODE_KEY = "vault-related-notes-mode";
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CLI = "scripts/ops/vault-semantic-search.mjs";
-const AUTO_INDEX_HOURS = 20;
 // Secret ids in Obsidian's SecretStorage; the values never touch data.json.
 const SECRET_BASIC = "vault-related-notes-basic";
 const SECRET_KEY = "vault-related-notes-read-key";
-const SECRET_WRITE_KEY = "vault-related-notes-write-key";
-// Retired with the move to server B's local Ollama; onload deletes any stored value.
-const LEGACY_SECRET_OLLAMA_BASIC = "vault-related-notes-ollama-basic";
+// Retired secrets; onload deletes any stored value. The write key left with panel indexing.
+const LEGACY_SECRETS = ["vault-related-notes-ollama-basic", "vault-related-notes-write-key"];
 const DEFAULTS = {
   url: "",
   collection: "",
@@ -30,8 +28,6 @@ const DEFAULTS = {
   showExcerpt: true,
   ollamaUrl: "",
   nodePath: "node",
-  autoIndex: false,
-  lastIndexAt: 0,
 };
 
 const core = {
@@ -51,20 +47,18 @@ const core = {
   },
 
   // Environment for the CLI child: saved values override inherited ones, empty ones are left out.
-  // Only `index` gets the write key, saved or inherited; every other command reads with the
-  // read-only key, so a write key in the parent environment never reaches a query.
-  cliEnv(env, saved, command) {
-    const index = command === "index";
+  // The child reads with the read-only key only; a write key in the parent environment never
+  // reaches it.
+  cliEnv(env, saved) {
     const set = {
       VAULT_SEARCH_OLLAMA_URL: saved.ollamaUrl,
       VAULT_SEARCH_QDRANT_URL: saved.url,
       VAULT_SEARCH_QDRANT_BASIC_AUTH: saved.basic,
-      VAULT_SEARCH_QDRANT_API_KEY: index ? saved.writeKey : "",
       VAULT_SEARCH_QDRANT_READ_KEY: saved.key || env.VAULT_RELATED_QDRANT_API_KEY,
       VAULT_SEARCH_COLLECTION: saved.collection,
     };
     const out = { ...env, NODE_USE_SYSTEM_CA: "1" };
-    if (!index) delete out.VAULT_SEARCH_QDRANT_API_KEY;
+    delete out.VAULT_SEARCH_QDRANT_API_KEY;
     for (const [k, v] of Object.entries(set)) if (v) out[k] = v;
     return out;
   },
@@ -366,7 +360,6 @@ class RelatedView extends ItemView {
     const more = actions.createEl("button", { cls: "vrn-menu clickable-icon", attr: { "aria-label": "메뉴" } });
     more.setText("⋯");
     more.addEventListener("click", (event) => this.openMenu(event));
-    if (this.plugin.indexing) root.createEl("div", { cls: "vrn-status", text: "색인 업데이트 중…" });
     if (message) root.createEl("div", { cls: "vrn-status", text: message });
     if (!result) return;
     if (this.plugin.mode === "graph") this.renderGraph(root, file, result);
@@ -407,13 +400,6 @@ class RelatedView extends ItemView {
     );
     menu.addSeparator();
     menu.addItem((i) => i.setTitle("의미 검색…").setIcon("search").onClick(() => plugin.openSearch()));
-    menu.addItem((i) =>
-      i
-        .setTitle(plugin.indexing ? "색인 업데이트 중…" : "색인 업데이트")
-        .setIcon("database")
-        .setDisabled(plugin.indexing)
-        .onClick(() => plugin.runIndex()),
-    );
     menu.addSeparator();
     menu.addItem((i) => i.setTitle("설정 열기").setIcon("settings").onClick(() => plugin.openSettings()));
     menu.showAtMouseEvent(event);
@@ -767,37 +753,24 @@ class RelatedSettingTab extends PluginSettingTab {
         }),
       );
 
-    new Setting(containerEl).setName("색인 업데이트와 의미 검색").setHeading();
+    new Setting(containerEl).setName("의미 검색").setHeading();
     containerEl.createEl("p", {
       cls: "setting-item-description",
-      text: `저장소의 ${CLI}를 Node로 실행합니다. 아래 계정과 쓰기 키는 그 실행에만 환경변수로 넘기고 패널은 쓰지 않습니다.`,
+      text: `저장소의 ${CLI} query를 Node로 실행하고 위 계정과 읽기 전용 키만 넘깁니다. 색인은 운영자가 같은 CLI의 index로 따로 실행합니다.`,
     });
     textSetting("Ollama 주소", "서버 B 로컬 Ollama, 인증 없음. 예: http://127.0.0.1:11434 (환경변수 VAULT_SEARCH_OLLAMA_URL)", "ollamaUrl", "http://127.0.0.1:11434");
-    secretSetting("Qdrant 쓰기 키", "색인에만 쓰는 vault-notes 읽기·쓰기 token. Qdrant 관리 key는 넣지 마세요 (환경변수 VAULT_SEARCH_QDRANT_API_KEY).", SECRET_WRITE_KEY);
     textSetting("Node 실행 파일", "기본 node (PATH에서 찾음). 다르면 전체 경로", "nodePath", "node");
-    new Setting(containerEl)
-      .setName("시작할 때 색인 업데이트")
-      .setDesc(`Obsidian을 켤 때 마지막 색인 뒤 ${AUTO_INDEX_HOURS}시간이 지났으면 바뀐 노트만 다시 색인합니다.`)
-      .addToggle((toggle) =>
-        toggle.setValue(plugin.settings.autoIndex).onChange(async (value) => {
-          plugin.settings.autoIndex = value;
-          await plugin.saveData(plugin.settings);
-        }),
-      );
-    const last = plugin.settings.lastIndexAt ? new Date(plugin.settings.lastIndexAt).toLocaleString() : "없음";
-    new Setting(containerEl)
-      .setName("지금 색인 업데이트")
-      .setDesc(`마지막 색인: ${last}`)
-      .addButton((button) => button.setButtonText("실행").onClick(() => plugin.runIndex()));
   }
 }
 
 class RelatedNotesPlugin extends Plugin {
   async onload() {
     this.cache = new Map();
-    this.indexing = false;
     this.settings = Object.assign({}, DEFAULTS, await this.loadData());
-    if (this.getSecret(LEGACY_SECRET_OLLAMA_BASIC)) this.setSecret(LEGACY_SECRET_OLLAMA_BASIC, "");
+    // Settings of the retired panel indexing leave data.json on the next save.
+    delete this.settings.autoIndex;
+    delete this.settings.lastIndexAt;
+    for (const id of LEGACY_SECRETS) if (this.getSecret(id)) this.setSecret(id, "");
     this.addSettingTab(new RelatedSettingTab(this.app, this));
     try {
       this.mode = this.app.loadLocalStorage(MODE_KEY) === "graph" ? "graph" : "list";
@@ -817,14 +790,12 @@ class RelatedNotesPlugin extends Plugin {
       },
     });
     this.addCommand({ id: "search", name: "의미 검색", callback: () => this.openSearch() });
-    this.addCommand({ id: "index", name: "색인 업데이트", callback: () => this.runIndex() });
     this.addCommand({
       id: "copy-links",
       name: "관련 노트 링크 복사",
       callback: () => this.copyLinks(this.view()?.last?.result?.items || []),
     });
     this.registerEvent(this.app.workspace.on("file-open", () => this.refresh()));
-    this.app.workspace.onLayoutReady(() => this.maybeAutoIndex());
   }
 
   async saveSettings() {
@@ -913,17 +884,11 @@ class RelatedNotesPlugin extends Plugin {
     const vault = this.app.vault.adapter.getBasePath();
     const script = path.join(vault, CLI);
     if (!fs.existsSync(script)) return Promise.reject(new Error(`${CLI}가 없습니다`));
-    const env = core.cliEnv(
-      process.env,
-      {
-        ...this.settings,
-        basic: this.getSecret(SECRET_BASIC),
-        key: this.getSecret(SECRET_KEY),
-        // The write key is looked up only for index.
-        writeKey: args[0] === "index" ? this.getSecret(SECRET_WRITE_KEY) : "",
-      },
-      args[0],
-    );
+    const env = core.cliEnv(process.env, {
+      ...this.settings,
+      basic: this.getSecret(SECRET_BASIC),
+      key: this.getSecret(SECRET_KEY),
+    });
     return new Promise((resolve, reject) => {
       const child = spawn(this.settings.nodePath || "node", [script, ...args, "--vault", vault], {
         cwd: vault,
@@ -948,34 +913,6 @@ class RelatedNotesPlugin extends Plugin {
         }
       });
     });
-  }
-
-  async runIndex() {
-    if (this.indexing) return;
-    this.indexing = true;
-    this.view()?.rerender();
-    new Notice("색인 업데이트를 시작합니다");
-    try {
-      const exclude = core.patterns(this.settings.exclude).join(",");
-      const summary = await this.runCli(["index", "--prune", "--exclude", exclude]);
-      this.settings.lastIndexAt = Date.now();
-      await this.saveData(this.settings);
-      new Notice(
-        `색인 완료: 노트 ${summary.files}개, 다시 넣음 ${summary.files - summary.skipped}개(청크 ${summary.embedded_chunks}), 지움 ${summary.deleted_paths}개`,
-      );
-      this.cache.clear();
-    } catch (error) {
-      new Notice(`색인 실패: ${error.message}`, 10000);
-    } finally {
-      this.indexing = false;
-      this.refresh();
-      this.view()?.rerender();
-    }
-  }
-
-  maybeAutoIndex() {
-    const due = Date.now() - (this.settings.lastIndexAt || 0) > AUTO_INDEX_HOURS * 3600 * 1000;
-    if (this.settings.autoIndex && due && this.getSecret(SECRET_WRITE_KEY)) this.runIndex();
   }
 
   async openView() {

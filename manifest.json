@@ -1,7 +1,7 @@
 {
   "id": "vault-related-notes",
   "name": "Vault Related Notes",
-  "version": "0.3.6",
+  "version": "0.4.0",
   "minAppVersion": "1.5.0",
   "description": "Shows notes related to the open note from the server Qdrant index built by scripts/ops/vault-semantic-search.mjs.",
   "author": "blog-data",
