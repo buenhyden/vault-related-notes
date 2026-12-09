@@ -22,6 +22,7 @@ jobs:
       - name: Checkout tag
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Set up Node
@@ -29,6 +30,14 @@ jobs:
         with:
           node-version: "26"
           cache: npm
+
+      - name: Check the tag is on main
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor HEAD origin/main || {
+            echo "The tagged commit is not on main." >&2
+            exit 1
+          }
 
       - name: Check the tag matches the versions
         env:

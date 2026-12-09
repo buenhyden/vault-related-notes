@@ -229,6 +229,7 @@ test("excluded folders and files drop out; a heading-only best chunk borrows the
 
 // isExcluded of the vault's search CLI (blog-data scripts/lib/search/vault-semantic-search.mjs
 // at 0.4.0), evaluated per file and pattern: the patterns that exclude each file.
+// The table does not follow later CLI changes; refresh it when the CLI's isExcluded changes.
 const CLI_EXCLUDED = [
   ["30_PARA/39_Archives/x.md", ["30_PARA/39_Archives"]],
   ["30_PARA/39_ArchivesX/x.md", []],

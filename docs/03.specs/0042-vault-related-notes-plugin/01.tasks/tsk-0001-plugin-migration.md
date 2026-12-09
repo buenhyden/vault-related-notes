@@ -1,6 +1,6 @@
 ---
 title: "Vault Related Notes Plugin Migration"
-version: "0.5.0"
+version: "0.6.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "Frontend Engineer"
@@ -69,6 +69,8 @@ Frontend Engineer owns the work; the project owner accepts it.
 
 2026-12-09, WU3: added `.github/workflows/plugin-release.yml` (on a tag `[0-9]+.[0-9]+.[0-9]+`: refuse a tag that differs from `manifest.json` or `package.json`, `npm ci --ignore-scripts`, build, test, then `gh release create` with `main.js`, `manifest.json` and `styles.css`; GitHub-hosted `ubuntu-latest`, actions pinned by commit). Rewrote the root README's Purpose and Getting Started for the plugin: BRAT installation and updates, settings, development and release steps, troubleshooting.
 
+2026-12-09, review: an independent read-only review compared `src/` with 0.4.0 `main.js` and found the port equal apart from the intended changes, with no secret-handling regression. Applied its findings: the missing-CLI message names the configured value (or the default) instead of the resolved local path, the parity table's comment says it does not follow later CLI changes, and the release workflow refuses a tag whose commit is not on `main` (checkout with full history, `git merge-base --is-ancestor HEAD origin/main`). Kept as reviewed: the bundle test skips when `main.js` is absent (CI builds first) and admits `node:` built-ins the port needs.
+
 ##### Blockers and Decisions
 
 2026-12-09: the project owner's instruction to proceed Requirement, Spec, then implementation approves SPEC-0042, its Plan and ADR-0029 for the stated scope; this Task moves to ready.
@@ -87,6 +89,9 @@ Frontend Engineer owns the work; the project owner accepts it.
 | EVD-0004 | AC-0001 | WU2 | automated | Work branch `f88826a` plus the WU2 worktree | Node 26.13.1, npm 11.20.0, TypeScript 7.0.2, esbuild 0.28.2, Windows | `npm run build` | 0 | PASS | [Work Performed](#work-performed) | true | none |
 | EVD-0005 | AC-0003 | WU3 | automated | Work branch `1eb617d` plus the WU3 worktree | Python 3.12.11 validation venv, Windows | `python3 scripts/validation/delivery.py workflows` | 0 | PASS | [Work Performed](#work-performed) | true | none |
 | EVD-0006 | AC-0005 | WU1 | automated | Work branch `1eb617d` | Git for Windows | `git log --follow --oneline -- src/main.ts` | 0 | PASS | [Work Performed](#work-performed) | true | none |
+| EVD-0007 | AC-0001; AC-0002; AC-0004 | WU2 | automated | Work branch `f61a363` plus the review fixes, after `npm run build` | Node 26.13.1, npm 11.20.0, Windows | `npm test` | 0 | PASS | [Work Performed](#work-performed) | true | none |
+| EVD-0008 | AC-0003 | WU3 | automated | Work branch `f61a363` plus the review fixes | Python 3.12.11 validation venv, Windows | `python3 scripts/validation/delivery.py workflows` | 0 | PASS | [Work Performed](#work-performed) | true | none |
+| EVD-0009 | AC-0001; AC-0002; AC-0004 | WU2 | review | `src/`, tests, build and release workflow at `f61a363` against blog-data 0.4.0 `main.js` | independent read-only reviewer | review | n/a | PASS | [Work Performed](#work-performed) | true | none |
 
 ##### Resolution Links
 

@@ -691,7 +691,8 @@ export default class RelatedNotesPlugin extends Plugin {
     if (!(adapter instanceof FileSystemAdapter)) return Promise.reject(new Error("데스크톱 볼트가 아닙니다"));
     const vault = adapter.getBasePath();
     const script = core.cliScript(vault, this.settings.cliPath);
-    if (!fs.existsSync(script)) return Promise.reject(new Error(`${script}가 없습니다`));
+    const shown = (this.settings.cliPath || "").trim() || DEFAULT_CLI;
+    if (!fs.existsSync(script)) return Promise.reject(new Error(`${shown}가 없습니다`));
     const env = core.cliEnv(process.env, this.saved());
     return new Promise((resolve, reject) => {
       const child = spawn(this.settings.nodePath || "node", [script, ...args, "--vault", vault], {
