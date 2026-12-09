@@ -1,8 +1,8 @@
 ---
 title: "Vault Related Notes Plugin Migration"
-version: "0.8.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "Frontend Engineer"
 updated: "2026-12-09"
 layer: "specs"
@@ -47,6 +47,7 @@ Frontend Engineer owns the work; the project owner accepts it.
 | --- | --- | --- |
 | Change kind | behavior | [Quality Standards](../../../00.workspace/04.quality/quality-standards.md) |
 | Plan authority and execution scope | Actual approved parent, authorization and identified input | Parent Plan and authenticated instruction |
+| Final candidate | `586a0fd2feb67284da110ffdb55c2c26eef5e7b5` | Merge of PR #1 into `main` |
 
 ###### Lifecycle Authorizations
 
@@ -77,9 +78,13 @@ Frontend Engineer owns the work; the project owner accepts it.
 
 2026-12-09, CI: PR #1's template jobs waited for self-hosted `project-template-*` runners that this repository does not have. By the owner's decision every workflow job now runs on `ubuntu-latest` (`.github/actionlint.yaml` declares no self-hosted label; `.github/repository-surface.md` and `test_ci_boundaries.py` follow). The active-stack verifier and coverage jobs install Node 26. `npm run test:coverage` writes `coverage/lcov.info` for `src/**`; the declared threshold is 90% line coverage (measured 100% for `src/core.ts`; `src/main.ts` holds the Obsidian views and is exercised only through the bundle-load case), and a repository variable `COVERAGE_THRESHOLD` overrides it.
 
+2026-12-09, delivery: PR #1 passed every hosted check on `ubuntu-latest` (Pre-commit, Test Coverage, CI Result, Security, lint-pr, GitGuardian) after the lifecycle replay learned to skip imported commits that never carried the Registry (`a39c0fc`), and merged into `main` as merge commit `586a0fd` to keep the plugin history. The tag `0.5.0` on `main` ran Plugin Release run `48311606485`, which published <https://github.com/buenhyden/vault-related-notes/releases/tag/0.5.0> with `main.js`, `manifest.json` and `styles.css`. An installation through BRAT was not observed in this session.
+
 ##### Blockers and Decisions
 
 2026-12-09: the project owner's instruction to proceed Requirement, Spec, then implementation approves SPEC-0042, its Plan and ADR-0029 for the stated scope; this Task moves to ready.
+
+2026-12-09: the project owner directed the Task's completion through a PR ("Task 완료 처리 PR 올리고 병합"), which accepts AC-0001 to AC-0005 on the recorded evidence.
 
 2026-12-09: the project owner directed push, PR, merge and the 0.5.0 release, chose to scrub the private host names and session URLs from the published history, and chose GitHub-hosted runners over merging without hosted checks.
 
@@ -104,10 +109,19 @@ Frontend Engineer owns the work; the project owner accepts it.
 | EVD-0011 | AC-0003 | WU3 | automated | Work branch `397ee15` | Python 3.12.11 validation venv, markdownlint-cli2 0.23.0, shellcheck 0.11.0, Windows Git Bash | `bash scripts/ws.sh validate` | 0 | PASS | [Work Performed](#work-performed) | true | none |
 | EVD-0012 | AC-0001 | WU2 | automated | Work branch `4505d0a` plus the CI worktree | Node 26.13.1, Windows | `npm run test:coverage` | 0 | PASS | [Work Performed](#work-performed) | true | none |
 | EVD-0013 | AC-0003 | WU3 | automated | Work branch `4505d0a` plus the CI worktree | Python 3.12.11 validation venv, Windows | `python3 scripts/validation/delivery.py workflows` | 0 | PASS | [Work Performed](#work-performed) | true | none |
+| EVD-0014 | AC-0001; AC-0004 | WU2 | automated | PR #1 head `a39c0fc`, hosted checks on `ubuntu-latest` | GitHub Actions, gh CLI | `gh pr checks 1` | 0 | PASS | [Work Performed](#work-performed) | true | none |
+| EVD-0015 | AC-0003 | WU3 | automated | Tag `0.5.0` on `main` `586a0fd`, Plugin Release run `48311606485` | GitHub Actions, gh CLI | `gh release view 0.5.0 --json assets` | 0 | PASS | [Work Performed](#work-performed) | true | none |
+| EVD-0016 | AC-0001 | WU2 | automated | Content of `main` `586a0fd`, after `npm ci` and `npm run build` | Node 26.13.1, npm 11.20.0, Windows | `npm test` | 0 | PASS | [Work Performed](#work-performed) | true | EVD-0001 |
+| EVD-0017 | AC-0001 | WU2 | review | The EVD-0001 to EVD-0016 mapping and the Criterion Decisions, read only | independent read-only review | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
+| EVD-0018 | AC-0003 | WU3 | automated | `README.md` on `main` `586a0fd` | Git Bash grep | `grep -n BRAT README.md` | 0 | PASS | [Work Performed](#work-performed) | true | none |
+| EVD-0019 | AC-0002; AC-0004 | WU2 | automated | Content of `main` `586a0fd` (both mutations of EVD-0003 restored), after `npm ci` and `npm run build` | Node 26.13.1, npm 11.20.0, Windows | `npm test` | 0 | PASS | [Work Performed](#work-performed) | true | EVD-0003 |
+| EVD-0020 | AC-0002; AC-0004 | WU2 | review | The EVD-0003 to EVD-0019 mapping, `src/core.ts` and the two affected test cases, read only | independent read-only review | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
 
 ##### Resolution Links
 
 EVD-0002 resolves EVD-0001: 16 of 16 tests pass after the build. EVD-0003 is the expected red: each mutation fails exactly one test (the CLI path case, then the write-key case). EVD-0006 lists 13 commits for `src/main.ts`, back to `ecd1cef` (0.1.0).
+
+An independent read-only review found that EVD-0016 observes the same guarantee, criterion (AC-0001), Work Unit (WU2) and command as EVD-0001 on a later revision, so EVD-0016 resolves EVD-0001; EVD-0002 named a wider criterion set and does not. The reviewer had no shell, so the 16 of 16 result of EVD-0016 is the writer's run. The same review asked AC-0003 to cite the README's BRAT steps, now EVD-0018. A second independent review found that EVD-0019 answers the expected RED EVD-0003 on the same criteria (AC-0002, AC-0004), Work Unit and command: `src/core.ts` again resolves the CLI path from the setting and deletes `VAULT_SEARCH_QDRANT_API_KEY`, and both test cases reach that code; EVD-0019 is the GREEN for EVD-0003, run by the writer.
 
 #### Acceptance Decision
 
@@ -115,28 +129,29 @@ EVD-0002 resolves EVD-0001: 16 of 16 tests pass after the build. EVD-0003 is the
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | none | Await actual evidence and the review its Review risk requires | none | Frontend Engineer | none |
-| AC-0002 | undecided | pending | none | Await actual evidence and the review its Review risk requires | none | Frontend Engineer | none |
-| AC-0003 | undecided | pending | none | Await actual evidence and the review its Review risk requires | none | Frontend Engineer | none |
-| AC-0004 | undecided | pending | none | Await actual evidence and the review its Review risk requires | none | Frontend Engineer | none |
-| AC-0005 | undecided | pending | none | Await actual evidence and the review its Review risk requires | none | Frontend Engineer | none |
+| AC-0001 | accept | accepted | EVD-0010; EVD-0012; EVD-0014; EVD-0016; EVD-0017 | EVD-0016 resolves the NOT_RUN EVD-0001 (independent review EVD-0017); evidence passes; accepted by the project owner's instruction to complete the Task (2026-12-09) | project owner | Frontend Engineer | none |
+| AC-0002 | accept | accepted | EVD-0002; EVD-0010; EVD-0019; EVD-0020 | EVD-0019 resolves the expected RED EVD-0003 (independent review EVD-0020); evidence passes; accepted by the project owner's instruction to complete the Task (2026-12-09) | project owner | Frontend Engineer | none |
+| AC-0003 | accept | accepted | EVD-0013; EVD-0015; EVD-0018 | Evidence passes; accepted by the project owner's instruction to complete the Task (2026-12-09) | project owner | Frontend Engineer | none |
+| AC-0004 | accept | accepted | EVD-0002; EVD-0009; EVD-0014; EVD-0019; EVD-0020 | EVD-0019 resolves the expected RED EVD-0003 (independent review EVD-0020); evidence passes; accepted by the project owner's instruction to complete the Task (2026-12-09) | project owner | Frontend Engineer | none |
+| AC-0005 | accept | accepted | EVD-0006 | Evidence passes; accepted by the project owner's instruction to complete the Task (2026-12-09) | project owner | Frontend Engineer | none |
 
 ##### Remaining Conditions
 
-- AC-0003 needs a real release: push the work branch, merge it to `main` through a PR, then push the tag `0.5.0`; none of these has run, and each waits for the project owner's instruction. Owner: Frontend Engineer.
-- Acceptance of AC-0001 to AC-0005 is the project owner's decision. Owner: project owner.
 - `template-distribution` did not run: it is not applicable in a derived workspace.
-- PR #1's hosted checks on `ubuntu-latest` must pass before the merge. Owner: Frontend Engineer.
+- An installation through BRAT was not observed; the README states the steps. Owner: project owner.
+- The template's POSIX-only harness parts and the template contract suite on Windows stay as recorded in Work Performed; they are outside this package.
 
 #### Handoff
 
 ##### Promotion Receipt
 
-Not yet promoted.
+| Promotion ID | Durable contract | Promoted to | Where | Target Commit | Consumer Updated | Verification Result | Accepted By | Residual |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| SPEC-0042-PLAN-0001-PRM-0001 | Tag releases with `main.js`, `manifest.json` and `styles.css`, installed by BRAT | `docs/02.architecture/02.decisions/0029-plugin-build-and-delivery.md` | Chosen Option | 2a1b9bd4807e59ba939b7b340ffe7f0bbba26d8b | yes | PASS | project owner | none |
 
 ##### Next Owner
 
-The project owner decides on push, PR, merge and the `0.5.0` tag; after the release runs, Frontend Engineer records its evidence for AC-0003 and the owner records acceptance.
+None for this package. Later plugin changes open a new Spec Package.
 
 ## 적용과 확인
 
