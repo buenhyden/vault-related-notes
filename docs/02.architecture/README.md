@@ -1,6 +1,6 @@
 ---
 title: "Architecture Hub"
-version: "4.0.3"
+version: "4.0.4"
 type: "common/readme"
 status: "active"
 owner: "System Architect"
@@ -53,6 +53,7 @@ superseded된 ADR 본문은 active decision log에 남지 않으며, 그 이동�
 
 | Path | Purpose |
 | --- | --- |
+| [02.decisions](./02.decisions/) | 02.decisions |
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
 

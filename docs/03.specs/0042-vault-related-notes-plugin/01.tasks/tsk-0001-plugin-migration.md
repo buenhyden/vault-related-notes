@@ -1,0 +1,119 @@
+---
+title: "Vault Related Notes Plugin Migration"
+version: "0.1.0"
+type: "sdlc/task"
+status: "draft"
+owner: "Frontend Engineer"
+updated: "2026-12-09"
+layer: "specs"
+artifact_id: "SPEC-0042-TSK-0001"
+parent_ids: ["SPEC-0042-PLAN-0001"]
+scope: {"subject": "Vault Related Notes", "layer": "product"}
+lifecycle: "draft"
+---
+# Vault Related Notes Plugin Migration
+
+## 문서 개요
+
+### 목적과 독자
+
+This Task records the execution, evidence and acceptance of [SPEC-0042](../spec.md). The project owner reads it for status and evidence.
+
+### 책임과 적용 범위
+
+It is the single execution record for WU1, WU2 and WU3 of the [Plan](../plan.md).
+
+## 내용 계약
+
+### 입력과 전제
+
+The project owner's instruction of 2026-12-09 directed this migration: convert the repository into a derived project, move the plugin with its history, convert it to TypeScript and esbuild with tests that fix 0.4.0, add the `검색 CLI 경로` setting, and publish tagged releases for BRAT, working on `feat/bootstrap-vault-related-notes` without pushing to `main`.
+
+### 본문과 규칙
+
+#### Scope
+
+##### Objective and Parent
+
+Implement AC-0001 to AC-0005 through the Plan's Work Units.
+
+##### Inputs and Authority
+
+###### Ownership
+
+Frontend Engineer owns the work; the project owner accepts it.
+
+| Input | Required state | Source |
+| --- | --- | --- |
+| Change kind | feature | [Quality Standards](../../../00.workspace/04.quality/quality-standards.md) |
+| Plan authority and execution scope | Actual approved parent, authorization and identified input | Parent Plan and authenticated instruction |
+
+#### Execution Log
+
+##### Work Performed
+
+2026-12-09: the Spec, Plan and this Task were drafted. Before them, under the same instruction, the template was changed for Windows and the owner's later decisions (commits `13375e4`, `ac71aa4`, `4fae722`, `d4a40bb`), bootstrap ran (`1b55636`) and REQ-0001 was approved (`d3ce417`).
+
+##### Blockers and Decisions
+
+2026-12-09, project owner decisions: run bootstrap natively on Windows by making the template work on Linux, Windows and macOS; remove fcntl locking, prettier and detect-secrets from this repository.
+
+#### Verification Evidence
+
+##### Results
+
+| Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| EVD-0001 | AC-0001 | WU2 | automated | Work branch, TypeScript core | Node 26.13.1 | `npm test` | 1 | NOT_RUN | [Work Performed](#work-performed) | true | none |
+
+##### Resolution Links
+
+None yet.
+
+#### Acceptance Decision
+
+##### Criterion Decisions
+
+| Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AC-0001 | undecided | pending | none | Await actual evidence and the review its Review risk requires | none | Frontend Engineer | none |
+| AC-0002 | undecided | pending | none | Await actual evidence and the review its Review risk requires | none | Frontend Engineer | none |
+| AC-0003 | undecided | pending | none | Await actual evidence and the review its Review risk requires | none | Frontend Engineer | none |
+| AC-0004 | undecided | pending | none | Await actual evidence and the review its Review risk requires | none | Frontend Engineer | none |
+| AC-0005 | undecided | pending | none | Await actual evidence and the review its Review risk requires | none | Frontend Engineer | none |
+
+##### Remaining Conditions
+
+All criteria await implementation.
+
+#### Handoff
+
+##### Promotion Receipt
+
+Not yet promoted.
+
+##### Next Owner
+
+Frontend Engineer implements WU1 after the Spec and Plan are approved.
+
+## 적용과 확인
+
+### 적용 방법
+
+Implement after the Spec and Plan are approved.
+
+### 확인 기준
+
+Record actual commands, failures and checks not run in this Task. The project owner decides acceptance.
+
+## 관계와 출처
+
+### 관련 문서
+
+| Relation | Target | Purpose |
+| --- | --- | --- |
+| implements | [Plan](../plan.md) | The parent Plan |
+
+### 외부 근거
+
+None beyond the Spec.
