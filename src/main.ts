@@ -1,315 +1,62 @@
-"use strict";
-// Related notes from the shared Qdrant index that scripts/ops/vault-semantic-search.mjs
-// builds. The panel is read-only: it finds the open note's stored chunks and asks Qdrant for
-// their nearest neighbours, so no embedding call is made and only the read-only key is used.
-// Semantic search runs that CLI's query as a child process with the read-only key. The panel
-// never indexes: the operator runs the CLI's index with their own write key. Ollama is local.
-const { Plugin, ItemView, Modal, Menu, Notice, PluginSettingTab, Setting, requestUrl } = require("obsidian");
+// Related notes from the shared Qdrant index that the vault's search CLI builds. The panel is
+// read-only: it finds the open note's stored chunks and asks Qdrant for their nearest
+// neighbours, so no embedding call is made and only the read-only key is used. Semantic search
+// runs that CLI's query as a child process with the read-only key. The panel never indexes:
+// the operator runs the CLI's index with their own write key. Ollama is local.
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import {
+  App,
+  FileSystemAdapter,
+  ItemView,
+  Menu,
+  Modal,
+  Notice,
+  Plugin,
+  PluginSettingTab,
+  Setting,
+  TFile,
+  WorkspaceLeaf,
+  requestUrl,
+} from "obsidian";
+import { core, DEFAULT_CLI, DEFAULTS, LIMIT, VIEW_TYPE, type Item, type Related, type Saved, type Send, type Settings } from "./core.ts";
 
-const VIEW_TYPE = "vault-related-notes";
-const LIMIT = 10;
-const MAX_SOURCE_CHUNKS = 16;
-// A peer link is drawn only when two neighbours are closer to each other than the open
-// note is to its best match; embedding scores sit high (0.8–0.99), so a fixed cut-off fails.
-const EDGE_MIN = 0.6; // floor for an empty or very weak neighbour set
-const MAX_EDGES = 10;
 const MODE_KEY = "vault-related-notes-mode";
 const SVG_NS = "http://www.w3.org/2000/svg";
-const CLI = "scripts/ops/vault-semantic-search.mjs";
 // Secret ids in Obsidian's SecretStorage; the values never touch data.json.
 const SECRET_BASIC = "vault-related-notes-basic";
 const SECRET_KEY = "vault-related-notes-read-key";
 // Retired secrets; onload deletes any stored value. The write key left with panel indexing.
 const LEGACY_SECRETS = ["vault-related-notes-ollama-basic", "vault-related-notes-write-key"];
-const DEFAULTS = {
-  url: "",
-  collection: "",
-  exclude: "AGENTS.md\nCLAUDE.md",
-  showExcerpt: true,
-  ollamaUrl: "",
-  nodePath: "node",
-};
 
-const core = {
-  // Values saved in the settings tab win; user environment variables are the fallback.
-  // `saved` holds url and collection from data.json and basic and key from SecretStorage.
-  readConfig(env, saved = {}) {
-    const basic = saved.basic || env.VAULT_SEARCH_QDRANT_BASIC_AUTH || "";
-    const key = saved.key || env.VAULT_RELATED_QDRANT_API_KEY || "";
-    return {
-      url: (saved.url || env.VAULT_SEARCH_QDRANT_URL || "").replace(/\/+$/u, ""),
-      collection: saved.collection || env.VAULT_SEARCH_COLLECTION || "vault-notes",
-      headers: {
-        ...(basic ? { authorization: `Basic ${Buffer.from(basic, "utf8").toString("base64")}` } : {}),
-        ...(key ? { "api-key": key } : {}),
-      },
-    };
-  },
+type Mode = "list" | "graph";
 
-  // Environment for the CLI child: saved values override inherited ones, empty ones are left out.
-  // The child reads with the read-only key only; a write key in the parent environment never
-  // reaches it.
-  cliEnv(env, saved) {
-    const set = {
-      VAULT_SEARCH_OLLAMA_URL: saved.ollamaUrl,
-      VAULT_SEARCH_QDRANT_URL: saved.url,
-      VAULT_SEARCH_QDRANT_BASIC_AUTH: saved.basic,
-      VAULT_SEARCH_QDRANT_READ_KEY: saved.key || env.VAULT_RELATED_QDRANT_API_KEY,
-      VAULT_SEARCH_COLLECTION: saved.collection,
-    };
-    const out = { ...env, NODE_USE_SYSTEM_CA: "1" };
-    delete out.VAULT_SEARCH_QDRANT_API_KEY;
-    for (const [k, v] of Object.entries(set)) if (v) out[k] = v;
-    return out;
-  },
+// Obsidian members this plugin uses that the public typings leave out or mark optional.
+interface AppExtra {
+  secretStorage?: {
+    isEncryptionAvailable?(): boolean;
+    getSecret(id: string): string | null;
+    setSecret(id: string, value: string): void;
+    deleteSecret?(id: string): void;
+  };
+  setting: { open(): void; openTabById(id: string): void };
+  loadLocalStorage(key: string): unknown;
+  saveLocalStorage(key: string, value: unknown): void;
+}
+const extra = (app: App) => app as unknown as AppExtra;
 
-  // The CLI prints one JSON document (summary or results) on stdout.
-  parseCliJson(stdout) {
-    const text = String(stdout).trim();
-    try {
-      return JSON.parse(text);
-    } catch {
-      const last = text.split(/\r?\n/u).filter(Boolean).at(-1) || "";
-      return JSON.parse(last);
-    }
-  },
-
-  patterns(value) {
-    return String(value ?? "")
-      .split(/[,\n]/u)
-      .map((p) => p.trim())
-      .filter(Boolean);
-  },
-
-  // Same meaning as isExcluded in scripts/lib/search/vault-semantic-search.mjs:
-  // a folder or file path, a file name at any depth, or a glob (no "/" = file name).
-  excluded(file, patterns) {
-    const name = file.split("/").pop();
-    return patterns.some((raw) => {
-      const p = raw.trim().replace(/^\/+|\/+$/gu, "");
-      if (!p) return false;
-      if (/[*?]/u.test(p)) {
-        const source = p
-          .split(/(\*\*\/?|\*|\?)/u)
-          .map((part) =>
-            part === "**/"
-              ? "(?:.*/)?"
-              : part === "**"
-                ? ".*"
-                : part === "*"
-                  ? "[^/]*"
-                  : part === "?"
-                    ? "[^/]"
-                    : part.replace(/[.+^${}()|[\]\\]/gu, "\\$&"),
-          )
-          .join("");
-        return new RegExp(`^${source}$`, "u").test(p.includes("/") ? file : name);
-      }
-      return file === p || file.startsWith(`${p}/`) || (!p.includes("/") && name === p);
-    });
-  },
-
-  // Markdown list of wikilinks, for pasting into a note.
-  linkList(items) {
-    return items.map((i) => `- [[${i.path.replace(/\.md$/u, "")}|${i.title}]]`).join("\n");
-  },
-
-  excerpt(text, max = 160) {
-    const flat = String(text || "")
-      .replace(/^#{1,6}\s+.*$/gmu, "")
-      .replace(/\s+/gu, " ")
-      .trim();
-    return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat;
-  },
-
-  // Returns async (route, body) => result, with errors that carry no secret.
-  client(config, send) {
-    return async (route, body) => {
-      const response = await send({
-        url: `${config.url}/collections/${encodeURIComponent(config.collection)}${route}`,
-        method: "POST",
-        headers: { ...config.headers, accept: "application/json" },
-        contentType: "application/json",
-        body: JSON.stringify(body),
-        throw: false,
-      });
-      const type = response.headers?.["content-type"] || response.headers?.["Content-Type"] || "";
-      if (type.includes("text/html")) throw new Error("로그인 페이지가 돌아왔습니다. 기계 접근 경로가 아닙니다");
-      if (response.status === 404) return null;
-      if (response.status < 200 || response.status >= 300) throw new Error(`Qdrant HTTP ${response.status}`);
-      return response.json?.result;
-    };
-  },
-
-  // null: the note is not indexed. Otherwise { items, edges }: up to `limit` other notes
-  // (best chunk each, outside `exclude`) and the neighbour pairs whose best chunks are close.
-  async related(call, notePath, limit = LIMIT, exclude = []) {
-    const own = await call("/points/scroll", {
-      filter: { must: [{ key: "path", match: { value: notePath } }] },
-      limit: MAX_SOURCE_CHUNKS,
-      with_payload: ["embed_contract"],
-      with_vector: false,
-    });
-    // Neighbours come only from vectors made under one embedding contract (model digest,
-    // chunker, input format, schema). A note indexed before contracts existed is shown as
-    // not indexed; a note half re-indexed averages only its chunks of the first contract.
-    // The contract most of the note's chunks carry; a half re-indexed note leans to the
-    // side the index run has reached, not to whichever chunk the scroll returns first.
-    const counts = new Map();
-    for (const p of own?.points || []) {
-      const c = p.payload?.embed_contract;
-      if (c) counts.set(c, (counts.get(c) || 0) + 1);
-    }
-    const contract = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
-    if (!contract) return null;
-    const ids = own.points.filter((p) => p.payload?.embed_contract === contract).map((p) => p.id);
-    const must = [{ key: "embed_contract", match: { value: contract } }];
-    // Several chunks of one note often rank together; 8 per wanted note keeps `limit`
-    // distinct notes in practice. (query/groups would be exact but is not on the gateway route.)
-    const found = await call("/points/query", {
-      query: { recommend: { positive: ids, strategy: "average_vector" } },
-      filter: { must, must_not: [{ key: "path", match: { value: notePath } }] },
-      limit: limit * 8,
-      with_payload: ["path", "title", "heading", "text"],
-      with_vector: true,
-    });
-    const kept = (found?.points || []).filter((p) => !core.excluded(p.payload?.path || "", exclude));
-    const grouped = core.groupByNote(kept, notePath, limit);
-    const floor = Math.max(EDGE_MIN, grouped[0]?.score ?? EDGE_MIN);
-    const edges = core.edges(grouped.map((g) => g.vector), floor);
-    return { items: grouped.map(({ vector, ...item }) => item), edges };
-  },
-
-  groupByNote(points, notePath, limit) {
-    const best = new Map();
-    // Highest score first, so the first chunk seen per note is its best one.
-    for (const p of [...points].sort((a, b) => b.score - a.score)) {
-      const path = p.payload?.path;
-      if (!path || path === notePath) continue;
-      const excerpt = core.excerpt(p.payload.text);
-      const seen = best.get(path);
-      if (seen) {
-        // A heading-only best chunk has no body; take the excerpt from the next chunk.
-        if (!seen.excerpt) seen.excerpt = excerpt;
-        continue;
-      }
-      best.set(path, {
-        path,
-        title: p.payload.title || path,
-        heading: p.payload.heading || "",
-        excerpt,
-        score: p.score,
-        vector: Array.isArray(p.vector) ? p.vector : null,
-      });
-    }
-    return [...best.values()].sort((a, b) => b.score - a.score).slice(0, limit);
-  },
-
-  // Obsidian-graph-like settling: each note keeps a radius set by its score, close
-  // neighbours pull together, and every pair keeps a minimum gap. Deterministic.
-  forceLayout(items, edges, iterations = 300) {
-    if (!items.length) return [];
-    const start = core.layout(items);
-    const pts = start.map((p) => ({ x: p.x, y: p.y }));
-    const scores = items.map((i) => i.score);
-    const hi = Math.max(...scores);
-    const span = hi - Math.min(...scores) || 1;
-    const target = items.map((item) => 42 + (46 * (hi - item.score)) / span);
-    const GAP = 26;
-    for (let step = 0; step < iterations; step++) {
-      const cool = 1 - step / iterations;
-      pts.forEach((p, i) => {
-        const dx = p.x - 100;
-        const dy = p.y - 100;
-        const d = Math.hypot(dx, dy) || 1;
-        const f = 0.12 * cool * (target[i] - d);
-        p.x += (dx / d) * f;
-        p.y += (dy / d) * f;
-      });
-      for (const [a, b] of edges) {
-        const dx = pts[b].x - pts[a].x;
-        const dy = pts[b].y - pts[a].y;
-        const d = Math.hypot(dx, dy) || 1;
-        const f = 0.03 * cool * (d - 34);
-        pts[a].x += (dx / d) * f;
-        pts[a].y += (dy / d) * f;
-        pts[b].x -= (dx / d) * f;
-        pts[b].y -= (dy / d) * f;
-      }
-      for (let i = 0; i < pts.length; i++) {
-        for (let j = i + 1; j < pts.length; j++) {
-          const dx = pts[j].x - pts[i].x;
-          const dy = pts[j].y - pts[i].y;
-          const d = Math.hypot(dx, dy) || 0.01;
-          if (d >= GAP) continue;
-          const push = (GAP - d) / 2;
-          pts[i].x -= (dx / d) * push;
-          pts[i].y -= (dy / d) * push;
-          pts[j].x += (dx / d) * push;
-          pts[j].y += (dy / d) * push;
-        }
-      }
-      for (const p of pts) {
-        p.x = Math.min(190, Math.max(10, p.x));
-        p.y = Math.min(190, Math.max(10, p.y));
-      }
-    }
-    return pts;
-  },
-
-  cosine(a, b) {
-    let dot = 0;
-    let na = 0;
-    let nb = 0;
-    for (let i = 0; i < a.length; i++) {
-      dot += a[i] * b[i];
-      na += a[i] * a[i];
-      nb += b[i] * b[i];
-    }
-    return na && nb ? dot / Math.sqrt(na * nb) : 0;
-  },
-
-  // Pairs [i, j, similarity] of neighbours, strongest first.
-  edges(vectors, min = EDGE_MIN, max = MAX_EDGES) {
-    const pairs = [];
-    for (let i = 0; i < vectors.length; i++) {
-      for (let j = i + 1; j < vectors.length; j++) {
-        if (!vectors[i] || !vectors[j]) continue;
-        const s = core.cosine(vectors[i], vectors[j]);
-        if (s >= min) pairs.push([i, j, s]);
-      }
-    }
-    return pairs.sort((a, b) => b[2] - a[2]).slice(0, max);
-  },
-
-  // Radial layout in a 200x200 box: the open note in the centre, closer notes nearer it,
-  // spread by the golden angle so notes of similar rank do not sit side by side.
-  layout(items) {
-    const scores = items.map((i) => i.score);
-    const hi = Math.max(...scores);
-    const span = hi - Math.min(...scores) || 1;
-    return items.map((item, i) => {
-      const angle = -Math.PI / 2 + i * 2.399963;
-      const r = 45 + (45 * (hi - item.score)) / span;
-      return { x: 100 + r * Math.cos(angle), y: 100 + r * Math.sin(angle), angle };
-    });
-  },
-
-  rootClass(path) {
-    const root = path.split("/")[0];
-    return { "10_Inbox": "vrn-inbox", "20_ZK": "vrn-zk", "30_PARA": "vrn-para" }[root] || "vrn-other";
-  },
-};
+// requestUrl matches Send at run time; its declared types are wider.
+const send: Send = (request) => requestUrl(request) as unknown as ReturnType<Send>;
 
 // Hover preview and drag-to-link, the way Obsidian's own file lists behave.
-function wireLink(view, el, path, source) {
-  el.draggable = true;
+function wireLink(view: RelatedView, el: HTMLElement | SVGElement, path: string, source: TFile | null) {
+  (el as HTMLElement).draggable = true;
   el.addEventListener("dragstart", (event) => {
     const link = view.app.fileManager.generateMarkdownLink(
-      view.app.vault.getAbstractFileByPath(path) ?? { path, basename: path },
+      (view.app.vault.getAbstractFileByPath(path) ?? { path, basename: path }) as TFile,
       source?.path || "",
     );
-    event.dataTransfer?.setData("text/plain", link);
+    (event as DragEvent).dataTransfer?.setData("text/plain", link);
   });
   el.addEventListener("mouseover", (event) => {
     view.app.workspace.trigger("hover-link", {
@@ -324,7 +71,10 @@ function wireLink(view, el, path, source) {
 }
 
 class RelatedView extends ItemView {
-  constructor(leaf, plugin) {
+  plugin: RelatedNotesPlugin;
+  last?: { message: string; file?: TFile; result?: Related };
+
+  constructor(leaf: WorkspaceLeaf, plugin: RelatedNotesPlugin) {
     super(leaf);
     this.plugin = plugin;
   }
@@ -342,7 +92,7 @@ class RelatedView extends ItemView {
     this.plugin.refresh();
   }
 
-  render(message, file, result) {
+  render(message: string, file?: TFile, result?: Related) {
     this.last = { message, file, result };
     const root = this.contentEl;
     root.empty();
@@ -361,7 +111,7 @@ class RelatedView extends ItemView {
     more.setText("⋯");
     more.addEventListener("click", (event) => this.openMenu(event));
     if (message) root.createEl("div", { cls: "vrn-status", text: message });
-    if (!result) return;
+    if (!result || !file) return;
     if (this.plugin.mode === "graph") this.renderGraph(root, file, result);
     else this.renderList(root, file, result.items);
   }
@@ -375,15 +125,18 @@ class RelatedView extends ItemView {
     this.rerender();
   }
 
-  openMenu(event) {
+  openMenu(event: MouseEvent) {
     const plugin = this.plugin;
     const items = this.last?.result?.items || [];
     const menu = new Menu();
     menu.addItem((i) =>
-      i.setTitle("새로 고침").setIcon("refresh-cw").onClick(() => {
-        plugin.cache.clear();
-        plugin.refresh();
-      }),
+      i
+        .setTitle("새로 고침")
+        .setIcon("refresh-cw")
+        .onClick(() => {
+          plugin.cache.clear();
+          plugin.refresh();
+        }),
     );
     menu.addItem((i) =>
       i
@@ -399,17 +152,27 @@ class RelatedView extends ItemView {
         .onClick(() => plugin.copyLinks(items)),
     );
     menu.addSeparator();
-    menu.addItem((i) => i.setTitle("의미 검색…").setIcon("search").onClick(() => plugin.openSearch()));
+    menu.addItem((i) =>
+      i
+        .setTitle("의미 검색…")
+        .setIcon("search")
+        .onClick(() => plugin.openSearch()),
+    );
     menu.addSeparator();
-    menu.addItem((i) => i.setTitle("설정 열기").setIcon("settings").onClick(() => plugin.openSettings()));
+    menu.addItem((i) =>
+      i
+        .setTitle("설정 열기")
+        .setIcon("settings")
+        .onClick(() => plugin.openSettings()),
+    );
     menu.showAtMouseEvent(event);
   }
 
-  openNote(path, event) {
+  openNote(path: string, event: MouseEvent | KeyboardEvent | PointerEvent) {
     this.app.workspace.openLinkText(path, "", event.ctrlKey || event.metaKey);
   }
 
-  renderList(root, file, items) {
+  renderList(root: HTMLElement, file: TFile, items: Item[]) {
     const list = root.createEl("ul", { cls: "vrn-list" });
     for (const item of items) {
       const li = list.createEl("li");
@@ -420,7 +183,7 @@ class RelatedView extends ItemView {
       });
       wireLink(this, link, item.path, file);
       li.createEl("span", { cls: "vrn-score", text: item.score.toFixed(3) });
-      if (file && this.plugin.isLinked(file.path, item.path)) {
+      if (this.plugin.isLinked(file.path, item.path)) {
         li.createEl("span", { cls: "vrn-badge", text: "링크됨" });
       }
       li.createEl("div", { cls: "vrn-meta", text: item.heading ? `${item.path} › ${item.heading}` : item.path });
@@ -432,16 +195,16 @@ class RelatedView extends ItemView {
 
   // Modelled on Obsidian's graph view: settled layout, wheel zoom, background pan, node drag,
   // hover focus that dims everything not connected, and solid lines for existing wikilinks.
-  renderGraph(root, file, { items, edges }) {
-    const el = (tag, attrs, parent) => {
-      const node = document.createElementNS(SVG_NS, tag);
+  renderGraph(root: HTMLElement, file: TFile, { items, edges }: Related) {
+    const el = (tag: string, attrs: Record<string, string | number>, parent: Element) => {
+      const node = document.createElementNS(SVG_NS, tag) as SVGElement;
       for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
       parent.appendChild(node);
       return node;
     };
     const HOME = { x: -30, y: -5, w: 260, h: 215 };
     let box = { ...HOME };
-    const svg = el("svg", { class: "vrn-graph", role: "img" }, root);
+    const svg = el("svg", { class: "vrn-graph", role: "img" }, root) as SVGSVGElement;
     const setBox = () => svg.setAttribute("viewBox", `${box.x} ${box.y} ${box.w} ${box.h}`);
     setBox();
     el("title", {}, svg).textContent = `${file.basename}와 관련 노트 ${items.length}개`;
@@ -454,8 +217,13 @@ class RelatedView extends ItemView {
       el("line", { x1: 100, y1: 100, x2: p.x, y2: p.y, class: `vrn-edge${linked[i] ? " vrn-edge-linked" : ""}` }, world),
     );
     const peers = edges.map(([i, j, s]) => {
-      const opacity = (0.35 + 0.65 * Math.min(1, (s - edges.at(-1)[2]) / (edges[0][2] - edges.at(-1)[2] || 1))).toFixed(2);
-      return el("line", { x1: pos[i].x, y1: pos[i].y, x2: pos[j].x, y2: pos[j].y, class: "vrn-edge-peer", "stroke-opacity": opacity }, world);
+      const weakest = edges[edges.length - 1][2];
+      const opacity = (0.35 + 0.65 * Math.min(1, (s - weakest) / (edges[0][2] - weakest || 1))).toFixed(2);
+      return el(
+        "line",
+        { x1: pos[i].x, y1: pos[i].y, x2: pos[j].x, y2: pos[j].y, class: "vrn-edge-peer", "stroke-opacity": opacity },
+        world,
+      );
     });
     const centre = el("g", { class: "vrn-node-group vrn-centre-group" }, world);
     el("circle", { cx: 100, cy: 100, r: 7, class: "vrn-node vrn-center" }, centre);
@@ -474,7 +242,7 @@ class RelatedView extends ItemView {
     });
 
     // Hover focus: the node, the centre and its peers stay; the rest fades.
-    const focus = (i) => {
+    const focus = (i: number | null) => {
       svg.classList.toggle("vrn-focusing", i !== null);
       for (const n of [...world.querySelectorAll(".vrn-hl")]) n.classList.remove("vrn-hl");
       if (i === null) return;
@@ -488,34 +256,37 @@ class RelatedView extends ItemView {
       });
     };
 
-    const toWorld = (event) => {
+    const toWorld = (event: MouseEvent) => {
       const m = svg.getScreenCTM();
       if (!m) return { x: 0, y: 0 };
       const pt = new DOMPoint(event.clientX, event.clientY).matrixTransform(m.inverse());
       return { x: pt.x, y: pt.y };
     };
-    const moveNode = (i, x, y) => {
+    const moveNode = (i: number, x: number, y: number) => {
       pos[i] = { x, y };
       const { circle, label } = groups[i];
-      circle.setAttribute("cx", x);
-      circle.setAttribute("cy", y);
-      label.setAttribute("x", x);
-      label.setAttribute("y", y + 12);
-      spokes[i].setAttribute("x2", x);
-      spokes[i].setAttribute("y2", y);
+      circle.setAttribute("cx", String(x));
+      circle.setAttribute("cy", String(y));
+      label.setAttribute("x", String(x));
+      label.setAttribute("y", String(y + 12));
+      spokes[i].setAttribute("x2", String(x));
+      spokes[i].setAttribute("y2", String(y));
       edges.forEach(([a, b], k) => {
-        if (a === i) peers[k].setAttribute("x1", x), peers[k].setAttribute("y1", y);
-        if (b === i) peers[k].setAttribute("x2", x), peers[k].setAttribute("y2", y);
+        if (a === i) peers[k].setAttribute("x1", String(x)), peers[k].setAttribute("y1", String(y));
+        if (b === i) peers[k].setAttribute("x2", String(x)), peers[k].setAttribute("y2", String(y));
       });
     };
 
-    let drag = null;
+    type Drag =
+      | { kind: "node"; i: number; start: { x: number; y: number }; moved: boolean }
+      | { kind: "pan"; sx: number; sy: number; box: typeof box; moved: boolean };
+    let drag: Drag | null = null;
     groups.forEach(({ g }, i) => {
       const item = items[i];
       g.addEventListener("mouseenter", () => !drag && focus(i));
       g.addEventListener("mouseleave", () => !drag && focus(null));
       wireLink(this, g, item.path, file);
-      g.draggable = false; // pointer drag moves the node; links are dragged from the list
+      (g as unknown as HTMLElement).draggable = false; // pointer drag moves the node; links are dragged from the list
       g.addEventListener("pointerdown", (event) => {
         event.stopPropagation();
         g.setPointerCapture(event.pointerId);
@@ -545,9 +316,9 @@ class RelatedView extends ItemView {
         setBox();
       }
     });
-    const end = (event) => {
+    const end = (event: PointerEvent) => {
       if (!drag) return;
-      const was = drag;
+      const was: Drag = drag;
       drag = null;
       if (was.kind === "node") {
         focus(null);
@@ -576,7 +347,12 @@ class RelatedView extends ItemView {
     });
 
     const legend = root.createEl("div", { cls: "vrn-legend" });
-    for (const [cls, name] of [["vrn-inbox", "Inbox"], ["vrn-zk", "ZK"], ["vrn-para", "PARA"], ["vrn-other", "기타"]]) {
+    for (const [cls, name] of [
+      ["vrn-inbox", "Inbox"],
+      ["vrn-zk", "ZK"],
+      ["vrn-para", "PARA"],
+      ["vrn-other", "기타"],
+    ]) {
       legend.createEl("span", { cls: `vrn-key ${cls}`, text: name });
     }
     legend.createEl("span", { cls: "vrn-key-line vrn-key-linked", text: "이미 링크됨" });
@@ -590,7 +366,11 @@ class RelatedView extends ItemView {
 
 // Free-text semantic search through the CLI (it embeds the query with Ollama).
 class SearchModal extends Modal {
-  constructor(app, plugin) {
+  plugin: RelatedNotesPlugin;
+  status!: HTMLElement;
+  results!: HTMLElement;
+
+  constructor(app: App, plugin: RelatedNotesPlugin) {
     super(app);
     this.plugin = plugin;
   }
@@ -609,15 +389,24 @@ class SearchModal extends Modal {
     input.focus();
   }
 
-  async search(text) {
+  async search(text: string) {
     if (!text) return;
     this.status.setText("찾는 중…");
     this.results.empty();
     try {
-      const rows = await this.plugin.runCli(["query", text, "--json", "--limit", "30"]);
+      const rows: { path?: string; title?: string; heading?: string; score: number }[] = await this.plugin.runCli([
+        "query",
+        text,
+        "--json",
+        "--limit",
+        "30",
+      ]);
       const exclude = core.patterns(this.plugin.settings.exclude);
-      const seen = new Set();
-      const notes = rows.filter((r) => r.path && !core.excluded(r.path, exclude) && !seen.has(r.path) && seen.add(r.path));
+      const seen = new Set<string>();
+      const notes = rows.filter(
+        (r): r is typeof r & { path: string } =>
+          Boolean(r.path) && !core.excluded(r.path!, exclude) && !seen.has(r.path!) && Boolean(seen.add(r.path!)),
+      );
       this.status.setText(notes.length ? "" : "결과가 없습니다.");
       for (const row of notes.slice(0, 15)) {
         const li = this.results.createEl("li");
@@ -631,7 +420,7 @@ class SearchModal extends Modal {
         li.createEl("div", { cls: "vrn-meta", text: row.heading ? `${row.path} › ${row.heading}` : row.path });
       }
     } catch (error) {
-      this.status.setText(`검색하지 못했습니다: ${error.message}`);
+      this.status.setText(`검색하지 못했습니다: ${(error as Error).message}`);
     }
   }
 
@@ -641,7 +430,9 @@ class SearchModal extends Modal {
 }
 
 class RelatedSettingTab extends PluginSettingTab {
-  constructor(app, plugin) {
+  plugin: RelatedNotesPlugin;
+
+  constructor(app: App, plugin: RelatedNotesPlugin) {
     super(app, plugin);
     this.plugin = plugin;
   }
@@ -654,7 +445,8 @@ class RelatedSettingTab extends PluginSettingTab {
       text: "서버 A 연결 값입니다. 비워 두면 같은 이름의 사용자 환경변수를 씁니다. 계정과 키는 Obsidian의 암호화된 비밀 저장소에 두며 data.json과 Git에는 들어가지 않습니다.",
     });
 
-    const textSetting = (name, desc, key, placeholder) =>
+    type TextKey = { [K in keyof Settings]: Settings[K] extends string ? K : never }[keyof Settings];
+    const textSetting = (name: string, desc: string, key: TextKey, placeholder: string) =>
       new Setting(containerEl)
         .setName(name)
         .setDesc(desc)
@@ -668,7 +460,7 @@ class RelatedSettingTab extends PluginSettingTab {
             }),
         );
     const canEncrypt = plugin.secretsAvailable();
-    const secretSetting = (name, desc, id) =>
+    const secretSetting = (name: string, desc: string, id: string) =>
       new Setting(containerEl)
         .setName(name)
         .setDesc(canEncrypt ? desc : `${desc} 이 기기에서는 암호화 저장을 쓸 수 없어 환경변수만 씁니다.`)
@@ -700,12 +492,7 @@ class RelatedSettingTab extends PluginSettingTab {
         );
 
     new Setting(containerEl).setName("관련 노트 패널 (읽기 전용)").setHeading();
-    textSetting(
-      "Qdrant 주소",
-      "예: https://qdrant.example.com (환경변수 VAULT_SEARCH_QDRANT_URL)",
-      "url",
-      "https://qdrant.example.com",
-    );
+    textSetting("Qdrant 주소", "예: https://qdrant.example.com (환경변수 VAULT_SEARCH_QDRANT_URL)", "url", "https://qdrant.example.com");
     textSetting("컬렉션", "색인 CLI와 같은 이름 (환경변수 VAULT_SEARCH_COLLECTION, 기본 vault-notes)", "collection", "vault-notes");
     secretSetting("Basic 계정", "서버 A qdrant-api 경로의 \"사용자:비밀번호\" (환경변수 VAULT_SEARCH_QDRANT_BASIC_AUTH).", SECRET_BASIC);
     secretSetting(
@@ -720,10 +507,13 @@ class RelatedSettingTab extends PluginSettingTab {
       )
       .addTextArea((text) =>
         // The placeholder must not look like a value: an empty field excludes nothing.
-        text.setPlaceholder("비어 있으면 아무것도 빼지 않음 (예: AGENTS.md)").setValue(plugin.settings.exclude).onChange(async (value) => {
-          plugin.settings.exclude = value;
-          await plugin.saveSettings();
-        }),
+        text
+          .setPlaceholder("비어 있으면 아무것도 빼지 않음 (예: AGENTS.md)")
+          .setValue(plugin.settings.exclude)
+          .onChange(async (value) => {
+            plugin.settings.exclude = value;
+            await plugin.saveSettings();
+          }),
       );
     new Setting(containerEl)
       .setName("일치한 부분 보이기")
@@ -745,10 +535,10 @@ class RelatedSettingTab extends PluginSettingTab {
             return;
           }
           try {
-            const result = await core.client(config, requestUrl)("/points/scroll", { limit: 1, with_payload: false });
+            const result = await core.client(config, send)("/points/scroll", { limit: 1, with_payload: false });
             new Notice(result ? "연결됨: 컬렉션을 읽었습니다" : "연결됨: 컬렉션이 아직 없습니다");
           } catch (error) {
-            new Notice(`연결 실패: ${error.message}`);
+            new Notice(`연결 실패: ${(error as Error).message}`);
           }
         }),
       );
@@ -756,24 +546,41 @@ class RelatedSettingTab extends PluginSettingTab {
     new Setting(containerEl).setName("의미 검색").setHeading();
     containerEl.createEl("p", {
       cls: "setting-item-description",
-      text: `저장소의 ${CLI} query를 Node로 실행하고 위 계정과 읽기 전용 키만 넘깁니다. 색인은 운영자가 같은 CLI의 index로 따로 실행합니다.`,
+      text: "아래 검색 CLI의 query를 Node로 실행하고 위 계정과 읽기 전용 키만 넘깁니다. 색인은 운영자가 같은 CLI의 index로 따로 실행합니다.",
     });
-    textSetting("Ollama 주소", "서버 B 로컬 Ollama, 인증 없음. 예: http://127.0.0.1:11434 (환경변수 VAULT_SEARCH_OLLAMA_URL)", "ollamaUrl", "http://127.0.0.1:11434");
+    textSetting(
+      "검색 CLI 경로",
+      `볼트 기준 상대 경로나 절대 경로. 비우면 ${DEFAULT_CLI}`,
+      "cliPath",
+      DEFAULT_CLI,
+    );
+    textSetting(
+      "Ollama 주소",
+      "서버 B 로컬 Ollama, 인증 없음. 예: http://127.0.0.1:11434 (환경변수 VAULT_SEARCH_OLLAMA_URL)",
+      "ollamaUrl",
+      "http://127.0.0.1:11434",
+    );
     textSetting("Node 실행 파일", "기본 node (PATH에서 찾음). 다르면 전체 경로", "nodePath", "node");
   }
 }
 
-class RelatedNotesPlugin extends Plugin {
+export default class RelatedNotesPlugin extends Plugin {
+  cache = new Map<string, Related | null>();
+  settings: Settings = { ...DEFAULTS };
+  mode: Mode = "list";
+  ticket?: symbol;
+
   async onload() {
     this.cache = new Map();
     this.settings = Object.assign({}, DEFAULTS, await this.loadData());
     // Settings of the retired panel indexing leave data.json on the next save.
-    delete this.settings.autoIndex;
-    delete this.settings.lastIndexAt;
+    const stored = this.settings as Settings & { autoIndex?: unknown; lastIndexAt?: unknown };
+    delete stored.autoIndex;
+    delete stored.lastIndexAt;
     for (const id of LEGACY_SECRETS) if (this.getSecret(id)) this.setSecret(id, "");
     this.addSettingTab(new RelatedSettingTab(this.app, this));
     try {
-      this.mode = this.app.loadLocalStorage(MODE_KEY) === "graph" ? "graph" : "list";
+      this.mode = extra(this.app).loadLocalStorage(MODE_KEY) === "graph" ? "graph" : "list";
     } catch {
       this.mode = "list";
     }
@@ -810,38 +617,39 @@ class RelatedNotesPlugin extends Plugin {
 
   secretsAvailable() {
     try {
-      return Boolean(this.app.secretStorage?.isEncryptionAvailable?.());
+      return Boolean(extra(this.app).secretStorage?.isEncryptionAvailable?.());
     } catch {
       return false;
     }
   }
 
-  getSecret(id) {
+  getSecret(id: string) {
     try {
-      return this.secretsAvailable() ? this.app.secretStorage.getSecret(id) || "" : "";
+      return this.secretsAvailable() ? extra(this.app).secretStorage!.getSecret(id) || "" : "";
     } catch {
       return "";
     }
   }
 
-  setSecret(id, value) {
+  setSecret(id: string, value: string) {
     if (!this.secretsAvailable()) return;
-    if (value) this.app.secretStorage.setSecret(id, value);
-    else this.app.secretStorage.deleteSecret?.(id);
+    const storage = extra(this.app).secretStorage!;
+    if (value) storage.setSecret(id, value);
+    else storage.deleteSecret?.(id);
+  }
+
+  saved(): Saved {
+    return { ...this.settings, basic: this.getSecret(SECRET_BASIC), key: this.getSecret(SECRET_KEY) };
   }
 
   config() {
-    return core.readConfig(process.env, {
-      ...this.settings,
-      basic: this.getSecret(SECRET_BASIC),
-      key: this.getSecret(SECRET_KEY),
-    });
+    return core.readConfig(process.env, this.saved());
   }
 
-  setMode(mode) {
+  setMode(mode: Mode) {
     this.mode = mode;
     try {
-      this.app.saveLocalStorage(MODE_KEY, mode);
+      extra(this.app).saveLocalStorage(MODE_KEY, mode);
     } catch {
       // The choice then lasts only for this session.
     }
@@ -853,21 +661,22 @@ class RelatedNotesPlugin extends Plugin {
   }
 
   // A wikilink in either direction, from Obsidian's own link index.
-  isLinked(a, b) {
+  isLinked(a: string, b: string) {
     const links = this.app.metadataCache.resolvedLinks || {};
     return Boolean(links[a]?.[b] || links[b]?.[a]);
   }
 
   openSettings() {
-    this.app.setting.open();
-    this.app.setting.openTabById(this.manifest.id);
+    const setting = extra(this.app).setting;
+    setting.open();
+    setting.openTabById(this.manifest.id);
   }
 
   openSearch() {
     new SearchModal(this.app, this).open();
   }
 
-  async copyLinks(items) {
+  async copyLinks(items: Item[]) {
     if (!items.length) {
       new Notice("복사할 관련 노트가 없습니다");
       return;
@@ -877,18 +686,13 @@ class RelatedNotesPlugin extends Plugin {
   }
 
   // Runs the CLI with the saved values in its environment and returns its parsed JSON output.
-  runCli(args) {
-    const { spawn } = require("child_process");
-    const path = require("path");
-    const fs = require("fs");
-    const vault = this.app.vault.adapter.getBasePath();
-    const script = path.join(vault, CLI);
-    if (!fs.existsSync(script)) return Promise.reject(new Error(`${CLI}가 없습니다`));
-    const env = core.cliEnv(process.env, {
-      ...this.settings,
-      basic: this.getSecret(SECRET_BASIC),
-      key: this.getSecret(SECRET_KEY),
-    });
+  runCli(args: string[]): Promise<any> {
+    const adapter = this.app.vault.adapter;
+    if (!(adapter instanceof FileSystemAdapter)) return Promise.reject(new Error("데스크톱 볼트가 아닙니다"));
+    const vault = adapter.getBasePath();
+    const script = core.cliScript(vault, this.settings.cliPath);
+    if (!fs.existsSync(script)) return Promise.reject(new Error(`${script}가 없습니다`));
+    const env = core.cliEnv(process.env, this.saved());
     return new Promise((resolve, reject) => {
       const child = spawn(this.settings.nodePath || "node", [script, ...args, "--vault", vault], {
         cwd: vault,
@@ -899,7 +703,9 @@ class RelatedNotesPlugin extends Plugin {
       let stderr = "";
       child.stdout.on("data", (d) => (stdout += d));
       child.stderr.on("data", (d) => (stderr += d));
-      child.on("error", (error) => reject(new Error(`Node를 실행하지 못했습니다: ${error.code || error.message}`)));
+      child.on("error", (error: NodeJS.ErrnoException) =>
+        reject(new Error(`Node를 실행하지 못했습니다: ${error.code || error.message}`)),
+      );
       child.on("close", (code) => {
         if (code !== 0) {
           // The CLI redacts its own secrets; keep only its first message line.
@@ -918,7 +724,7 @@ class RelatedNotesPlugin extends Plugin {
   async openView() {
     let leaf = this.app.workspace.getLeavesOfType(VIEW_TYPE)[0];
     if (!leaf) {
-      leaf = this.app.workspace.getRightLeaf(false);
+      leaf = this.app.workspace.getRightLeaf(false)!;
       await leaf.setViewState({ type: VIEW_TYPE, active: true });
     }
     await this.app.workspace.revealLeaf(leaf);
@@ -934,7 +740,10 @@ class RelatedNotesPlugin extends Plugin {
     if (!(view instanceof RelatedView) || !file || file.extension !== "md") return;
     const config = this.config();
     if (!config.url || !config.headers["api-key"]) {
-      view.render("설정 › Vault Related Notes에서 Qdrant 주소와 읽기 전용 키를 넣으세요. 사용자 환경변수(VAULT_SEARCH_QDRANT_URL, VAULT_RELATED_QDRANT_API_KEY)도 됩니다.", file);
+      view.render(
+        "설정 › Vault Related Notes에서 Qdrant 주소와 읽기 전용 키를 넣으세요. 사용자 환경변수(VAULT_SEARCH_QDRANT_URL, VAULT_RELATED_QDRANT_API_KEY)도 됩니다.",
+        file,
+      );
       return;
     }
     const ticket = (this.ticket = Symbol("refresh"));
@@ -942,21 +751,20 @@ class RelatedNotesPlugin extends Plugin {
     try {
       if (!this.cache.has(file.path)) {
         const exclude = core.patterns(this.settings.exclude);
-        this.cache.set(file.path, await core.related(core.client(config, requestUrl), file.path, LIMIT, exclude));
+        this.cache.set(file.path, await core.related(core.client(config, send), file.path, LIMIT, exclude));
       }
       if (ticket !== this.ticket) return;
       const result = this.cache.get(file.path);
-      if (result === null) {
+      if (!result) {
         view.render(
           "색인에 없는 노트입니다. 새로 만들었거나 고친 노트는 메뉴의 \"색인 업데이트\"로 넣습니다. 색인 범위(10_Inbox, 20_ZK, 30_PARA) 밖이거나 제외한 파일이면 관련 노트를 보이지 않습니다.",
           file,
         );
-      }
-      else view.render(result.items.length ? "" : "관련 노트가 없습니다.", file, result);
+      } else view.render(result.items.length ? "" : "관련 노트가 없습니다.", file, result);
     } catch (error) {
       this.cache.delete(file.path);
       if (ticket !== this.ticket) return;
-      view.render(`불러오지 못했습니다: ${error.message}`, file);
+      view.render(`불러오지 못했습니다: ${(error as Error).message}`, file);
       new Notice("관련 노트: 서버 A Qdrant에 닿지 못했습니다");
     }
   }
@@ -965,6 +773,3 @@ class RelatedNotesPlugin extends Plugin {
     this.cache?.clear();
   }
 }
-
-module.exports = RelatedNotesPlugin;
-module.exports.core = core;

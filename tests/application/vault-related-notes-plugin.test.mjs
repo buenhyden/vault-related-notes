@@ -1,46 +1,20 @@
 /**
- * The related-notes plugin, tracked in scripts/obsidian-plugins/ (installed by copying to
- * .obsidian/plugins/vault-related-notes/): its core logic runs here against a fake Qdrant.
- * main.js is a plain CommonJS Obsidian plugin, so it is evaluated with a stub
- * `obsidian` module instead of being imported.
+ * The plugin's core logic against a fake Qdrant. src/core.ts has no Obsidian import, so Node
+ * loads it directly (type stripping); src/main.ts is read as text for the checks on what the
+ * panel never does.
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import test from "node:test";
+import { core, DEFAULT_CLI, DEFAULTS } from "../../src/core.ts";
 
 const repoRoot = path.resolve(import.meta.dirname, "../..");
-const source = readFileSync(
-  path.join(repoRoot, "scripts/obsidian-plugins/vault-related-notes/main.js"),
-  "utf8",
-);
+const source = ["src/main.ts", "src/core.ts"]
+  .map((file) => readFileSync(path.join(repoRoot, file), "utf8"))
+  .join("\n");
 
-function load() {
-  const module = { exports: {} };
-  const obsidian = {
-    Plugin: class {},
-    ItemView: class {},
-    PluginSettingTab: class {},
-    Modal: class {},
-    Menu: class {},
-    Setting: class {},
-    Notice: class {},
-    requestUrl() {},
-  };
-  new Function("require", "module", "exports", "Buffer", "process", source)(
-    (id) => {
-      assert.equal(id, "obsidian", `unexpected require(${id})`);
-      return obsidian;
-    },
-    module,
-    module.exports,
-    Buffer,
-    process,
-  );
-  return module.exports.core;
-}
-
-const core = load();
 const KEY = "read-only-key-123";
 const BASIC = "vault-search:pass-456";
 const env = {
@@ -253,18 +227,20 @@ test("excluded folders and files drop out; a heading-only best chunk borrows the
   assert.equal(core.excerpt("x".repeat(300)).length, 160);
 });
 
-test("exclusion patterns mean the same as the CLI's", async () => {
-  const { isExcluded } = await import("../../scripts/lib/search/vault-semantic-search.mjs");
-  const files = [
-    "30_PARA/39_Archives/x.md",
-    "30_PARA/39_ArchivesX/x.md",
-    "20_ZK/AGENTS.md",
-    "README.md",
-    "30_PARA/a/README.md",
-    "20_ZK/20_ZK-Dashboard.md",
-    "20_ZK/sub/n.md",
-    "10_Inbox/a.md",
-  ];
+// isExcluded of the vault's search CLI (blog-data scripts/lib/search/vault-semantic-search.mjs
+// at 0.4.0), evaluated per file and pattern: the patterns that exclude each file.
+const CLI_EXCLUDED = [
+  ["30_PARA/39_Archives/x.md", ["30_PARA/39_Archives"]],
+  ["30_PARA/39_ArchivesX/x.md", []],
+  ["20_ZK/AGENTS.md", ["AGENTS.md", "20_ZK/*.md"]],
+  ["README.md", ["**/README.md"]],
+  ["30_PARA/a/README.md", ["**/README.md"]],
+  ["20_ZK/20_ZK-Dashboard.md", ["*-Dashboard.md", "20_ZK/*.md"]],
+  ["20_ZK/sub/n.md", []],
+  ["10_Inbox/a.md", ["10_Inbox"]],
+];
+
+test("exclusion patterns mean the same as the CLI's", () => {
   const patterns = [
     "30_PARA/39_Archives",
     "AGENTS.md",
@@ -273,14 +249,12 @@ test("exclusion patterns mean the same as the CLI's", async () => {
     "20_ZK/*.md",
     "10_Inbox",
   ];
-  for (const file of files) {
-    for (const pattern of patterns) {
-      assert.equal(
-        core.excluded(file, [pattern]),
-        isExcluded(file, [pattern]),
-        `${pattern} vs ${file}`,
-      );
-    }
+  for (const [file, expected] of CLI_EXCLUDED) {
+    assert.deepEqual(
+      patterns.filter((pattern) => core.excluded(file, [pattern])),
+      expected,
+      file,
+    );
   }
 });
 
@@ -362,4 +336,32 @@ test("the CLI child never carries a write key; the panel has no index path", () 
     "fake-env-read",
     "the panel's environment read key reaches the query",
   );
+});
+
+test("the search CLI path defaults to the vault's script and accepts relative or absolute", () => {
+  assert.equal(DEFAULTS.cliPath, "scripts/ops/vault-semantic-search.mjs");
+  const vault = path.resolve("vault-root");
+  assert.equal(core.cliScript(vault, ""), path.join(vault, DEFAULT_CLI));
+  assert.equal(core.cliScript(vault, undefined), path.join(vault, DEFAULT_CLI));
+  assert.equal(core.cliScript(vault, "  tools/search.mjs "), path.join(vault, "tools/search.mjs"));
+  const absolute = path.resolve("elsewhere", "search.mjs");
+  assert.equal(core.cliScript(vault, absolute), absolute);
+});
+
+// The bundle Obsidian loads: CommonJS that needs only `obsidian` and Node built-ins.
+test("the built main.js loads with a stub obsidian module", { skip: !existsSync(path.join(repoRoot, "main.js")) && "run npm run build first" }, () => {
+  const bundle = readFileSync(path.join(repoRoot, "main.js"), "utf8");
+  const module = { exports: {} };
+  const stub = new Proxy({}, { get: (_, name) => (name === "requestUrl" ? () => {} : class {}) });
+  const required = [];
+  new Function("require", "module", "exports", bundle)(
+    (id) => {
+      required.push(id);
+      return id === "obsidian" ? stub : createRequire(import.meta.url)(id);
+    },
+    module,
+    module.exports,
+  );
+  assert.equal(typeof module.exports.default, "function");
+  assert.ok(required.every((id) => id === "obsidian" || id.startsWith("node:")), required.join(", "));
 });

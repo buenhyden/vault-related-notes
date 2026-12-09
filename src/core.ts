@@ -1,0 +1,379 @@
+// Pure logic of the plugin: no Obsidian import, so tests load this file directly.
+import path from "node:path";
+
+export const VIEW_TYPE = "vault-related-notes";
+export const LIMIT = 10;
+const MAX_SOURCE_CHUNKS = 16;
+// A peer link is drawn only when two neighbours are closer to each other than the open
+// note is to its best match; embedding scores sit high (0.8–0.99), so a fixed cut-off fails.
+const EDGE_MIN = 0.6; // floor for an empty or very weak neighbour set
+const MAX_EDGES = 10;
+export const DEFAULT_CLI = "scripts/ops/vault-semantic-search.mjs";
+
+export interface Settings {
+  url: string;
+  collection: string;
+  exclude: string;
+  showExcerpt: boolean;
+  ollamaUrl: string;
+  nodePath: string;
+  cliPath: string;
+}
+
+export const DEFAULTS: Settings = {
+  url: "",
+  collection: "",
+  exclude: "AGENTS.md\nCLAUDE.md",
+  showExcerpt: true,
+  ollamaUrl: "",
+  nodePath: "node",
+  cliPath: DEFAULT_CLI,
+};
+
+/** Settings plus the two SecretStorage values. */
+export type Saved = Partial<Settings> & { basic?: string; key?: string };
+export type Env = Record<string, string | undefined>;
+
+export interface Config {
+  url: string;
+  collection: string;
+  headers: Record<string, string>;
+}
+
+export interface SendRequest {
+  url: string;
+  method: string;
+  headers: Record<string, string>;
+  contentType: string;
+  body: string;
+  throw: boolean;
+}
+
+export interface SendResponse {
+  status: number;
+  headers?: Record<string, string>;
+  json?: { result?: unknown };
+}
+
+export type Send = (request: SendRequest) => Promise<SendResponse>;
+export type Call = (route: string, body: unknown) => Promise<any>;
+
+export interface Point {
+  id: string | number;
+  score: number;
+  vector?: number[] | null;
+  payload?: {
+    path?: string;
+    title?: string;
+    heading?: string;
+    text?: string;
+    embed_contract?: string;
+  };
+}
+
+export interface Item {
+  path: string;
+  title: string;
+  heading: string;
+  excerpt: string;
+  score: number;
+}
+
+/** [i, j, cosine similarity] between two items' best chunks. */
+export type Edge = [number, number, number];
+
+export interface Related {
+  items: Item[];
+  edges: Edge[];
+}
+
+export interface XY {
+  x: number;
+  y: number;
+}
+
+type Grouped = Item & { vector: number[] | null };
+
+export const core = {
+  // Values saved in the settings tab win; user environment variables are the fallback.
+  // `saved` holds url and collection from data.json and basic and key from SecretStorage.
+  readConfig(env: Env, saved: Saved = {}): Config {
+    const basic = saved.basic || env.VAULT_SEARCH_QDRANT_BASIC_AUTH || "";
+    const key = saved.key || env.VAULT_RELATED_QDRANT_API_KEY || "";
+    return {
+      url: (saved.url || env.VAULT_SEARCH_QDRANT_URL || "").replace(/\/+$/u, ""),
+      collection: saved.collection || env.VAULT_SEARCH_COLLECTION || "vault-notes",
+      headers: {
+        ...(basic ? { authorization: `Basic ${Buffer.from(basic, "utf8").toString("base64")}` } : {}),
+        ...(key ? { "api-key": key } : {}),
+      },
+    };
+  },
+
+  // Environment for the CLI child: saved values override inherited ones, empty ones are left out.
+  // The child reads with the read-only key only; a write key in the parent environment never
+  // reaches it.
+  cliEnv(env: Env, saved: Saved): Env {
+    const set: Env = {
+      VAULT_SEARCH_OLLAMA_URL: saved.ollamaUrl,
+      VAULT_SEARCH_QDRANT_URL: saved.url,
+      VAULT_SEARCH_QDRANT_BASIC_AUTH: saved.basic,
+      VAULT_SEARCH_QDRANT_READ_KEY: saved.key || env.VAULT_RELATED_QDRANT_API_KEY,
+      VAULT_SEARCH_COLLECTION: saved.collection,
+    };
+    const out: Env = { ...env, NODE_USE_SYSTEM_CA: "1" };
+    delete out.VAULT_SEARCH_QDRANT_API_KEY;
+    for (const [k, v] of Object.entries(set)) if (v) out[k] = v;
+    return out;
+  },
+
+  // The search CLI: an absolute path as given, a relative one from the vault root,
+  // the default when the setting is empty.
+  cliScript(vault: string, setting: string | undefined): string {
+    const value = (setting || "").trim() || DEFAULT_CLI;
+    return path.isAbsolute(value) ? value : path.join(vault, value);
+  },
+
+  // The CLI prints one JSON document (summary or results) on stdout.
+  parseCliJson(stdout: unknown): any {
+    const text = String(stdout).trim();
+    try {
+      return JSON.parse(text);
+    } catch {
+      const last = text.split(/\r?\n/u).filter(Boolean).at(-1) || "";
+      return JSON.parse(last);
+    }
+  },
+
+  patterns(value: unknown): string[] {
+    return String(value ?? "")
+      .split(/[,\n]/u)
+      .map((p) => p.trim())
+      .filter(Boolean);
+  },
+
+  // Same meaning as isExcluded in the vault's search CLI:
+  // a folder or file path, a file name at any depth, or a glob (no "/" = file name).
+  excluded(file: string, patterns: string[]): boolean {
+    const name = file.split("/").pop() ?? "";
+    return patterns.some((raw) => {
+      const p = raw.trim().replace(/^\/+|\/+$/gu, "");
+      if (!p) return false;
+      if (/[*?]/u.test(p)) {
+        const source = p
+          .split(/(\*\*\/?|\*|\?)/u)
+          .map((part) =>
+            part === "**/"
+              ? "(?:.*/)?"
+              : part === "**"
+                ? ".*"
+                : part === "*"
+                  ? "[^/]*"
+                  : part === "?"
+                    ? "[^/]"
+                    : part.replace(/[.+^${}()|[\]\\]/gu, "\\$&"),
+          )
+          .join("");
+        return new RegExp(`^${source}$`, "u").test(p.includes("/") ? file : name);
+      }
+      return file === p || file.startsWith(`${p}/`) || (!p.includes("/") && name === p);
+    });
+  },
+
+  // Markdown list of wikilinks, for pasting into a note.
+  linkList(items: Pick<Item, "path" | "title">[]): string {
+    return items.map((i) => `- [[${i.path.replace(/\.md$/u, "")}|${i.title}]]`).join("\n");
+  },
+
+  excerpt(text: unknown, max = 160): string {
+    const flat = String(text || "")
+      .replace(/^#{1,6}\s+.*$/gmu, "")
+      .replace(/\s+/gu, " ")
+      .trim();
+    return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat;
+  },
+
+  // Returns async (route, body) => result, with errors that carry no secret.
+  client(config: Config, send: Send): Call {
+    return async (route, body) => {
+      const response = await send({
+        url: `${config.url}/collections/${encodeURIComponent(config.collection)}${route}`,
+        method: "POST",
+        headers: { ...config.headers, accept: "application/json" },
+        contentType: "application/json",
+        body: JSON.stringify(body),
+        throw: false,
+      });
+      const type = response.headers?.["content-type"] || response.headers?.["Content-Type"] || "";
+      if (type.includes("text/html")) throw new Error("로그인 페이지가 돌아왔습니다. 기계 접근 경로가 아닙니다");
+      if (response.status === 404) return null;
+      if (response.status < 200 || response.status >= 300) throw new Error(`Qdrant HTTP ${response.status}`);
+      return response.json?.result;
+    };
+  },
+
+  // null: the note is not indexed. Otherwise { items, edges }: up to `limit` other notes
+  // (best chunk each, outside `exclude`) and the neighbour pairs whose best chunks are close.
+  async related(call: Call, notePath: string, limit = LIMIT, exclude: string[] = []): Promise<Related | null> {
+    const own = await call("/points/scroll", {
+      filter: { must: [{ key: "path", match: { value: notePath } }] },
+      limit: MAX_SOURCE_CHUNKS,
+      with_payload: ["embed_contract"],
+      with_vector: false,
+    });
+    // Neighbours come only from vectors made under one embedding contract (model digest,
+    // chunker, input format, schema). A note indexed before contracts existed is shown as
+    // not indexed; a note half re-indexed averages only its chunks of the first contract.
+    // The contract most of the note's chunks carry; a half re-indexed note leans to the
+    // side the index run has reached, not to whichever chunk the scroll returns first.
+    const ownPoints: Point[] = own?.points || [];
+    const counts = new Map<string, number>();
+    for (const p of ownPoints) {
+      const c = p.payload?.embed_contract;
+      if (c) counts.set(c, (counts.get(c) || 0) + 1);
+    }
+    const contract = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
+    if (!contract) return null;
+    const ids = ownPoints.filter((p) => p.payload?.embed_contract === contract).map((p) => p.id);
+    const must = [{ key: "embed_contract", match: { value: contract } }];
+    // Several chunks of one note often rank together; 8 per wanted note keeps `limit`
+    // distinct notes in practice. (query/groups would be exact but is not on the gateway route.)
+    const found = await call("/points/query", {
+      query: { recommend: { positive: ids, strategy: "average_vector" } },
+      filter: { must, must_not: [{ key: "path", match: { value: notePath } }] },
+      limit: limit * 8,
+      with_payload: ["path", "title", "heading", "text"],
+      with_vector: true,
+    });
+    const kept = ((found?.points || []) as Point[]).filter((p) => !core.excluded(p.payload?.path || "", exclude));
+    const grouped = core.groupByNote(kept, notePath, limit);
+    const floor = Math.max(EDGE_MIN, grouped[0]?.score ?? EDGE_MIN);
+    const edges = core.edges(
+      grouped.map((g) => g.vector),
+      floor,
+    );
+    return { items: grouped.map(({ vector: _vector, ...item }) => item), edges };
+  },
+
+  groupByNote(points: Point[], notePath: string, limit: number): Grouped[] {
+    const best = new Map<string, Grouped>();
+    // Highest score first, so the first chunk seen per note is its best one.
+    for (const p of [...points].sort((a, b) => b.score - a.score)) {
+      const path = p.payload?.path;
+      if (!path || path === notePath) continue;
+      const excerpt = core.excerpt(p.payload?.text);
+      const seen = best.get(path);
+      if (seen) {
+        // A heading-only best chunk has no body; take the excerpt from the next chunk.
+        if (!seen.excerpt) seen.excerpt = excerpt;
+        continue;
+      }
+      best.set(path, {
+        path,
+        title: p.payload?.title || path,
+        heading: p.payload?.heading || "",
+        excerpt,
+        score: p.score,
+        vector: Array.isArray(p.vector) ? p.vector : null,
+      });
+    }
+    return [...best.values()].sort((a, b) => b.score - a.score).slice(0, limit);
+  },
+
+  // Obsidian-graph-like settling: each note keeps a radius set by its score, close
+  // neighbours pull together, and every pair keeps a minimum gap. Deterministic.
+  forceLayout(items: Pick<Item, "score">[], edges: Edge[], iterations = 300): XY[] {
+    if (!items.length) return [];
+    const start = core.layout(items);
+    const pts = start.map((p) => ({ x: p.x, y: p.y }));
+    const scores = items.map((i) => i.score);
+    const hi = Math.max(...scores);
+    const span = hi - Math.min(...scores) || 1;
+    const target = items.map((item) => 42 + (46 * (hi - item.score)) / span);
+    const GAP = 26;
+    for (let step = 0; step < iterations; step++) {
+      const cool = 1 - step / iterations;
+      pts.forEach((p, i) => {
+        const dx = p.x - 100;
+        const dy = p.y - 100;
+        const d = Math.hypot(dx, dy) || 1;
+        const f = 0.12 * cool * (target[i] - d);
+        p.x += (dx / d) * f;
+        p.y += (dy / d) * f;
+      });
+      for (const [a, b] of edges) {
+        const dx = pts[b].x - pts[a].x;
+        const dy = pts[b].y - pts[a].y;
+        const d = Math.hypot(dx, dy) || 1;
+        const f = 0.03 * cool * (d - 34);
+        pts[a].x += (dx / d) * f;
+        pts[a].y += (dy / d) * f;
+        pts[b].x -= (dx / d) * f;
+        pts[b].y -= (dy / d) * f;
+      }
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) {
+          const dx = pts[j].x - pts[i].x;
+          const dy = pts[j].y - pts[i].y;
+          const d = Math.hypot(dx, dy) || 0.01;
+          if (d >= GAP) continue;
+          const push = (GAP - d) / 2;
+          pts[i].x -= (dx / d) * push;
+          pts[i].y -= (dy / d) * push;
+          pts[j].x += (dx / d) * push;
+          pts[j].y += (dy / d) * push;
+        }
+      }
+      for (const p of pts) {
+        p.x = Math.min(190, Math.max(10, p.x));
+        p.y = Math.min(190, Math.max(10, p.y));
+      }
+    }
+    return pts;
+  },
+
+  cosine(a: number[], b: number[]): number {
+    let dot = 0;
+    let na = 0;
+    let nb = 0;
+    for (let i = 0; i < a.length; i++) {
+      dot += a[i] * b[i];
+      na += a[i] * a[i];
+      nb += b[i] * b[i];
+    }
+    return na && nb ? dot / Math.sqrt(na * nb) : 0;
+  },
+
+  // Pairs [i, j, similarity] of neighbours, strongest first.
+  edges(vectors: (number[] | null)[], min = EDGE_MIN, max = MAX_EDGES): Edge[] {
+    const pairs: Edge[] = [];
+    for (let i = 0; i < vectors.length; i++) {
+      for (let j = i + 1; j < vectors.length; j++) {
+        const a = vectors[i];
+        const b = vectors[j];
+        if (!a || !b) continue;
+        const s = core.cosine(a, b);
+        if (s >= min) pairs.push([i, j, s]);
+      }
+    }
+    return pairs.sort((a, b) => b[2] - a[2]).slice(0, max);
+  },
+
+  // Radial layout in a 200x200 box: the open note in the centre, closer notes nearer it,
+  // spread by the golden angle so notes of similar rank do not sit side by side.
+  layout(items: Pick<Item, "score">[]): (XY & { angle: number })[] {
+    const scores = items.map((i) => i.score);
+    const hi = Math.max(...scores);
+    const span = hi - Math.min(...scores) || 1;
+    return items.map((item, i) => {
+      const angle = -Math.PI / 2 + i * 2.399963;
+      const r = 45 + (45 * (hi - item.score)) / span;
+      return { x: 100 + r * Math.cos(angle), y: 100 + r * Math.sin(angle), angle };
+    });
+  },
+
+  rootClass(path: string): string {
+    const root = path.split("/")[0];
+    return ({ "10_Inbox": "vrn-inbox", "20_ZK": "vrn-zk", "30_PARA": "vrn-para" } as Record<string, string>)[root] || "vrn-other";
+  },
+};

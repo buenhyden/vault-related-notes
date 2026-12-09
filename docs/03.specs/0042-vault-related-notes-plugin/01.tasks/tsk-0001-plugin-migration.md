@@ -1,6 +1,6 @@
 ---
 title: "Vault Related Notes Plugin Migration"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "Frontend Engineer"
@@ -63,6 +63,10 @@ Frontend Engineer owns the work; the project owner accepts it.
 
 2026-12-09, WU1: activated the npm stack (`package.json`, `package-lock.json`, `tsconfig.json`, `esbuild.config.mjs`, `/main.js` ignored as build output) with exact devDependencies `esbuild` 0.28.2, `typescript` 7.0.2, `obsidian` 1.16.0 and `@types/node` 26.6.11; prettier is not added, by the owner's decision.
 
+2026-12-09, WU1: merged the plugin history extracted from blog-data dev `cd5005ab93` with `git filter-repo` (merge `f88826a`, 14 original commits from 0.1.0 to 0.4.0; the history held no secret).
+
+2026-12-09, WU2: `git mv src/main.js src/main.ts`; split the logic with no Obsidian import into `src/core.ts` and kept the views in `src/main.ts`, keeping every 0.4.0 string and branch. Added `cliPath` (`검색 CLI 경로`) with `core.cliScript`: blank means `scripts/ops/vault-semantic-search.mjs`, relative is joined to the vault root, absolute is used as given; a missing script fails the search with the resolved path. The Qdrant address placeholder now reads `https://qdrant.example.com` instead of a private host name. The test imports `src/core.ts` directly (Node type stripping); the exclusion parity case compares against a table captured from blog-data's `isExcluded`, because that CLI is not in this repository; two cases are new: the CLI path and loading the built `main.js` with a stub `obsidian` module. `manifest.json` and `package.json` move to 0.5.0, and the manifest author to buenhyden.
+
 ##### Blockers and Decisions
 
 2026-12-09: the project owner's instruction to proceed Requirement, Spec, then implementation approves SPEC-0042, its Plan and ADR-0029 for the stated scope; this Task moves to ready.
@@ -76,10 +80,13 @@ Frontend Engineer owns the work; the project owner accepts it.
 | Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | EVD-0001 | AC-0001 | WU2 | automated | Work branch, TypeScript core | Node 26.13.1 | `npm test` | 1 | NOT_RUN | [Work Performed](#work-performed) | true | none |
+| EVD-0002 | AC-0001; AC-0002; AC-0004 | WU2 | automated | Work branch `f88826a` plus the WU2 worktree, after `npm run build` | Node 26.13.1, npm 11.20.0, Windows | `npm test` | 0 | PASS | [Work Performed](#work-performed) | true | EVD-0001 |
+| EVD-0003 | AC-0002; AC-0004 | WU2 | automated | Work branch `f88826a` plus the WU2 worktree, with `cliScript` forced to the default, then with the write-key removal deleted, each restored | Node 26.13.1, Windows | `npm test` | 1 | FAIL | [Work Performed](#work-performed) | false | none |
+| EVD-0004 | AC-0001 | WU2 | automated | Work branch `f88826a` plus the WU2 worktree | Node 26.13.1, npm 11.20.0, TypeScript 7.0.2, esbuild 0.28.2, Windows | `npm run build` | 0 | PASS | [Work Performed](#work-performed) | true | none |
 
 ##### Resolution Links
 
-None yet.
+EVD-0002 resolves EVD-0001: 16 of 16 tests pass after the build. EVD-0003 is the expected red: each mutation fails exactly one test (the CLI path case, then the write-key case).
 
 #### Acceptance Decision
 
