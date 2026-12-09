@@ -80,6 +80,14 @@ def _horizon_revision(root: Path, path: Path, revision: str | None) -> str:
     )
 
 
+def _same_root(reported: bytes, base: Path) -> bool:
+    """Git prints `D:/x` on Windows where Path prints `D:\\x`; compare paths."""
+    try:
+        return Path(os.fsdecode(reported)).resolve(strict=True) == base
+    except OSError:
+        return False
+
+
 def _history_rows(
     root: Path | None,
     path: Path | None,
@@ -107,7 +115,7 @@ def _history_rows(
     )
     if (
         top is None
-        or top.strip() != str(base).encode()
+        or not _same_root(top.strip(), base)
         or shallow is None
         or shallow.strip() != b"false"
         or horizon is None
@@ -223,7 +231,7 @@ def _history_state(
     lines = context.splitlines()
     if (
         len(lines) != 3
-        or lines[0] != str(base).encode()
+        or not _same_root(lines[0], base)
         or lines[1] != b"false"
         or re.fullmatch(rb"[0-9a-f]{40}", lines[2]) is None
         or re.fullmatch(rb"[0-9a-f]{40}", horizon.strip()) is None
