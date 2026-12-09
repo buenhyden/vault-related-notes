@@ -185,14 +185,14 @@ class BootstrapGlossaryTests(unittest.TestCase):
                 '---\ntitle: "Workspace procedure"\nversion: "1.0.0"\n'
                 'type: "governance/rule"\nstatus: "active"\nowner: "Governance Architect"\n'
                 'updated: "2026-11-20"\n---\n# Workspace procedure\n\n'
-                "## Purpose\n\nPreserve the Project-Template product reference.\n"
+                "## Purpose\n\nPreserve the Vault Related Notes product reference.\n"
             )
             workspace = root / "docs/00.workspace/04.quality/fixture.md"
             workspace.parent.mkdir(parents=True)
             source = wrap_document(
                 header,
                 kind="policy",
-                scope={"subject": "Project-Template", "layer": "workspace"},
+                scope={"subject": "Vault Related Notes", "layer": "workspace"},
             )
             workspace.write_text(source)
             semantic_heading = workspace.with_name("semantic-heading.md")
@@ -204,16 +204,16 @@ class BootstrapGlossaryTests(unittest.TestCase):
             korean_source = wrap_document(
                 header,
                 kind="policy",
-                scope={"subject": "Project-Template", "layer": "workspace"},
+                scope={"subject": "Vault Related Notes", "layer": "workspace"},
                 prose_language="ko-first",
             )
             korean.write_text(korean_source)
             custom = workspace.with_name("custom.md")
             old_fact = outer_descriptions(
-                source, scope={"subject": "Project-Template", "layer": "workspace"}
+                source, scope={"subject": "Vault Related Notes", "layer": "workspace"}
             )["책임과 적용 범위"]
             custom_fact = (
-                "This authored responsibility keeps its Project-Template reference."
+                "This authored responsibility keeps its Vault Related Notes reference."
             )
             custom_source = source.replace(old_fact, custom_fact, 1)
             custom.write_text(custom_source)
@@ -221,7 +221,7 @@ class BootstrapGlossaryTests(unittest.TestCase):
             product_source = wrap_document(
                 header,
                 kind="policy",
-                scope={"subject": "Project-Template toolkit", "layer": "product"},
+                scope={"subject": "Vault Related Notes toolkit", "layer": "product"},
             )
             product.write_text(product_source)
             native = workspace.with_name("AGENTS.md")
@@ -240,14 +240,14 @@ class BootstrapGlossaryTests(unittest.TestCase):
                     {"subject": "Field & Lab", "layer": "workspace"}, scope
                 )
                 self.assertIn(f"{label}: Field & Lab.", updated)
-                self.assertNotIn(f"{label}: Project-Template.", updated)
+                self.assertNotIn(f"{label}: Vault Related Notes.", updated)
                 self.assertEqual(
                     role_view(original).split("---", 2)[-1],
                     role_view(updated).split("---", 2)[-1],
                 )
             self.assertEqual(
                 custom_source.replace(
-                    '"subject": "Project-Template"', '"subject": "Field & Lab"', 1
+                    '"subject": "Vault Related Notes"', '"subject": "Field & Lab"', 1
                 ),
                 custom.read_text(),
             )
@@ -279,7 +279,7 @@ class BootstrapGlossaryTests(unittest.TestCase):
                 "## 내용 계약", 1
             )[0]
             self.assertIn(project_name, responsibility)
-            self.assertNotIn("Subject: Project-Template.", responsibility)
+            self.assertNotIn("Subject: Vault Related Notes.", responsibility)
             self.assertEqual(common_before, (root / COMMON).read_bytes())
             local = (root / LOCAL).read_text(encoding="utf-8")
             self.assertIn(f"# {project_name} Workspace Glossary", local)
@@ -297,7 +297,7 @@ class BootstrapGlossaryTests(unittest.TestCase):
                 "LOCAL-TEMPLATE-MAIN",
                 "LOCAL-TEMPLATE-MODE",
                 "`workspace_mode=template`",
-                "this Project-Template repository",
+                "this Vault Related Notes repository",
             ):
                 self.assertNotIn(stale, local)
             registry = json.loads(

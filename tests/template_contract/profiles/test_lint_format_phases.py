@@ -38,7 +38,6 @@ LINT_FORMAT = {
     "shell-lint",
     "code-style",
     "python-format-check",
-    "prettier-format-check",
 }
 
 
@@ -65,49 +64,6 @@ def commit(root: Path) -> str:
         "fixture",
     )
     return git(root, "rev-parse", "HEAD")
-
-
-def pinned_formatter_fixture(root: Path, *, version: str = "3.8.3") -> Path:
-    """Supply a deterministic executable with the pinned command interface."""
-    shutil.copyfile(ROOT / ".pre-commit-config.yaml", root / ".pre-commit-config.yaml")
-    shutil.copyfile(ROOT / ".prettierignore", root / ".prettierignore")
-    binary_dir = root / "bin"
-    binary_dir.mkdir()
-    executable = binary_dir / "prettier"
-    executable.write_text(
-        "#!/usr/bin/env python3\n"
-        "import json, pathlib, sys\n"
-        "if sys.argv[1:] == ['--version']:\n"
-        f"    print({version!r})\n"
-        "    raise SystemExit(0)\n"
-        "ignored = set()\n"
-        "for line in pathlib.Path('.prettierignore').read_text().splitlines():\n"
-        "    if line and not line.startswith('#'):\n        ignored.add(line)\n"
-        "if sys.argv[1:2] == ['--file-info']:\n"
-        "    item = sys.argv[2]\n"
-        "    excluded = item in ignored or item.startswith(\n"
-        "        'docs/98.archive/01.superseded/'\n"
-        "    )\n"
-        "    print(json.dumps({\n"
-        "        'ignored': excluded,\n"
-        "        'inferredParser': None if excluded else 'json',\n"
-        "    }))\n"
-        "    raise SystemExit(0)\n"
-        "if sys.argv[1:3] != ['--check', '--']:\n    raise SystemExit(97)\n"
-        "pathlib.Path('prettier-invocations.txt').write_text('\\n'.join(sys.argv[3:]))\n"
-        "for item in sys.argv[3:]:\n"
-        "    if item in ignored:\n        continue\n"
-        "    path = pathlib.Path(item)\n"
-        "    if path.suffix == '.json':\n"
-        "        try:\n            value = json.loads(path.read_text())\n"
-        "        except (ValueError, OSError):\n            raise SystemExit(1)\n"
-        "        if path.read_text() != json.dumps(value, indent=2) + '\\n':\n"
-        "            raise SystemExit(1)\n"
-        "raise SystemExit(0)\n",
-        encoding="utf-8",
-    )
-    executable.chmod(0o755)
-    return binary_dir
 
 
 class LintFormatPhaseTests(unittest.TestCase):
@@ -277,132 +233,7 @@ class LintFormatPhaseTests(unittest.TestCase):
 
     def test_lint_format_profile_has_only_read_only_phase_leaves(self) -> None:
         self.assertEqual(LINT_FORMAT, set(profiles.PROFILES["lint-format"]))
-        self.assertIn("prettier-format-check", profiles.LEAVES)
-
-    def test_missing_selected_prettier_is_unavailable_before_execution(self) -> None:
-        with patch.object(
-            profiles.shutil,
-            "which",
-            side_effect=lambda name: None if name == "prettier" else "/usr/bin/" + name,
-        ):
-            self.assertEqual(
-                1,
-                profiles.check_selected_prerequisites(
-                    ("prettier-format-check",), root=ROOT
-                ),
-            )
-
-    def test_wrong_prettier_version_is_unavailable_before_execution(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            binary_dir = pinned_formatter_fixture(root, version="9.0.0")
-            with patch.dict(os.environ, {"PATH": f"{binary_dir}:{os.environ['PATH']}"}):
-                self.assertEqual(
-                    1,
-                    profiles.check_selected_prerequisites(
-                        ("prettier-format-check",), root=root
-                    ),
-                )
-
-    def test_prettier_check_does_not_change_a_misformatted_file(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            git(root, "init", "-q")
-            subject = root / "subject.json"
-            subject.write_text('{"a":1}\n', encoding="utf-8")
-            binary_dir = pinned_formatter_fixture(root)
-            commit(root)
-            before = subject.read_bytes()
-            with (
-                patch.dict(os.environ, {"PATH": f"{binary_dir}:{os.environ['PATH']}"}),
-                open(os.devnull, "rb") as stream,
-            ):
-                self.assertEqual(
-                    0,
-                    profiles.check_selected_prerequisites(
-                        ("prettier-format-check",), root=root
-                    ),
-                )
-                result = profiles.run_member(
-                    "prettier-format-check", root=root, stdin=stream
-                )
-            self.assertNotEqual(0, result)
-            self.assertEqual(before, subject.read_bytes())
-
-            self.assertIn(
-                "subject.json", (root / "prettier-invocations.txt").read_text()
-            )
-
-    def test_prettier_ignores_fixture_and_rejects_ordinary_invalid_json(
-        self,
-    ) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            git(root, "init", "-q")
-            binary_dir = pinned_formatter_fixture(root)
-            fixture = root / (
-                "tests/template_contract/fixtures/document-contracts/"
-                "registry-duplicate-json-key.invalid.json"
-            )
-            fixture.parent.mkdir(parents=True)
-            fixture.write_text("{ bad fixture }\n", encoding="utf-8")
-            archived = root / "docs/98.archive/01.superseded/archived.json"
-            archived.parent.mkdir(parents=True)
-            archived.write_text("{ frozen archive }\n", encoding="utf-8")
-            commit(root)
-            with (
-                patch.dict(os.environ, {"PATH": f"{binary_dir}:{os.environ['PATH']}"}),
-                open(os.devnull, "rb") as stream,
-            ):
-                self.assertEqual(
-                    0,
-                    profiles.run_member(
-                        "prettier-format-check", root=root, stdin=stream
-                    ),
-                )
-                self.assertFalse((root / "prettier-invocations.txt").exists())
-                ordinary = root / "ordinary.json"
-                ordinary.write_text("{ malformed }\n", encoding="utf-8")
-                commit(root)
-                self.assertNotEqual(
-                    0,
-                    profiles.run_member(
-                        "prettier-format-check", root=root, stdin=stream
-                    ),
-                )
-                self.assertIn(
-                    "ordinary.json", (root / "prettier-invocations.txt").read_text()
-                )
-                self.assertNotIn(
-                    "archived.json", (root / "prettier-invocations.txt").read_text()
-                )
-
-    def test_all_ignored_prettier_candidates_report_not_applicable(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            git(root, "init", "-q")
-            binary_dir = pinned_formatter_fixture(root)
-            fixture = root / (
-                "tests/template_contract/fixtures/document-contracts/"
-                "registry-duplicate-json-key.invalid.json"
-            )
-            fixture.parent.mkdir(parents=True)
-            fixture.write_text("{ deliberately malformed }\n", encoding="utf-8")
-            commit(root)
-            output = io.StringIO()
-            with (
-                patch.dict(os.environ, {"PATH": f"{binary_dir}:{os.environ['PATH']}"}),
-                open(os.devnull, "rb") as stream,
-                contextlib.redirect_stdout(output),
-            ):
-                self.assertEqual(
-                    0,
-                    profiles.run_member(
-                        "prettier-format-check", root=root, stdin=stream
-                    ),
-                )
-            self.assertIn("not-applicable", output.getvalue())
-            self.assertFalse((root / "prettier-invocations.txt").exists())
+        self.assertNotIn("prettier-format-check", profiles.LEAVES)
 
     def test_release_publish_requires_lint_profile_before_helper(self) -> None:
         directory = ROOT / ".github/workflows"

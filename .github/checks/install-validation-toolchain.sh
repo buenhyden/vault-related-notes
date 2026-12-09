@@ -74,11 +74,9 @@ pins = {
     "PyYAML": "6.0.1",
     "jsonschema": "4.10.3",
     "markdownlint-cli2": "0.23.0",
-    "prettier": "3.8.3",
     "yamllint": "1.38.0",
     "ruff": "0.16.6",
     "shellcheck": "0.11.0",
-    "detect-secrets-hook": "1.5.0",
     "pip-audit": "2.9.0",
     "corepack": "0.34.6",
     "npm": None,
@@ -134,10 +132,8 @@ PY
       jsonschema) pip_specs+=(jsonschema==4.10.3) ;;
       yamllint) pip_specs+=(yamllint==1.38.0) ;;
       ruff) pip_specs+=(ruff==0.16.6) ;;
-      detect-secrets-hook) pip_specs+=(detect-secrets==1.5.0) ;;
       pip-audit) pip_specs+=(pip-audit==2.9.0) ;;
       markdownlint-cli2) npm_specs+=(markdownlint-cli2@0.23.0) ;;
-      prettier) npm_specs+=(prettier@3.8.3) ;;
       corepack) npm_specs+=(corepack@0.34.6) ;;
       shellcheck) install_shellcheck ;;
       npm|trivy|rsync) ;;
@@ -160,7 +156,7 @@ if [[ "${1:-}" == --lint-format ]]; then
 fi
 
 # Keep the installed versions explicit alongside their pre-commit owners.
-npm install -g markdownlint-cli2@0.23.0 prettier@3.8.3
+npm install -g markdownlint-cli2@0.23.0
 
 install_shellcheck
 
@@ -175,6 +171,4 @@ fi
 
 bash "$checks_dir/install-stack-toolchain.sh" validation
 
-# Keep the pip install last. detect-secrets reads the line after the
-# pinned detect-secrets spec as its value and reports the whole block.
-python3 -m pip install PyYAML==6.0.1 jsonschema==4.10.3 "$@" yamllint==1.38.0 pre-commit==4.6.2 ruff==0.16.6 detect-secrets==1.5.0
+python3 -m pip install PyYAML==6.0.1 jsonschema==4.10.3 "$@" yamllint==1.38.0 pre-commit==4.6.2 ruff==0.16.6

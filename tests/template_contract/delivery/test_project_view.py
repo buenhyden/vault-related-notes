@@ -76,7 +76,7 @@ class ProjectViewTests(unittest.TestCase):
                 "remote",
                 "add",
                 "origin",
-                "https://github.com/buenhyden/Project-Template.git",
+                "https://github.com/buenhyden/Vault Related Notes.git",
             ],
             cwd=root,
             check=True,
@@ -198,7 +198,7 @@ class ProjectViewTests(unittest.TestCase):
             issue.write_text(
                 json.dumps(
                     {
-                        "url": "https://github.com/buenhyden/Project-Template/issues/12",
+                        "url": "https://github.com/buenhyden/Vault Related Notes/issues/12",
                         "priority": "P1",
                     }
                 ),
@@ -213,11 +213,11 @@ class ProjectViewTests(unittest.TestCase):
             for invalid in (
                 {"url": "https://attacker.invalid/issues/12", "priority": "P1"},
                 {
-                    "url": "https://github.com/buenhyden/Project-Template/issues/12",
+                    "url": "https://github.com/buenhyden/Vault Related Notes/issues/12",
                     "priority": "P1\nP0",
                 },
                 {
-                    "url": "https://github.com/buenhyden/Project-Template/issues/12",
+                    "url": "https://github.com/buenhyden/Vault Related Notes/issues/12",
                     "priority": "P1",
                     "execution_state": "completed",
                 },
@@ -252,7 +252,7 @@ class ProjectViewTests(unittest.TestCase):
                     "remote",
                     "set-url",
                     "origin",
-                    "https://viewer@github.com/buenhyden/Project-Template.git",
+                    "https://viewer@github.com/buenhyden/Vault Related Notes.git",
                 ],
                 cwd=root,
                 check=True,
@@ -265,7 +265,7 @@ class ProjectViewTests(unittest.TestCase):
                     "remote",
                     "set-url",
                     "origin",
-                    "https://github.com/buenhyden/Project-Template.git",
+                    "https://github.com/buenhyden/Vault Related Notes.git",
                 ],
                 cwd=root,
                 check=True,
@@ -274,7 +274,7 @@ class ProjectViewTests(unittest.TestCase):
             target.write_text(
                 json.dumps(
                     {
-                        "url": "https://github.com/buenhyden/Project-Template/issues/12",
+                        "url": "https://github.com/buenhyden/Vault Related Notes/issues/12",
                         "priority": "P1",
                     }
                 ),

@@ -69,10 +69,10 @@ SOURCE_TREES = ()
 ENV_DIR = ".workspace-env"
 VENV = "venv"
 LOCK = Path(__file__).with_name("validation-env.lock")
-TOOLS = ("pre-commit", "detect-secrets-hook", "ruff", "yamllint")
+TOOLS = ("pre-commit", "ruff", "yamllint")
 INSTALL_TIMEOUT = 900
 RUN_TIMEOUT = 3600
-# `full`, `release` and `regression` need Node (prettier, and Node-based contract
+# `full`, `release` and `regression` need Node (Node-based contract
 # tests), which the Python toolset does not hold; `lint-format` needs a pinned base
 # commit. The sandbox offers neither.
 PROFILES = ("fast", "task")

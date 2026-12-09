@@ -33,10 +33,6 @@ class EnvironmentReadinessTests(unittest.TestCase):
             'check_tool_version "pre-commit" "workflow" "4.6.2"',
             setup,
         )
-        self.assertIn(
-            'check_tool_version "detect-secrets-hook" "profile" "1.5.0"',
-            setup,
-        )
         validate_case = workspace_cli.index("  validate)\n")
         profile_dispatch = workspace_cli.index(
             '    python3 "$REPO_ROOT/scripts/validation/cli.py" "${@:2}"',
@@ -50,10 +46,7 @@ class EnvironmentReadinessTests(unittest.TestCase):
         self.assertEqual("document-contract-all", validation_profile_members("full")[0])
         self.assertNotIn("contract-tests", validation_profile_members("full"))
         self.assertIn("workspace-paths", validation_profile_members("full"))
-        self.assertIn(
-            ("| Selected-profile validation runtime | `detect-secrets-hook` 1.5.0 |"),
-            readiness,
-        )
+        self.assertNotIn("detect-secrets", readiness)
         self.assertIn("selected-profile prerequisite", scripts_readme)
 
     def test_setup_reports_missing_pre_commit_as_required_without_installing(
@@ -75,10 +68,6 @@ class EnvironmentReadinessTests(unittest.TestCase):
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertIn(
                 "[MISSING] pre-commit: required for explicit pre-commit workflows",
-                result.stdout,
-            )
-            self.assertIn(
-                "[MISSING] detect-secrets-hook: required by task/full/release validation profiles",
                 result.stdout,
             )
             self.assertNotIn("installing pre-commit", result.stdout.lower())
@@ -145,69 +134,11 @@ class EnvironmentReadinessTests(unittest.TestCase):
             self.assertNotIn("pre-commit", output)
             self.assertNotIn(str(Path.home()), output)
 
-    def test_task_prerequisite_names_the_scanner_and_not_pre_commit(
-        self,
-    ) -> None:
-        """Reading a config file is not the same as requiring its tool."""
-
-        with tempfile.TemporaryDirectory() as directory:
-            isolated_bin = Path(directory)
-            environment = {
-                **os.environ,
-                "PATH": path_without_pre_commit(isolated_bin),
-            }
-
-            result = run(
-                [
-                    str(isolated_bin / "python3"),
-                    str(ROOT / "scripts/validation/profiles.py"),
-                    "check-prerequisites",
-                    "task",
-                ],
-                cwd=ROOT,
-                env=environment,
-            )
-
-            self.assertNotEqual(0, result.returncode)
-            output = result.stdout + result.stderr
-            self.assertIn("detect-secrets-hook", output)
-            self.assertNotIn("pre-commit is required", output)
-            self.assertNotIn(str(Path.home()), output)
-
-    def test_validate_fails_fast_when_clean_ci_path_omits_detect_secrets(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            isolated_bin = Path(directory)
-            environment = {
-                **os.environ,
-                "PATH": path_without_detect_secrets(isolated_bin),
-            }
-
-            result = run(
-                [
-                    str(isolated_bin / "bash"),
-                    str(WORKSPACE_CLI),
-                    "validate",
-                    "--profile",
-                    "task",
-                ],
-                cwd=ROOT,
-                env=environment,
-            )
-
-            self.assertNotEqual(0, result.returncode)
-            output = result.stdout + result.stderr
-            self.assertIn(
-                "detect-secrets-hook is required by validation profile 'task'",
-                output,
-            )
-            self.assertNotIn("mode=all validated=", output)
-
     def test_required_tool_versions_are_reported_without_installing(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             isolated_bin = Path(directory)
             path_without_pre_commit(isolated_bin)
             stubs = {
-                "detect-secrets-hook": "1.5.0\n",
                 # Deliberately not the pinned version: this case proves a host
                 # version that differs from the pin is reported as a mismatch.
                 "pre-commit": "pre-commit 4.5.1\n",
@@ -226,35 +157,11 @@ class EnvironmentReadinessTests(unittest.TestCase):
             )
 
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
-        self.assertIn("[OK] detect-secrets-hook", result.stdout)
         self.assertIn("[MISMATCH] pre-commit: expected version 4.6.2", result.stdout)
         # A mismatching host version is never also reported as satisfied. The
         # version line is matched specifically: `[OK] pre-commit hook:` in the
         # hook-activation section is a different subject.
         self.assertNotIn("[OK] pre-commit 4", result.stdout)
-
-    def test_selected_profile_rejects_wrong_detect_secrets_version(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            isolated_bin = Path(directory)
-            path_without_detect_secrets(isolated_bin)
-            detector = isolated_bin / "detect-secrets-hook"
-            detector.write_text("#!/bin/sh\nprintf '%s\\n' '1.6.0'\n", encoding="utf-8")
-            detector.chmod(0o755)
-
-            result = run(
-                [
-                    str(isolated_bin / "python3"),
-                    str(ROOT / "scripts/validation/profiles.py"),
-                    "check-prerequisites",
-                    "task",
-                ],
-                cwd=ROOT,
-                env={**os.environ, "PATH": str(isolated_bin)},
-            )
-
-        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
-        self.assertIn("detect-secrets-hook 1.5.0 is required", result.stderr)
-        self.assertNotIn("1.6.0", result.stdout + result.stderr)
 
 
 class WorkspaceFixtureTests(unittest.TestCase):

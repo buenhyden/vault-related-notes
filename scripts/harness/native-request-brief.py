@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import argparse
 import contextlib
-import fcntl
 import json
 import os
 from pathlib import Path
@@ -103,7 +102,6 @@ def _store_request(root: Path, request: dict) -> Path:
     try:
         lock = _private_file(directory, "request.lock", os.O_RDWR | os.O_CREAT)
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             existing = None
             try:
                 descriptor = _private_file(

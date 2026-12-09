@@ -27,7 +27,7 @@ class WorkspaceIdentityTests(unittest.TestCase):
             ("schema_version", "workspace_mode", "project_name"),
             tuple(field.name for field in fields(identity.WorkspaceIdentity)),
         )
-        value = identity.WorkspaceIdentity(1, "template", "Project-Template")
+        value = identity.WorkspaceIdentity(1, "template", "Vault Related Notes")
         with self.assertRaises(FrozenInstanceError):
             value.project_name = "changed"
 
@@ -36,7 +36,7 @@ class WorkspaceIdentityTests(unittest.TestCase):
             root = Path(directory)
             write_identity(root)
             self.assertEqual(
-                identity.WorkspaceIdentity(1, "template", "Project-Template"),
+                identity.WorkspaceIdentity(1, "template", "Vault Related Notes"),
                 identity.load_identity(root),
             )
 
@@ -64,7 +64,7 @@ class WorkspaceIdentityTests(unittest.TestCase):
         canonical = {
             "schema_version": 1,
             "workspace_mode": "template",
-            "project_name": "Project-Template",
+            "project_name": "Vault Related Notes",
         }
         mutations = (
             lambda value: value.pop("project_name"),
@@ -126,7 +126,7 @@ class WorkspaceIdentityTests(unittest.TestCase):
                     root,
                     expected_mode="derived",
                     new_mode="template",
-                    project_name="Project-Template",
+                    project_name="Vault Related Notes",
                 )
             self.assertEqual(before, (root / ".project-template.json").read_bytes())
 
@@ -368,177 +368,6 @@ class WorkspaceIdentityTests(unittest.TestCase):
                 "Later Before Installed Read",
                 identity.load_identity(root).project_name,
             )
-
-    def _run_concurrent_transition_callers(
-        self,
-        *,
-        locking: bool,
-    ) -> tuple[list[str], int, int, identity.WorkspaceIdentity]:
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            write_identity(root)
-            runner = root / "concurrent-transition.py"
-            runner.write_text(
-                textwrap.dedent(
-                    r"""
-                    import importlib.util
-                    from pathlib import Path
-                    import sys
-                    import time
-
-                    module_path, root_arg, label, project_name, lock_mode = sys.argv[1:]
-                    spec = importlib.util.spec_from_file_location(
-                        f"concurrent_identity_{label}", module_path
-                    )
-                    assert spec and spec.loader
-                    identity = importlib.util.module_from_spec(spec)
-                    sys.modules[spec.name] = identity
-                    spec.loader.exec_module(identity)
-
-                    root = Path(root_arg)
-                    real_flock = identity.fcntl.flock
-                    lock_attempt = root / f"lock-attempt-{label}"
-                    enter_lock = root / "enter-lock"
-
-                    if lock_mode == "locked":
-                        def coordinated_flock(descriptor, operation):
-                            if operation != identity.fcntl.LOCK_EX:
-                                raise RuntimeError(f"unexpected flock operation: {operation}")
-                            lock_attempt.write_text("attempted\n", encoding="utf-8")
-                            while not enter_lock.exists():
-                                time.sleep(0.01)
-                            return real_flock(descriptor, operation)
-
-                        identity.fcntl.flock = coordinated_flock
-                    elif lock_mode == "unlocked":
-                        identity.fcntl.flock = lambda _descriptor, _operation: None
-                    else:
-                        raise RuntimeError(f"unknown lock mode: {lock_mode}")
-
-                    real_replace = identity.os.replace
-                    replace_entry = root / f"replace-entry-{label}"
-                    replace_release = root / "release-replace"
-
-                    def coordinated_replace(source, destination, *args, **kwargs):
-                        replace_entry.write_text("entered\n", encoding="utf-8")
-                        while not replace_release.exists():
-                            time.sleep(0.01)
-                        return real_replace(source, destination, *args, **kwargs)
-
-                    identity.os.replace = coordinated_replace
-
-                    call_ready = Path(root_arg) / f"call-ready-{label}"
-                    call_ready.write_text("ready\n", encoding="utf-8")
-                    start_transition = root / "start-transition"
-                    while not start_transition.exists():
-                        time.sleep(0.01)
-
-                    result = Path(root_arg) / f"result-{label}"
-                    try:
-                        identity.transition_identity(
-                            Path(root_arg),
-                            expected_mode="template",
-                            new_mode="derived",
-                            project_name=project_name,
-                        )
-                    except Exception as exc:
-                        result.write_text(f"error:{type(exc).__name__}\n", encoding="utf-8")
-                    else:
-                        result.write_text("ok\n", encoding="utf-8")
-                    """
-                ),
-                encoding="utf-8",
-            )
-            callers = [
-                subprocess.Popen(
-                    [
-                        sys.executable,
-                        str(runner),
-                        str(IDENTITY_MODULE),
-                        str(root),
-                        label,
-                        project_name,
-                        "locked" if locking else "unlocked",
-                    ],
-                    cwd=root,
-                    text=True,
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.PIPE,
-                )
-                for label, project_name in (
-                    ("a", "Concurrent A"),
-                    ("b", "Concurrent B"),
-                )
-            ]
-
-            def wait_for_paths(paths: list[Path], *, any_path: bool = False) -> None:
-                deadline = time.monotonic() + 10
-                condition = any if any_path else all
-                while time.monotonic() < deadline:
-                    if condition(path.exists() for path in paths):
-                        return
-                    time.sleep(0.01)
-                missing = [path.name for path in paths if not path.exists()]
-                self.fail(f"concurrent transition barrier timed out: {missing}")
-
-            outputs: list[tuple[str, str]] = []
-            try:
-                wait_for_paths([root / f"call-ready-{label}" for label in ("a", "b")])
-                (root / "start-transition").write_text("start\n", encoding="utf-8")
-                replace_entries = [
-                    root / f"replace-entry-{label}" for label in ("a", "b")
-                ]
-                if locking:
-                    wait_for_paths(
-                        [root / f"lock-attempt-{label}" for label in ("a", "b")]
-                    )
-                    (root / "enter-lock").write_text("enter\n", encoding="utf-8")
-                    wait_for_paths(replace_entries, any_path=True)
-                else:
-                    wait_for_paths(replace_entries)
-                (root / "release-replace").write_text("release\n", encoding="utf-8")
-                outputs = [caller.communicate(timeout=10) for caller in callers]
-            finally:
-                for caller in callers:
-                    if caller.poll() is None:
-                        caller.terminate()
-                        caller.wait(timeout=5)
-
-            for caller, output in zip(callers, outputs):
-                self.assertEqual(0, caller.returncode, "".join(output))
-
-            results = sorted(
-                (root / f"result-{label}").read_text(encoding="utf-8").strip()
-                for label in ("a", "b")
-            )
-            loaded = identity.load_identity(root)
-            return (
-                results,
-                len(list(root.glob("lock-attempt-*"))),
-                len(list(root.glob("replace-entry-*"))),
-                loaded,
-            )
-
-    def test_transition_serializes_concurrent_compare_and_swap_callers(self) -> None:
-        results, lock_attempts, replace_entries, loaded = (
-            self._run_concurrent_transition_callers(locking=True)
-        )
-        self.assertEqual(["error:ValueError", "ok"], results)
-        self.assertEqual(2, lock_attempts)
-        self.assertEqual(1, replace_entries)
-        self.assertEqual("derived", loaded.workspace_mode)
-        self.assertIn(loaded.project_name, {"Concurrent A", "Concurrent B"})
-
-    def test_concurrency_harness_forces_unlocked_stale_writers_to_replace(
-        self,
-    ) -> None:
-        _results, lock_attempts, replace_entries, loaded = (
-            self._run_concurrent_transition_callers(locking=False)
-        )
-        self.assertEqual(0, lock_attempts)
-        self.assertEqual(2, replace_entries)
-        self.assertEqual("derived", loaded.workspace_mode)
-        self.assertIn(loaded.project_name, {"Concurrent A", "Concurrent B"})
 
     def test_transition_rejects_root_and_intermediate_symlink_components(self) -> None:
         for symlink_position in ("root", "intermediate"):

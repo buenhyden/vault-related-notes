@@ -21,7 +21,6 @@ STYLE_HOOKS=(
   end-of-file-fixer
   mixed-line-ending
   trailing-whitespace
-  prettier
   ruff-format
 )
 

@@ -1,0 +1,776 @@
+// Related notes from the shared Qdrant index that the vault's search CLI builds. The panel is
+// read-only: it finds the open note's stored chunks and asks Qdrant for their nearest
+// neighbours, so no embedding call is made and only the read-only key is used. Semantic search
+// runs that CLI's query as a child process with the read-only key. The panel never indexes:
+// the operator runs the CLI's index with their own write key. Ollama is local.
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import {
+  App,
+  FileSystemAdapter,
+  ItemView,
+  Menu,
+  Modal,
+  Notice,
+  Plugin,
+  PluginSettingTab,
+  Setting,
+  TFile,
+  WorkspaceLeaf,
+  requestUrl,
+} from "obsidian";
+import { core, DEFAULT_CLI, DEFAULTS, LIMIT, VIEW_TYPE, type Item, type Related, type Saved, type Send, type Settings } from "./core.ts";
+
+const MODE_KEY = "vault-related-notes-mode";
+const SVG_NS = "http://www.w3.org/2000/svg";
+// Secret ids in Obsidian's SecretStorage; the values never touch data.json.
+const SECRET_BASIC = "vault-related-notes-basic";
+const SECRET_KEY = "vault-related-notes-read-key";
+// Retired secrets; onload deletes any stored value. The write key left with panel indexing.
+const LEGACY_SECRETS = ["vault-related-notes-ollama-basic", "vault-related-notes-write-key"];
+
+type Mode = "list" | "graph";
+
+// Obsidian members this plugin uses that the public typings leave out or mark optional.
+interface AppExtra {
+  secretStorage?: {
+    isEncryptionAvailable?(): boolean;
+    getSecret(id: string): string | null;
+    setSecret(id: string, value: string): void;
+    deleteSecret?(id: string): void;
+  };
+  setting: { open(): void; openTabById(id: string): void };
+  loadLocalStorage(key: string): unknown;
+  saveLocalStorage(key: string, value: unknown): void;
+}
+const extra = (app: App) => app as unknown as AppExtra;
+
+// requestUrl matches Send at run time; its declared types are wider.
+const send: Send = (request) => requestUrl(request) as unknown as ReturnType<Send>;
+
+// Hover preview and drag-to-link, the way Obsidian's own file lists behave.
+function wireLink(view: RelatedView, el: HTMLElement | SVGElement, path: string, source: TFile | null) {
+  (el as HTMLElement).draggable = true;
+  el.addEventListener("dragstart", (event) => {
+    const link = view.app.fileManager.generateMarkdownLink(
+      (view.app.vault.getAbstractFileByPath(path) ?? { path, basename: path }) as TFile,
+      source?.path || "",
+    );
+    (event as DragEvent).dataTransfer?.setData("text/plain", link);
+  });
+  el.addEventListener("mouseover", (event) => {
+    view.app.workspace.trigger("hover-link", {
+      event,
+      source: VIEW_TYPE,
+      hoverParent: view,
+      targetEl: el,
+      linktext: path,
+      sourcePath: source?.path || "",
+    });
+  });
+}
+
+class RelatedView extends ItemView {
+  plugin: RelatedNotesPlugin;
+  last?: { message: string; file?: TFile; result?: Related };
+
+  constructor(leaf: WorkspaceLeaf, plugin: RelatedNotesPlugin) {
+    super(leaf);
+    this.plugin = plugin;
+  }
+  getViewType() {
+    return VIEW_TYPE;
+  }
+  getDisplayText() {
+    return "관련 노트";
+  }
+  getIcon() {
+    return "network";
+  }
+  async onOpen() {
+    this.render("열린 노트가 없습니다.");
+    this.plugin.refresh();
+  }
+
+  render(message: string, file?: TFile, result?: Related) {
+    this.last = { message, file, result };
+    const root = this.contentEl;
+    root.empty();
+    root.addClass("vrn-view");
+    const head = root.createEl("div", { cls: "vrn-head" });
+    head.createEl("div", { cls: "vrn-title", text: file ? file.basename : "관련 노트" });
+    const actions = head.createEl("div", { cls: "vrn-actions" });
+    if (result?.items.length) {
+      const toggle = actions.createEl("button", {
+        cls: "vrn-toggle",
+        text: this.plugin.mode === "graph" ? "목록" : "그래프",
+      });
+      toggle.addEventListener("click", () => this.toggleMode());
+    }
+    const more = actions.createEl("button", { cls: "vrn-menu clickable-icon", attr: { "aria-label": "메뉴" } });
+    more.setText("⋯");
+    more.addEventListener("click", (event) => this.openMenu(event));
+    if (message) root.createEl("div", { cls: "vrn-status", text: message });
+    if (!result || !file) return;
+    if (this.plugin.mode === "graph") this.renderGraph(root, file, result);
+    else this.renderList(root, file, result.items);
+  }
+
+  rerender() {
+    if (this.last) this.render(this.last.message, this.last.file, this.last.result);
+  }
+
+  toggleMode() {
+    this.plugin.setMode(this.plugin.mode === "graph" ? "list" : "graph");
+    this.rerender();
+  }
+
+  openMenu(event: MouseEvent) {
+    const plugin = this.plugin;
+    const items = this.last?.result?.items || [];
+    const menu = new Menu();
+    menu.addItem((i) =>
+      i
+        .setTitle("새로 고침")
+        .setIcon("refresh-cw")
+        .onClick(() => {
+          plugin.cache.clear();
+          plugin.refresh();
+        }),
+    );
+    menu.addItem((i) =>
+      i
+        .setTitle(plugin.mode === "graph" ? "목록으로 보기" : "그래프로 보기")
+        .setIcon(plugin.mode === "graph" ? "list" : "git-fork")
+        .onClick(() => this.toggleMode()),
+    );
+    menu.addItem((i) =>
+      i
+        .setTitle("관련 노트 링크 복사")
+        .setIcon("copy")
+        .setDisabled(!items.length)
+        .onClick(() => plugin.copyLinks(items)),
+    );
+    menu.addSeparator();
+    menu.addItem((i) =>
+      i
+        .setTitle("의미 검색…")
+        .setIcon("search")
+        .onClick(() => plugin.openSearch()),
+    );
+    menu.addSeparator();
+    menu.addItem((i) =>
+      i
+        .setTitle("설정 열기")
+        .setIcon("settings")
+        .onClick(() => plugin.openSettings()),
+    );
+    menu.showAtMouseEvent(event);
+  }
+
+  openNote(path: string, event: MouseEvent | KeyboardEvent | PointerEvent) {
+    this.app.workspace.openLinkText(path, "", event.ctrlKey || event.metaKey);
+  }
+
+  renderList(root: HTMLElement, file: TFile, items: Item[]) {
+    const list = root.createEl("ul", { cls: "vrn-list" });
+    for (const item of items) {
+      const li = list.createEl("li");
+      const link = li.createEl("a", { cls: "vrn-link", text: item.title, href: "#" });
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        this.openNote(item.path, event);
+      });
+      wireLink(this, link, item.path, file);
+      li.createEl("span", { cls: "vrn-score", text: item.score.toFixed(3) });
+      if (this.plugin.isLinked(file.path, item.path)) {
+        li.createEl("span", { cls: "vrn-badge", text: "링크됨" });
+      }
+      li.createEl("div", { cls: "vrn-meta", text: item.heading ? `${item.path} › ${item.heading}` : item.path });
+      if (this.plugin.settings.showExcerpt && item.excerpt) {
+        li.createEl("div", { cls: "vrn-excerpt", text: item.excerpt });
+      }
+    }
+  }
+
+  // Modelled on Obsidian's graph view: settled layout, wheel zoom, background pan, node drag,
+  // hover focus that dims everything not connected, and solid lines for existing wikilinks.
+  renderGraph(root: HTMLElement, file: TFile, { items, edges }: Related) {
+    const el = (tag: string, attrs: Record<string, string | number>, parent: Element) => {
+      const node = document.createElementNS(SVG_NS, tag) as SVGElement;
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+      parent.appendChild(node);
+      return node;
+    };
+    const HOME = { x: -30, y: -5, w: 260, h: 215 };
+    let box = { ...HOME };
+    const svg = el("svg", { class: "vrn-graph", role: "img" }, root) as SVGSVGElement;
+    const setBox = () => svg.setAttribute("viewBox", `${box.x} ${box.y} ${box.w} ${box.h}`);
+    setBox();
+    el("title", {}, svg).textContent = `${file.basename}와 관련 노트 ${items.length}개`;
+    const world = el("g", {}, svg);
+    const pos = core.forceLayout(items, edges);
+    const linked = items.map((item) => this.plugin.isLinked(file.path, item.path));
+
+    // Lines first so nodes sit on top.
+    const spokes = pos.map((p, i) =>
+      el("line", { x1: 100, y1: 100, x2: p.x, y2: p.y, class: `vrn-edge${linked[i] ? " vrn-edge-linked" : ""}` }, world),
+    );
+    const peers = edges.map(([i, j, s]) => {
+      const weakest = edges[edges.length - 1][2];
+      const opacity = (0.35 + 0.65 * Math.min(1, (s - weakest) / (edges[0][2] - weakest || 1))).toFixed(2);
+      return el(
+        "line",
+        { x1: pos[i].x, y1: pos[i].y, x2: pos[j].x, y2: pos[j].y, class: "vrn-edge-peer", "stroke-opacity": opacity },
+        world,
+      );
+    });
+    const centre = el("g", { class: "vrn-node-group vrn-centre-group" }, world);
+    el("circle", { cx: 100, cy: 100, r: 7, class: "vrn-node vrn-center" }, centre);
+    el("text", { x: 100, y: 114, "text-anchor": "middle", class: "vrn-label vrn-label-center" }, centre).textContent =
+      file.basename.length > 16 ? `${file.basename.slice(0, 15)}…` : file.basename;
+
+    const groups = items.map((item, i) => {
+      const p = pos[i];
+      const g = el("g", { class: `vrn-node-group ${core.rootClass(item.path)}`, tabindex: 0, role: "link" }, world);
+      const where = item.heading ? `${item.path} › ${item.heading}` : item.path;
+      el("title", {}, g).textContent = `${item.title}\n${where}\n${item.score.toFixed(3)}${linked[i] ? "\n이미 링크됨" : ""}`;
+      const circle = el("circle", { cx: p.x, cy: p.y, r: (3 + 4 * item.score).toFixed(1), class: "vrn-node" }, g);
+      const label = el("text", { x: p.x, y: p.y + 12, "text-anchor": "middle", class: "vrn-label" }, g);
+      label.textContent = item.title.length > 10 ? `${item.title.slice(0, 9)}…` : item.title;
+      return { g, circle, label };
+    });
+
+    // Hover focus: the node, the centre and its peers stay; the rest fades.
+    const focus = (i: number | null) => {
+      svg.classList.toggle("vrn-focusing", i !== null);
+      for (const n of [...world.querySelectorAll(".vrn-hl")]) n.classList.remove("vrn-hl");
+      if (i === null) return;
+      groups[i].g.classList.add("vrn-hl");
+      centre.classList.add("vrn-hl");
+      spokes[i].classList.add("vrn-hl");
+      edges.forEach(([a, b], k) => {
+        if (a !== i && b !== i) return;
+        peers[k].classList.add("vrn-hl");
+        groups[a === i ? b : a].g.classList.add("vrn-hl");
+      });
+    };
+
+    const toWorld = (event: MouseEvent) => {
+      const m = svg.getScreenCTM();
+      if (!m) return { x: 0, y: 0 };
+      const pt = new DOMPoint(event.clientX, event.clientY).matrixTransform(m.inverse());
+      return { x: pt.x, y: pt.y };
+    };
+    const moveNode = (i: number, x: number, y: number) => {
+      pos[i] = { x, y };
+      const { circle, label } = groups[i];
+      circle.setAttribute("cx", String(x));
+      circle.setAttribute("cy", String(y));
+      label.setAttribute("x", String(x));
+      label.setAttribute("y", String(y + 12));
+      spokes[i].setAttribute("x2", String(x));
+      spokes[i].setAttribute("y2", String(y));
+      edges.forEach(([a, b], k) => {
+        if (a === i) peers[k].setAttribute("x1", String(x)), peers[k].setAttribute("y1", String(y));
+        if (b === i) peers[k].setAttribute("x2", String(x)), peers[k].setAttribute("y2", String(y));
+      });
+    };
+
+    type Drag =
+      | { kind: "node"; i: number; start: { x: number; y: number }; moved: boolean }
+      | { kind: "pan"; sx: number; sy: number; box: typeof box; moved: boolean };
+    let drag: Drag | null = null;
+    groups.forEach(({ g }, i) => {
+      const item = items[i];
+      g.addEventListener("mouseenter", () => !drag && focus(i));
+      g.addEventListener("mouseleave", () => !drag && focus(null));
+      wireLink(this, g, item.path, file);
+      (g as unknown as HTMLElement).draggable = false; // pointer drag moves the node; links are dragged from the list
+      g.addEventListener("pointerdown", (event) => {
+        event.stopPropagation();
+        g.setPointerCapture(event.pointerId);
+        drag = { kind: "node", i, start: toWorld(event), moved: false };
+      });
+      g.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") this.openNote(item.path, event);
+      });
+    });
+    svg.addEventListener("pointerdown", (event) => {
+      svg.setPointerCapture(event.pointerId);
+      drag = { kind: "pan", sx: event.clientX, sy: event.clientY, box: { ...box }, moved: false };
+    });
+    svg.addEventListener("pointermove", (event) => {
+      if (!drag) return;
+      if (drag.kind === "node") {
+        const p = toWorld(event);
+        if (Math.hypot(p.x - drag.start.x, p.y - drag.start.y) > 2) drag.moved = true;
+        if (drag.moved) moveNode(drag.i, p.x, p.y);
+      } else {
+        const rect = svg.getBoundingClientRect();
+        const scale = box.w / (rect.width || 1);
+        const dx = (event.clientX - drag.sx) * scale;
+        const dy = (event.clientY - drag.sy) * scale;
+        if (Math.abs(dx) + Math.abs(dy) > 1) drag.moved = true;
+        box = { ...drag.box, x: drag.box.x - dx, y: drag.box.y - dy };
+        setBox();
+      }
+    });
+    const end = (event: PointerEvent) => {
+      if (!drag) return;
+      const was: Drag = drag;
+      drag = null;
+      if (was.kind === "node") {
+        focus(null);
+        if (!was.moved) this.openNote(items[was.i].path, event);
+      }
+    };
+    svg.addEventListener("pointerup", end);
+    svg.addEventListener("pointercancel", end);
+    for (const { g } of groups) g.addEventListener("pointerup", end);
+    svg.addEventListener(
+      "wheel",
+      (event) => {
+        event.preventDefault();
+        const p = toWorld(event);
+        const factor = Math.exp(event.deltaY * 0.0015);
+        const w = Math.min(HOME.w * 3, Math.max(HOME.w / 4, box.w * factor));
+        const k = w / box.w;
+        box = { x: p.x - (p.x - box.x) * k, y: p.y - (p.y - box.y) * k, w, h: box.h * k };
+        setBox();
+      },
+      { passive: false },
+    );
+    svg.addEventListener("dblclick", () => {
+      box = { ...HOME };
+      setBox();
+    });
+
+    const legend = root.createEl("div", { cls: "vrn-legend" });
+    for (const [cls, name] of [
+      ["vrn-inbox", "Inbox"],
+      ["vrn-zk", "ZK"],
+      ["vrn-para", "PARA"],
+      ["vrn-other", "기타"],
+    ]) {
+      legend.createEl("span", { cls: `vrn-key ${cls}`, text: name });
+    }
+    legend.createEl("span", { cls: "vrn-key-line vrn-key-linked", text: "이미 링크됨" });
+    legend.createEl("span", { cls: "vrn-key-line vrn-key-peer", text: "서로 가까움" });
+    root.createEl("div", {
+      cls: "vrn-hint",
+      text: "휠: 확대·축소 · 빈 곳 끌기: 이동 · 노드 끌기: 옮기기 · 두 번 클릭: 처음 보기",
+    });
+  }
+}
+
+// Free-text semantic search through the CLI (it embeds the query with Ollama).
+class SearchModal extends Modal {
+  plugin: RelatedNotesPlugin;
+  status!: HTMLElement;
+  results!: HTMLElement;
+
+  constructor(app: App, plugin: RelatedNotesPlugin) {
+    super(app);
+    this.plugin = plugin;
+  }
+
+  onOpen() {
+    const { contentEl } = this;
+    this.setTitle?.("의미 검색");
+    const form = contentEl.createEl("form", { cls: "vrn-search" });
+    const input = form.createEl("input", { type: "text", attr: { placeholder: "찾을 내용을 문장으로 (Enter)" } });
+    this.status = contentEl.createEl("div", { cls: "vrn-status" });
+    this.results = contentEl.createEl("ul", { cls: "vrn-list" });
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      this.search(input.value.trim());
+    });
+    input.focus();
+  }
+
+  async search(text: string) {
+    if (!text) return;
+    this.status.setText("찾는 중…");
+    this.results.empty();
+    try {
+      const rows: { path?: string; title?: string; heading?: string; score: number }[] = await this.plugin.runCli([
+        "query",
+        text,
+        "--json",
+        "--limit",
+        "30",
+      ]);
+      const exclude = core.patterns(this.plugin.settings.exclude);
+      const seen = new Set<string>();
+      const notes = rows.filter(
+        (r): r is typeof r & { path: string } =>
+          Boolean(r.path) && !core.excluded(r.path!, exclude) && !seen.has(r.path!) && Boolean(seen.add(r.path!)),
+      );
+      this.status.setText(notes.length ? "" : "결과가 없습니다.");
+      for (const row of notes.slice(0, 15)) {
+        const li = this.results.createEl("li");
+        const link = li.createEl("a", { cls: "vrn-link", text: row.title || row.path, href: "#" });
+        link.addEventListener("click", (event) => {
+          event.preventDefault();
+          this.app.workspace.openLinkText(row.path, "", event.ctrlKey || event.metaKey);
+          this.close();
+        });
+        li.createEl("span", { cls: "vrn-score", text: Number(row.score).toFixed(3) });
+        li.createEl("div", { cls: "vrn-meta", text: row.heading ? `${row.path} › ${row.heading}` : row.path });
+      }
+    } catch (error) {
+      this.status.setText(`검색하지 못했습니다: ${(error as Error).message}`);
+    }
+  }
+
+  onClose() {
+    this.contentEl.empty();
+  }
+}
+
+class RelatedSettingTab extends PluginSettingTab {
+  plugin: RelatedNotesPlugin;
+
+  constructor(app: App, plugin: RelatedNotesPlugin) {
+    super(app, plugin);
+    this.plugin = plugin;
+  }
+
+  display() {
+    const { containerEl } = this;
+    const plugin = this.plugin;
+    containerEl.empty();
+    containerEl.createEl("p", {
+      text: "서버 A 연결 값입니다. 비워 두면 같은 이름의 사용자 환경변수를 씁니다. 계정과 키는 Obsidian의 암호화된 비밀 저장소에 두며 data.json과 Git에는 들어가지 않습니다.",
+    });
+
+    type TextKey = { [K in keyof Settings]: Settings[K] extends string ? K : never }[keyof Settings];
+    const textSetting = (name: string, desc: string, key: TextKey, placeholder: string) =>
+      new Setting(containerEl)
+        .setName(name)
+        .setDesc(desc)
+        .addText((text) =>
+          text
+            .setPlaceholder(placeholder)
+            .setValue(plugin.settings[key])
+            .onChange(async (value) => {
+              plugin.settings[key] = value.trim();
+              await plugin.saveSettings();
+            }),
+        );
+    const canEncrypt = plugin.secretsAvailable();
+    const secretSetting = (name: string, desc: string, id: string) =>
+      new Setting(containerEl)
+        .setName(name)
+        .setDesc(canEncrypt ? desc : `${desc} 이 기기에서는 암호화 저장을 쓸 수 없어 환경변수만 씁니다.`)
+        .addText((text) => {
+          text.inputEl.type = "password";
+          text.inputEl.autocomplete = "off";
+          text.setPlaceholder(plugin.getSecret(id) ? "저장됨 (바꾸려면 새 값 입력)" : "비어 있음");
+          text.setDisabled(!canEncrypt);
+          // Saved on change (blur or Enter), not on every keystroke; the field never shows the value.
+          text.inputEl.addEventListener("change", () => {
+            const value = text.inputEl.value.trim();
+            if (!value) return;
+            plugin.setSecret(id, value);
+            text.inputEl.value = "";
+            text.setPlaceholder("저장됨 (바꾸려면 새 값 입력)");
+            plugin.configChanged();
+          });
+        })
+        .addExtraButton((button) =>
+          button
+            .setIcon("trash")
+            .setTooltip("저장된 값 지우기")
+            .setDisabled(!canEncrypt)
+            .onClick(() => {
+              plugin.setSecret(id, "");
+              plugin.configChanged();
+              this.display();
+            }),
+        );
+
+    new Setting(containerEl).setName("관련 노트 패널 (읽기 전용)").setHeading();
+    textSetting("Qdrant 주소", "예: https://qdrant.example.com (환경변수 VAULT_SEARCH_QDRANT_URL)", "url", "https://qdrant.example.com");
+    textSetting("컬렉션", "색인 CLI와 같은 이름 (환경변수 VAULT_SEARCH_COLLECTION, 기본 vault-notes)", "collection", "vault-notes");
+    secretSetting("Basic 계정", "서버 A qdrant-api 경로의 \"사용자:비밀번호\" (환경변수 VAULT_SEARCH_QDRANT_BASIC_AUTH).", SECRET_BASIC);
+    secretSetting(
+      "Qdrant 읽기 전용 키",
+      "패널이 쓰는 vault-notes 읽기 전용 키(JWT) (환경변수 VAULT_RELATED_QDRANT_API_KEY).",
+      SECRET_KEY,
+    );
+    new Setting(containerEl)
+      .setName("제외할 폴더·파일")
+      .setDesc(
+        "관련 노트, 검색, 색인에서 뺍니다. 한 줄(또는 쉼표)에 하나씩: 폴더나 파일 경로(30_PARA/39_Archives), 어느 폴더에서나 같은 파일 이름(AGENTS.md), 패턴(**/README.md, *-Dashboard.md). 색인에서 빼면 다음 색인 업데이트 때 이미 들어간 것도 지웁니다.",
+      )
+      .addTextArea((text) =>
+        // The placeholder must not look like a value: an empty field excludes nothing.
+        text
+          .setPlaceholder("비어 있으면 아무것도 빼지 않음 (예: AGENTS.md)")
+          .setValue(plugin.settings.exclude)
+          .onChange(async (value) => {
+            plugin.settings.exclude = value;
+            await plugin.saveSettings();
+          }),
+      );
+    new Setting(containerEl)
+      .setName("일치한 부분 보이기")
+      .setDesc("목록에서 각 노트의 가장 가까운 부분을 한 줄로 보여 줍니다.")
+      .addToggle((toggle) =>
+        toggle.setValue(plugin.settings.showExcerpt).onChange(async (value) => {
+          plugin.settings.showExcerpt = value;
+          await plugin.saveSettings();
+        }),
+      );
+    new Setting(containerEl)
+      .setName("연결 확인")
+      .setDesc("저장된 값으로 Qdrant에 읽기 요청을 한 번 보냅니다.")
+      .addButton((button) =>
+        button.setButtonText("확인").onClick(async () => {
+          const config = plugin.config();
+          if (!config.url || !config.headers["api-key"]) {
+            new Notice("Qdrant 주소와 읽기 전용 키가 필요합니다");
+            return;
+          }
+          try {
+            const result = await core.client(config, send)("/points/scroll", { limit: 1, with_payload: false });
+            new Notice(result ? "연결됨: 컬렉션을 읽었습니다" : "연결됨: 컬렉션이 아직 없습니다");
+          } catch (error) {
+            new Notice(`연결 실패: ${(error as Error).message}`);
+          }
+        }),
+      );
+
+    new Setting(containerEl).setName("의미 검색").setHeading();
+    containerEl.createEl("p", {
+      cls: "setting-item-description",
+      text: "아래 검색 CLI의 query를 Node로 실행하고 위 계정과 읽기 전용 키만 넘깁니다. 색인은 운영자가 같은 CLI의 index로 따로 실행합니다.",
+    });
+    textSetting(
+      "검색 CLI 경로",
+      `볼트 기준 상대 경로나 절대 경로. 비우면 ${DEFAULT_CLI}`,
+      "cliPath",
+      DEFAULT_CLI,
+    );
+    textSetting(
+      "Ollama 주소",
+      "서버 B 로컬 Ollama, 인증 없음. 예: http://127.0.0.1:11434 (환경변수 VAULT_SEARCH_OLLAMA_URL)",
+      "ollamaUrl",
+      "http://127.0.0.1:11434",
+    );
+    textSetting("Node 실행 파일", "기본 node (PATH에서 찾음). 다르면 전체 경로", "nodePath", "node");
+  }
+}
+
+export default class RelatedNotesPlugin extends Plugin {
+  cache = new Map<string, Related | null>();
+  settings: Settings = { ...DEFAULTS };
+  mode: Mode = "list";
+  ticket?: symbol;
+
+  async onload() {
+    this.cache = new Map();
+    this.settings = Object.assign({}, DEFAULTS, await this.loadData());
+    // Settings of the retired panel indexing leave data.json on the next save.
+    const stored = this.settings as Settings & { autoIndex?: unknown; lastIndexAt?: unknown };
+    delete stored.autoIndex;
+    delete stored.lastIndexAt;
+    for (const id of LEGACY_SECRETS) if (this.getSecret(id)) this.setSecret(id, "");
+    this.addSettingTab(new RelatedSettingTab(this.app, this));
+    try {
+      this.mode = extra(this.app).loadLocalStorage(MODE_KEY) === "graph" ? "graph" : "list";
+    } catch {
+      this.mode = "list";
+    }
+    this.registerView(VIEW_TYPE, (leaf) => new RelatedView(leaf, this));
+    this.registerHoverLinkSource?.(VIEW_TYPE, { display: "관련 노트", defaultMod: false });
+    this.addRibbonIcon("network", "관련 노트", () => this.openView());
+    this.addCommand({ id: "open", name: "관련 노트 열기", callback: () => this.openView() });
+    this.addCommand({
+      id: "refresh",
+      name: "관련 노트 새로 고침",
+      callback: () => {
+        this.cache.clear();
+        this.refresh();
+      },
+    });
+    this.addCommand({ id: "search", name: "의미 검색", callback: () => this.openSearch() });
+    this.addCommand({
+      id: "copy-links",
+      name: "관련 노트 링크 복사",
+      callback: () => this.copyLinks(this.view()?.last?.result?.items || []),
+    });
+    this.registerEvent(this.app.workspace.on("file-open", () => this.refresh()));
+  }
+
+  async saveSettings() {
+    await this.saveData(this.settings);
+    this.configChanged();
+  }
+
+  configChanged() {
+    this.cache.clear();
+    this.refresh();
+  }
+
+  secretsAvailable() {
+    try {
+      return Boolean(extra(this.app).secretStorage?.isEncryptionAvailable?.());
+    } catch {
+      return false;
+    }
+  }
+
+  getSecret(id: string) {
+    try {
+      return this.secretsAvailable() ? extra(this.app).secretStorage!.getSecret(id) || "" : "";
+    } catch {
+      return "";
+    }
+  }
+
+  setSecret(id: string, value: string) {
+    if (!this.secretsAvailable()) return;
+    const storage = extra(this.app).secretStorage!;
+    if (value) storage.setSecret(id, value);
+    else storage.deleteSecret?.(id);
+  }
+
+  saved(): Saved {
+    return { ...this.settings, basic: this.getSecret(SECRET_BASIC), key: this.getSecret(SECRET_KEY) };
+  }
+
+  config() {
+    return core.readConfig(process.env, this.saved());
+  }
+
+  setMode(mode: Mode) {
+    this.mode = mode;
+    try {
+      extra(this.app).saveLocalStorage(MODE_KEY, mode);
+    } catch {
+      // The choice then lasts only for this session.
+    }
+  }
+
+  view() {
+    const leaf = this.app.workspace.getLeavesOfType(VIEW_TYPE)[0];
+    return leaf && !leaf.isDeferred && leaf.view instanceof RelatedView ? leaf.view : null;
+  }
+
+  // A wikilink in either direction, from Obsidian's own link index.
+  isLinked(a: string, b: string) {
+    const links = this.app.metadataCache.resolvedLinks || {};
+    return Boolean(links[a]?.[b] || links[b]?.[a]);
+  }
+
+  openSettings() {
+    const setting = extra(this.app).setting;
+    setting.open();
+    setting.openTabById(this.manifest.id);
+  }
+
+  openSearch() {
+    new SearchModal(this.app, this).open();
+  }
+
+  async copyLinks(items: Item[]) {
+    if (!items.length) {
+      new Notice("복사할 관련 노트가 없습니다");
+      return;
+    }
+    await navigator.clipboard.writeText(core.linkList(items));
+    new Notice(`관련 노트 링크 ${items.length}개를 복사했습니다`);
+  }
+
+  // Runs the CLI with the saved values in its environment and returns its parsed JSON output.
+  runCli(args: string[]): Promise<any> {
+    const adapter = this.app.vault.adapter;
+    if (!(adapter instanceof FileSystemAdapter)) return Promise.reject(new Error("데스크톱 볼트가 아닙니다"));
+    const vault = adapter.getBasePath();
+    const script = core.cliScript(vault, this.settings.cliPath);
+    const shown = (this.settings.cliPath || "").trim() || DEFAULT_CLI;
+    if (!fs.existsSync(script)) return Promise.reject(new Error(`${shown}가 없습니다`));
+    const env = core.cliEnv(process.env, this.saved());
+    return new Promise((resolve, reject) => {
+      const child = spawn(this.settings.nodePath || "node", [script, ...args, "--vault", vault], {
+        cwd: vault,
+        env,
+        windowsHide: true,
+      });
+      let stdout = "";
+      let stderr = "";
+      child.stdout.on("data", (d) => (stdout += d));
+      child.stderr.on("data", (d) => (stderr += d));
+      child.on("error", (error: NodeJS.ErrnoException) =>
+        reject(new Error(`Node를 실행하지 못했습니다: ${error.code || error.message}`)),
+      );
+      child.on("close", (code) => {
+        if (code !== 0) {
+          // The CLI redacts its own secrets; keep only its first message line.
+          reject(new Error(stderr.split(/\r?\n/u).find(Boolean) || `종료 코드 ${code}`));
+          return;
+        }
+        try {
+          resolve(core.parseCliJson(stdout));
+        } catch {
+          reject(new Error("CLI 출력을 읽지 못했습니다"));
+        }
+      });
+    });
+  }
+
+  async openView() {
+    let leaf = this.app.workspace.getLeavesOfType(VIEW_TYPE)[0];
+    if (!leaf) {
+      leaf = this.app.workspace.getRightLeaf(false)!;
+      await leaf.setViewState({ type: VIEW_TYPE, active: true });
+    }
+    await this.app.workspace.revealLeaf(leaf);
+    this.refresh();
+  }
+
+  async refresh() {
+    // A hidden sidebar leaf stays deferred (no real view) until it is shown.
+    const leaf = this.app.workspace.getLeavesOfType(VIEW_TYPE)[0];
+    if (!leaf || leaf.isDeferred) return;
+    const view = leaf.view;
+    const file = this.app.workspace.getActiveFile();
+    if (!(view instanceof RelatedView) || !file || file.extension !== "md") return;
+    const config = this.config();
+    if (!config.url || !config.headers["api-key"]) {
+      view.render(
+        "설정 › Vault Related Notes에서 Qdrant 주소와 읽기 전용 키를 넣으세요. 사용자 환경변수(VAULT_SEARCH_QDRANT_URL, VAULT_RELATED_QDRANT_API_KEY)도 됩니다.",
+        file,
+      );
+      return;
+    }
+    const ticket = (this.ticket = Symbol("refresh"));
+    view.render("찾는 중…", file);
+    try {
+      if (!this.cache.has(file.path)) {
+        const exclude = core.patterns(this.settings.exclude);
+        this.cache.set(file.path, await core.related(core.client(config, send), file.path, LIMIT, exclude));
+      }
+      if (ticket !== this.ticket) return;
+      const result = this.cache.get(file.path);
+      if (!result) {
+        view.render(
+          "색인에 없는 노트입니다. 새로 만들었거나 고친 노트는 메뉴의 \"색인 업데이트\"로 넣습니다. 색인 범위(10_Inbox, 20_ZK, 30_PARA) 밖이거나 제외한 파일이면 관련 노트를 보이지 않습니다.",
+          file,
+        );
+      } else view.render(result.items.length ? "" : "관련 노트가 없습니다.", file, result);
+    } catch (error) {
+      this.cache.delete(file.path);
+      if (ticket !== this.ticket) return;
+      view.render(`불러오지 못했습니다: ${(error as Error).message}`, file);
+      new Notice("관련 노트: 서버 A Qdrant에 닿지 못했습니다");
+    }
+  }
+
+  onunload() {
+    this.cache?.clear();
+  }
+}

@@ -1,0 +1,368 @@
+/**
+ * The plugin's core logic against a fake Qdrant. src/core.ts has no Obsidian import, so Node
+ * loads it directly (type stripping); src/main.ts is read as text for the checks on what the
+ * panel never does.
+ */
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import path from "node:path";
+import test from "node:test";
+import { core, DEFAULT_CLI, DEFAULTS } from "../../src/core.ts";
+
+const repoRoot = path.resolve(import.meta.dirname, "../..");
+const source = ["src/main.ts", "src/core.ts"]
+  .map((file) => readFileSync(path.join(repoRoot, file), "utf8"))
+  .join("\n");
+
+const KEY = "read-only-key-123";
+const BASIC = "vault-search:pass-456";
+const env = {
+  VAULT_SEARCH_QDRANT_URL: "https://qdrant.example/",
+  VAULT_SEARCH_QDRANT_BASIC_AUTH: BASIC,
+  VAULT_RELATED_QDRANT_API_KEY: KEY,
+  VAULT_SEARCH_QDRANT_API_KEY: "fake-write-key",
+};
+
+function fakeSend(points, calls) {
+  return async (request) => {
+    calls.push(request);
+    const body = JSON.parse(request.body);
+    if (request.url.endsWith("/points/scroll")) {
+      const own = points.filter((p) => p.payload.path === body.filter.must[0].match.value);
+      return {
+        status: 200,
+        headers: { "content-type": "application/json" },
+        json: { result: { points: own } },
+      };
+    }
+    // Only routes on the gateway's qdrant-api path list are used.
+    assert.ok(request.url.endsWith("/points/query"));
+    const skip = body.filter.must_not[0].match.value;
+    const scored = points.filter((p) => p.payload.path !== skip).slice(0, body.limit);
+    return {
+      status: 200,
+      headers: { "content-type": "application/json" },
+      json: { result: { points: scored } },
+    };
+  };
+}
+
+const point = (id, notePath, score, heading = "", vector = [1, 0]) => ({
+  id,
+  score,
+  vector,
+  payload: { path: notePath, title: notePath.split("/").pop(), heading, embed_contract: "c1" },
+});
+
+test("uses only the read-only key and the Basic credential", () => {
+  const config = core.readConfig(env);
+  assert.equal(config.url, "https://qdrant.example");
+  assert.equal(config.collection, "vault-notes");
+  assert.deepEqual(config.headers, {
+    authorization: `Basic ${Buffer.from(BASIC).toString("base64")}`,
+    "api-key": KEY,
+  });
+});
+
+test("values saved in settings win over environment variables, empty ones fall back", () => {
+  const saved = {
+    url: "https://saved.example/",
+    collection: "notes-b",
+    basic: "saved:pw",
+    key: "saved-key",
+  };
+  const config = core.readConfig(env, saved);
+  assert.equal(config.url, "https://saved.example");
+  assert.equal(config.collection, "notes-b");
+  assert.deepEqual(config.headers, {
+    authorization: `Basic ${Buffer.from("saved:pw").toString("base64")}`,
+    "api-key": "saved-key",
+  });
+  const fallback = core.readConfig(env, { url: "", collection: "", basic: "", key: "" });
+  assert.deepEqual(fallback, core.readConfig(env));
+  assert.deepEqual(core.readConfig({}, {}).headers, {});
+});
+
+test("neighbours are limited to the open note's embedding contract", async () => {
+  const calls = [];
+  const own = point("p1", "20_ZK/a.md", 1);
+  own.payload.embed_contract = "c2";
+  const call = core.client(
+    core.readConfig(env),
+    fakeSend([own, point("p2", "20_ZK/b.md", 0.9)], calls),
+  );
+  await core.related(call, "20_ZK/a.md", 10);
+  const query = JSON.parse(calls.find((c) => c.url.endsWith("/points/query")).body);
+  assert.deepEqual(query.filter.must, [{ key: "embed_contract", match: { value: "c2" } }]);
+});
+
+test("a note without a contract is not indexed; a mixed note averages one contract only", async () => {
+  const legacy = point("p1", "20_ZK/a.md", 1);
+  delete legacy.payload.embed_contract;
+  const call = core.client(core.readConfig(env), fakeSend([legacy], []));
+  assert.equal(await core.related(call, "20_ZK/a.md", 10), null);
+  const calls = [];
+  const older = point("p2", "20_ZK/a.md", 1);
+  older.payload.embed_contract = "c0";
+  const mixed = core.client(
+    core.readConfig(env),
+    // The stale chunk comes back first; the contract most chunks carry still wins.
+    fakeSend([older, point("p1", "20_ZK/a.md", 1), point("p3", "20_ZK/a.md", 1)], calls),
+  );
+  await core.related(mixed, "20_ZK/a.md", 10);
+  const query = JSON.parse(calls.find((c) => c.url.endsWith("/points/query")).body);
+  assert.deepEqual(query.query.recommend.positive, ["p1", "p3"]);
+  assert.deepEqual(query.filter.must, [{ key: "embed_contract", match: { value: "c1" } }]);
+});
+
+test("related notes come from the note's own chunks, one row per other note", async () => {
+  const points = [
+    point("a0", "20_ZK/a.md", 1),
+    point("a1", "20_ZK/a.md", 1),
+    point("b0", "20_ZK/b.md", 0.71, "Intro", [0, 1]),
+    point("b1", "20_ZK/b.md", 0.93, "Detail", [1, 0.1]),
+    point("c0", "30_PARA/c.md", 0.8, "", [1, 0]),
+    point("d0", "10_Inbox/d.md", 0.6, "", [0, 1]),
+  ];
+  const calls = [];
+  const call = core.client(core.readConfig(env), fakeSend(points, calls));
+  const { items, edges } = await core.related(call, "20_ZK/a.md", 10);
+  assert.deepEqual(
+    items.map((i) => [i.path, i.score, i.heading]),
+    [
+      ["20_ZK/b.md", 0.93, "Detail"],
+      ["30_PARA/c.md", 0.8, ""],
+      ["10_Inbox/d.md", 0.6, ""],
+    ],
+  );
+  assert.ok(
+    items.every((i) => !("vector" in i)),
+    "vectors are not kept after the edges",
+  );
+  // b's best chunk [1, 0.1] is close to c [1, 0]; d [0, 1] is close to neither.
+  assert.deepEqual(
+    edges.map(([i, j]) => [i, j]),
+    [[0, 1]],
+  );
+  const query = JSON.parse(calls[1].body);
+  assert.equal(query.with_vector, true);
+  assert.deepEqual(query.query.recommend.positive, ["a0", "a1"]);
+  assert.ok(
+    calls.every((c) => c.url.startsWith("https://qdrant.example/collections/vault-notes/")),
+  );
+  assert.ok(calls.every((c) => !JSON.stringify(c).includes("fake-write-key")));
+});
+
+test("an unindexed note returns null without a query", async () => {
+  const calls = [];
+  const call = core.client(core.readConfig(env), fakeSend([], calls));
+  assert.equal(await core.related(call, "10_Inbox/new.md"), null);
+  assert.equal(calls.length, 1);
+});
+
+test("login pages and HTTP errors fail without echoing credentials", async () => {
+  for (const response of [
+    { status: 200, headers: { "content-type": "text/html" } },
+    { status: 401, headers: {} },
+  ]) {
+    const call = core.client(core.readConfig(env), async () => response);
+    await assert.rejects(call("/points/scroll", {}), (error) => {
+      assert.ok(!error.message.includes(KEY) && !error.message.includes(BASIC));
+      return true;
+    });
+  }
+});
+
+test("edges keep only close pairs, strongest first, up to the cap", () => {
+  const v = [[1, 0], [0.9, 0.1], [0, 1], [0.95, 0.05], null];
+  const edges = core.edges(v, 0.6, 2);
+  assert.equal(edges.length, 2);
+  assert.ok(edges[0][2] >= edges[1][2]);
+  assert.ok(edges.every(([i, j]) => ![i, j].includes(2) && ![i, j].includes(4)));
+  assert.equal(core.cosine([0, 0], [1, 0]), 0);
+});
+
+test("layout puts closer notes nearer the centre and keeps every node in the box", () => {
+  const items = [0.9, 0.8, 0.7, 0.5].map((score, i) => ({ path: `20_ZK/${i}.md`, score }));
+  const pos = core.layout(items);
+  const dist = pos.map((p) => Math.hypot(p.x - 100, p.y - 100));
+  assert.deepEqual(
+    [...dist].sort((a, b) => a - b),
+    dist,
+    "radius grows as score falls",
+  );
+  assert.ok(pos.every((p) => p.x >= 0 && p.x <= 200 && p.y >= 0 && p.y <= 200));
+  const one = core.layout([{ path: "20_ZK/x.md", score: 0.7 }]);
+  assert.ok(Number.isFinite(one[0].x) && Number.isFinite(one[0].y));
+  assert.equal(core.rootClass("20_ZK/a.md"), "vrn-zk");
+  assert.equal(core.rootClass("40_Journal/a.md"), "vrn-other");
+});
+
+test("excluded folders and files drop out; a heading-only best chunk borrows the next excerpt", async () => {
+  const points = [
+    point("a0", "20_ZK/a.md", 1),
+    {
+      ...point("b0", "30_PARA/39_Archives/b.md", 0.95),
+      payload: { path: "30_PARA/39_Archives/b.md", title: "b" },
+    },
+    { ...point("g0", "20_ZK/AGENTS.md", 0.94), payload: { path: "20_ZK/AGENTS.md", title: "g" } },
+    {
+      ...point("c0", "20_ZK/c.md", 0.9),
+      payload: { path: "20_ZK/c.md", title: "c", text: "## 상세 설명" },
+    },
+    {
+      ...point("c1", "20_ZK/c.md", 0.85),
+      payload: { path: "20_ZK/c.md", title: "c", text: "### H\nfirst   line\nsecond" },
+    },
+  ];
+  const call = core.client(core.readConfig(env), fakeSend(points, []));
+  const exclude = core.patterns("30_PARA/39_Archives, ,\nAGENTS.md");
+  assert.deepEqual(exclude, ["30_PARA/39_Archives", "AGENTS.md"]);
+  const { items } = await core.related(call, "20_ZK/a.md", 10, exclude);
+  assert.deepEqual(
+    items.map((i) => [i.path, i.score, i.excerpt]),
+    [["20_ZK/c.md", 0.9, "first line second"]],
+  );
+  assert.equal(core.excerpt("x".repeat(300)).length, 160);
+});
+
+// isExcluded of the vault's search CLI (blog-data scripts/lib/search/vault-semantic-search.mjs
+// at 0.4.0), evaluated per file and pattern: the patterns that exclude each file.
+// The table does not follow later CLI changes; refresh it when the CLI's isExcluded changes.
+const CLI_EXCLUDED = [
+  ["30_PARA/39_Archives/x.md", ["30_PARA/39_Archives"]],
+  ["30_PARA/39_ArchivesX/x.md", []],
+  ["20_ZK/AGENTS.md", ["AGENTS.md", "20_ZK/*.md"]],
+  ["README.md", ["**/README.md"]],
+  ["30_PARA/a/README.md", ["**/README.md"]],
+  ["20_ZK/20_ZK-Dashboard.md", ["*-Dashboard.md", "20_ZK/*.md"]],
+  ["20_ZK/sub/n.md", []],
+  ["10_Inbox/a.md", ["10_Inbox"]],
+];
+
+test("exclusion patterns mean the same as the CLI's", () => {
+  const patterns = [
+    "30_PARA/39_Archives",
+    "AGENTS.md",
+    "**/README.md",
+    "*-Dashboard.md",
+    "20_ZK/*.md",
+    "10_Inbox",
+  ];
+  for (const [file, expected] of CLI_EXCLUDED) {
+    assert.deepEqual(
+      patterns.filter((pattern) => core.excluded(file, [pattern])),
+      expected,
+      file,
+    );
+  }
+});
+
+test("force layout settles every note inside the box with a gap between them", () => {
+  const items = [0.92, 0.91, 0.9, 0.89, 0.88, 0.87, 0.86, 0.85, 0.84, 0.83].map((score, i) => ({
+    path: `20_ZK/${i}.md`,
+    score,
+  }));
+  const pos = core.forceLayout(items, [
+    [0, 1, 0.95],
+    [2, 3, 0.93],
+  ]);
+  assert.equal(pos.length, 10);
+  assert.ok(pos.every((p) => p.x >= 10 && p.x <= 190 && p.y >= 10 && p.y <= 190));
+  let min = Infinity;
+  for (let i = 0; i < pos.length; i++)
+    for (let j = i + 1; j < pos.length; j++)
+      min = Math.min(min, Math.hypot(pos[i].x - pos[j].x, pos[i].y - pos[j].y));
+  assert.ok(min >= 18, `closest pair ${min.toFixed(1)}`);
+  assert.ok(
+    pos.every((p) => Math.hypot(p.x - 100, p.y - 100) >= 25),
+    "no note sits on the centre",
+  );
+  assert.deepEqual(core.forceLayout([], []), []);
+});
+
+test("link list, CLI environment and CLI output parsing", () => {
+  assert.equal(
+    core.linkList([
+      { path: "20_ZK/a.md", title: "A" },
+      { path: "30_PARA/b c.md", title: "B" },
+    ]),
+    "- [[20_ZK/a|A]]\n- [[30_PARA/b c|B]]",
+  );
+  const childEnv = core.cliEnv(
+    { PATH: "p", VAULT_SEARCH_QDRANT_URL: "env-url" },
+    {
+      url: "",
+      basic: "u:p",
+      ollamaUrl: "https://o",
+      ollamaBasic: "leftover:basic",
+      collection: "",
+    },
+  );
+  assert.equal(childEnv.PATH, "p");
+  assert.equal(childEnv.NODE_USE_SYSTEM_CA, "1");
+  assert.equal(
+    childEnv.VAULT_SEARCH_QDRANT_URL,
+    "env-url",
+    "empty saved value keeps the inherited one",
+  );
+  assert.equal(childEnv.VAULT_SEARCH_QDRANT_BASIC_AUTH, "u:p");
+  assert.equal(childEnv.VAULT_SEARCH_OLLAMA_URL, "https://o");
+  assert.ok(!("VAULT_SEARCH_OLLAMA_BASIC_AUTH" in childEnv));
+  assert.deepEqual(core.parseCliJson('{"files":3,"skipped":3}\n'), { files: 3, skipped: 3 });
+  assert.deepEqual(core.parseCliJson("noise\n[1,2]\n"), [1, 2]);
+});
+
+test("the CLI child never carries a write key; the panel has no index path", () => {
+  const parent = { PATH: "p", VAULT_SEARCH_QDRANT_API_KEY: "fake-env-write" };
+  const storage = { key: "fake-read", writeKey: "fake-store-write" };
+  const cases = [
+    ["storage only", {}, storage],
+    ["environment only", parent, { key: "fake-read" }],
+    ["both", parent, storage],
+  ];
+  for (const [name, env, saved] of cases) {
+    const child = core.cliEnv(env, saved);
+    assert.ok(!("VAULT_SEARCH_QDRANT_API_KEY" in child), `${name}: no write key`);
+    assert.equal(child.VAULT_SEARCH_QDRANT_READ_KEY, "fake-read", `${name}: read key kept`);
+    assert.equal(child.NODE_USE_SYSTEM_CA, "1", `${name}: system CA kept`);
+  }
+  // The retired write key is only deleted, never read for use, and nothing spawns `index`.
+  assert.doesNotMatch(source, /runCli\(\["index"/u);
+  assert.doesNotMatch(source, /runIndex|maybeAutoIndex|addToggle[^;]*autoIndex/u);
+  assert.match(source, /LEGACY_SECRETS = \[[^\]]*"vault-related-notes-write-key"/u);
+  assert.equal(
+    core.cliEnv({ VAULT_RELATED_QDRANT_API_KEY: "fake-env-read" }, {}).VAULT_SEARCH_QDRANT_READ_KEY,
+    "fake-env-read",
+    "the panel's environment read key reaches the query",
+  );
+});
+
+test("the search CLI path defaults to the vault's script and accepts relative or absolute", () => {
+  assert.equal(DEFAULTS.cliPath, "scripts/ops/vault-semantic-search.mjs");
+  const vault = path.resolve("vault-root");
+  assert.equal(core.cliScript(vault, ""), path.join(vault, DEFAULT_CLI));
+  assert.equal(core.cliScript(vault, undefined), path.join(vault, DEFAULT_CLI));
+  assert.equal(core.cliScript(vault, "  tools/search.mjs "), path.join(vault, "tools/search.mjs"));
+  const absolute = path.resolve("elsewhere", "search.mjs");
+  assert.equal(core.cliScript(vault, absolute), absolute);
+});
+
+// The bundle Obsidian loads: CommonJS that needs only `obsidian` and Node built-ins.
+test("the built main.js loads with a stub obsidian module", { skip: !existsSync(path.join(repoRoot, "main.js")) && "run npm run build first" }, () => {
+  const bundle = readFileSync(path.join(repoRoot, "main.js"), "utf8");
+  const module = { exports: {} };
+  const stub = new Proxy({}, { get: (_, name) => (name === "requestUrl" ? () => {} : class {}) });
+  const required = [];
+  new Function("require", "module", "exports", bundle)(
+    (id) => {
+      required.push(id);
+      return id === "obsidian" ? stub : createRequire(import.meta.url)(id);
+    },
+    module,
+    module.exports,
+  );
+  assert.equal(typeof module.exports.default, "function");
+  assert.ok(required.every((id) => id === "obsidian" || id.startsWith("node:")), required.join(", "));
+});

@@ -904,7 +904,10 @@ class VersionedReleaseTests(unittest.TestCase):
             )
             with tarfile.open(fileobj=io.BytesIO(body), mode="r:gz") as archive:
                 self.assertEqual(
-                    ["Project-Template-v1.2.3", "Project-Template-v1.2.3/README.md"],
+                    [
+                        "Vault Related Notes-v1.2.3",
+                        "Vault Related Notes-v1.2.3/README.md",
+                    ],
                     archive.getnames(),
                 )
 

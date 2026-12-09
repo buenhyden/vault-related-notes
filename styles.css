@@ -1,0 +1,213 @@
+.vrn-view {
+  padding: 8px 12px;
+}
+.vrn-title {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.vrn-status {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  margin-bottom: 8px;
+}
+.vrn-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.vrn-list li {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+.vrn-score {
+  float: right;
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
+}
+.vrn-meta {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  overflow-wrap: anywhere;
+}
+.vrn-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.vrn-toggle {
+  font-size: var(--font-ui-smaller);
+}
+.vrn-graph {
+  width: 100%;
+  height: auto;
+  max-height: 70vh;
+  display: block;
+}
+.vrn-edge {
+  stroke: var(--background-modifier-border);
+  stroke-width: 0.6;
+}
+.vrn-edge-peer {
+  stroke: var(--text-faint);
+  stroke-width: 0.5;
+  stroke-dasharray: 2 1.5;
+}
+.vrn-node {
+  stroke: var(--background-primary);
+  stroke-width: 0.8;
+}
+.vrn-center {
+  fill: var(--interactive-accent);
+}
+.vrn-node-group {
+  cursor: pointer;
+  outline: none;
+}
+.vrn-node-group:hover .vrn-node,
+.vrn-node-group:focus-visible .vrn-node {
+  stroke: var(--text-normal);
+  stroke-width: 1.2;
+}
+.vrn-label {
+  font-size: 7.5px;
+  fill: var(--text-muted);
+}
+.vrn-node-group:hover .vrn-label,
+.vrn-node-group:focus-visible .vrn-label {
+  fill: var(--text-normal);
+}
+.vrn-inbox .vrn-node,
+.vrn-key.vrn-inbox::before {
+  fill: var(--color-orange);
+  background: var(--color-orange);
+}
+.vrn-zk .vrn-node,
+.vrn-key.vrn-zk::before {
+  fill: var(--color-blue);
+  background: var(--color-blue);
+}
+.vrn-para .vrn-node,
+.vrn-key.vrn-para::before {
+  fill: var(--color-green);
+  background: var(--color-green);
+}
+.vrn-other .vrn-node {
+  fill: var(--text-faint);
+}
+.vrn-legend {
+  display: flex;
+  gap: 12px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  margin-top: 4px;
+}
+.vrn-key::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+.vrn-key.vrn-other::before {
+  background: var(--text-faint);
+}
+.vrn-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.vrn-menu {
+  font-size: var(--font-ui-medium);
+  line-height: 1;
+  padding: 2px 8px;
+}
+.vrn-excerpt {
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+.vrn-search input {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.vrn-graph {
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.vrn-graph:active {
+  cursor: grabbing;
+}
+.vrn-edge {
+  stroke: var(--graph-line, var(--background-modifier-border));
+}
+.vrn-edge-linked {
+  stroke: var(--graph-node-focused, var(--interactive-accent));
+  stroke-width: 1.1;
+}
+.vrn-label {
+  fill: var(--graph-text, var(--text-muted));
+}
+.vrn-center {
+  fill: var(--graph-node-focused, var(--interactive-accent));
+}
+.vrn-label-center {
+  font-weight: 600;
+  fill: var(--text-normal);
+}
+.vrn-graph line,
+.vrn-graph .vrn-node-group {
+  transition: opacity 120ms ease;
+}
+.vrn-focusing line:not(.vrn-hl),
+.vrn-focusing .vrn-node-group:not(.vrn-hl) {
+  opacity: 0.15;
+}
+.vrn-focusing .vrn-hl .vrn-label,
+.vrn-node-group:focus-visible .vrn-label {
+  fill: var(--text-normal);
+}
+.vrn-focusing line.vrn-hl {
+  stroke: var(--graph-node-focused, var(--interactive-accent));
+  stroke-opacity: 1;
+}
+.vrn-badge {
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 8px;
+  font-size: var(--font-ui-smaller);
+  color: var(--text-on-accent);
+  background: var(--interactive-accent);
+}
+.vrn-key-line::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 0;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+.vrn-key-linked::before {
+  border-top: 2px solid var(--graph-node-focused, var(--interactive-accent));
+}
+.vrn-key-peer::before {
+  border-top: 1px dashed var(--text-faint);
+}
+.vrn-legend {
+  flex-wrap: wrap;
+}
+.vrn-hint {
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+  margin-top: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vrn-graph line,
+  .vrn-graph .vrn-node-group {
+    transition: none;
+  }
+}

@@ -14,6 +14,8 @@ esac
 SCRIPT_DIR="$(cd "$SCRIPT_DIR_PART" && pwd)"
 REPO_ROOT="$(git -C "$SCRIPT_DIR" rev-parse --show-toplevel)"
 cd "$REPO_ROOT"
+# shellcheck source=lib/portable-shell.sh
+source "$REPO_ROOT/scripts/lib/portable-shell.sh"
 
 show_help() {
   echo "Usage: ws <command> [args]"

@@ -46,10 +46,11 @@ class AdapterSetClaimTests(unittest.TestCase):
     """The command the Skill names reports a broken adapter set."""
 
     def setUp(self) -> None:
-        self.original = SAMPLE_ADAPTER.read_text(encoding="utf-8")
+        # Bytes, so Windows newline translation never rewrites the live file.
+        self.original = SAMPLE_ADAPTER.read_bytes()
 
     def tearDown(self) -> None:
-        SAMPLE_ADAPTER.write_text(self.original, encoding="utf-8")
+        SAMPLE_ADAPTER.write_bytes(self.original)
 
     def test_the_skill_credits_this_command_with_set_agreement(self) -> None:
         """Keep the test and the Skill from drifting apart silently."""
@@ -64,9 +65,8 @@ class AdapterSetClaimTests(unittest.TestCase):
         self.assertIn("qa-inspector", result.stdout + result.stderr)
 
     def test_a_hand_edited_adapter_is_reported(self) -> None:
-        SAMPLE_ADAPTER.write_text(
-            self.original + "\nHand-added line that no manifest produced.\n",
-            encoding="utf-8",
+        SAMPLE_ADAPTER.write_bytes(
+            self.original + b"\nHand-added line that no manifest produced.\n"
         )
         result = run(SET_AGREEMENT_COMMAND)
         self.assertNotEqual(0, result.returncode)

@@ -1,10 +1,10 @@
 ---
 title: "Formatting and Linting Ownership"
-version: "3.0.0"
+version: "3.1.0"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-11-20"
+updated: "2026-12-09"
 scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 ---
 # Formatting and Linting Ownership
@@ -62,7 +62,7 @@ tool owns.
 | R1 | Formatter and linter execution | `.pre-commit-config.yaml` owns formatter and linter versions and file scopes; local final-index hooks provide read-only feedback; formatting/fixing is an explicitly invoked writer followed by review, restaging and checks of changed inputs, and hooks do not silently correct the candidate; canonical worktree and server checks consume the same tool contracts read-only, and server checks report violations without rewriting the candidate; a tool configuration outside the adopted consumers binds only its explicit invocations; every current declaration agrees with its consumer or is corrected (section 1) | The local final-index hooks, the canonical worktree and server checks | Check results |
 | R2 | Hosted check blocking and local hook results | Record the observed server setting and its date in the Stage 90 Data family; use a local hook result as evidence for its own invocation and input (section 1) | `bash scripts/ws.sh setup` reports hook configuration | The Stage 90 Data record; the local hook result |
 | R3 | Commit-stage evidence | The always-run hook executes `python3 scripts/validation/cli.py --profile changed --base HEAD --stage commit` against the final index and its staged configuration; unstaged bytes or configuration cannot stand in for final-index evidence; a formatter's changed bytes invalidate earlier evidence, and the affected checks are rerun against the resulting tree before claiming completion (section 1) | The always-run commit hook | The selected plan's reported input scope and check results |
-| R4 | Hook file filters and exclusions | A formatter that must not rewrite a generated adapter names that path in its own hook; each provider path still needs an owner for the observation a staged hook cannot make; a global exclusion must not match a path that a stage itself supplies (section 1) | The staged secret scanners, `secret-scan`, the hosted Gitleaks job, the runtime contract check and `shell-lint` | none |
+| R4 | Hook file filters and exclusions | A formatter that must not rewrite a generated adapter names that path in its own hook; each provider path still needs an owner for the observation a staged hook cannot make; a global exclusion must not match a path that a stage itself supplies (section 1) | The staged Gitleaks hook, the hosted Gitleaks job, the runtime contract check and `shell-lint` | none |
 | R5 | Hook stages and installation | Every stage the configuration uses is named in its install list, and `bash scripts/ws.sh setup` states a disposition for each of those types (section 1) | `bash scripts/ws.sh setup` | The setup report |
 | R6 | `shell-lint` roots | The roots stay explicit, and the list is bound to the shell files the repository tracks so a script added outside it is reported instead of silently unchecked (section 1) | `shell-lint` | The reported unchecked script |
 | R7 | Each tracked file type | Is claimed by at most one formatter and by any number of linters; an unformatted type is linted or left alone by decision; adopting a formatter for a type that has none is a change of its own, not a side effect of another change (section 2) | manual review | none |
@@ -139,9 +139,9 @@ constrains.
 
 Each provider path still needs an owner for the observation a staged hook cannot
 make, because a hook only ever reads the files one commit touches. Secrets are
-covered at the commit by the staged scanners and repository-wide by the
-`secret-scan` member and the hosted Gitleaks job, which is not a `pre-commit`
-hook and so was never affected by the exclusion. Provider TOML is parsed by the
+covered at the commit by the staged Gitleaks hook and repository-wide by the
+hosted Gitleaks job, which is not a `pre-commit` hook and so was never
+affected by the exclusion. Provider TOML is parsed by the
 runtime contract check for the adopted `.codex/agents/*.toml` role adapters.
 [Provider Support](./provider-support.md) owns that adoption boundary. Shell
 files are owned by `shell-lint`.
@@ -241,8 +241,7 @@ This policy records no separate approver or review step for that exclusion.
 
 Run `python3 scripts/validation/delivery.py workflows` and
 `bash scripts/ws.sh validate`. Check each formatter against its declared scope:
-Prettier preserves its refused Markdown and YAML inputs and protected fixtures,
-while read-only Ruff checks the Python files its hook claims and explicit
+read-only Ruff checks the Python files its hook claims and explicit
 manual formatting writes only requested inputs. Confirm that claimed
 types reach a formatting fixed point and that fixture exclusions resolve to
 current files. `bash scripts/ws.sh format` attempts every selected hook and

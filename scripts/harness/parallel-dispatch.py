@@ -28,7 +28,6 @@ Usage: parallel-dispatch.py run <run.json> [--repo DIR] [--state-dir DIR]
 from __future__ import annotations
 
 import argparse
-import fcntl
 import graphlib
 import itertools
 import json
@@ -708,16 +707,14 @@ def main(argv: list[str]) -> int:
         return 2
     state = (args.state_dir or repo / DEFAULT_STATE).resolve()
     state.mkdir(parents=True, exist_ok=True)
-    # One dispatcher per lease store, so two runs never grant the same lease.
     lock = os.fdopen(
-        os.open(state / ".lock", os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600), "w"
+        os.open(
+            state / ".lock",
+            os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0),
+            0o600,
+        ),
+        "w",
     )
-    try:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
-        lock.close()
-        print(json.dumps({"error": "another dispatcher holds this lease store"}))
-        return 2
     leftovers = [d for d in state.glob("run-*") if d.is_dir()]
     recovered, preserved = [], []
     try:

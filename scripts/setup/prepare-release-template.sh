@@ -9,6 +9,7 @@ export PYTHONDONTWRITEBYTECODE=1
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(git -C "$SCRIPT_DIR" rev-parse --show-toplevel 2>/dev/null || (cd "$SCRIPT_DIR/../.." && pwd))"
+source "$REPO_ROOT/scripts/lib/portable-shell.sh"
 source "$REPO_ROOT/scripts/lib/project-template-identity.sh"
 
 DRY_RUN=false
@@ -547,7 +548,7 @@ for prefix in sorted(renumbered_prefixes(preview) & set(high_water)):
         high_water[prefix] = present[prefix]
     else:
         del high_water[prefix]
-path.write_text(json.dumps(registry, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+path.write_text(json.dumps(registry, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 PY
 
 # The README of an emptied maintenance record folder indexes nothing.
@@ -575,7 +576,7 @@ for folder in sys.argv[2:]:
         raise SystemExit(1)
     replacement = render_documents_section([], level=6 if is_enveloped(text) else 4)
     projected = text[:span[0]] + replacement + "\n" + text[span[1]:]
-    readme.write_text(projected, encoding="utf-8")
+    readme.write_text(projected, encoding="utf-8", newline="\n")
 PY
 
 echo "Refreshing release preview README indexes..."
@@ -617,31 +618,7 @@ for relative in sys.argv[3:]:
         for match in reversed(removed):
             line = line[:match.start()] + match.group(1) + line[match.end():]
         projected.append(line)
-    preview.write_text("".join(projected), encoding="utf-8")
-PY
-
-python3 -B - "$REPO_ROOT" "$OUTPUT_DIR" "$RELEASE_OMISSIONS_FILE" <<'PY'
-import os
-from pathlib import Path
-import sys
-
-source_root, preview_root, omissions_file = map(Path, sys.argv[1:4])
-sys.path.insert(0, str(source_root / "scripts" / "lib"))
-from release_secret_baseline import project_release_secret_baseline
-
-try:
-    raw = omissions_file.read_bytes()
-    if raw and not raw.endswith(b"\0"):
-        raise ValueError
-    paths = [os.fsdecode(entry) for entry in raw.split(b"\0") if entry]
-    omitted = set(paths)
-    if len(omitted) != len(paths):
-        raise ValueError
-    count = project_release_secret_baseline(source_root, preview_root, omitted)
-except (OSError, UnicodeError, ValueError):
-    print("Error: release preview baseline projection is unsafe.", file=sys.stderr)
-    raise SystemExit(1) from None
-print(f"Projected {count} omitted nonsecret baseline finding(s) into preview.")
+    preview.write_text("".join(projected), encoding="utf-8", newline="\n")
 PY
 
 if ! project_template_root_is_base_template "$OUTPUT_DIR"; then

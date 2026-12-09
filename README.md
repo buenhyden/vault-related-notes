@@ -1,23 +1,23 @@
 ---
-title: "Project-Template"
-version: "3.0.0"
+title: "Vault Related Notes"
+version: "3.1.0"
 type: "common/readme"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-11-20"
-scope: {"subject": "Project-Template", "layer": "product"}
+updated: "2026-12-09"
+scope: {"subject": "Vault Related Notes", "layer": "product"}
 ---
-# Project-Template
+# Vault Related Notes
 
 ## 문서 개요
 
 ### 목적과 독자
 
-문서: Project-Template. 목적과 독자: [Purpose](#purpose), [Audience](#audience).
+문서: Vault Related Notes. 목적과 독자: [Purpose](#purpose), [Audience](#audience).
 
 ### 책임과 적용 범위
 
-소유자: Project Maintainers. 대상: Project-Template. 책임 계층: `product`.
+소유자: Project Maintainers. 대상: Vault Related Notes. 책임 계층: `product`.
 
 ## 내용 계약
 
@@ -27,93 +27,90 @@ scope: {"subject": "Project-Template", "layer": "product"}
 
 ### 본문과 규칙
 
-> 언어와 프레임워크를 강제하지 않는 AI-native 프로젝트 거버넌스 템플릿.
+> 열린 노트와 가까운 노트를 볼트의 Qdrant 색인에서 읽기 전용으로 찾아 보여 주는 Obsidian 데스크톱 플러그인.
 
 #### Purpose
 
 ##### Audience
 
-- 이 템플릿에서 새 저장소를 시작하는 프로젝트 소유자
-- SDLC 문서와 품질 검증을 운영하는 maintainer
-- `AGENTS.md`, `CLAUDE.md`를 통해 작업하는 AI agents
-- GitHub metadata, CI/CD, 보안 검증을 검토하는 운영자
+- Obsidian 데스크톱에서 이 플러그인을 쓰는 볼트 운영자
+- 플러그인을 고치고 릴리스하는 maintainer와 AI agents
 
 ##### Outcome
 
-이 저장소(`Project-Template`)는 새 프로젝트가 복제해 사용할 수 있는 language-agnostic,
-governed autonomous SDLC workspace입니다. 애플리케이션 스택 대신 문서 생명주기, AI agent
-진입점, 검증 명령, Git/CI 경계, 재사용 가능한 문서 양식을 제공합니다.
-
-파생 프로젝트는 product와 stack intake를 완료한 뒤 Stage 01 요구사항에서 시작합니다.
-이 저장소의 `dev` maintenance 문서는 템플릿 자체의 변경 증거이며 새 제품의 요구사항이나
-설계로 자동 승계되지 않습니다.
+Vault Related Notes는 열린 노트의 저장된 chunk를 기준으로 Qdrant에서 가까운 노트를
+찾아 목록과 그래프로 보여 주고, 볼트의 검색 CLI(`query`)로 의미 검색을 합니다.
+동작은 blog-data의 vault-related-notes 0.4.0과 같고, 0.5.0부터 이 저장소에서
+TypeScript로 관리하며 GitHub Release로 배포합니다.
 
 ###### Boundaries
 
-이 workspace는 다음을 제공합니다.
-
-- `.agents/`의 governance, roles, skills와 provider adapter 경계
-- Requirement → Architecture ↔ Spec → Plan → Task → 구현·검증 → Acceptance → Promotion → Retirement/Removal의 SDLC 흐름; SDLC 단계는 그것을 기록하는 문서 Stage와 별개의 축
-- `docs/90.references/`의 stable-ID 비권위 참고 자료와 연구 증거
-- `docs/98.archive/`의 disposition catalog와 `superseded/`에 보관된 대체된 결정 본문; 그 밖의 이전 본문은 Git 이력으로 복구
-- `docs/99.templates/`의 문서 contract, governance, reusable forms
-- `.claude/`, `.codex/` provider-native adapter와 `scripts/` validation automation
-- `bash scripts/ws.sh validate`로 연결되는 local/CI 품질 검증
-
-기본 application framework, database, deployment platform, production scaffold, 사용자
-전역 설정과 credential은 범위 밖입니다. `_workspace/**`는 분석과 dry-run 같은
-repo-support 임시 산출물을 격리하며 log, token, auth file, shell history 저장소가 아닙니다.
+- 읽기 전용입니다. Qdrant 읽기 전용 키만 쓰고 쓰기·관리 키는 읽지도 넘기지도 않습니다.
+  색인은 운영자가 검색 CLI의 `index`로 따로 실행합니다.
+- 네트워크는 설정한 Qdrant와, 플러그인이 실행하는 로컬 검색 CLI(그리고 그 CLI의 로컬
+  Ollama)뿐입니다.
+- Qdrant 주소·계정·키는 Obsidian SecretStorage나 사용자 환경변수에만 둡니다.
+  `data.json`과 이 저장소에는 비밀값이 없습니다.
+- 데스크톱 전용입니다(`isDesktopOnly`).
 
 #### Getting Started
 
 ##### Prerequisites
 
-새 프로젝트에서는 [Project Initialization Intake](docs/00.workspace/03.process/project-initialization-intake.md)를
-완료하고 `bash scripts/ws.sh bootstrap --dry-run ...` 결과를 검토한 뒤 실제 bootstrap을
-실행합니다. 생성된 Stage 01 draft를 프로젝트 사실로 채우고, upstream 문서가 승인될 때만
-다음 stage 문서를 만듭니다.
+- Obsidian 데스크톱 1.5.0 이상과 [BRAT](https://github.com/TfTHacker/obsidian42-brat) 플러그인
+- 볼트 안의 검색 CLI(기본 `scripts/ops/vault-semantic-search.mjs`)와 PATH의 Node
+- Qdrant 주소와 vault-notes 읽기 전용 키(필요하면 Basic 계정)
 
 ##### First Use
 
-처음 검증할 때는 Start에서 변경 절차를 확인하고, Verify의 명령으로 검사하며, 실패하면 Troubleshoot를 따릅니다.
+Start에서 BRAT으로 설치하고 연결 값을 넣은 뒤, Verify로 연결을 확인하고, 문제가 있으면
+Troubleshoot를 봅니다.
 
 ###### Start
 
-변경 작업은 [SDLC Gates](docs/00.workspace/03.process/sdlc-gates.md)와
-[Documentation Protocol](docs/00.workspace/03.process/documentation-protocol.md)을 먼저 읽습니다.
-비사소한 변경은 `docs/03.specs/####-*/` Spec Package와 해당 Stage 99 form에서 시작합니다.
-작업 시작 전에 선택 검사와 필요한 도구를 확인합니다. 구현 변경의 최종 handoff에는
-공통 전체 검증을 실행합니다.
+1. Obsidian에서 BRAT을 설치하고 켭니다.
+2. 명령 팔레트에서 `BRAT: Add a beta plugin for testing`을 실행하고
+   `buenhyden/vault-related-notes`를 넣습니다. 버전을 고르라고 하면 최신 릴리스를 고릅니다.
+3. 설정 › 커뮤니티 플러그인에서 Vault Related Notes를 켭니다.
+4. 설정 › Vault Related Notes에서 Qdrant 주소, 컬렉션, 읽기 전용 키(와 Basic 계정)를
+   넣습니다. 비워 두면 사용자 환경변수 `VAULT_SEARCH_QDRANT_URL`,
+   `VAULT_SEARCH_COLLECTION`, `VAULT_RELATED_QDRANT_API_KEY`,
+   `VAULT_SEARCH_QDRANT_BASIC_AUTH`를 씁니다.
+5. 검색 CLI가 기본 위치가 아니면 `검색 CLI 경로`에 볼트 기준 상대 경로나 절대 경로를 넣습니다.
+
+업데이트는 BRAT의 `Check for updates to all beta plugins`(또는 자동 업데이트)로 받습니다.
+blog-data에서 파일을 복사해 쓰던 `.obsidian/plugins/vault-related-notes/`는 BRAT 설치 전에
+지우고, `data.json`의 설정은 그대로 두면 이어서 쓰입니다.
 
 ###### Verify
 
+설정의 `연결 확인` 버튼이 "연결됨"을 띄우고, 색인된 노트를 열면 관련 노트 패널(리본의
+network 아이콘)이 목록을 보여 주면 됩니다.
+
+개발과 릴리스(Node 26):
+
 ```bash
-bash scripts/ws.sh validate --profile changed --base HEAD --stage author --plan
-bash scripts/ws.sh validate
+npm ci
+npm run build   # tsc --noEmit 후 esbuild로 main.js
+npm test        # 0.4.0 동작 시험과 빌드된 main.js 로딩 시험
 ```
 
-`setup`은 사전 요건을 보고하며 도구를 설치하지 않습니다. `validate`의 기본값은
-읽기 전용 `full` 검증입니다. 일반 현행 문서 변경에는
-`--profile changed --base HEAD --stage author`로 profile·관계·링크·상태를 검사합니다.
-구현·정책·미분류 변경은 해당 단계의 검사 집합으로 확대합니다. commit hook은
-`--stage commit`, PR은 `--stage pr` 입력을 사용하며 worktree와 staged 입력을 혼동하지 않습니다.
-실제 검사 구성과 사용법은 [Workspace commands](./scripts/README.md)가 안내합니다.
-포맷 수정은 `bash scripts/ws.sh format`으로 명시적으로 실행하고 diff를 검토합니다.
-전체 파일 hook 검사는 hook 자체나 설정을 변경했을 때 별도 입력으로 확인합니다.
-같은 입력의 전체 검증을 commit·push·merge마다 반복하지 않습니다. 단계별 소유자는
-[Git Workflow](docs/00.workspace/03.process/git-workflow.md)를 따릅니다.
+릴리스는 `manifest.json`과 `package.json`의 `version`을 올려 병합한 뒤, 같은 값의 태그
+(`v` 없이, 예: `0.5.0`)를 push합니다. `.github/workflows/plugin-release.yml`이 빌드·시험 후
+`main.js`, `manifest.json`, `styles.css`를 GitHub Release에 올리고, 태그가 두 버전과 다르면
+아무것도 올리지 않고 실패합니다.
 
-CI는 workspace identity와 대상 브랜치에 따라 유지보수 원본, 배포 skeleton,
-초기화된 파생 프로젝트를 구분합니다. 적용 경계는
-[CI/CD Workflow](docs/00.workspace/03.process/ci-cd-workflow.md)를 따릅니다.
-기본 템플릿의 application stack 부재는 측정된 application coverage를 의미하지 않습니다.
-
-실제 secret은 환경 또는 secret store에서 관리하고 repository에는 placeholder 이름만 둡니다.
-외부 배포나 publish는 명시적 승인과 보호된 environment 승인 요건을 통과해야 합니다.
+저장소 문서와 거버넌스 검사는 `bash scripts/ws.sh validate`로 돌립니다. 사용법은
+[Workspace commands](./scripts/README.md)가 안내합니다.
 
 ###### Troubleshoot
 
-검증 결과가 실패하거나 경로·프로필을 판정할 수 없으면 변경 소유 Task에 실제 입력과 결과를 기록하고 해당 소유자에게 넘깁니다. 실패한 검사를 건너뛰거나 약화하지 않으며, 원인이 승인된 변경 범위 밖이면 [Approval Boundaries](docs/00.workspace/04.quality/approval-boundaries.md)에 따라 작업을 멈추고 새 승인을 받습니다. 적용되는 검사와 사용법은 [Workspace commands](./scripts/README.md)에서 확인합니다.
+- "색인에 없는 노트입니다": 그 노트가 아직 색인되지 않았거나 색인 범위·제외 대상입니다.
+  운영자가 검색 CLI의 `index`로 색인합니다.
+- "로그인 페이지가 돌아왔습니다": Qdrant 주소가 사람이 로그인하는 경로입니다. 기계 접근
+  경로와 Basic 계정을 넣습니다.
+- 의미 검색이 "…가 없습니다"로 실패: `검색 CLI 경로`가 가리키는 스크립트가 없습니다.
+- "Node를 실행하지 못했습니다": `Node 실행 파일`에 node의 전체 경로를 넣습니다.
 
 #### Repository Map
 
@@ -137,8 +134,11 @@ CI는 workspace identity와 대상 브랜치에 따라 유지보수 원본, 배�
 | `docs/90.references/` | research, audit, data package의 비권위 증거 |
 | `docs/98.archive/` | disposition catalog와 대체된 결정 본문; 그 밖의 이전 본문은 Git 이력으로 복구 |
 | `docs/99.templates/` | 문서 registry, contracts, template forms |
+| `src/` | 플러그인 TypeScript 원본(`core.ts` 로직, `main.ts` Obsidian 화면) |
+| `manifest.json`, `styles.css` | Obsidian 플러그인 manifest와 스타일(릴리스 자산) |
+| `package.json`, `tsconfig.json`, `esbuild.config.mjs` | npm 빌드와 시험 설정 |
 | `scripts/` | bootstrap, validation, security, maintenance automation |
-| `tests/` | 템플릿 contract test와 파생 애플리케이션 test의 경계 |
+| `tests/` | 템플릿 contract test와 플러그인 시험(`tests/application/`) |
 | `.agents/evaluations/` | 템플릿과 파생 프로젝트의 평가 자료; 정책 권한 없음 |
 | `_workspace/README.md` | 분석과 dry-run 같은 repo-support 임시 산출물을 위한 격리된 작업 공간 |
 

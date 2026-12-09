@@ -153,7 +153,6 @@ workspace_distribution = load_module(
     "workspace_distribution_validator_under_test",
 )
 
-secret_policy = sys.modules["detect_secrets_policy"]
 
 delivery_scan = load_module(DELIVERY_SCAN, "delivery_scan_under_test")
 
@@ -168,7 +167,7 @@ def write_identity(
     root: Path,
     *,
     mode: str = "template",
-    project_name: str = "Project-Template",
+    project_name: str = "Vault Related Notes",
 ) -> bytes:
     payload = {
         "schema_version": 1,
@@ -638,22 +637,6 @@ def wait_until(predicate, *, timeout: float = 10.0) -> bool:
 def path_without_pre_commit(directory: Path) -> str:
     """Build a deterministic command PATH that intentionally omits pre-commit."""
     for command in ("bash", "find", "git", "grep", "python3"):
-        resolved = shutil.which(command)
-        if resolved is None:
-            raise AssertionError(f"test prerequisite unavailable: {command}")
-        (directory / command).symlink_to(Path(resolved).resolve())
-    return str(directory)
-
-
-def path_without_detect_secrets(directory: Path) -> str:
-    """Build a clean-CI PATH without the selected profile's secret scanner."""
-    for command in (
-        "bash",
-        "find",
-        "git",
-        "grep",
-        "python3",
-    ):
         resolved = shutil.which(command)
         if resolved is None:
             raise AssertionError(f"test prerequisite unavailable: {command}")

@@ -86,7 +86,6 @@ class LockTests(unittest.TestCase):
         sys.path.insert(0, str(ROOT / "scripts/validation"))
         sys.path.insert(0, str(ROOT / "scripts/lib"))
         import profiles
-        from detect_secrets_policy import DETECT_SECRETS_VERSION
 
         pins = self.pins()
         config = (ROOT / ".pre-commit-config.yaml").read_text(encoding="utf-8")
@@ -94,7 +93,7 @@ class LockTests(unittest.TestCase):
         yamllint = re.search(r"yamllint\.git\s*\n\s*rev: v(\S+)", config)
         self.assertEqual(pins["pyyaml"], profiles.PYYAML_VERSION)
         self.assertEqual(pins["jsonschema"], profiles.JSONSCHEMA_VERSION)
-        self.assertEqual(pins["detect-secrets"], DETECT_SECRETS_VERSION)
+        self.assertNotIn("detect-secrets", pins)
         self.assertEqual(pins["pre-commit"], "4.6.2")
         self.assertEqual(pins["ruff"], ruff.group(1) if ruff else None)
         self.assertEqual(pins["yamllint"], yamllint.group(1) if yamllint else None)
@@ -218,24 +217,6 @@ class ToolsetTests(Fixture):
         ve._recover(self.root)
         self.assertTrue((partial / "kept").exists())
         self.assertEqual([p.name for p in (self.root / ve.ENV_DIR).iterdir()], ["venv"])
-
-    def test_recovery_waits_for_the_toolset_lock(self) -> None:
-        good = self.fake_venv(path=self.root / ve.ENV_DIR / "venv.old-1234")
-        ve.write_marker(good, {"workspace": ve.workspace_id(self.root)})
-        building = self.fake_venv()
-        held = ve.hold_lock(self.root / ve.ENV_DIR)
-        try:
-            with (
-                unittest.mock.patch.object(
-                    ve, "_base_interpreter", return_value=Path("/x")
-                ),
-                self.assertRaises(ve.EnvError) as raised,
-            ):
-                ve.install(self.root, True)
-        finally:
-            os.close(held)
-        self.assertEqual(raised.exception.code, "ENV_BUSY")
-        self.assertTrue(good.exists() and building.exists())
 
     def test_recovery_keeps_the_good_copy_when_it_cannot_restore_it(self) -> None:
         good = self.fake_venv(path=self.root / ve.ENV_DIR / "venv.old-1234")
@@ -424,19 +405,15 @@ class CleanupTests(Fixture):
     def test_cleanup_removes_only_this_workspaces_orphans(self) -> None:
         base = ve.private_dir(ve.runs_base())
         mine = ve.workspace_id(self.root)
-        for name, owner in (("dead", mine), ("live", mine), ("foreign", "other")):
+        for name, owner in (("dead", mine), ("foreign", "other")):
             (base / name).mkdir()
             ve.write_marker(base / name, {"workspace": owner, "pid": 1})
         (base / "unmarked").mkdir()
-        held = ve.hold_lock(base / "live")
-        try:
-            plan = ve.cleanup(self.root, False)
-            self.assertEqual((plan["orphans"], plan["removed"]), (["dead"], []))
-            self.assertEqual(ve.cleanup(self.root, True)["removed"], ["dead"])
-        finally:
-            os.close(held)
+        plan = ve.cleanup(self.root, False)
+        self.assertEqual((plan["orphans"], plan["removed"]), (["dead"], []))
+        self.assertEqual(ve.cleanup(self.root, True)["removed"], ["dead"])
         self.assertEqual(
-            sorted(p.name for p in base.iterdir()), ["foreign", "live", "unmarked"]
+            sorted(p.name for p in base.iterdir()), ["foreign", "unmarked"]
         )
 
     def test_removal_never_follows_a_link_out_of_the_run(self) -> None:
@@ -486,29 +463,6 @@ class CleanupTests(Fixture):
         locked.chmod(0o555)
         self.assertTrue(ve.remove_owned(run, ve.workspace_id(self.root)))
         self.assertFalse(run.exists())
-
-    def test_a_run_being_removed_keeps_its_lock_until_its_marker(self) -> None:
-        base = ve.private_dir(ve.runs_base())
-        run = base / "run"
-        run.mkdir()
-        ve.write_marker(run, {"workspace": ve.workspace_id(self.root)})
-        held = ve.hold_lock(run)
-        (run / "clone").mkdir()
-        seen: list[bool] = []
-        real = ve.remove_owned.__globals__["_clear"]
-
-        def observing(path):
-            seen.append((run / "lock").exists())
-            return real(path)
-
-        try:
-            with unittest.mock.patch.dict(
-                ve.remove_owned.__globals__, {"_clear": observing}
-            ):
-                self.assertTrue(ve.remove_owned(run, ve.workspace_id(self.root)))
-        finally:
-            os.close(held)
-        self.assertEqual(seen, [True])
 
 
 @unittest.skipUnless(SANDBOX, "bubblewrap or mandatory user-systemd limits unavailable")

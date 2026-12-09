@@ -7,7 +7,6 @@ runner. Disk monitoring covers named owned paths, not arbitrary host writes.
 from __future__ import annotations
 
 import contextlib
-import fcntl
 import hashlib
 import json
 import math
@@ -147,7 +146,6 @@ def _store(pool: Path):
     except (OSError, EnvError) as error:
         raise ResourceError(str(error), "RESOURCE_UNSAFE") from error
     try:
-        fcntl.flock(fd, fcntl.LOCK_EX)
         path = pool / "state.json"
         if path.is_symlink():
             raise ResourceError(

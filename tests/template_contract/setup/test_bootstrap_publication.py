@@ -153,7 +153,7 @@ class BootstrapTransformPublicationTests(unittest.TestCase):
             copy_release_workspace(root)
             self.stub_derived_validation(root)
             readme = root / "README.md"
-            readme.write_bytes(b"# Project-Template\r\nliteral tail")
+            readme.write_bytes(b"# Vault Related Notes\r\nliteral tail")
             readme.chmod(0o640)
             design = root / "DESIGN.md"
             design.write_bytes(
@@ -267,7 +267,7 @@ class BootstrapTransformPublicationTests(unittest.TestCase):
             outside_parent = container / "outside-github"
             outside_parent.mkdir()
             outside_target = outside_parent / target.name
-            outside_content = b"# Project-Template external sentinel\n"
+            outside_content = b"# Vault Related Notes external sentinel\n"
             outside_target.write_bytes(outside_content)
             entered, environment = self.install_targeted_python_wrapper(
                 container,

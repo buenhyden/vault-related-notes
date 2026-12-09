@@ -17,6 +17,7 @@ fi
 # Bootstrap leaves no bytecode in the project's scripts: every child Python,
 # validators included, runs without writing __pycache__.
 export PYTHONDONTWRITEBYTECODE=1
+source "$REPO_ROOT/scripts/lib/portable-shell.sh"
 source "$REPO_ROOT/scripts/lib/project-template-identity.sh"
 source "$REPO_ROOT/scripts/setup/lib/bootstrap-common.sh"
 source "$REPO_ROOT/scripts/setup/lib/bootstrap-documents.sh"

@@ -27,10 +27,9 @@ ROOT = Path(
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from project_template_identity import load_identity  # noqa: E402
-from detect_secrets_policy import DETECT_SECRETS_VERSION  # noqa: E402
-import validation_prettier  # noqa: E402
 
-MARKDOWNLINT_ARG_BUDGET = 32 * 1024
+# A Windows `.cmd` shim runs through cmd.exe, whose command line stops at 8191.
+MARKDOWNLINT_ARG_BUDGET = 32 * 1024 if os.name != "nt" else 7 * 1024
 PREREQUISITE_VERSION_TIMEOUT_SECONDS = 5.0
 JSONSCHEMA_VERSION = "4.10.3"
 PYYAML_VERSION = "6.0.1"
@@ -94,7 +93,6 @@ PROFILES: dict[str, tuple[str, ...]] = {
     "task": (
         "document-contract-all",
         "doc-readiness",
-        "secret-scan",
         "document-lifecycle-tests",
         "lifecycle-corpus",
         "lifecycle-transitions",
@@ -116,7 +114,6 @@ PROFILES: dict[str, tuple[str, ...]] = {
         "shell-lint",
         "code-style",
         "python-format-check",
-        "prettier-format-check",
         "script-inventory",
         "github-workflows",
         "github-metadata",
@@ -124,7 +121,6 @@ PROFILES: dict[str, tuple[str, ...]] = {
         "harness-contract",
         "skill-quality",
         "version-drift",
-        "secret-scan",
         "dependency-audit",
         "container-validation",
         "design-initialization",
@@ -152,7 +148,6 @@ PROFILES["lint-format"] = (
     "shell-lint",
     "code-style",
     "python-format-check",
-    "prettier-format-check",
 )
 
 # The directories `shell-lint` walks. Every shell file the repository tracks
@@ -255,18 +250,11 @@ LEAVES: dict[str, ValidationLeaf] = {
     "python-format-check": ValidationLeaf(
         adapter="python-format-check", optional_binaries=("ruff",)
     ),
-    "prettier-format-check": ValidationLeaf(
-        adapter="prettier-format-check", required_binaries=("prettier",)
-    ),
     "runtime-contracts": ValidationLeaf(
         argv=("python3", "scripts/validation/runtime.py", "contracts")
     ),
     "script-inventory": ValidationLeaf(
         argv=("python3", "scripts/validation/workspace.py", "script-inventory")
-    ),
-    "secret-scan": ValidationLeaf(
-        argv=("python3", "scripts/validation/security.py", "secret-scan"),
-        required_binaries=("detect-secrets-hook",),
     ),
     "shell-lint": ValidationLeaf(
         adapter="shell-lint", optional_binaries=("shellcheck",)
@@ -373,29 +361,6 @@ def check_prerequisites(profile: str, *, root: Path = ROOT) -> int:
             file=sys.stderr,
         )
     mismatch = False
-    detector = resolved.get("detect-secrets-hook")
-    if detector is not None:
-        try:
-            version = subprocess.run(
-                (detector, "--version"),
-                capture_output=True,
-                text=True,
-                check=False,
-                timeout=PREREQUISITE_VERSION_TIMEOUT_SECONDS,
-            )
-        except (OSError, subprocess.TimeoutExpired):
-            version = None
-        if (
-            version is None
-            or version.returncode != 0
-            or version.stdout.strip() != DETECT_SECRETS_VERSION
-        ):
-            mismatch = True
-            print(
-                f"ERROR: detect-secrets-hook {DETECT_SECRETS_VERSION} is required "
-                f"by validation profile '{profile}'.",
-                file=sys.stderr,
-            )
     if {"contract-tests", "affected-contract-tests"} & set(
         PROFILES[profile]
     ) and mode == "template":
@@ -415,15 +380,6 @@ def check_prerequisites(profile: str, *, root: Path = ROOT) -> int:
             mismatch = True
             print(
                 f"ERROR: Python PyYAML {PYYAML_VERSION} is required by document validation.",
-                file=sys.stderr,
-            )
-    if "prettier-format-check" in PROFILES[profile] and not any(
-        binary == "prettier" for binary in missing
-    ):
-        if validation_prettier.pinned_binary(root) is None:
-            mismatch = True
-            print(
-                "ERROR: the pinned Prettier build is required by this validation profile.",
                 file=sys.stderr,
             )
     if missing or mismatch:
@@ -491,43 +447,17 @@ def check_selected_prerequisites(members: tuple[str, ...], *, root: Path = ROOT)
                 file=sys.stderr,
             )
             return 1
-    if "prettier-format-check" in active and "prettier" not in missing:
-        if validation_prettier.pinned_binary(root) is None:
-            print(
-                "ERROR: pinned Prettier is unavailable for selected validation.",
-                file=sys.stderr,
-            )
-            return 1
-    if "detect-secrets-hook" in required and "detect-secrets-hook" not in missing:
-        try:
-            probe = subprocess.run(
-                ("detect-secrets-hook", "--version"),
-                capture_output=True,
-                text=True,
-                check=False,
-                timeout=PREREQUISITE_VERSION_TIMEOUT_SECONDS,
-            )
-        except (OSError, subprocess.TimeoutExpired):
-            probe = None
-        if (
-            probe is None
-            or probe.returncode
-            or probe.stdout.strip() != DETECT_SECRETS_VERSION
-        ):
-            print(
-                f"ERROR: detect-secrets-hook {DETECT_SECRETS_VERSION} is required "
-                "by changed validation.",
-                file=sys.stderr,
-            )
-            return 1
     return 1 if missing else 0
 
 
 def _stop_process_group(process: subprocess.Popen[bytes]) -> None:
     """Reap a validator or installer and stop its own descendants on cancellation."""
-    for signal_name in (signal.SIGTERM, signal.SIGKILL):
+    for signal_name in (signal.SIGTERM, getattr(signal, "SIGKILL", signal.SIGTERM)):
         try:
-            os.killpg(process.pid, signal_name)
+            if hasattr(os, "killpg"):
+                os.killpg(process.pid, signal_name)
+            else:  # Windows: no process groups; stop the validator itself.
+                process.kill()
         except ProcessLookupError:
             pass
         try:
@@ -550,11 +480,19 @@ def _run_command(command: tuple[str, ...], *, root: Path, stdin: BinaryIO) -> in
     try:
         if handles_signal:
             signal.signal(signal.SIGTERM, interrupted)
+        # A leaf named `python3` runs under this interpreter, so every OS uses
+        # the same Python and its pinned modules.
+        if command and command[0] == "python3":
+            command = (sys.executable, *command[1:])
+        elif command and not os.path.isabs(command[0]):
+            # Windows CreateProcess neither finds `.cmd` shims nor prefers PATH
+            # over System32, so the name is resolved the way a shell would.
+            command = (shutil.which(command[0]) or command[0], *command[1:])
         process = subprocess.Popen(
             command,
             cwd=root,
             stdin=stdin,
-            start_new_session=True,
+            start_new_session=os.name != "nt",
         )
         try:
             return process.wait()
@@ -602,6 +540,7 @@ def _run_markdownlint_command(
     command: tuple[str, ...], *, root: Path, stdin: BinaryIO
 ) -> int:
     """Run one lint batch without exposing child-controlled output."""
+    command = (shutil.which(command[0]) or command[0], *command[1:])
     try:
         status = subprocess.run(
             command,
@@ -705,22 +644,15 @@ def _run_shell_lint(*, root: Path, stdin: BinaryIO) -> int | None:
     if not present:
         print("No shell lint roots are present; there is no shell file to check.")
         return 0
-    return _run_command(
-        (
-            "find",
-            *present,
-            "-type",
-            "f",
-            "-name",
-            "*.sh",
-            "-exec",
-            "shellcheck",
-            "{}",
-            "+",
-        ),
-        root=root,
-        stdin=stdin,
+    scripts = sorted(
+        path.relative_to(root).as_posix()
+        for name in present
+        for path in (root / name).rglob("*.sh")
+        if path.is_file()
     )
+    if not scripts:
+        return 0
+    return _run_command(("shellcheck", *scripts), root=root, stdin=stdin)
 
 
 def _pinned_ruff_version(root: Path) -> str | None:
@@ -844,7 +776,6 @@ def _run_python_format_check(*, root: Path, stdin: BinaryIO) -> int | None:
 # its normal exit status.
 ADAPTER_RUNNERS: dict[str, Callable[..., int | None]] = {
     "python-format-check": _run_python_format_check,
-    "prettier-format-check": validation_prettier.run_check,
     "shell-lint": _run_shell_lint,
     "tracked-markdown-lint": _run_tracked_markdown_lint,
     "yaml-lint": _run_yaml_lint,

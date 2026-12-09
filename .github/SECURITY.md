@@ -19,8 +19,8 @@ Security fixes must arrive through reviewed pull requests. Direct pushes to
 보안 관련 취약점은 공개 이슈로 생성하지 마십시오. (Please do not open public issues for security vulnerabilities).
 
 1. 보안 담당 채널로 비공개 보고서를 제출하십시오:
-   - 이메일: `security@example.com`
-   - 또는 GitHub 보안 권고: `https://github.com/<owner>/<repo>/security/advisories/new`
+   - 이메일: `buenhyden@users.noreply.github.com`
+   - 또는 GitHub 보안 권고: `https://github.com/buenhyden/vault-related-notes/security/advisories/new`
 2. 재현 절차, 영향도 및 영향받는 파일을 포함하십시오.
 3. 가능한 경우 PoC(proof-of-concept)와 제안하는 완화책을 포함하십시오.
 

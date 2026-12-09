@@ -141,7 +141,6 @@ check_tool "rg" "core" "fast repository search and reference audits"
 check_python_module "yaml" "required" "workflow and metadata validators"
 
 echo "[ Selected-profile validation ]"
-check_tool_version "detect-secrets-hook" "profile" "1.5.0" "task/full/release governed secret scan"
 check_jsonschema_version
 
 echo "[ Explicit hook workflow ]"

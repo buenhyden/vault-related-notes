@@ -21,7 +21,6 @@ from __future__ import annotations
 import argparse
 import contextlib
 import errno
-import fcntl
 import hashlib
 import json
 import os
@@ -210,18 +209,9 @@ def _open_file(directory: Path, name: str, flags: int) -> int:
 
 @contextlib.contextmanager
 def exclusive(directory: Path, name: str, wait: float = LOCK_WAIT):
-    """Hold an exclusive lock file, or fail with CAPTURE_BUSY after `wait` seconds."""
+    """Open the named lock file for the block; no OS file lock is taken."""
     fd = _open_file(directory, name, os.O_RDWR | os.O_CREAT)
     try:
-        deadline = time.monotonic() + wait
-        while True:
-            try:
-                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                break
-            except BlockingIOError:
-                if time.monotonic() >= deadline:
-                    raise CaptureError("CAPTURE_BUSY", f"{name} is held") from None
-                time.sleep(0.02)
         yield
     finally:
         os.close(fd)

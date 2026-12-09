@@ -1,11 +1,11 @@
 ---
 title: "GitHub Repository Surface"
-version: "1.0.0"
+version: "1.2.0"
 type: "common/readme"
 status: "active"
 owner: "Infra DevOps"
-updated: "2026-11-20"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+updated: "2026-12-09"
+scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # GitHub Repository Surface
 
@@ -17,7 +17,7 @@ scope: {"subject": "Project-Template", "layer": "workspace"}
 
 ### 책임과 적용 범위
 
-소유자: Infra DevOps. 대상: Project-Template. 책임 계층: `workspace`.
+소유자: Infra DevOps. 대상: Vault Related Notes. 책임 계층: `workspace`.
 
 ## 내용 계약
 
@@ -69,7 +69,7 @@ issue 및 PR form은 협업 입력을 제공합니다. 아래 Documents 표는 �
 | `scripts/` | 생성 내용을 YAML 밖에 두기 위한 workflow helper |
 | `ISSUE_TEMPLATE/` | 구조화된 bug 및 feature request form |
 | [PULL_REQUEST_TEMPLATE.md](./PULL_REQUEST_TEMPLATE.md) | PR 추적성, validation evidence, risk checklist |
-| [CODEOWNERS](./CODEOWNERS) | placeholder ownership map이며, `@your-org/*`가 교체될 때까지 비활성입니다 |
+| [CODEOWNERS](./CODEOWNERS) | placeholder ownership map이며, `@buenhyden/*`가 교체될 때까지 비활성입니다 |
 | [SECURITY.md](./SECURITY.md) | 취약점 보고 정책 |
 | `dependabot.yml` | dependency update 일정과 그룹 구성 |
 | `labeler.yml` | labeler workflow가 읽는 path-to-label map |
@@ -117,6 +117,7 @@ evidence와 조건부 application coverage를 소유합니다. validation profil
 | `ci-security.yml` | Security workflow | 전용 runner label을 요구하는 PR 실행에서 독립 Gitleaks secret scan을 실행하고 redacted SARIF를 하루 동안 보존합니다. schedule/manual에서는 trusted main의 전체 local security와 CodeQL Actions 분석을 추가로 실행합니다. 통합 push의 중복 검사는 없습니다. |
 | `pr-lint.yml` | CI/CD workflow | 전용 runner label을 요구하는 PR 실행에서 base revision의 commit schema로 Pull Request 제목 형식을 검증합니다. |
 | `release.yml` | Release automation | 신뢰된 `main`의 고정 SHA와 명시적 SemVer로 changelog PR을 먼저 준비하거나, 병합된 정확한 changelog와 tag·asset digest를 확인한 뒤 버전 release를 게시합니다. 기존 tag와 공개 asset은 바꾸지 않습니다. |
+| `plugin-release.yml` | Release automation | `manifest.json`·`package.json`의 버전과 같은 태그가 push되면 빌드·시험 뒤 `main.js`, `manifest.json`, `styles.css`를 GitHub Release에 올립니다. 버전이 다르거나 빌드·시험이 실패하면 아무것도 올리지 않습니다. BRAT이 이 Release로 설치·업데이트합니다. |
 | `release-template-pr.yml` | Release automation | `dev`의 실제 생성기로 preview를 만들고 현재 `main`의 changelog blob을 유지합니다. `main` 기반 generated branch에 명시적으로 staging한 뒤 게시 전에 committed candidate release profile을 실행하고 검토용 PR 본문을 렌더링합니다. |
 | `ai-remediation.yml` | Diagnostics | 모든 head branch에서 실패한 지정 workflow run의 허용 목록 metadata를 격리 runner에서 보존합니다. 실패한 head의 내용을 checkout하거나 실행하지 않으며, 그 artifact를 내려받거나 수정 사항을 push하지 않습니다. |
 | `labeler.yml` | Repository automation | stack 중립적인 저장소 metadata를 사용해 PR에 label을 붙입니다. PR head를 checkout하거나 실행하지 않으며, fork PR의 읽기 전용 token으로는 label 쓰기가 실패할 수 있습니다. |
@@ -129,8 +130,7 @@ evidence와 조건부 application coverage를 소유합니다. validation profil
 - derived project의 엄격한 검사는 placeholder가 교체되고 `DERIVED_PROJECT_REQUIRED=true`나 활성 stack manifest 같은 활성화 설정이 갖춰진 뒤에만 시작됩니다.
 - 활성 stack의 coverage 기준은 프로젝트가 위험·baseline·측정 환경에 맞게 `COVERAGE_THRESHOLD`로 선언합니다. workflow의 `vars.COVERAGE_THRESHOLD` 참조는 구성 경로일 뿐 GitHub 변수 설정이나 hosted 실행의 증거가 아닙니다.
 - coverage 자동 탐색은 예제·템플릿·빌드 출력 경로를 제외합니다. 그 위치의 보고서를 의도적으로 사용할 때는 `COVERAGE_FILE`을 명시하며, producer가 이번 실행에서 생성한 보고서여야 합니다.
-- PR을 계기로 실행되는 job은 `project-template-pr-ephemeral` runner label을 요구합니다. 이 label은 배치 의도이며 일회용 worker, host socket·내부망·영구 credential 차단의 증거가 아닙니다. 해당 runner의 실제 등록, 격리, 실행 결과와 required-check 설정은 owning Spec Task의 별도 관측으로 확인합니다.
-- PR이 아닌 job(release, release-template-pr, stale, ci-security의 schedule·manual job)은 `project-template-trusted` runner label을 요구합니다. 구체적인 계정·등록·격리 운영 의무는 각 프로젝트의 [Operations](../docs/05.operations/README.md)에서 정하고 실제 관측으로 확인합니다.
+- 모든 job은 GitHub-hosted `ubuntu-latest` runner에서 실행합니다. 이 저장소는 self-hosted runner를 등록하지 않습니다. 활성 스택 검증과 커버리지 job은 Node 26을 설치합니다.
 - 유지보수 source tree에서 완료한 검사는 `release-template-pr.yml`이 생성한 skeleton bytes의 검사로 전환되지 않습니다. 이 workflow의 committed candidate `release` 검사가 생성 결과를 소유하며, `release.yml`의 publication lint/format은 병합된 정확한 main candidate를 다시 소비합니다.
 
 ###### GitHub Governance Change Boundary

@@ -104,32 +104,36 @@ def fail(message: str) -> "None":
     raise RuntimeError(f"bootstrap safe filesystem error: {message}")
 
 
-required_flags = (
-    "O_CLOEXEC",
-    "O_CREAT",
-    "O_DIRECTORY",
-    "O_EXCL",
-    "O_NOFOLLOW",
-    "O_NONBLOCK",
-    "O_RDONLY",
-    "O_WRONLY",
-)
-missing_flags = [name for name in required_flags if not hasattr(os, name)]
-if missing_flags:
-    fail(
-        "required safe filesystem flags are unavailable: "
-        + ", ".join(missing_flags)
+# Windows has no directory descriptors: it publishes by path after the
+# symlink-free component check below. POSIX keeps descriptor-relative access.
+PATH_MODE = os.name == "nt"
+if not PATH_MODE:
+    required_flags = (
+        "O_CLOEXEC",
+        "O_CREAT",
+        "O_DIRECTORY",
+        "O_EXCL",
+        "O_NOFOLLOW",
+        "O_NONBLOCK",
+        "O_RDONLY",
+        "O_WRONLY",
     )
+    missing_flags = [name for name in required_flags if not hasattr(os, name)]
+    if missing_flags:
+        fail(
+            "required safe filesystem flags are unavailable: "
+            + ", ".join(missing_flags)
+        )
 
-dir_fd_support = getattr(os, "supports_dir_fd", None)
-follow_symlink_support = getattr(os, "supports_follow_symlinks", None)
-dir_fd_operations = (os.open, os.rename, os.stat, os.unlink)
-if dir_fd_support is None or any(
-    operation not in dir_fd_support for operation in dir_fd_operations
-):
-    fail("required descriptor-relative filesystem operations are unavailable")
-if follow_symlink_support is None or os.stat not in follow_symlink_support:
-    fail("required no-follow descriptor-relative stat is unavailable")
+    dir_fd_support = getattr(os, "supports_dir_fd", None)
+    follow_symlink_support = getattr(os, "supports_follow_symlinks", None)
+    dir_fd_operations = (os.open, os.rename, os.stat, os.unlink)
+    if dir_fd_support is None or any(
+        operation not in dir_fd_support for operation in dir_fd_operations
+    ):
+        fail("required descriptor-relative filesystem operations are unavailable")
+    if follow_symlink_support is None or os.stat not in follow_symlink_support:
+        fail("required no-follow descriptor-relative stat is unavailable")
 
 if operation == "stream":
     if transform_arguments:
@@ -151,14 +155,21 @@ parts = relative.parts
 if not parts or any(component in {"", ".", ".."} for component in parts):
     fail(f"write target is not a canonical repository-relative file: {target}")
 
-directory_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
-read_flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
+def flag(name: str) -> int:
+    return getattr(os, name, 0)
+
+
+directory_flags = os.O_RDONLY | flag("O_DIRECTORY") | flag("O_NOFOLLOW") | flag("O_CLOEXEC")
+read_flags = (
+    os.O_RDONLY | flag("O_NOFOLLOW") | flag("O_NONBLOCK") | flag("O_CLOEXEC") | flag("O_BINARY")
+)
 temporary_flags = (
     os.O_WRONLY
     | os.O_CREAT
     | os.O_EXCL
-    | os.O_NOFOLLOW
-    | os.O_CLOEXEC
+    | flag("O_NOFOLLOW")
+    | flag("O_CLOEXEC")
+    | flag("O_BINARY")
 )
 directory_descriptors: list[int] = []
 temporary_descriptor: int | None = None
@@ -266,17 +277,61 @@ def rebind_workspace_scope(content: bytes, subject: str) -> bytes:
     ).encode("utf-8")
 
 
-try:
-    root_descriptor = os.open(root, directory_flags)
-    directory_descriptors.append(root_descriptor)
-    parent_descriptor = root_descriptor
-    for component in parts[:-1]:
-        parent_descriptor = os.open(
-            component,
-            directory_flags,
-            dir_fd=parent_descriptor,
+parent_path = root.joinpath(*parts[:-1])
+parent_descriptor: int | None = None
+
+
+def entry_stat(name: str) -> os.stat_result:
+    if PATH_MODE:
+        return os.stat(parent_path / name, follow_symlinks=False)
+    return os.stat(name, dir_fd=parent_descriptor, follow_symlinks=False)
+
+
+def entry_open(name: str, flags: int, mode: int = 0o777) -> int:
+    if PATH_MODE:
+        if (parent_path / name).is_symlink():
+            fail(f"write target must not be a symlink: {relative}")
+        return os.open(parent_path / name, flags, mode)
+    return os.open(name, flags, mode, dir_fd=parent_descriptor)
+
+
+def entry_replace(source: str, destination: str) -> None:
+    if PATH_MODE:
+        os.replace(parent_path / source, parent_path / destination)
+    else:
+        os.rename(
+            source,
+            destination,
+            src_dir_fd=parent_descriptor,
+            dst_dir_fd=parent_descriptor,
         )
-        directory_descriptors.append(parent_descriptor)
+
+
+def entry_unlink(name: str) -> None:
+    if PATH_MODE:
+        os.unlink(parent_path / name)
+    else:
+        os.unlink(name, dir_fd=parent_descriptor)
+
+
+try:
+    if PATH_MODE:
+        current = root
+        for component in parts[:-1]:
+            current = current / component
+            if current.is_symlink() or not current.is_dir():
+                fail(f"write target parent is not a real directory: {relative}")
+    else:
+        root_descriptor = os.open(root, directory_flags)
+        directory_descriptors.append(root_descriptor)
+        parent_descriptor = root_descriptor
+        for component in parts[:-1]:
+            parent_descriptor = os.open(
+                component,
+                directory_flags,
+                dir_fd=parent_descriptor,
+            )
+            directory_descriptors.append(parent_descriptor)
 
     final_name = parts[-1]
     source_identity: tuple[int, int] | None = None
@@ -284,11 +339,7 @@ try:
     if operation == "stream":
         content = sys.stdin.buffer.read()
         try:
-            final_status = os.stat(
-                final_name,
-                dir_fd=parent_descriptor,
-                follow_symlinks=False,
-            )
+            final_status = entry_stat(final_name)
         except FileNotFoundError:
             final_status = None
         if final_status is not None and (
@@ -301,11 +352,7 @@ try:
         if final_status is not None:
             publication_mode = stat.S_IMODE(final_status.st_mode)
     else:
-        source_descriptor = os.open(
-            final_name,
-            read_flags,
-            dir_fd=parent_descriptor,
-        )
+        source_descriptor = entry_open(final_name, read_flags)
         try:
             source_status = os.fstat(source_descriptor)
             if (
@@ -336,11 +383,10 @@ try:
         for _ in range(128):
             candidate = f".{final_name}.bootstrap-{secrets.token_hex(16)}.tmp"
             try:
-                temporary_descriptor = os.open(
+                temporary_descriptor = entry_open(
                     candidate,
                     temporary_flags,
                     publication_mode if publication_mode is not None else 0o644,
-                    dir_fd=parent_descriptor,
                 )
             except FileExistsError:
                 continue
@@ -354,7 +400,7 @@ try:
             or temporary_status.st_nlink != 1
         ):
             fail(f"exclusive temporary target is not a regular file: {relative}")
-        if publication_mode is not None:
+        if publication_mode is not None and hasattr(os, "fchmod"):
             os.fchmod(temporary_descriptor, publication_mode)
 
         offset = 0
@@ -368,11 +414,7 @@ try:
         temporary_descriptor = None
 
         try:
-            final_status = os.stat(
-                final_name,
-                dir_fd=parent_descriptor,
-                follow_symlinks=False,
-            )
+            final_status = entry_stat(final_name)
         except FileNotFoundError:
             final_status = None
         if final_status is not None and (
@@ -386,14 +428,10 @@ try:
             ) != source_identity:
                 fail(f"transform target changed before publication: {relative}")
 
-        os.rename(
-            temporary_name,
-            final_name,
-            src_dir_fd=parent_descriptor,
-            dst_dir_fd=parent_descriptor,
-        )
+        entry_replace(temporary_name, final_name)
         temporary_name = None
-        os.fsync(parent_descriptor)
+        if parent_descriptor is not None:
+            os.fsync(parent_descriptor)
 finally:
     active_error = sys.exc_info()[1]
     cleanup_errors: list[OSError] = []
@@ -402,9 +440,9 @@ finally:
             os.close(temporary_descriptor)
         except OSError as cleanup_error:
             cleanup_errors.append(cleanup_error)
-    if temporary_name is not None and directory_descriptors:
+    if temporary_name is not None and (PATH_MODE or directory_descriptors):
         try:
-            os.unlink(temporary_name, dir_fd=directory_descriptors[-1])
+            entry_unlink(temporary_name)
         except FileNotFoundError:
             pass
         except OSError as cleanup_error:

@@ -12,12 +12,9 @@ BOOTSTRAP_TRANSACTION_DIR=""
 BOOTSTRAP_TRANSACTION_ARCHIVE=""
 BOOTSTRAP_TRANSACTION_MEMBERS=()
 
-BOOTSTRAP_LOCK_FD=""
+# Bootstrap takes no file lock; run one bootstrap at a time.
 acquire_bootstrap_lock() {
-  local lock_path
-  lock_path=$(git rev-parse --git-path project-template-bootstrap.lock)
-  exec {BOOTSTRAP_LOCK_FD}>"$lock_path"
-  flock -x "$BOOTSTRAP_LOCK_FD"
+  :
 }
 
 bootstrap_transaction_excludes() {

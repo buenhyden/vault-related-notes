@@ -103,9 +103,9 @@ class ProfileMarkdownBatchingTests(unittest.TestCase):
         self.assertEqual(1, status)
         self.assertEqual(
             [
-                ("markdownlint-cli2", "--", "a.md"),
-                ("markdownlint-cli2", "--", "b.md"),
-                ("markdownlint-cli2", "--", "c.md"),
+                ("/fixture/markdownlint-cli2", "--", "a.md"),
+                ("/fixture/markdownlint-cli2", "--", "b.md"),
+                ("/fixture/markdownlint-cli2", "--", "c.md"),
             ],
             commands,
         )

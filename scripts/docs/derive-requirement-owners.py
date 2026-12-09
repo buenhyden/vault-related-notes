@@ -40,7 +40,7 @@ def derive(root: Path = docs_relations.ROOT) -> None:
                 cells = docs_relations.split_row(lines[first + offset])
                 cells[1] = owners[row[0]]
                 lines[first + offset] = "| " + " | ".join(cells) + " |"
-        path.write_text("\n".join(lines), encoding="utf-8")
+        path.write_text("\n".join(lines), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

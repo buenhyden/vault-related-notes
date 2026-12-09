@@ -16,54 +16,10 @@ SOURCE_TREES = ()
 ROOT = Path(__file__).resolve().parents[3]
 
 PRE_COMMIT = ROOT / ".pre-commit-config.yaml"
-PRETTIER_IGNORE = ROOT / ".prettierignore"
 FORMAT_SCRIPT = ROOT / "scripts/qa/format-code-style.sh"
 CODE_STYLE_SCRIPT = ROOT / "scripts/validation/validate-code-style.sh"
 MARKDOWNLINT = ROOT / ".markdownlint-cli2.yaml"
 YAMLLINT = ROOT / ".yamllint"
-
-# Extensions the Prettier hook's `types_or` accepts. Prettier supports far more,
-# and every other one it supports must be refused; see `_unclaimed_extensions`.
-CLAIMED_EXTENSIONS = frozenset(
-    {
-        ".json",
-        ".jsonc",
-        ".json5",
-        ".js",
-        ".jsx",
-        ".mjs",
-        ".cjs",
-        ".ts",
-        ".tsx",
-        ".mts",
-        ".cts",
-    }
-)
-
-# Prettier extensions that can appear here. The tracked tree decides which of
-# these are actually present; the set only bounds what the check looks for, so
-# an entry that never appears costs nothing and a missing entry is caught by
-# `test_every_present_unclaimed_extension_is_refused` reading the tree itself.
-PRETTIER_EXTENSIONS = frozenset(
-    {
-        ".css",
-        ".graphql",
-        ".gql",
-        ".handlebars",
-        ".hbs",
-        ".htm",
-        ".html",
-        ".less",
-        ".markdown",
-        ".md",
-        ".mdx",
-        ".scss",
-        ".vue",
-        ".yaml",
-        ".yml",
-    }
-    | CLAIMED_EXTENSIONS
-)
 
 # Generated and provider-local trees no linter should read. Each tool spells its
 # exclusions differently, so the contract is a shared minimum rather than one
@@ -94,18 +50,6 @@ def _style_hooks() -> tuple[str, ...]:
     return tuple(line.strip() for line in block.group(1).splitlines() if line.strip())
 
 
-def _refused_patterns() -> frozenset[str]:
-    return frozenset(
-        line.strip()
-        for line in PRETTIER_IGNORE.read_text("utf-8").splitlines()
-        if line.strip().startswith("*.")
-    )
-
-
-def _unclaimed_extensions() -> frozenset[str]:
-    return frozenset(PRETTIER_EXTENSIONS) - CLAIMED_EXTENSIONS
-
-
 class FormatterScopeTests(unittest.TestCase):
     """Bind each declaration to the one it restates."""
 
@@ -120,9 +64,6 @@ class FormatterScopeTests(unittest.TestCase):
         self.assertTrue(_tracked_paths(), "no tracked paths were read")
         self.assertTrue(_hook_ids(), "no hook ids were read")
         self.assertTrue(_style_hooks(), "no style hooks were read")
-        self.assertTrue(
-            _unclaimed_extensions(), "the claimed set covers every extension"
-        )
 
     def test_every_style_hook_exists(self) -> None:
         """`ws format` names hooks the enforcement point still declares.
@@ -137,29 +78,6 @@ class FormatterScopeTests(unittest.TestCase):
         for hook in _style_hooks():
             with self.subTest(hook=hook):
                 self.assertIn(hook, declared)
-
-    def test_repository_file_exclusions_resolve_to_current_files(self) -> None:
-        entries = {
-            line.strip()
-            for line in PRETTIER_IGNORE.read_text("utf-8").splitlines()
-            if line.strip() and not line.lstrip().startswith("#")
-        }
-        fixtures = (
-            "tests/template_contract/fixtures/document-contracts/registry-hardening-cases.json",
-            "tests/template_contract/fixtures/document-contracts/registry-duplicate-json-key.invalid.json",
-        )
-        for fixture in fixtures:
-            with self.subTest(fixture=fixture):
-                self.assertTrue((ROOT / fixture).is_file())
-                self.assertIn(fixture, entries)
-        for entry in entries:
-            if (
-                "/" in entry
-                and not entry.endswith("/")
-                and not any(character in entry for character in "*?[")
-            ):
-                with self.subTest(entry=entry):
-                    self.assertTrue((ROOT / entry).is_file(), "stale file exclusion")
 
     def test_formatter_attempts_every_hook_and_preserves_failures(self) -> None:
         hooks = _style_hooks()
@@ -202,38 +120,10 @@ class FormatterScopeTests(unittest.TestCase):
                 else:
                     self.assertIn("Code style formatting completed", result.stdout)
 
-    def test_every_present_unclaimed_extension_is_refused(self) -> None:
-        """A type Prettier would format and the hook does not claim is refused.
-
-        The subject is read from the tracked tree, so a newly added type of an
-        unclaimed kind fails here until `.prettierignore` names it. Refusing by
-        the complement rather than by a chosen list is what surfaced `.graphql`.
-        """
-
-        unclaimed = _unclaimed_extensions()
-        present = {
-            suffix
-            for path in _tracked_paths()
-            for suffix in unclaimed
-            if path.endswith(suffix)
-        }
-        refused = _refused_patterns()
-        for suffix in sorted(present):
-            with self.subTest(extension=suffix):
-                self.assertIn(f"*{suffix}", refused)
-
-    def test_no_claimed_extension_is_refused(self) -> None:
-        """The refusal never covers a type the enforcement point formats."""
-
-        refused = _refused_patterns()
-        for suffix in sorted(CLAIMED_EXTENSIONS):
-            with self.subTest(extension=suffix):
-                self.assertNotIn(f"*{suffix}", refused)
-
     def test_every_tool_excludes_the_shared_generated_trees(self) -> None:
         """Each linter refuses the generated trees the others refuse.
 
-        The five exclusion lists were written separately and disagree about
+        The exclusion lists were written separately and disagree about
         `.pytest_cache`, `.vscode`, `.agent`, and `graphify-out`. Asserting each
         list in full would freeze today's divergence as the contract, so the
         shared minimum is asserted instead: a tool may exclude more, never less.
@@ -243,7 +133,6 @@ class FormatterScopeTests(unittest.TestCase):
             ".pre-commit-config.yaml": PRE_COMMIT,
             ".markdownlint-cli2.yaml": MARKDOWNLINT,
             ".yamllint": YAMLLINT,
-            ".prettierignore": PRETTIER_IGNORE,
         }
         for name, path in sources.items():
             body = path.read_text("utf-8")

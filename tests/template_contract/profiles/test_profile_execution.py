@@ -304,7 +304,7 @@ class ProfileExecutionTests(unittest.TestCase):
                                 {
                                     "schema_version": 1,
                                     "workspace_mode": mode,
-                                    "project_name": "Project-Template"
+                                    "project_name": "Vault Related Notes"
                                     if mode == "template"
                                     else "Sample",
                                 }
@@ -416,7 +416,6 @@ class ProfileExecutionTests(unittest.TestCase):
 
         self.assertEqual(1, status)
         self.assertEqual(profile_members("full"), executed)
-        self.assertIn("secret-scan", executed)
         self.assertIn("dependency-audit", executed)
         self.assertEqual(
             "ERROR: validation command could not be started.\n",
@@ -520,9 +519,10 @@ class ProfileExecutionTests(unittest.TestCase):
                 os.chdir(previous_cwd)
 
         self.assertEqual(0, status)
+        # A `python3` leaf runs under this interpreter on every OS.
         run.assert_called_once_with(
             (
-                "python3",
+                _sys.executable,
                 "scripts/validation/documents.py",
                 "contracts",
                 "--mode",
@@ -530,7 +530,7 @@ class ProfileExecutionTests(unittest.TestCase):
             ),
             cwd=ROOT,
             stdin=member_stdin,
-            start_new_session=True,
+            start_new_session=os.name != "nt",
         )
         process.wait.assert_called_once_with()
 

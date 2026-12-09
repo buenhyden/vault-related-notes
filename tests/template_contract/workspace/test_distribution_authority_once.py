@@ -54,7 +54,7 @@ class DistributionAuthorityOnceTests(unittest.TestCase):
             root = Path(directory)
             (root / ".project-template.json").write_text(
                 '{"schema_version":1,"workspace_mode":"template",'
-                '"project_name":"Project-Template"}',
+                '"project_name":"Vault Related Notes"}',
                 encoding="utf-8",
             )
             authority = root / ".agents"

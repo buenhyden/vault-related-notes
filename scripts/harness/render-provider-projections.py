@@ -646,7 +646,7 @@ def derive_intake(root: Path) -> None:
             "classes": {class_name: {} for class_name in native["classes"]},
             "model_policy": {},
         }
-        path.write_text(_prettier_json(projected), encoding="utf-8")
+        path.write_text(_prettier_json(projected), encoding="utf-8", newline="\n")
     load_projection_manifests(root)
 
 

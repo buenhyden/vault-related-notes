@@ -1,11 +1,11 @@
 ---
 title: "Architecture Hub"
-version: "4.0.2"
+version: "4.0.4"
 type: "common/readme"
 status: "active"
 owner: "System Architect"
-updated: "2026-11-23"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+updated: "2026-12-09"
+scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Architecture Hub
 
@@ -17,7 +17,7 @@ scope: {"subject": "Project-Template", "layer": "workspace"}
 
 ### 책임과 적용 범위
 
-소유자: System Architect. 대상: Project-Template. 책임 계층: `workspace`.
+소유자: System Architect. 대상: Vault Related Notes. 책임 계층: `workspace`.
 
 ## 내용 계약
 
@@ -31,7 +31,7 @@ scope: {"subject": "Project-Template", "layer": "workspace"}
 
 ##### Purpose
 
-Stage 02는 배포되는 Project-Template의 제공 기능·공개 인터페이스·구조와 지속적인 제품 결정을 소유합니다. 구조적 경계와 그 결과를 평가하는 아키텍트, Spec 작성자, runtime maintainer, 리뷰어와 agent가 대상입니다.
+Stage 02는 배포되는 Vault Related Notes의 제공 기능·공개 인터페이스·구조와 지속적인 제품 결정을 소유합니다. 구조적 경계와 그 결과를 평가하는 아키텍트, Spec 작성자, runtime maintainer, 리뷰어와 agent가 대상입니다.
 
 ###### Inputs and Outputs
 
@@ -53,6 +53,7 @@ superseded된 ADR 본문은 active decision log에 남지 않으며, 그 이동�
 
 | Path | Purpose |
 | --- | --- |
+| [02.decisions](./02.decisions/) | 02.decisions |
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
 

@@ -12,8 +12,7 @@ exclude_dirs:
   # The contract suite executes fixed, in-repo source strings to assert Python
   # evaluation order, so `exec` and `eval` are what those tests measure rather
   # than a way into them. Nothing here ships or reads untrusted input. Secret
-  # scanning still covers this tree through gitleaks and detect-secrets, which
-  # exclude nothing.
+  # scanning still covers this tree through gitleaks, which excludes nothing.
   - tests
 
 skips:
@@ -36,7 +35,7 @@ skips:
   # hit here is either a detection pattern -- the expressions this workspace
   # uses to find forge tokens and credential-shaped assignments -- or a tool
   # name such as `pre-commit`. None is a credential. Real ones are covered by
-  # gitleaks and detect-secrets, which exclude nothing.
+  # gitleaks, which excludes nothing.
   #
   # This comment names the rule by number rather than by its full title,
   # because spelling that title made the secret scanners flag this file: the

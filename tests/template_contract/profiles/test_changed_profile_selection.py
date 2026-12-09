@@ -255,13 +255,10 @@ class ChangedProfileSelectionTests(unittest.TestCase):
                     )
                 }
 
-            self.assertFalse({"ruff", "prettier"} & tools({"README.md"}).keys())
+            self.assertFalse({"ruff"} & tools({"README.md"}).keys())
             self.assertEqual({"ruff": "0.16.6"}, tools({"app.py"}))
-            self.assertEqual({"prettier": "3.8.3"}, tools({"data.json"}))
-            self.assertEqual(
-                {"ruff": "0.16.6", "prettier": "3.8.3"},
-                tools({".pre-commit-config.yaml"}),
-            )
+            self.assertEqual({}, tools({"data.json"}))
+            self.assertEqual({"ruff": "0.16.6"}, tools({".pre-commit-config.yaml"}))
 
     def test_nested_examples_and_build_are_active_like_shell_discovery(self) -> None:
         """Only top-level template output roots are excluded from app discovery."""
@@ -702,8 +699,7 @@ print(json.dumps([list(plan.changed_paths), contents, style]))
                 fallback = impact.select_impact("HEAD", root=root, stage="commit")
                 self.assertEqual(1, fallback.members.count("final-index-style"))
                 self.assertFalse(
-                    {"code-style", "python-format-check", "prettier-format-check"}
-                    & set(fallback.members)
+                    {"code-style", "python-format-check"} & set(fallback.members)
                 )
                 self.assertEqual("full", fallback.fallback_profile)
                 self.assertIn("script-inventory", fallback.members)

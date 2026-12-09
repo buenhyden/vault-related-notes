@@ -14,6 +14,11 @@ except ImportError:  # pragma: no cover - direct scripts/lib import mode
 from contextlib import ExitStack
 from pathlib import Path
 
+try:
+    from .confined_open import FILE_FLAGS, open_beneath
+except ImportError:
+    from confined_open import FILE_FLAGS, open_beneath
+
 
 def _git(root: Path, *args: str) -> bytes | None:
     try:
@@ -46,7 +51,9 @@ def merge_marker(root: Path) -> tuple[Path, bytes | None] | None:
         return None
     path = Path(os.fsdecode(location.strip()))
     try:
-        descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        if path.is_symlink():
+            return None
+        descriptor = os.open(path, FILE_FLAGS)
     except FileNotFoundError:
         return path, None
     except OSError:
@@ -88,24 +95,9 @@ def _confined_regular_blob(root: Path, path: Path) -> tuple[bytes, bytes] | None
         if root.resolve(strict=True) != root.absolute():
             return None
         with ExitStack() as opened:
-            directory = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
-            opened.callback(os.close, directory)
-            device = os.fstat(directory).st_dev
-            for part in path.relative_to(root).parts[:-1]:
-                directory = os.open(
-                    part,
-                    os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
-                    dir_fd=directory,
-                )
-                opened.callback(os.close, directory)
-                if os.fstat(directory).st_dev != device:
-                    return None
-            descriptor = os.open(
-                path.name,
-                os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK,
-                dir_fd=directory,
+            descriptor, device = open_beneath(
+                opened, root, path.relative_to(root).parts
             )
-            opened.callback(os.close, descriptor)
             before = os.fstat(descriptor)
             if (
                 not stat.S_ISREG(before.st_mode)

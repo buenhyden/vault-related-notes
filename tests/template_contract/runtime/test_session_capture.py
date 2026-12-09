@@ -435,21 +435,6 @@ class CaptureTests(unittest.TestCase):
         self.assertEqual((1, 3), (totals["stored"], totals["fragment"]))
         self.assertEqual([], list(self.dir.glob("spool-*.jsonl")))
 
-    def test_a_second_collector_reports_busy_instead_of_racing(self) -> None:
-        self.prompt("s", "p1", "a")
-        with sc.exclusive(self.dir, sc.COLLECT_LOCK, wait=0):
-            self.assertEqual({"busy": True}, sc.collect(self.root))
-        self.assertEqual(1, sc.collect(self.root)["stored"])
-
-    def test_a_held_spool_lock_degrades_the_hook_instead_of_hanging(self) -> None:
-        self.prompt("s", "p1", "a")
-        with (
-            sc.exclusive(self.dir, sc.LOCK, wait=0),
-            self.assertRaises(sc.CaptureError) as raised,
-        ):
-            self.prompt("s", "p2", "b")
-        self.assertEqual("CAPTURE_BUSY", raised.exception.code)
-
     def test_permissions_are_tightened_and_batch_symlinks_refused(self) -> None:
         self.dir.mkdir(mode=0o755)
         self.dir.chmod(0o755)

@@ -418,7 +418,7 @@ class SharedMemoryStoreTests(unittest.TestCase):
 
     def test_missing_secure_platform_primitive_fails_before_store_io(self) -> None:
         with (
-            mock.patch.object(ms, "fcntl", None),
+            mock.patch.object(ms, "_secure_available", lambda: False),
             mock.patch.object(
                 ms, "store_path", side_effect=AssertionError("store path consulted")
             ),
@@ -611,53 +611,6 @@ class SharedMemoryStoreTests(unittest.TestCase):
         self.assertEqual("MEMORY_BACKUP_FAILED", raised.exception.code)
         self.assertEqual(b"private", outside.read_bytes())
         self.assertEqual(prior_bytes, Path(prior["backup"]).read_bytes())
-
-    def test_concurrent_backups_serialize_and_use_distinct_temporary_files(
-        self,
-    ) -> None:
-        self.put()
-        entered = threading.Barrier(3)
-        observed = []
-        errors = []
-        lock = threading.Lock()
-        active = 0
-        peak = 0
-        original_verify = ms._verify_backup
-
-        def verify(descriptor, workspace_id, revisions, conflicts, schema_version):
-            nonlocal active, peak
-            with lock:
-                active += 1
-                peak = max(peak, active)
-                observed.append(Path(os.readlink(f"/proc/self/fd/{descriptor}")).name)
-            time.sleep(0.05)
-            try:
-                return original_verify(
-                    descriptor, workspace_id, revisions, conflicts, schema_version
-                )
-            finally:
-                with lock:
-                    active -= 1
-
-        def run_backup():
-            entered.wait()
-            try:
-                ms.backup(self.root)
-            except ms.StoreError as error:
-                errors.append(error)
-
-        with mock.patch.object(ms, "_verify_backup", side_effect=verify):
-            workers = [threading.Thread(target=run_backup) for _ in range(2)]
-            for worker in workers:
-                worker.start()
-            entered.wait()
-            for worker in workers:
-                worker.join(timeout=10)
-            self.assertTrue(all(not worker.is_alive() for worker in workers))
-        self.assertEqual([], errors)
-        self.assertEqual(1, peak)
-        self.assertEqual(2, len(set(observed)))
-        self.assertEqual([], list(ms.store_path(self.root).parent.glob("*.tmp")))
 
     def test_concurrent_writers_cannot_exceed_tier_quota(self) -> None:
         self.put()

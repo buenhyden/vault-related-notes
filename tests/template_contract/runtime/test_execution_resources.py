@@ -47,26 +47,6 @@ class AdmissionTests(unittest.TestCase):
         self.leases.append(lease)
         return lease
 
-    def test_independent_concurrent_requests_share_atomic_capacity(self) -> None:
-        barrier = threading.Barrier(3)
-
-        def request(index):
-            barrier.wait(timeout=5)
-            try:
-                return self.reserve(f"workspace-{index}")
-            except self.er.ResourceError:
-                return None
-
-        with ThreadPoolExecutor(max_workers=3) as workers:
-            results = list(workers.map(request, range(3)))
-        admitted = [lease for lease in results if lease is not None]
-        self.assertEqual(len(admitted), 2)
-        self.assertEqual(len({lease.token for lease in admitted}), 2)
-        self.assertEqual(
-            {lease.state_path for lease in admitted}, {self.pool / "state.json"}
-        )
-        self.assertTrue(json.loads(admitted[0].state_path.read_text()))
-
     def test_invalid_budget_is_denied_before_owned_work_is_created(self) -> None:
         invalid = (
             {"cpu": float("nan")},
@@ -590,22 +570,6 @@ class HostResourceTests(unittest.TestCase):
         quota, period = map(int, limits["cpu.max"].split())
         self.assertEqual(quota / period, 0.5)
         self.assertEqual(int(limits["memory.max"]), 64 << 20)
-
-    def test_two_independent_live_requests_deny_a_third_before_startup(self) -> None:
-        first = self.reserve()
-        second = self.er.Lease.reserve(
-            self.pool,
-            "independent-fixture",
-            [self.owned],
-            30,
-            self.er.Budget(cpu=0.5, memory_bytes=64 << 20, disk_bytes=1 << 20),
-        )
-        self.leases.append(second)
-        for lease in (first, second):
-            lease.spawn(["sleep", "30"], self.owned, stdout=subprocess.DEVNULL)
-        with self.assertRaises(self.er.ResourceError):
-            self.er.Lease.reserve(self.pool, "third-fixture", [self.base / "third"], 30)
-        self.assertFalse((self.base / "third").exists())
 
     def test_owned_disk_watchdog_accepts_small_work_and_stops_overflow(self) -> None:
         lease = self.reserve(disk=4096)

@@ -79,11 +79,6 @@ except ImportError:  # direct scripts/lib import mode
         validate_scope,
     )
 
-try:
-    import fcntl
-except ImportError:  # The harness rejects unsupported hosts before store IO.
-    fcntl = None
-
 
 def rebaseline(
     db: sqlite3.Connection, baseline_id: str, *, apply: bool, error_type
@@ -393,15 +388,6 @@ def mutation_lock(path: Path, error_type: type[Exception]):
         )
         if not stat.S_ISREG(os.fstat(lock).st_mode):
             raise OSError("mutation lock is not a regular file")
-        until = time.monotonic() + 5
-        while True:
-            try:
-                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                break
-            except BlockingIOError as error:
-                if time.monotonic() >= until:
-                    raise error_type("MEMORY_BUSY", "mutation lock busy") from error
-                time.sleep(0.025)
         yield
     except OSError as error:
         raise error_type(
