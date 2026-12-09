@@ -157,7 +157,11 @@ def prepared_index(root: Path):
     before_marker = merge_marker(root)
     if before_marker is None:
         raise ImpactError("pending merge marker unavailable")
-    with tempfile.TemporaryDirectory(prefix="p05-index-") as temporary:
+    # Windows scanners can hold a fresh checkout briefly; a leftover temporary
+    # directory is harmless, a validation failed over its cleanup is not.
+    with tempfile.TemporaryDirectory(
+        prefix="p05-index-", ignore_cleanup_errors=os.name == "nt"
+    ) as temporary:
         snapshot = Path(temporary) / "candidate"
         candidate = _clone_index(root, snapshot)
         _raw_index_checkout(snapshot)
