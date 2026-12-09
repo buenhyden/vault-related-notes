@@ -314,6 +314,13 @@ def _generation_adjusted(
             for prefix in prefixes:
                 previous[prefix] = 0
             continue
+        # A ref that branched before the base issued former-generation IDs. A
+        # derived repository whose history starts after the base lacks that
+        # commit; there every reachable commit is after the generation.
+        known_base = (
+            _git_read(root, "cat-file", "-e", f"{generation.base_revision}^{{commit}}")
+            is not None
+        )
         added = _git_read(
             root,
             "log",
@@ -322,10 +329,11 @@ def _generation_adjusted(
             "--format=",
             "--no-ext-diff",
             "--unified=0",
-            # A ref that branched before the base issued former-generation IDs.
-            "--ancestry-path",
-            "--not",
-            generation.base_revision,
+            *(
+                ("--ancestry-path", "--not", generation.base_revision)
+                if known_base
+                else ()
+            ),
             "-G",
             r'^artifact_id:[[:space:]]*"?[A-Z]+-[0-9]{4}',
             "--",
