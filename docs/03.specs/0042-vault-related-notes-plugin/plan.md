@@ -1,6 +1,6 @@
 ---
 title: "Vault Related Notes Plugin Migration"
-version: "0.2.0"
+version: "0.2.1"
 type: "sdlc/plan"
 status: "approved"
 owner: "Frontend Engineer"
@@ -111,15 +111,15 @@ Run CHK-0001 and CHK-0002 before each commit that changes `src/`; run the commit
 
 | Promotion ID | Origin | Target Owner | Target Document | Consumer Update | Verification | Receipt Task |
 | --- | --- | --- | --- | --- | --- | --- |
-| SPEC-0042-PLAN-0001-PRM-0001 | AC-0003 | Frontend Engineer | `README.md` | Installation and release steps | SPEC-0042-PLAN-0001-CHK-0003 | SPEC-0042-TSK-0001 |
+| SPEC-0042-PLAN-0001-PRM-0001 | SPEC-0042 | System Architect | `docs/02.architecture/02.decisions/0029-plugin-build-and-delivery.md` | `README.md` installation and release steps | SPEC-0042-PLAN-0001-CHK-0003 | SPEC-0042-TSK-0001 |
 
 ###### Durable Meaning
 
-The BRAT installation and release steps outlive the package in the root README; the behaviour contract lives in the tests.
+The delivery contract (tag releases with three assets, installed by BRAT) outlives the package in ADR-0029; the root README carries the user steps and the tests carry the behaviour contract.
 
 ##### Consumer Updates
 
-The README's installation section; no other consumer.
+The README's installation and release section follows ADR-0029.
 
 ## 적용과 확인
 
