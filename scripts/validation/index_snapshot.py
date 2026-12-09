@@ -11,6 +11,7 @@ from pathlib import Path
 
 from task_proof import _origin_github_repository
 from pending_merge_parent import merge_marker
+from confined_open import open_beneath
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = (
@@ -230,24 +231,18 @@ def _read_confined_blob(snapshot: Path, path: str) -> tuple[os.stat_result, byte
         raise ImpactError("materialized candidate root is redirected")
     parts = Path(path).parts
     with ExitStack() as opened:
-        directory = os.open(snapshot, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
-        opened.callback(os.close, directory)
-        root_device = os.fstat(directory).st_dev
         current = snapshot
         for part in parts[:-1]:
             current /= part
-            child = os.open(
-                part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=directory
-            )
-            opened.callback(os.close, child)
-            if os.fstat(child).st_dev != root_device or os.path.ismount(current):
+            if os.path.ismount(current):
                 raise ImpactError("materialized candidate directory is a mount")
-            directory = child
         destination = current / parts[-1]
-        descriptor = os.open(
-            parts[-1], os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW, dir_fd=directory
-        )
-        opened.callback(os.close, descriptor)
+        try:
+            descriptor, root_device = open_beneath(opened, snapshot, parts)
+        except OSError as error:
+            if isinstance(error, FileNotFoundError):
+                raise
+            raise ImpactError("materialized candidate directory is a mount") from error
         info = os.fstat(descriptor)
         if (
             not stat.S_ISREG(info.st_mode)
@@ -329,10 +324,11 @@ def _raw_index_checkout(snapshot: Path, *, verify_only: bool = False) -> None:
                 file_info, content = _read_confined_blob(snapshot, path)
             except OSError as exc:
                 raise ImpactError("materialized candidate file unavailable") from exc
+            # Windows keeps no executable bit; there only the bytes are compared.
             if (
-                bool(file_info.st_mode & 0o111) != (mode == b"100755")
-                or content != data[start:end]
-            ):
+                os.name != "nt"
+                and bool(file_info.st_mode & 0o111) != (mode == b"100755")
+            ) or content != data[start:end]:
                 raise ImpactError("materialized candidate differs from staged blob")
         else:
             destination.parent.mkdir(parents=True, exist_ok=True)

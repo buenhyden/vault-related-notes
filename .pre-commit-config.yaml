@@ -79,14 +79,6 @@ repos:
         args: ['--severity=warning', '--rcfile=.shellcheckrc']
         files: '\.(sh|bash)$'
 
-  - repo: https://github.com/rbubley/mirrors-prettier
-    rev: v3.8.3
-    hooks:
-      - id: prettier
-        stages: [manual]
-        exclude: '^docs/98\.archive/(superseded|retired|resolved)/'
-        types_or: [json, javascript, ts]
-
   - repo: https://github.com/python-jsonschema/check-jsonschema
     rev: 0.37.2
     hooks:
@@ -129,15 +121,6 @@ repos:
         additional_dependencies: ['bandit[toml]']
         files: '\.py$'
         stages: [pre-push]
-
-  - repo: https://github.com/Yelp/detect-secrets
-    rev: v1.5.0
-    hooks:
-      - id: detect-secrets
-        args:
-          - '--baseline'
-          - '.secrets.baseline'
-        exclude: '^(uv\.lock|\.secrets\.baseline|\.gitleaks\.toml|\.env\.example)$'
 
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.30.0

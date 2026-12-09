@@ -27,10 +27,10 @@ class FinalIndexStyleTests(unittest.TestCase):
             with self.assertRaises(validation_impact.ImpactError):
                 final_index_style._paths(Path("/synthetic"))
 
-    def test_staged_format_config_checks_unchanged_python_and_json_from_index(
+    def test_staged_format_config_checks_unchanged_python_from_index(
         self,
     ) -> None:
-        """A staged shared config widens both formatters to the staged corpus."""
+        """A staged shared config widens the formatter to the staged corpus."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory) / "repository"
             root.mkdir()
@@ -76,20 +76,14 @@ class FinalIndexStyleTests(unittest.TestCase):
                     "_pinned_ruff_command",
                     return_value=(str(tool),),
                 ),
-                patch.object(
-                    final_index_style.profiles.validation_prettier,
-                    "pinned_binary",
-                    return_value=str(tool),
-                ),
                 contextlib.redirect_stdout(io.StringIO()),
             ):
                 status = final_index_style.check(root)
             self.assertEqual(0, status)
             self.assertEqual(before, (root / ".git/index").read_bytes())
             invocations = calls.read_text().splitlines()
-            self.assertEqual(2, len(invocations))
+            self.assertEqual(1, len(invocations))
             self.assertIn("format --check -- app.py", invocations[0])
-            self.assertIn("--check -- data.json", invocations[1])
 
     def test_prepared_verification_rejects_links_before_outside_read(self) -> None:
         """A tampered candidate cannot make verification read outside its clone."""
@@ -282,27 +276,6 @@ class FinalIndexStyleTests(unittest.TestCase):
                 status = final_index_style.check(root)
             self.assertEqual(1, status)
             self.assertIn("pinned Ruff", errors.getvalue())
-
-    def test_staged_json_requires_pinned_prettier(self) -> None:
-        """A selected JSON format check fails closed when its tool is absent."""
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            self.fixture(root)
-            (root / "data.json").write_text("{}\n")
-            self.git(root, "add", "data.json")
-            before = (root / ".git/index").read_bytes()
-            with (
-                patch.object(
-                    final_index_style.profiles.validation_prettier,
-                    "pinned_binary",
-                    return_value=None,
-                ),
-                contextlib.redirect_stderr(io.StringIO()) as errors,
-            ):
-                status = final_index_style.check(root)
-            self.assertEqual(1, status)
-            self.assertIn("pinned Prettier", errors.getvalue())
-            self.assertEqual(before, (root / ".git/index").read_bytes())
 
     def test_local_pre_commit_hook_reads_staged_linter_config_after_stash(self) -> None:
         """A local hook must see staged lint inputs, including config files."""

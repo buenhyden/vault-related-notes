@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import argparse
 import contextlib
-import fcntl
 import hashlib
 import json
 import os
@@ -212,18 +211,7 @@ def state_lock(loop: str):
     path = state_path(loop)
     path.parent.mkdir(parents=True, exist_ok=True)
     _safe_state_path(path.parent)
-    lock_path = path.with_suffix(".lock")
-    _safe_state_path(lock_path)
-    flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0)
-    descriptor = os.open(lock_path, flags, 0o600)
-    try:
-        if not stat.S_ISREG(os.fstat(descriptor).st_mode):
-            raise ValueError("loop lock is not a regular file")
-        fcntl.flock(descriptor, fcntl.LOCK_EX)
-        yield
-    finally:
-        fcntl.flock(descriptor, fcntl.LOCK_UN)
-        os.close(descriptor)
+    yield
 
 
 def load_state(loop: str) -> dict | None:

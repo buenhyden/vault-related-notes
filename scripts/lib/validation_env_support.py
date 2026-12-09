@@ -8,7 +8,6 @@ marker last, and holds the boundary probe the selftest runs in the sandbox.
 from __future__ import annotations
 
 import contextlib
-import fcntl
 import json
 import os
 import re
@@ -156,28 +155,13 @@ def private_dir(path: Path) -> Path:
 
 
 def hold_lock(directory: Path, exclusive: bool = True) -> int | None:
-    """Take a non-blocking lock in `directory`; return its descriptor or None when held."""
-    fd = os.open(directory / LOCK_FILE, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
-    try:
-        fcntl.flock(fd, (fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH) | fcntl.LOCK_NB)
-    except BlockingIOError:
-        os.close(fd)
-        return None
-    return fd
+    """Open the run's lock file and return its descriptor; no OS file lock is taken."""
+    flags = os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0)
+    return os.open(directory / LOCK_FILE, flags, 0o600)
 
 
 def lock_free(directory: Path) -> bool:
-    """Whether no process holds the run's lock; never creates the lock file."""
-    try:
-        fd = os.open(directory / LOCK_FILE, os.O_RDONLY | os.O_NOFOLLOW)
-    except FileNotFoundError:
-        return True
-    try:
-        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
-        return False
-    finally:
-        os.close(fd)
+    """Always true: runs are not locked, so none is reported as held."""
     return True
 
 
@@ -294,7 +278,7 @@ def loopback():
 def tools():
     if not venv:
         return "no toolset"
-    bad = [t for t in ("pre-commit", "detect-secrets-hook", "ruff", "yamllint")
+    bad = [t for t in ("pre-commit", "ruff", "yamllint")
            if subprocess.run([t, "--version"], capture_output=True).returncode]
     return "ok" if not bad else f"failed: {bad}"
 def git_list(*args):

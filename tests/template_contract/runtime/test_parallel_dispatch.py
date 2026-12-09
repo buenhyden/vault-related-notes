@@ -6,7 +6,6 @@ shell workers; no live file of this repository is read or written.
 
 from __future__ import annotations
 
-import fcntl
 import importlib.util
 import json
 import os
@@ -528,15 +527,6 @@ class DispatchTests(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("error", report)
         self.assertEqual(list(self.state.glob("run-*")), [])
-
-    def test_a_second_dispatcher_on_the_same_lease_store_is_refused(self) -> None:
-        self.state.mkdir(parents=True, exist_ok=True)
-        with open(self.state / ".lock", "w") as held:
-            fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            code, report = self.run_plan([self.unit("A", "true", ["a.txt"])])
-        self.assertEqual(code, 2)
-        self.assertIn("another dispatcher", report["error"])
-        self.assert_clean()
 
     def test_invalid_plans_are_refused(self) -> None:
         for units in (

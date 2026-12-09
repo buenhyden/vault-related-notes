@@ -29,17 +29,6 @@ ARCHIVE_PREFIXES = tuple(
     f"docs/98.archive/{status}/"
     for status in ("01.superseded", "02.retired", "03.resolved")
 )
-PRETTIER_SUFFIXES = {
-    ".json",
-    ".js",
-    ".jsx",
-    ".ts",
-    ".tsx",
-    ".mjs",
-    ".cjs",
-    ".mts",
-    ".cts",
-}
 
 
 def _paths(root: Path) -> list[str]:
@@ -97,8 +86,6 @@ def check(root: Path = profiles.ROOT) -> int:
         config = {
             ".pre-commit-config.yaml",
             ".ruff.toml",
-            ".prettierrc.json",
-            ".prettierignore",
             ".editorconfig",
             ".gitattributes",
         }
@@ -111,20 +98,8 @@ def check(root: Path = profiles.ROOT) -> int:
             if changed & {".pre-commit-config.yaml", ".ruff.toml", ".editorconfig"}
             else changed
         )
-        prettier_scope = (
-            all_paths
-            if changed
-            & {
-                ".pre-commit-config.yaml",
-                ".prettierrc.json",
-                ".prettierignore",
-                ".editorconfig",
-            }
-            else changed
-        )
         python_paths: list[str] = []
-        prettier_paths: list[str] = []
-        for path in sorted(text_paths | python_scope | prettier_scope):
+        for path in sorted(text_paths | python_scope):
             if path.startswith(ARCHIVE_PREFIXES):
                 continue
             source = snapshot / path
@@ -159,8 +134,6 @@ def check(root: Path = profiles.ROOT) -> int:
                         return 1
             if path in python_scope and path.endswith(".py"):
                 python_paths.append(path)
-            if path in prettier_scope and source.suffix in PRETTIER_SUFFIXES:
-                prettier_paths.append(path)
         if python_paths:
             pinned = profiles._pinned_ruff_version(snapshot)
             local = profiles._local_ruff_version()
@@ -176,16 +149,6 @@ def check(root: Path = profiles.ROOT) -> int:
                 )
                 return 1
             if not _run((*command, "format", "--check", "--", *python_paths), snapshot):
-                return 1
-        if prettier_paths:
-            binary = profiles.validation_prettier.pinned_binary(snapshot)
-            if binary is None:
-                print(
-                    "ERROR: pinned Prettier is required for staged source format",
-                    file=sys.stderr,
-                )
-                return 1
-            if not _run((binary, "--check", "--", *prettier_paths), snapshot):
                 return 1
     if prepared:
         verify_prepared_index(root, candidate)

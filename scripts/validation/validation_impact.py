@@ -57,7 +57,6 @@ DEFERRED_MEMBERS = frozenset(
     {
         "contract-tests",
         "document-lifecycle-tests",
-        "secret-scan",
         "dependency-audit",
     }
 )
@@ -248,21 +247,10 @@ def _tools(
         )
     if any(member in profiles.PYYAML_MEMBERS for member in members):
         tools.append(ToolRequirement("PyYAML", "required", profiles.PYYAML_VERSION))
-    if "prettier-format-check" in members:
-        tools = [tool for tool in tools if tool.name != "prettier"]
-        tools.append(
-            ToolRequirement(
-                "prettier",
-                "required",
-                profiles.validation_prettier.pinned_version(root),
-            )
-        )
     if "final-index-style" in members:
         config = {
             ".pre-commit-config.yaml",
             ".ruff.toml",
-            ".prettierrc.json",
-            ".prettierignore",
             ".editorconfig",
             ".gitattributes",
         }
@@ -279,17 +267,6 @@ def _tools(
             if paths & {".pre-commit-config.yaml", ".ruff.toml", ".editorconfig"}
             else paths
         )
-        prettier_scope = (
-            all_paths
-            if paths
-            & {
-                ".pre-commit-config.yaml",
-                ".prettierrc.json",
-                ".prettierignore",
-                ".editorconfig",
-            }
-            else paths
-        )
         if any(
             path.endswith(".py") and not path.startswith("docs/98.archive/")
             for path in python_scope
@@ -298,18 +275,6 @@ def _tools(
             if version is None:
                 raise ImpactError("staged Ruff pin unavailable")
             tools.append(ToolRequirement("ruff", "required", version))
-        if any(
-            not path.startswith("docs/98.archive/")
-            and any(
-                fnmatch.fnmatch(path, pattern)
-                for pattern in profiles.validation_prettier.FORMATTABLE_PATTERNS
-            )
-            for path in prettier_scope
-        ):
-            version = profiles.validation_prettier.pinned_version(root)
-            if version is None:
-                raise ImpactError("staged Prettier pin unavailable")
-            tools.append(ToolRequirement("prettier", "required", version))
     manifests = active_stack_manifests(root)
     names = {path.name for path in manifests}
     if "container-validation" in members and (
@@ -353,7 +318,7 @@ def _plan(
     if stage == "commit" and paths:
         # The staged candidate has one format/style owner. The final-index
         # leaf checks the exact affected blobs and staged formatter config.
-        replaced = {"code-style", "python-format-check", "prettier-format-check"}
+        replaced = {"code-style", "python-format-check"}
         members = tuple(member for member in members if member not in replaced)
         members = tuple(dict.fromkeys((*members, "final-index-style")))
     return ImpactPlan(

@@ -5,7 +5,6 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from dataclasses import dataclass
-import fcntl
 import json
 import os
 from pathlib import Path
@@ -19,6 +18,10 @@ MANIFEST_NAME = ".project-template.json"
 SCHEMA_VERSION = 1
 VALID_MODES = frozenset({"template", "derived"})
 EXACT_KEYS = frozenset({"schema_version", "workspace_mode", "project_name"})
+# Descriptor-relative access (POSIX) pins the root against symlink swaps.
+# Windows has neither directory descriptors nor dir_fd, so it reads by path
+# after the same symlink-free root check.
+_DIR_FD = os.open in os.supports_dir_fd and hasattr(os, "O_DIRECTORY")
 # Keep bootstrap's project-wide literal personalization from rewriting the
 # identity contract before the manifest transition has completed.
 CANONICAL_TEMPLATE_NAME = "-".join(("Project", "Template"))
@@ -101,8 +104,12 @@ def _same_inode(left: os.stat_result, right: os.stat_result) -> bool:
     return left.st_dev == right.st_dev and left.st_ino == right.st_ino
 
 
-def _revalidate_root_directory(directory: Path, descriptor: int) -> None:
+def _revalidate_root_directory(directory: Path, descriptor: int | None) -> None:
     path_metadata = directory.lstat()
+    if descriptor is None:
+        if not stat.S_ISDIR(path_metadata.st_mode):
+            raise ValueError("workspace root changed while accessing identity")
+        return
     descriptor_metadata = os.fstat(descriptor)
     if not stat.S_ISDIR(path_metadata.st_mode) or not _same_inode(
         path_metadata, descriptor_metadata
@@ -111,28 +118,42 @@ def _revalidate_root_directory(directory: Path, descriptor: int) -> None:
 
 
 @contextmanager
-def _open_root_directory(root: Path, *, lock: bool) -> Iterator[tuple[Path, int]]:
+def _open_root_directory(
+    root: Path, *, lock: bool
+) -> Iterator[tuple[Path, int | None]]:
     directory = _absolute_root_without_symlinks(root)
+    if not _DIR_FD:
+        _revalidate_root_directory(directory, None)
+        yield directory, None
+        return
     flags = os.O_RDONLY
     flags |= getattr(os, "O_CLOEXEC", 0)
     flags |= getattr(os, "O_DIRECTORY", 0)
     flags |= getattr(os, "O_NOFOLLOW", 0)
     descriptor = os.open(directory, flags)
     try:
-        if lock:
-            fcntl.flock(descriptor, fcntl.LOCK_EX)
         _revalidate_root_directory(directory, descriptor)
         yield directory, descriptor
     finally:
         os.close(descriptor)
 
 
-def _read_manifest_snapshot(root_descriptor: int, *, path: Path) -> _ManifestSnapshot:
+def _read_manifest_snapshot(
+    root_descriptor: int | None, *, path: Path
+) -> _ManifestSnapshot:
     flags = os.O_RDONLY
     flags |= getattr(os, "O_CLOEXEC", 0)
     flags |= getattr(os, "O_NOFOLLOW", 0)
     flags |= getattr(os, "O_NONBLOCK", 0)
-    descriptor = os.open(MANIFEST_NAME, flags, dir_fd=root_descriptor)
+    flags |= getattr(os, "O_BINARY", 0)
+    if root_descriptor is None:
+        if path.is_symlink():
+            raise ValueError(
+                f"identity manifest must be a regular non-symlink file: {path}"
+            )
+        descriptor = os.open(path, flags)
+    else:
+        descriptor = os.open(MANIFEST_NAME, flags, dir_fd=root_descriptor)
     try:
         metadata = os.fstat(descriptor)
         if not stat.S_ISREG(metadata.st_mode):
@@ -141,10 +162,10 @@ def _read_manifest_snapshot(root_descriptor: int, *, path: Path) -> _ManifestSna
             )
         with os.fdopen(descriptor, "rb", closefd=False) as stream:
             content = stream.read()
-        current_metadata = os.stat(
-            MANIFEST_NAME,
-            dir_fd=root_descriptor,
-            follow_symlinks=False,
+        current_metadata = (
+            os.stat(path, follow_symlinks=False)
+            if root_descriptor is None
+            else os.stat(MANIFEST_NAME, dir_fd=root_descriptor, follow_symlinks=False)
         )
         if not _same_inode(metadata, current_metadata):
             raise ValueError("identity manifest changed while it was being read")
@@ -226,6 +247,8 @@ def _canonical_bytes(*, mode: str, project_name: str) -> bytes:
 
 
 def _fsync_directory(directory: Path) -> None:
+    if not _DIR_FD:
+        return  # Windows cannot open a directory; NTFS journals the rename.
     descriptor = os.open(directory, os.O_RDONLY)
     try:
         os.fsync(descriptor)
@@ -243,7 +266,8 @@ def _write_temporary(
     descriptor, raw_path = tempfile.mkstemp(prefix=prefix, suffix=".tmp", dir=directory)
     path = Path(raw_path)
     try:
-        os.fchmod(descriptor, mode)
+        if hasattr(os, "fchmod"):
+            os.fchmod(descriptor, mode)
         with os.fdopen(descriptor, "wb") as stream:
             descriptor = -1
             stream.write(content)

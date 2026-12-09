@@ -1,10 +1,10 @@
 ---
 title: "Scripts & Utilities"
-version: "3.2.2"
+version: "3.3.0"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
-updated: "2026-11-24"
+updated: "2026-12-09"
 scope: {"subject": "Project-Template", "layer": "workspace"}
 ---
 # Scripts & Utilities
@@ -207,11 +207,13 @@ bash scripts/ws.sh format
 | active-ws | `lib/task_generation7_locations.py` | Basis: ws consumer. 현행·선택 리비전의 증거 링크와 실제 anchor를 확인합니다. |
 | active-ws | `lib/task_promotion.py` | Basis: ws consumer. 선택한 세대의 단일 통합 Task 승격 기록을 현재·역사 입력에서 확인합니다. |
 | active-ws | `lib/policy_paths.py` | Basis: ws consumer. 워크스페이스 정책 평면으로 옮긴 정책의 이전 경로를 현재 경로로 대응시켜, 역사 기록을 읽는 수명주기 승인·승격·경로 검사가 그대로 해석하게 합니다. |
+| active-ws | `lib/strict_json.py` | Basis: ws consumer. 메모리 저장소와 워크스페이스 경로 검증이 함께 쓰는 엄격한 JSON 디코더(중복 키·비유한 상수 거절)입니다. |
+| active-ws | `lib/confined_open.py` | Basis: ws consumer. 루트 아래 정규 파일을 링크를 따라가지 않고 엽니다. POSIX는 디렉터리 descriptor로 내려가고, dir_fd가 없는 Windows는 구성 요소마다 lstat으로 확인한 뒤 경로로 엽니다. |
 | active-ws | `lib/task_forecast.py` | Basis: ws consumer. Task의 완료시간 P30·P50·P80 예측과 실측 결과 기록을 검증하고(Stage 03 준비 검사), 작업 유형·시간 기준별 coverage·pinball 손실을 기술 통계로 보고합니다. |
 | active-ws | `lib/task_rebase_v7.py` | Basis: ws consumer. 소유자가 검토한 Generation 7 재기준 행으로 완료 Task의 증명 commit을 옮깁니다. |
 | active-ws | `validation/skill_markdown_tables.py` | Basis: ws consumer. Skill catalog의 선택된 역할별 멤버 표를 읽습니다. |
 | active-ws | `validation/spec_evidence_rows.py` | Basis: ws consumer. 세대별 Spec 추적과 Plan 작업 단위 표를 읽습니다. |
-| active-ws     | `validation/security.py`                       | Basis: ws consumer and documented direct governance use; derived-project conditional value. `secret-scan`과 `dependency-audit`를 통해 거버넌스된 detect-secrets 검증과 활성 의존성 감사를 소유합니다. |
+| active-ws     | `validation/security.py`                       | Basis: ws consumer and documented direct governance use; derived-project conditional value. `dependency-audit`를 통해 활성 의존성 감사를 소유합니다. |
 | active-ws     | `setup/bootstrap-project.sh`              | Basis: ws consumer. `ws bootstrap`으로 템플릿 워크스페이스를 트랜잭션 방식으로 개인화하고, 명시적 아이덴티티를 원자적으로 `derived`로 전환하며, 활성화가 실패하면 부트스트랩 이전 트리를 복원합니다. |
 | active-ws     | `setup/lib/bootstrap-common.sh`           | Basis: ws consumer. source 전용 부트스트랩 파일시스템 안전성, 원자적 게시, 공유 변환 헬퍼를 제공합니다. 직접 실행은 거부됩니다. |
 | active-ws     | `setup/lib/bootstrap-documents.sh`        | Basis: ws consumer. source 전용 부트스트랩 문서 선택, 플레이스홀더 변환, 스테이지 초기화, 등록된 Requirement Package 생성을 담당합니다. 직접 실행은 거부됩니다. |
@@ -227,7 +229,6 @@ bash scripts/ws.sh format
 | active-direct | `qa/contract-shards.py`                | Basis: documented direct governance use. [Environment Readiness](../docs/00.workspace/05.environment/environment-readiness.md) Readiness Checks의 병렬 계약 사전 점검 direct command(직접 명령)입니다. `regression` 프로필 `contract-tests`와 같은 테스트 집합(`test_*.py`)을 서로 겹치지 않는 모듈 묶음으로 병렬 실행하고, `MUTATES_LIVE_TREE = True`를 선언한 모듈은 마지막에 단독으로 실행합니다. 묶음 실패·강제 종료, 가져오기 실패, 빈 발견, 발견 수와 실행 수의 불일치는 실패로 처리하며 아무것도 바꾸지 않습니다. 묶음은 한 인터프리터를 공유하지 않으므로 권위 있는 판정은 프로필의 leaf입니다. |
 | active-ws     | `lib/diagnostic_secrets.py`             | Basis: ws consumer. 워크스페이스 검증과 로컬 진단 편집이 공유하는 정규 자격 증명 패턴 레지스트리입니다. |
 | active-ci     | `lib/release_pr_body.py`                | Basis: CI consumer. 파일을 쓰거나 호스팅 결과를 주장하지 않고, 현재 템플릿과 불변의 명시적 컨텍스트로부터 현재 릴리스 풀 리퀘스트 내용을 순수하게 렌더링합니다. |
-| active-ws     | `lib/detect_secrets_policy.py`          | Basis: ws consumer. 워크스페이스 계약 검증과 보안 소유자가 공유하는 단일 detect-secrets 버전, 플러그인, 필터, 베이스라인 인자, 제외 규칙 권위입니다. |
 | active-direct | `harness/validate-handoff.py` | Basis: documented direct governance use. direct command(직접 명령)로 현재 Spec Task의 명시적 assignment 및 승인 영수증과 Git·파일 해시를 비교하여 일시적 handoff 생성·수락을 검사합니다. 수신자의 현재 인간 승인 비교는 별도 확인입니다. |
 | active-direct | `harness/native-request-brief.py` | Basis: documented direct governance use and provider hook consumer. UserPromptSubmit이 호출하는 direct command(직접 명령)로 두 공급자 입력을 기존 4필드 현재 요청에 매핑하고 private 파일과 공용 브리핑 절차를 context로 전달합니다. 원문 저장·표시 완료·승인 판정은 하지 않습니다. |
 | active-ws     | `harness/dispatch-subagent.sh`              | Basis: ws consumer. `ws dispatch`로 무시되는 일시적 서브에이전트 디스패치 패킷을 만듭니다. |
@@ -282,7 +283,6 @@ bash scripts/ws.sh format
 | active-ws     | `lib/lifecycle_snapshot.py`                    | Basis: ws consumer. 현재 ADR, Incident Package, WIP 스냅숏 불변량입니다. |
 | active-ws | `lib/task_effective.py` | Basis: ws consumer. 공통 Task 상태와 수용 증거를 폐쇄 실패로 읽고, 유효한 Task에서 Spec/Plan 부모 상태 요약을 계산합니다. |
 | active-ws | `lib/prospective_authority.py` | Basis: ws consumer. `lib/task_effective.py`가 소비하는 비교기로, Task 증명 이후 Spec 또는 Plan 권한이 바뀌었는지 판정합니다. |
-| active-ws | `lib/release_secret_baseline.py` | Basis: ws consumer. `release-prep`의 `setup/prepare-release-template.sh`가 실제 제외한 tracked regular 유지보수 파일의 검토된 비기밀 finding만 preview baseline에서 제거합니다. 남는 파일·미확인 경로·기밀 finding은 거절하며 소스 baseline과 scanner 설정은 보존합니다. 생성 baseline의 정합성은 소스 standalone 검사의 성공을 뜻하지 않습니다. |
 | active-ws | `lib/task_evidence.py` | Basis: ws consumer. Task 검증·수용 증거 표, 실패 해결 귀속, 다른 Task의 Check 참조, 보존된 시작 상태를 읽는 공유 증거 파서입니다. |
 | active-ws | `lib/task_resolution.py` | Basis: ws consumer. 6세대 Task의 구조화된 동일 Task 해소 영수증에서 원래 관측과 이후 PASS·검토 증거의 범위, 순서, Git 보존 여부를 검증합니다. |
 | active-ws | `lib/pending_merge_parent.py` | Basis: ws consumer. 실제 단일 `MERGE_HEAD`를 보존하고, `HEAD`에 없으면서 들어오는 부모와 바이트·모드가 같은 일반 문서에만 기존 이력과 상태를 연결합니다. |
@@ -359,7 +359,6 @@ bash scripts/ws.sh format
 | active-ws     | `validation/index_snapshot.py`                 | Basis: ws consumer through validation_impact.py. 최종 index의 regular blob·mode·refs와 공개 GitHub 저장소 identity를 격리된 snapshot에 보존하고 검증 중 원본 index의 staged tree 변경(`git status`의 stat cache 갱신만은 허용) 및 snapshot 외부 읽기를 거부합니다. 원격 설정이나 자격증명은 복사하지 않습니다. |
 | active-ws     | `validation/validation_impact.py`              | Basis: ws consumer and documented direct validation use. Author의 worktree, commit의 staged index tree, PR의 checkout 후보를 각 단계의 입력으로 삼아 변경 경로·부모 관계·삭제·이름 변경의 영향을 정규 리프에 매핑합니다. 알 수 없는 영향은 적용 가능한 범위로 확대하거나 명시적으로 실패합니다. |
 | active-ws     | `validation/affected_tests.py`                 | Basis: ws consumer through profiles.py. Author 단계 변경 계획을 같은 `--base`로 다시 계산해 `affected-contract-tests` 구성원으로 그 계획의 테스트 모듈만 실행합니다. 모듈이 없는 계획은 빈 통과가 아니라 오류입니다. |
-| active-ws     | `validation/validation_prettier.py`            | Basis: ws consumer. 로컬 훅의 고정 버전과 추적된 JSON·JavaScript·TypeScript 파일의 읽기 전용 Prettier 검사만 소유합니다. |
 | active-ws     | `validation/runtime.py`                        | Basis: ws consumer; documented direct governance use. 모듈들이 제공하는 런타임 검사를 네 개의 명시적 명령 뒤에 조합합니다. |
 | active-ws     | `validation/runtime_scan.py`                   | Basis: ws consumer. 검사들이 기반으로 삼는 런타임 경로, 설정, 프로바이더 기본 요소를 공유합니다. |
 | active-ws     | `validation/runtime_contracts.py`              | Basis: ws consumer. 네이티브 프로바이더 설정, 모델 정책, 매니페스트 인벤토리, 결정적 어댑터 프로젝션을 검증합니다. |
@@ -381,8 +380,8 @@ bash scripts/ws.sh format
 
 이 직접 명령들은 문서화된 범위의 작업에만 사용합니다. `bash scripts/ws.sh validate`는
 표준적인 읽기 전용 전체 검사이며, 매 호출은 오래 걸리는 검증기들 앞에서
-selected-profile prerequisite 검사를 수행합니다. `task` 프로파일은 schema engine을 요구하지 않으며, `task`, `full`, `release`는 `detect-secrets-hook`을
-요구합니다. 템플릿 유지 보수의 `regression` 계약 테스트는 Python `jsonschema==4.10.3`과
+selected-profile prerequisite 검사를 수행합니다. `task` 프로파일은 schema engine을 요구하지 않습니다.
+템플릿 유지 보수의 `regression` 계약 테스트는 Python `jsonschema==4.10.3`과
 `PyYAML==6.0.1`을 추가로 요구합니다. `full`과 릴리스 스켈레톤의 `release`는 유지 보수
 계약 테스트를 실행하지 않으므로 이 모듈이 필요하지 않습니다. `ws setup`은 이
 전제 조건을 보고만 하며 설치하지 않습니다. `pre-commit`은 그 명시적 워크플로가 호출될 때만 필요합니다. full
@@ -398,7 +397,7 @@ release 프로파일은 준비된 스켈레톤 위에서 현행 표면 리프들
 | `bash scripts/ws.sh validate --profile changed --base <sha> --stage author\|commit\|pr [--plan] [--format text\|json]` | 실제 Git 기준 커밋과 단계별 후보에서 정규 리프를 선택합니다. `author`는 worktree, `commit`은 설정까지 포함한 정확한 staged index tree, `pr`은 checkout된 후보와 HEAD commit을 입력으로 삼습니다. Commit 단계 리프는 격리된 index checkout에서 읽기 전용으로 실행합니다. 일반 Markdown의 계약·관계·저장소 내부 링크·생애주기 영향도 선택하며 Actions checkout도 링크 검사를 실행합니다. `--plan --format json`은 선택 이유·도구와 `candidate`, `application_required`를 출력합니다. 애플리케이션 검사는 활성화된 파생 스택과 실제 영향이 있을 때 선택하며, 필요한 도구가 없으면 실패합니다. 알 수 없는 영향은 적용 가능한 범위로 확대하거나 명시적으로 실패합니다. Commitizen은 실제 commit message를 한 번 검증합니다. 기본 `bash scripts/ws.sh validate`는 `full`입니다. |
 | `bash scripts/ws.sh env doctor` / `install\|update\|remove [--apply]` / `run [--profile <p>] [--ref <commit>] [--keep] [--timeout <s>]` / `selftest [--ref <commit>]` / `cleanup [--apply]` | 작업 공간 검증 환경을 진단하고, 잠금 파일의 고정 도구를 `.workspace-env/venv`에 설치·갱신·제거하며, 한 커밋의 깨끗한 clone을 격리된 bubblewrap 안에서 검증합니다. 설치·제거·정리는 `--apply`에서만 실행되고, 실행이 끝나거나 취소되면 자기 실행 디렉터리를 지웁니다. |
 | `bash scripts/ws.sh validate --profile regression` | 템플릿 유지 보수의 전체 계약 회귀 테스트를 구현 authoring 수용에서 한 번 실행합니다. `full`은 현행 저장소 표면 검증을 담당합니다. |
-| `bash scripts/ws.sh validate --profile lint-format --base <40-hex-commit>` | 배포 직전의 고정된 기준 커밋부터 현재 HEAD까지 공백 diff를 검사하고, 추적 Markdown lint·YAML lint·ShellCheck·Python 형식·고정 버전 Prettier를 읽기 전용으로 실행합니다. 선택된 도구나 정확한 포매터 버전이 없으면 실패합니다. |
+| `bash scripts/ws.sh validate --profile lint-format --base <40-hex-commit>` | 배포 직전의 고정된 기준 커밋부터 현재 HEAD까지 공백 diff를 검사하고, 추적 Markdown lint·YAML lint·ShellCheck·Python 형식을 읽기 전용으로 실행합니다. 선택된 도구나 정확한 포매터 버전이 없으면 실패합니다. |
 | `python3 scripts/validation/final_index_style.py` | staged candidate와 설정을 읽기 전용으로 검사하는 pre-commit hook의 direct command입니다. 실패하면 명시적 `bash scripts/ws.sh format`으로 수정하고 변경을 검토한 뒤 다시 staging합니다. |
 | `python3 scripts/harness/protected-branch-push.py` | pre-push 훅이 호출하는 direct command로, `main`·`dev`로 향하는 직접 push와 그 두 브랜치의 삭제를 거부합니다. 실패하면 작업 브랜치로 push하고 PR을 통해 병합합니다. |
 | `bash scripts/harness/install-push-guard.sh` | 추적되는 `scripts/harness/git-hooks/pre-push`를 pre-commit의 `pre-push.legacy`로 연결한 뒤 `pre-commit install`을 실행하는 direct command입니다. 모든 push ref를 검사합니다. |
@@ -467,7 +466,6 @@ release 프로파일은 준비된 스켈레톤 위에서 현행 표면 리프들
 | `python3 scripts/validation/delivery.py workflows` | 파생된 GitHub Actions 워크플로 아이덴티티, 안정적인 증거 레인(lane), 고유한 설정/실행 목적, 권한, 타임아웃, 보호된 브랜치 안전성, 액션 고정(pinning), PR 자동 승인 금지를 검증합니다. |
 | `python3 scripts/validation/delivery.py metadata [--strict-derived]` | 워크플로가 아닌 GitHub 메타데이터, PR 템플릿 커버리지 문구, 인간 승인 요구 문구, CODEOWNERS, 워크플로 역할 분류, 엄격 모드가 활성화되었을 때의 파생 프로젝트 플레이스홀더를 검증합니다. |
 | `python3 scripts/validation/security.py dependency-audit` | CI 필수 동작과 로컬 선택적 도구 동작을 보존하면서 활성 npm, pnpm, yarn, requirements, pyproject 의존성 서페이스를 감사합니다. |
-| `python3 scripts/validation/security.py secret-scan` | 거버넌스된 detect-secrets 베이스라인으로 추적되거나 추적되지 않지만 무시되지 않는 저장소 파일을 스캔하고, 경로 기반 결과만 출력합니다. |
 | `python3 tests/template_contract/runtime/test_security_contracts.py` | 보안 소유자 의존성, 스캐너 정책, 편집된 진단(redacted-diagnostic) 계약에 초점을 맞춘 테스트를 실행합니다. |
 | `python3 tests/template_contract/runtime/test_root_router_contracts.py`               | 정확히 지원되는 루트 경로, 의미 링크, 씬(thin) 프로바이더 경계, 중복 거버넌스 제거에 대해 뮤테이션 테스트(mutation-test)를 수행합니다. |
 | `python3 tests/template_contract/runtime/test_folder_router_contracts.py` | 폴더 `AGENTS.md` 라우터의 위치, 섹션, 길이, 라우트 링크, 중첩 금지를 검증합니다. |

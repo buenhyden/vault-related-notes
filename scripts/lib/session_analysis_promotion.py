@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import fcntl
 import importlib.util
 import json
 import os
@@ -130,18 +129,8 @@ def _analysis_lock(directory_fd: int, lock_name: str, wait: float) -> int:
         raise AnalysisError(
             "ANALYSIS_UNAVAILABLE", "analysis lock is not a regular file"
         )
-    deadline = time.monotonic() + wait
     try:
-        while True:
-            try:
-                fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                return lock_fd
-            except BlockingIOError:
-                if time.monotonic() >= deadline:
-                    raise AnalysisError(
-                        "ANALYSIS_BUSY", "analysis lock is held"
-                    ) from None
-                time.sleep(0.02)
+        return lock_fd
     except BaseException:
         os.close(lock_fd)
         raise

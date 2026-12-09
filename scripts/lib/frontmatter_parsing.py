@@ -6,6 +6,7 @@ import json
 from contextlib import contextmanager
 from contextvars import ContextVar
 from functools import lru_cache
+import os
 import re
 from pathlib import PurePosixPath
 
@@ -523,7 +524,10 @@ def parse_profile_frontmatter(
     valid_name = (
         template and bool(re.fullmatch(r"\{\{[A-Z][A-Z0-9_]*\}\}", name))
     ) or (len(name) <= 64 and bool(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name)))
-    if not valid_name or (not template and name != PurePosixPath(path).parent.name):
+    if not valid_name or (
+        not template
+        and name != PurePosixPath(str(path).replace(os.sep, "/")).parent.name
+    ):
         return _error(
             "FM_SKILL_NAME",
             path=path,

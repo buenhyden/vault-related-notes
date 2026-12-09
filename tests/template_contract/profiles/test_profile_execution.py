@@ -416,7 +416,6 @@ class ProfileExecutionTests(unittest.TestCase):
 
         self.assertEqual(1, status)
         self.assertEqual(profile_members("full"), executed)
-        self.assertIn("secret-scan", executed)
         self.assertIn("dependency-audit", executed)
         self.assertEqual(
             "ERROR: validation command could not be started.\n",

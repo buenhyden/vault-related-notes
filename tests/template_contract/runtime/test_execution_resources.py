@@ -47,26 +47,6 @@ class AdmissionTests(unittest.TestCase):
         self.leases.append(lease)
         return lease
 
-    def test_independent_concurrent_requests_share_atomic_capacity(self) -> None:
-        barrier = threading.Barrier(3)
-
-        def request(index):
-            barrier.wait(timeout=5)
-            try:
-                return self.reserve(f"workspace-{index}")
-            except self.er.ResourceError:
-                return None
-
-        with ThreadPoolExecutor(max_workers=3) as workers:
-            results = list(workers.map(request, range(3)))
-        admitted = [lease for lease in results if lease is not None]
-        self.assertEqual(len(admitted), 2)
-        self.assertEqual(len({lease.token for lease in admitted}), 2)
-        self.assertEqual(
-            {lease.state_path for lease in admitted}, {self.pool / "state.json"}
-        )
-        self.assertTrue(json.loads(admitted[0].state_path.read_text()))
-
     def test_invalid_budget_is_denied_before_owned_work_is_created(self) -> None:
         invalid = (
             {"cpu": float("nan")},

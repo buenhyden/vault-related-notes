@@ -1,10 +1,10 @@
 ---
 title: "Environment Readiness"
-version: "4.3.0"
+version: "4.4.0"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-11-24"
+updated: "2026-12-09"
 scope: {"subject": "Project-Template", "layer": "workspace"}
 ---
 # Environment Readiness
@@ -59,7 +59,7 @@ applies.
 | R2 | Provider runtime surfaces | Local overrides, logs, auth state, and unapproved executable integrations are excluded from reusable runtime surfaces (Built-In Workspace Assets) | manual review | none |
 | R3 | A prerequisite class is missing | Apply the class's failure semantics: missing core governance tools block reliable local validation and must be reported before closure; a missing selected-profile command blocks only a profile whose registered leaves require it; a missing or mismatched `jsonschema` blocks that selected leaf; a missing `pre-commit` blocks that explicit workflow; missing `gh` blocks local GitHub workflow actions only; missing documentation and lint tools downgrade to skip/warn unless the task explicitly requires that check; missing security tools may warn locally, but CI must fail closed when an active declared stack requires the scanner; missing derived stack tools block only stack-specific tasks and must be tied to declared intake or manifests (Local Prerequisite Classes) | `ws validate` prerequisite diagnosis for the selected profile | The setup report or prerequisite check result |
 | R4 | `bash scripts/ws.sh setup` | Must remain non-mutating and must not install packages, write dotfiles, create environments, or change repository content (Local Prerequisite Classes) | manual review | The retained setup report |
-| R5 | A GitHub Actions job | Each job must install the pinned prerequisites required by the profile or explicit workflow it invokes (`detect-secrets==1.5.0` for `task`, `full` or `release`; `pre-commit==4.6.2` for pre-commit; `jsonschema==4.10.3` for template-mode `regression`); installation in a separate job does not satisfy another job's prerequisite; active Python audit consumers install pip-audit in their own job; local setup remains report-only and the CI stack installer requires `CI=true` (Local Prerequisite Classes) | The CI jobs that invoke each profile | The consuming job's result |
+| R5 | A GitHub Actions job | Each job must install the pinned prerequisites required by the profile or explicit workflow it invokes (`pre-commit==4.6.2` for pre-commit; `jsonschema==4.10.3` for template-mode `regression`); installation in a separate job does not satisfy another job's prerequisite; active Python audit consumers install pip-audit in their own job; local setup remains report-only and the CI stack installer requires `CI=true` (Local Prerequisite Classes) | The CI jobs that invoke each profile | The consuming job's result |
 | R6 | A tool found in a local path | Do not encode machine-specific paths as portable template requirements; do not mutate `.zshrc`, shell profiles, or global PATH from repository tasks; before automation depends on a local tool, verify it with `command -v <tool>` or invoke it through an explicit, task-local PATH prefix; prefer `bash scripts/ws.sh validate` for canonical repository validation (Local Tool Location Evidence) | manual review | none |
 | R7 | A derived project activates a stack profile | Only after product/software and stack intake records the selection: intake must name the profile and concrete tool choices before stack manifests, package manager files, framework directories, or stack-specific CI jobs; detection does not replace the intake record; `ws setup` must not install optional profile tools or fail the base template because they are missing; derived projects must update root `README.md`, stage READMEs, `.env.example`, `DESIGN.md` when UI is in scope, and GitHub metadata; CI/CD must remain governance-only in the base template and become stack-specific only in a derived project or a reviewed template extension (Conditional Technology Stack Profiles) | manual review | The intake record |
 | R8 | Local-only surfaces | Must not be copied into reusable template policy or committed as portable defaults; delete scratch/comparison/backup artifacts before closure; agents must not read credentials or promote local state into governance documents without explicit user approval and a clear task need (Local-Only Surfaces) | manual review | none |
@@ -101,7 +101,6 @@ The base template provides these reusable assets:
 | Class | Tools | Required When | Failure Semantics |
 | --- | --- | --- | --- |
 | Core governance runtime | `git`, `bash`, `python3`, `rg`, Python `yaml` module | Every maintained template workspace and normal agent session | Missing tools block reliable local validation and must be reported before closure. |
-| Selected-profile validation runtime | `detect-secrets-hook` 1.5.0 | `task`, `full`, and `release` validation profiles, which include the governed secret scan | A missing command blocks only a profile whose registered leaves require it. `ws validate` diagnoses selected-profile prerequisites before starting validators. |
 | Template maintenance contract-test runtime | Python `jsonschema` module 4.10.3 | Template-mode `regression` validation, whose `contract-tests` leaf checks JSON Schema semantics, and the direct command `python3 scripts/docs/project-template-definitions.py` | A missing or mismatched module blocks that selected leaf. `full`, `release`, and derived-mode `regression` do not inherit this maintenance-only prerequisite. |
 | Explicit pre-commit workflow | `pre-commit` 4.6.2 | `pre-commit run --all-files` or another command that invokes pre-commit directly | A missing command blocks that explicit workflow; reading `.pre-commit-config.yaml` in a contract test does not make `pre-commit` a validation-profile prerequisite. |
 | Workspace validation toolset | The tools and Python modules pinned in `scripts/setup/validation-env.lock`, at the repository's own pins | `bash scripts/ws.sh env run` and `selftest`, which see no host tool outside `/usr` | A missing or stale toolset blocks only `ws env run`; `ws env install --apply` provides it under R16. |
@@ -113,10 +112,8 @@ The base template provides these reusable assets:
 `bash scripts/ws.sh setup` is the canonical local report command for these classes. It must remain non-mutating and must not install packages, write dotfiles, create environments, or change repository content.
 
 GitHub Actions jobs are isolated consumers. Each job must install the pinned
-prerequisites required by the profile or explicit workflow it invokes. A
-`task`, `full`, or `release` profile consumer installs the repository-governed
-`detect-secrets==1.5.0` pin; a job that invokes pre-commit installs
-`pre-commit==4.6.2`. Installation in a separate job does not satisfy another
+prerequisites required by the profile or explicit workflow it invokes. A job
+that invokes pre-commit installs `pre-commit==4.6.2`. Installation in a separate job does not satisfy another
 job's prerequisite. A job selecting template-mode `regression` also installs
 `jsonschema==4.10.3` for its maintenance contract tests; `full` and `release`
 do not require that module through profile selection.
@@ -253,7 +250,7 @@ user approved it on 2026-11-18 with a hash-locked toolset in the Git-ignored
   `/work/repo`, below the writable bind, with the published `origin/main` ref
   and a synthetic Git identity in the sandbox home. `run` offers the `fast`
   and `task` profiles. `full`, `release` and `regression` need Node
-  (prettier and Node-based contract tests), which the Python toolset does not
+  (Node-based contract tests), which the Python toolset does not
   hold, and `lint-format` needs a pinned base commit, so they are not
   offered. Admission and startup follow the shared resource rules below. The
   run removes its owned resources when it ends, fails, times out or is stopped;
@@ -336,9 +333,9 @@ Use the smallest applicable check:
 | Scenario | Command | Expected Interpretation |
 | --- | --- | --- |
 | Local prerequisite report | `bash scripts/ws.sh setup` | Reports required, optional, and conditional tools without mutating the workspace. |
-| Task-scoped validation | `bash scripts/ws.sh validate --profile task` | Requires `detect-secrets-hook` on `PATH` for the repository-wide secret read, and runs the work-unit read-only profile. |
+| Task-scoped validation | `bash scripts/ws.sh validate --profile task` | Runs the work-unit read-only profile. |
 | Changed worktree validation | `bash scripts/ws.sh validate --profile changed --base HEAD --stage author --plan` | Reports selected leaves and tools without executing checks or installing prerequisites. General current Markdown selects document profiles, relations, links and lifecycle; authority, implementation or unknown scope expands within the selected stage. The commit hook selects `--stage commit` against the final index and staged configuration with read-only checks. Author-stage worktree evidence does not replace that input. |
-| Full template validation | `bash scripts/ws.sh validate` | Requires the selected tools, including `detect-secrets-hook`; the maintenance contract tests and their Python `jsonschema` 4.10.3 prerequisite belong to `--profile regression`. Missing prerequisites fail before the registered read-only leaves run. The legacy `fast` profile remains available but is not the commit-path selector. |
+| Full template validation | `bash scripts/ws.sh validate` | Requires the selected tools; the maintenance contract tests and their Python `jsonschema` 4.10.3 prerequisite belong to `--profile regression`. Missing prerequisites fail before the registered read-only leaves run. The legacy `fast` profile remains available but is not the commit-path selector. |
 | Explicit pre-commit validation | `pre-commit run --all-files` | Requires `pre-commit` on `PATH`; this workflow remains separate from profile prerequisite discovery. |
 | Local Git hook activation report | `bash scripts/ws.sh setup` | Reports where hooks resolve, whether a `pre-commit` hook is installed, and whether a repository hook references a missing script. Report-only; it never changes user-owned hook or Git configuration. |
 | Repository formatting | `bash scripts/ws.sh format` | Runs mutating formatter/fixer hooks only with explicit intent; review the resulting diff before handoff. |

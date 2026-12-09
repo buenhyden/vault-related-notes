@@ -620,30 +620,6 @@ for relative in sys.argv[3:]:
     preview.write_text("".join(projected), encoding="utf-8")
 PY
 
-python3 -B - "$REPO_ROOT" "$OUTPUT_DIR" "$RELEASE_OMISSIONS_FILE" <<'PY'
-import os
-from pathlib import Path
-import sys
-
-source_root, preview_root, omissions_file = map(Path, sys.argv[1:4])
-sys.path.insert(0, str(source_root / "scripts" / "lib"))
-from release_secret_baseline import project_release_secret_baseline
-
-try:
-    raw = omissions_file.read_bytes()
-    if raw and not raw.endswith(b"\0"):
-        raise ValueError
-    paths = [os.fsdecode(entry) for entry in raw.split(b"\0") if entry]
-    omitted = set(paths)
-    if len(omitted) != len(paths):
-        raise ValueError
-    count = project_release_secret_baseline(source_root, preview_root, omitted)
-except (OSError, UnicodeError, ValueError):
-    print("Error: release preview baseline projection is unsafe.", file=sys.stderr)
-    raise SystemExit(1) from None
-print(f"Projected {count} omitted nonsecret baseline finding(s) into preview.")
-PY
-
 if ! project_template_root_is_base_template "$OUTPUT_DIR"; then
   echo "Error: release preview does not carry a valid template workspace identity." >&2
   exit 1

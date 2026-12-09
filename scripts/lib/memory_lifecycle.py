@@ -13,10 +13,10 @@ import sqlite3
 
 try:
     from . import memory_store_support as support
-    from .detect_secrets_policy import load_strict_json_bytes
+    from .strict_json import load_strict_json_bytes
 except ImportError:
     import memory_store_support as support
-    from detect_secrets_policy import load_strict_json_bytes
+    from strict_json import load_strict_json_bytes
 
 SOURCE_TREES = ("scripts",)
 DIGEST = re.compile(r"[0-9a-f]{64}\Z")

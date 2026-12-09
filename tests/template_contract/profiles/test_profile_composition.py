@@ -24,11 +24,8 @@ class ProfileCompositionTests(unittest.TestCase):
     def test_profile_prerequisites_are_derived_from_selected_leaves(self) -> None:
         owner = profile_owner()
         self.assertEqual((), owner.required_binaries("fast"))
-        self.assertEqual(("detect-secrets-hook",), owner.required_binaries("task"))
-        self.assertEqual(
-            ("detect-secrets-hook", "prettier"),
-            owner.required_binaries("full"),
-        )
+        self.assertEqual((), owner.required_binaries("task"))
+        self.assertEqual((), owner.required_binaries("full"))
         self.assertEqual(("rsync",), owner.required_binaries("regression"))
         for profile in owner.PROFILES:
             with self.subTest(profile=profile):
@@ -38,10 +35,7 @@ class ProfileCompositionTests(unittest.TestCase):
         self,
     ) -> None:
         owner = profile_owner()
-        available = {
-            "detect-secrets-hook": "/fixture/detect-secrets-hook",
-            "prettier": "/fixture/prettier",
-        }
+        available = {}
         with (
             mock.patch.object(owner.shutil, "which", side_effect=available.get),
             mock.patch.object(
@@ -80,32 +74,8 @@ class ProfileCompositionTests(unittest.TestCase):
                 '"project_name": "Example"}',
                 encoding="utf-8",
             )
-            self.assertEqual(
-                ("detect-secrets-hook", "prettier"),
-                owner.required_binaries("full", root=root),
-            )
-            version = subprocess.CompletedProcess(
-                (), 0, stdout=owner.DETECT_SECRETS_VERSION
-            )
-            with (
-                mock.patch.object(
-                    owner.shutil,
-                    "which",
-                    side_effect=lambda binary: (
-                        "/fixture/detect-secrets-hook"
-                        if binary == "detect-secrets-hook"
-                        else "/fixture/prettier"
-                        if binary == "prettier"
-                        else None
-                    ),
-                ),
-                mock.patch.object(owner.subprocess, "run", return_value=version),
-                mock.patch.object(
-                    owner.validation_prettier,
-                    "pinned_binary",
-                    return_value="/fixture/prettier",
-                ),
-            ):
+            self.assertEqual((), owner.required_binaries("full", root=root))
+            with mock.patch.object(owner.shutil, "which", return_value=None):
                 self.assertEqual(0, owner.check_prerequisites("full", root=root))
 
     def test_template_regression_rejects_missing_jsonschema_before_contract_tests(
@@ -113,7 +83,6 @@ class ProfileCompositionTests(unittest.TestCase):
     ) -> None:
         owner = profile_owner()
         available = {
-            "detect-secrets-hook": "/fixture/detect-secrets-hook",
             "rsync": "/fixture/rsync",
         }
         with (
@@ -132,7 +101,6 @@ class ProfileCompositionTests(unittest.TestCase):
     def test_template_regression_rejects_other_jsonschema_version(self) -> None:
         owner = profile_owner()
         available = {
-            "detect-secrets-hook": "/fixture/detect-secrets-hook",
             "rsync": "/fixture/rsync",
         }
         with (
@@ -150,13 +118,7 @@ class ProfileCompositionTests(unittest.TestCase):
 
     def test_jsonschema_is_not_required_by_release_or_derived_full(self) -> None:
         owner = profile_owner()
-        available = {
-            "detect-secrets-hook": "/fixture/detect-secrets-hook",
-            "prettier": "/fixture/prettier",
-        }
-        detector = subprocess.CompletedProcess(
-            (), 0, stdout=owner.DETECT_SECRETS_VERSION
-        )
+        available: dict[str, str] = {}
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / ".project-template.json").write_text(
@@ -166,13 +128,7 @@ class ProfileCompositionTests(unittest.TestCase):
             )
             with (
                 mock.patch.object(owner.shutil, "which", side_effect=available.get),
-                mock.patch.object(owner.subprocess, "run", return_value=detector),
                 mock.patch.object(owner, "_jsonschema_version", return_value=None),
-                mock.patch.object(
-                    owner.validation_prettier,
-                    "pinned_binary",
-                    return_value="/fixture/prettier",
-                ),
             ):
                 self.assertEqual(0, owner.check_prerequisites("full", root=root))
                 self.assertEqual(0, owner.check_prerequisites("release"))
@@ -182,12 +138,8 @@ class ProfileCompositionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / ".project-template.json").write_text("{}", encoding="utf-8")
-            version = subprocess.CompletedProcess(
-                (), 0, stdout=owner.DETECT_SECRETS_VERSION
-            )
             with (
                 mock.patch.object(owner.shutil, "which", return_value="/fixture/tool"),
-                mock.patch.object(owner.subprocess, "run", return_value=version),
                 contextlib.redirect_stderr(io.StringIO()) as errors,
             ):
                 result = owner.check_prerequisites("full", root=root)

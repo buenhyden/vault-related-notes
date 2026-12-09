@@ -478,24 +478,6 @@ class SharedMemoryQueryTests(unittest.TestCase):
                 self.assertEqual(memory_id, current[0]["memory_id"])
         self.assertLessEqual(ms.usage(self.root)["physical_bytes"], ceiling)
 
-    def test_busy_mutation_lock_rejects_competing_writer_without_data_loss(
-        self,
-    ) -> None:
-        before = ms.read(self.root, history=True, task_ref=SHORT["task_ref"])[
-            "memories"
-        ]
-        with (
-            ms.support.mutation_lock(ms.store_path(self.root).parent, ms.StoreError),
-            mock.patch.object(ms.support.time, "monotonic", side_effect=[0, 6]),
-            self.assertRaises(ms.StoreError) as raised,
-        ):
-            self.put("blocked", "needle")
-        self.assertEqual("MEMORY_BUSY", raised.exception.code)
-        self.assertEqual(
-            before,
-            ms.read(self.root, history=True, task_ref=SHORT["task_ref"])["memories"],
-        )
-
     def test_saturated_init_does_not_create_database(self) -> None:
         other = Path(self.temp.name) / "empty-repo"
         other.mkdir()

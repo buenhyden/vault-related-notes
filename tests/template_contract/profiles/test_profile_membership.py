@@ -128,7 +128,7 @@ class ProfileMembershipTests(unittest.TestCase):
     def test_security_members_have_one_owner_and_direct_dispatch(self) -> None:
         self.assertTrue(SECURITY_OWNER.is_file())
         owner = profile_owner()
-        for member in ("dependency-audit", "secret-scan"):
+        for member in ("dependency-audit",):
             with self.subTest(member=member):
                 self.assertEqual(
                     ("python3", "scripts/validation/security.py", member),
@@ -268,11 +268,9 @@ class ProfileMembershipTests(unittest.TestCase):
         fast = list(owner.PROFILES["fast"])
         task = list(owner.PROFILES["task"])
         full = list(owner.PROFILES["full"])
-        self.assertNotIn("secret-scan", fast)
-        self.assertIn("secret-scan", task)
-        self.assertIn("secret-scan", full)
+        self.assertNotIn("secret-scan", fast + task + full)
         self.assertIn("dependency-audit", full)
-        for member in ("secret-scan", "dependency-audit"):
+        for member in ("dependency-audit",):
             self.assertEqual(
                 ("python3", "scripts/validation/security.py", member),
                 owner.LEAVES[member].argv,

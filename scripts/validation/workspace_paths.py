@@ -18,7 +18,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 
 from document_content import _section_map  # noqa: E402
 from docs_scan import split_markdown_row  # noqa: E402
-from detect_secrets_policy import load_strict_json_bytes  # noqa: E402
+from strict_json import load_strict_json_bytes  # noqa: E402
+from confined_open import open_beneath  # noqa: E402
 from frontmatter_parsing import parse_frontmatter  # noqa: E402
 from semver_rules import valid_document_version  # noqa: E402
 
@@ -446,19 +447,10 @@ def is_input_package_root(workspace_root: Path, name: str) -> bool:
 
     try:
         with ExitStack() as opened:
-            directory = os.open(
-                workspace_root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
-            )
-            opened.callback(os.close, directory)
-            package = os.open(
-                name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=directory
-            )
-            opened.callback(os.close, package)
             for marker in ("README.md", "manifest.json"):
-                descriptor = os.open(
-                    marker, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=package
+                descriptor, _device = open_beneath(
+                    opened, workspace_root, (name, marker), same_device=False
                 )
-                opened.callback(os.close, descriptor)
                 before = os.fstat(descriptor)
                 if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1:
                     return False

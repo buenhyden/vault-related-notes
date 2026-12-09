@@ -24,10 +24,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 import memory_store_support as support
 import memory_lifecycle as lifecycle
 
-try:
-    import fcntl
-except ImportError:  # Windows has no POSIX file locks.
-    fcntl = None
 
 SCHEMA_VERSION = 3
 ENVELOPE_VERSION = 2
@@ -80,8 +76,7 @@ class StoreError(Exception):
 
 def _secure_available() -> bool:
     return (
-        fcntl is not None
-        and hasattr(os, "O_DIRECTORY")
+        hasattr(os, "O_DIRECTORY")
         and hasattr(os, "O_NOFOLLOW")
         and Path("/proc/self/fd").is_dir()
     )

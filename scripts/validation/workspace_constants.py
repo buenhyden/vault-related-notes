@@ -15,11 +15,6 @@ from diagnostic_secrets import (  # noqa: E402
     GITHUB_TOKEN_RE,
     contains_unredacted_credential,
 )
-from detect_secrets_policy import (  # noqa: E402
-    DETECT_SECRETS_ARGS,
-    DETECT_SECRETS_EXCLUDE,
-    PRECOMMIT_GLOBAL_EXCLUDE,
-)
 from stack_discovery import active_stack_manifests, active_stack_roots  # noqa: E402
 
 WORKSPACE_PREFIX = "_workspace"
