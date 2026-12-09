@@ -12,7 +12,7 @@ concurrency:
 jobs:
   pre-commit:
     name: Pre-commit Checks / 정적 분석 및 포맷팅
-    runs-on: [self-hosted, Linux, X64, project-template-pr-ephemeral]
+    runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
       contents: read
@@ -59,6 +59,12 @@ jobs:
             --github-output "$GITHUB_OUTPUT" \
             --installer .github/checks/install-validation-toolchain.sh
 
+      - name: Set up Node
+        if: ${{ steps.impact_plan.outputs.application_required == 'true' }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+
       - name: Prepare active application toolchain
         id: application_tools
         if: ${{ steps.impact_plan.outputs.application_required == 'true' }}
@@ -93,7 +99,7 @@ jobs:
 
   test-coverage:
     name: Test Coverage / project threshold
-    runs-on: [self-hosted, Linux, X64, project-template-pr-ephemeral]
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: pre-commit
     if: ${{ needs.pre-commit.result == 'success' && needs.pre-commit.outputs.application_required == 'true' }}
@@ -139,6 +145,12 @@ jobs:
             exit 1
           }
 
+      - name: Set up Node
+        if: ${{ needs.pre-commit.outputs.application_required == 'true' }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+
       - name: Prepare active coverage toolchain
         if: ${{ needs.pre-commit.outputs.application_required == 'true' }}
         run: bash .github/checks/install-stack-toolchain.sh coverage
@@ -152,7 +164,9 @@ jobs:
         id: coverage_threshold
         if: ${{ needs.pre-commit.outputs.application_required == 'true' }}
         env:
-          COVERAGE_THRESHOLD: ${{ vars.COVERAGE_THRESHOLD }}
+          # 90% line coverage of src/core.ts (measured 100% at 0.5.0); a repository
+          # variable overrides it.
+          COVERAGE_THRESHOLD: ${{ vars.COVERAGE_THRESHOLD || '90' }}
         run: bash .github/checks/check-coverage.sh "${COVERAGE_FILE:-coverage/coverage.xml}"
 
       - name: Summarize coverage evidence
@@ -171,7 +185,7 @@ jobs:
 
   ci-result:
     name: CI Result / selected checks
-    runs-on: [self-hosted, Linux, X64, project-template-pr-ephemeral]
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
     needs: [pre-commit, test-coverage]

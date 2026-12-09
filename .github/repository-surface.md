@@ -1,6 +1,6 @@
 ---
 title: "GitHub Repository Surface"
-version: "1.1.0"
+version: "1.2.0"
 type: "common/readme"
 status: "active"
 owner: "Infra DevOps"
@@ -130,8 +130,7 @@ evidence와 조건부 application coverage를 소유합니다. validation profil
 - derived project의 엄격한 검사는 placeholder가 교체되고 `DERIVED_PROJECT_REQUIRED=true`나 활성 stack manifest 같은 활성화 설정이 갖춰진 뒤에만 시작됩니다.
 - 활성 stack의 coverage 기준은 프로젝트가 위험·baseline·측정 환경에 맞게 `COVERAGE_THRESHOLD`로 선언합니다. workflow의 `vars.COVERAGE_THRESHOLD` 참조는 구성 경로일 뿐 GitHub 변수 설정이나 hosted 실행의 증거가 아닙니다.
 - coverage 자동 탐색은 예제·템플릿·빌드 출력 경로를 제외합니다. 그 위치의 보고서를 의도적으로 사용할 때는 `COVERAGE_FILE`을 명시하며, producer가 이번 실행에서 생성한 보고서여야 합니다.
-- PR을 계기로 실행되는 job은 `project-template-pr-ephemeral` runner label을 요구합니다. 이 label은 배치 의도이며 일회용 worker, host socket·내부망·영구 credential 차단의 증거가 아닙니다. 해당 runner의 실제 등록, 격리, 실행 결과와 required-check 설정은 owning Spec Task의 별도 관측으로 확인합니다.
-- PR이 아닌 job(release, release-template-pr, stale, ci-security의 schedule·manual job)은 `project-template-trusted` runner label을 요구합니다. 구체적인 계정·등록·격리 운영 의무는 각 프로젝트의 [Operations](../docs/05.operations/README.md)에서 정하고 실제 관측으로 확인합니다.
+- 모든 job은 GitHub-hosted `ubuntu-latest` runner에서 실행합니다. 이 저장소는 self-hosted runner를 등록하지 않습니다. 활성 스택 검증과 커버리지 job은 Node 26을 설치합니다.
 - 유지보수 source tree에서 완료한 검사는 `release-template-pr.yml`이 생성한 skeleton bytes의 검사로 전환되지 않습니다. 이 workflow의 committed candidate `release` 검사가 생성 결과를 소유하며, `release.yml`의 publication lint/format은 병합된 정확한 main candidate를 다시 소비합니다.
 
 ###### GitHub Governance Change Boundary

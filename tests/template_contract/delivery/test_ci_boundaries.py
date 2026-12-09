@@ -181,27 +181,14 @@ class CiBoundaryTests(unittest.TestCase):
                 self.assertEqual(expected, result.returncode, result.stderr)
 
     def test_every_job_targets_exactly_one_runner_pool(self) -> None:
-        """PR-reachable jobs use the ephemeral pool and every other job the trusted one."""
-        pools = {"project-template-pr-ephemeral", "project-template-trusted"}
+        """Every job runs on the GitHub-hosted ubuntu-latest pool."""
         checked = []
         for path in sorted((ROOT / ".github/workflows").glob("*.yml")):
             data = yaml.safe_load(path.read_text(encoding="utf-8"))
-            events = data.get("on", data.get(True, {}))
-            pr_events = isinstance(events, dict) and bool(
-                {"pull_request", "workflow_run"} & set(events)
-            )
             for name, job in data["jobs"].items():
-                trusted_only = trusted_event_only(job.get("if", ""))
-                expected = (
-                    "project-template-pr-ephemeral"
-                    if pr_events and not trusted_only
-                    else "project-template-trusted"
-                )
                 checked.append((path.name, name))
                 self.assertEqual(
-                    {expected},
-                    pools & set(job.get("runs-on", [])),
-                    f"{path.name}/{name}",
+                    "ubuntu-latest", job.get("runs-on"), f"{path.name}/{name}"
                 )
         self.assertTrue(checked)
         for condition, trusted in (
@@ -220,7 +207,7 @@ class CiBoundaryTests(unittest.TestCase):
             with self.subTest(condition=condition):
                 self.assertEqual(trusted, trusted_event_only(condition))
         linter = yaml.safe_load((ROOT / ".github/actionlint.yaml").read_text())
-        self.assertLessEqual(pools, set(linter["self-hosted-runner"]["labels"]))
+        self.assertEqual([], linter["self-hosted-runner"]["labels"])
 
     def test_metadata_jobs_reject_elevated_pr_target_event(self) -> None:
         """PR metadata workflows cannot elevate into a write-token event."""

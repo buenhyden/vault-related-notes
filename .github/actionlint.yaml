@@ -1,6 +1,3 @@
-# Declares the PR and trusted job runner labels to the local YAML linter.
-# Actual runner registration and isolation require separate hosted evidence.
+# Every job runs on GitHub-hosted runners; no self-hosted label is declared.
 self-hosted-runner:
-  labels:
-    - project-template-pr-ephemeral
-    - project-template-trusted
+  labels: []
