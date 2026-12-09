@@ -325,6 +325,7 @@ test("link list, CLI environment and CLI output parsing", () => {
       ollamaBasic: "leftover:basic",
       collection: "",
     },
+    "index",
   );
   assert.equal(childEnv.PATH, "p");
   assert.equal(childEnv.NODE_USE_SYSTEM_CA, "1");
@@ -343,4 +344,35 @@ test("link list, CLI environment and CLI output parsing", () => {
   );
   assert.deepEqual(core.parseCliJson('{"files":3,"skipped":3}\n'), { files: 3, skipped: 3 });
   assert.deepEqual(core.parseCliJson("noise\n[1,2]\n"), [1, 2]);
+});
+
+test("query never carries a write key; index takes it from storage, then the environment", () => {
+  const parent = { PATH: "p", VAULT_SEARCH_QDRANT_API_KEY: "fake-env-write" };
+  const storage = { key: "fake-read", writeKey: "fake-store-write" };
+  const cases = [
+    ["storage only", {}, storage, "fake-store-write"],
+    ["environment only", parent, { key: "fake-read", writeKey: "" }, "fake-env-write"],
+    ["both", parent, storage, "fake-store-write"],
+  ];
+  for (const [name, env, saved, indexKey] of cases) {
+    const query = core.cliEnv(env, saved, "query");
+    assert.ok(!("VAULT_SEARCH_QDRANT_API_KEY" in query), `${name}: query has no write key`);
+    assert.equal(
+      query.VAULT_SEARCH_QDRANT_READ_KEY,
+      "fake-read",
+      `${name}: query keeps the read key`,
+    );
+    assert.equal(query.NODE_USE_SYSTEM_CA, "1", `${name}: system CA kept`);
+    assert.equal(
+      core.cliEnv(env, saved, "index").VAULT_SEARCH_QDRANT_API_KEY,
+      indexKey,
+      `${name}: index key`,
+    );
+  }
+  assert.equal(
+    core.cliEnv({ VAULT_RELATED_QDRANT_API_KEY: "fake-env-read" }, {}, "query")
+      .VAULT_SEARCH_QDRANT_READ_KEY,
+    "fake-env-read",
+    "the panel's environment read key reaches the query",
+  );
 });
