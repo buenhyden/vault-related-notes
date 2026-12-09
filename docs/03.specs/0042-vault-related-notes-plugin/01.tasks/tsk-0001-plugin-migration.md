@@ -1,6 +1,6 @@
 ---
 title: "Vault Related Notes Plugin Migration"
-version: "0.6.0"
+version: "0.7.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "Frontend Engineer"
@@ -71,6 +71,8 @@ Frontend Engineer owns the work; the project owner accepts it.
 
 2026-12-09, review: an independent read-only review compared `src/` with 0.4.0 `main.js` and found the port equal apart from the intended changes, with no secret-handling regression. Applied its findings: the missing-CLI message names the configured value (or the default) instead of the resolved local path, the parity table's comment says it does not follow later CLI changes, and the release workflow refuses a tag whose commit is not on `main` (checkout with full history, `git merge-base --is-ancestor HEAD origin/main`). Kept as reviewed: the bundle test skips when `main.js` is absent (CI builds first) and admits `node:` built-ins the port needs.
 
+2026-12-09, template regression: the template contract suite (`contract-tests`, a `template_only` leaf, so not a validation obligation in this derived workspace) ran in WSL Ubuntu at the original `faa312a` (2490 tests, 319 failures from missing local tools and the squashed maintenance history) and at `4fae722`, the last commit before bootstrap (2440 tests, 300 failures). Compared by test name, `4fae722` added four failures: two lease tests that relied on the removed file locks, and two tests that pinned the old leaf argv; `397ee15` removes the former and updates the latter to the new contract. After bootstrap the suite also fails its template-mode cases by design. On Windows the suite was stopped part-way; most failing cases there build POSIX fixtures (symlinks, chmod, `/bin/sh` stubs) and are not ported.
+
 ##### Blockers and Decisions
 
 2026-12-09: the project owner's instruction to proceed Requirement, Spec, then implementation approves SPEC-0042, its Plan and ADR-0029 for the stated scope; this Task moves to ready.
@@ -92,6 +94,8 @@ Frontend Engineer owns the work; the project owner accepts it.
 | EVD-0007 | AC-0001; AC-0002; AC-0004 | WU2 | automated | Work branch `f61a363` plus the review fixes, after `npm run build` | Node 26.13.1, npm 11.20.0, Windows | `npm test` | 0 | PASS | [Work Performed](#work-performed) | true | none |
 | EVD-0008 | AC-0003 | WU3 | automated | Work branch `f61a363` plus the review fixes | Python 3.12.11 validation venv, Windows | `python3 scripts/validation/delivery.py workflows` | 0 | PASS | [Work Performed](#work-performed) | true | none |
 | EVD-0009 | AC-0001; AC-0002; AC-0004 | WU2 | review | `src/`, tests, build and release workflow at `f61a363` against blog-data 0.4.0 `main.js` | independent read-only reviewer | review | n/a | PASS | [Work Performed](#work-performed) | true | none |
+| EVD-0010 | AC-0001; AC-0002; AC-0004 | WU2 | automated | Work branch `397ee15`, after `npm ci` and `npm run build` | Node 26.13.1, npm 11.20.0, Windows | `npm test` | 0 | PASS | [Work Performed](#work-performed) | true | none |
+| EVD-0011 | AC-0003 | WU3 | automated | Work branch `397ee15` | Python 3.12.11 validation venv, markdownlint-cli2 0.23.0, shellcheck 0.11.0, Windows Git Bash | `bash scripts/ws.sh validate` | 0 | PASS | [Work Performed](#work-performed) | true | none |
 
 ##### Resolution Links
 
@@ -111,7 +115,10 @@ EVD-0002 resolves EVD-0001: 16 of 16 tests pass after the build. EVD-0003 is the
 
 ##### Remaining Conditions
 
-All criteria await implementation.
+- AC-0003 needs a real release: push the work branch, merge it to `main` through a PR, then push the tag `0.5.0`; none of these has run, and each waits for the project owner's instruction. Owner: Frontend Engineer.
+- Acceptance of AC-0001 to AC-0005 is the project owner's decision. Owner: project owner.
+- `template-distribution` did not run: it is not applicable in a derived workspace.
+- The template workflows (`ci-global.yml`, `ci-security.yml` and others) target self-hosted runners labelled `project-template-*`; this repository has none registered, so those jobs will wait in a queue until runners exist or the workflows are retargeted. Owner: project owner.
 
 #### Handoff
 
@@ -121,7 +128,7 @@ Not yet promoted.
 
 ##### Next Owner
 
-Frontend Engineer implements WU1 after the Spec and Plan are approved.
+The project owner decides on push, PR, merge and the `0.5.0` tag; after the release runs, Frontend Engineer records its evidence for AC-0003 and the owner records acceptance.
 
 ## 적용과 확인
 
