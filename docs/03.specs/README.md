@@ -1,10 +1,10 @@
 ---
 title: "Spec Packages"
-version: "8.0.8"
+version: "8.0.9"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-09"
+updated: "2026-12-10"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Spec Packages
@@ -58,6 +58,7 @@ Stage 03은 현재 Spec Package를 담습니다. 각 package는 `spec.md`, `plan
 | Path | Purpose |
 | --- | --- |
 | [0042-vault-related-notes-plugin](./0042-vault-related-notes-plugin/) | Vault Related Notes Plugin Migration |
+| [0043-plugin-consumer-contract](./0043-plugin-consumer-contract/) | Plugin Consumer Contract and Freshness |
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
 
