@@ -51,17 +51,20 @@ const core = {
   },
 
   // Environment for the CLI child: saved values override inherited ones, empty ones are left out.
-  cliEnv(env, saved) {
+  // Only `index` gets the write key, saved or inherited; every other command reads with the
+  // read-only key, so a write key in the parent environment never reaches a query.
+  cliEnv(env, saved, command) {
+    const index = command === "index";
     const set = {
       VAULT_SEARCH_OLLAMA_URL: saved.ollamaUrl,
       VAULT_SEARCH_QDRANT_URL: saved.url,
       VAULT_SEARCH_QDRANT_BASIC_AUTH: saved.basic,
-      VAULT_SEARCH_QDRANT_API_KEY: saved.writeKey,
-      // query reads with the read-only key; only index uses the write key.
-      VAULT_SEARCH_QDRANT_READ_KEY: saved.key,
+      VAULT_SEARCH_QDRANT_API_KEY: index ? saved.writeKey : "",
+      VAULT_SEARCH_QDRANT_READ_KEY: saved.key || env.VAULT_RELATED_QDRANT_API_KEY,
       VAULT_SEARCH_COLLECTION: saved.collection,
     };
     const out = { ...env, NODE_USE_SYSTEM_CA: "1" };
+    if (!index) delete out.VAULT_SEARCH_QDRANT_API_KEY;
     for (const [k, v] of Object.entries(set)) if (v) out[k] = v;
     return out;
   },
@@ -910,12 +913,17 @@ class RelatedNotesPlugin extends Plugin {
     const vault = this.app.vault.adapter.getBasePath();
     const script = path.join(vault, CLI);
     if (!fs.existsSync(script)) return Promise.reject(new Error(`${CLI}가 없습니다`));
-    const env = core.cliEnv(process.env, {
-      ...this.settings,
-      basic: this.getSecret(SECRET_BASIC),
-      key: this.getSecret(SECRET_KEY),
-      writeKey: this.getSecret(SECRET_WRITE_KEY),
-    });
+    const env = core.cliEnv(
+      process.env,
+      {
+        ...this.settings,
+        basic: this.getSecret(SECRET_BASIC),
+        key: this.getSecret(SECRET_KEY),
+        // The write key is looked up only for index.
+        writeKey: args[0] === "index" ? this.getSecret(SECRET_WRITE_KEY) : "",
+      },
+      args[0],
+    );
     return new Promise((resolve, reject) => {
       const child = spawn(this.settings.nodePath || "node", [script, ...args, "--vault", vault], {
         cwd: vault,
