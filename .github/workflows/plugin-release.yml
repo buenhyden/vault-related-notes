@@ -1,0 +1,63 @@
+name: Plugin Release
+
+# A pushed tag equal to manifest.json's version (Obsidian and BRAT use no "v" prefix)
+# publishes a GitHub Release carrying main.js, manifest.json and styles.css.
+on:
+  push:
+    tags:
+      - "[0-9]+.[0-9]+.[0-9]+"
+
+concurrency:
+  group: plugin-release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build, test and publish the plugin
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+          cache: npm
+
+      - name: Check the tag matches the versions
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          manifest=$(node -p 'require("./manifest.json").version')
+          package=$(node -p 'require("./package.json").version')
+          [[ "$TAG" == "$manifest" && "$TAG" == "$package" ]] || {
+            echo "Tag $TAG differs from manifest.json $manifest or package.json $package." >&2
+            exit 1
+          }
+
+      - name: Install, build and test
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts
+          npm run build
+          npm test
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          : "${GH_TOKEN:?GitHub token is required to publish the release}"
+          gh release create "$TAG" main.js manifest.json styles.css \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "$TAG" \
+            --generate-notes \
+            --verify-tag

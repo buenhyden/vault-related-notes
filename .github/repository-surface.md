@@ -1,6 +1,6 @@
 ---
 title: "GitHub Repository Surface"
-version: "1.0.1"
+version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "Infra DevOps"
@@ -117,6 +117,7 @@ evidence와 조건부 application coverage를 소유합니다. validation profil
 | `ci-security.yml` | Security workflow | 전용 runner label을 요구하는 PR 실행에서 독립 Gitleaks secret scan을 실행하고 redacted SARIF를 하루 동안 보존합니다. schedule/manual에서는 trusted main의 전체 local security와 CodeQL Actions 분석을 추가로 실행합니다. 통합 push의 중복 검사는 없습니다. |
 | `pr-lint.yml` | CI/CD workflow | 전용 runner label을 요구하는 PR 실행에서 base revision의 commit schema로 Pull Request 제목 형식을 검증합니다. |
 | `release.yml` | Release automation | 신뢰된 `main`의 고정 SHA와 명시적 SemVer로 changelog PR을 먼저 준비하거나, 병합된 정확한 changelog와 tag·asset digest를 확인한 뒤 버전 release를 게시합니다. 기존 tag와 공개 asset은 바꾸지 않습니다. |
+| `plugin-release.yml` | Release automation | `manifest.json`·`package.json`의 버전과 같은 태그가 push되면 빌드·시험 뒤 `main.js`, `manifest.json`, `styles.css`를 GitHub Release에 올립니다. 버전이 다르거나 빌드·시험이 실패하면 아무것도 올리지 않습니다. BRAT이 이 Release로 설치·업데이트합니다. |
 | `release-template-pr.yml` | Release automation | `dev`의 실제 생성기로 preview를 만들고 현재 `main`의 changelog blob을 유지합니다. `main` 기반 generated branch에 명시적으로 staging한 뒤 게시 전에 committed candidate release profile을 실행하고 검토용 PR 본문을 렌더링합니다. |
 | `ai-remediation.yml` | Diagnostics | 모든 head branch에서 실패한 지정 workflow run의 허용 목록 metadata를 격리 runner에서 보존합니다. 실패한 head의 내용을 checkout하거나 실행하지 않으며, 그 artifact를 내려받거나 수정 사항을 push하지 않습니다. |
 | `labeler.yml` | Repository automation | stack 중립적인 저장소 metadata를 사용해 PR에 label을 붙입니다. PR head를 checkout하거나 실행하지 않으며, fork PR의 읽기 전용 token으로는 label 쓰기가 실패할 수 있습니다. |
