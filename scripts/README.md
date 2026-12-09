@@ -1,6 +1,6 @@
 ---
 title: "Scripts & Utilities"
-version: "3.3.0"
+version: "3.3.1"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
@@ -209,6 +209,7 @@ bash scripts/ws.sh format
 | active-ws | `lib/policy_paths.py` | Basis: ws consumer. 워크스페이스 정책 평면으로 옮긴 정책의 이전 경로를 현재 경로로 대응시켜, 역사 기록을 읽는 수명주기 승인·승격·경로 검사가 그대로 해석하게 합니다. |
 | active-ws | `lib/strict_json.py` | Basis: ws consumer. 메모리 저장소와 워크스페이스 경로 검증이 함께 쓰는 엄격한 JSON 디코더(중복 키·비유한 상수 거절)입니다. |
 | active-ws | `lib/confined_open.py` | Basis: ws consumer. 루트 아래 정규 파일을 링크를 따라가지 않고 엽니다. POSIX는 디렉터리 descriptor로 내려가고, dir_fd가 없는 Windows는 구성 요소마다 lstat으로 확인한 뒤 경로로 엽니다. |
+| active-ws | `lib/portable-shell.sh` | Basis: ws consumer. Windows Git Bash에서만 `python3`를 stdout의 CR을 지우는 함수로 바꿔 셸 `read`가 CRLF 줄을 받지 않게 합니다. |
 | active-ws | `lib/task_forecast.py` | Basis: ws consumer. Task의 완료시간 P30·P50·P80 예측과 실측 결과 기록을 검증하고(Stage 03 준비 검사), 작업 유형·시간 기준별 coverage·pinball 손실을 기술 통계로 보고합니다. |
 | active-ws | `lib/task_rebase_v7.py` | Basis: ws consumer. 소유자가 검토한 Generation 7 재기준 행으로 완료 Task의 증명 commit을 옮깁니다. |
 | active-ws | `validation/skill_markdown_tables.py` | Basis: ws consumer. Skill catalog의 선택된 역할별 멤버 표를 읽습니다. |

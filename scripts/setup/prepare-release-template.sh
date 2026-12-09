@@ -9,6 +9,7 @@ export PYTHONDONTWRITEBYTECODE=1
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(git -C "$SCRIPT_DIR" rev-parse --show-toplevel 2>/dev/null || (cd "$SCRIPT_DIR/../.." && pwd))"
+source "$REPO_ROOT/scripts/lib/portable-shell.sh"
 source "$REPO_ROOT/scripts/lib/project-template-identity.sh"
 
 DRY_RUN=false
