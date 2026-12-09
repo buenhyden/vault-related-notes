@@ -306,9 +306,20 @@ def range_findings(
 
     for line in commits.stdout.splitlines():
         commit, *parents = line.split()
+        source = _run_git(root, "show", f"{commit}:{registry_path}")
+        if source is None and (
+            not parents
+            or all(
+                _run_git(root, "cat-file", "-e", f"{parent}:{registry_path}") is None
+                for parent in parents
+            )
+        ):
+            # History imported by a merge (for example a subtree split) never
+            # carried this repository's governed tree; the merge that brings it
+            # in is still checked against both parents.
+            continue
         if not parents:
             return [f"an authored commit in {base}..{head} has no comparable parent"]
-        source = _run_git(root, "show", f"{commit}:{registry_path}")
         if source is None:
             return [f"the authored Registry at {commit} is unavailable"]
         authored_registry, errors = historical_registry(source.stdout)
