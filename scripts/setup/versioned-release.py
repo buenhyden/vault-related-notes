@@ -292,7 +292,9 @@ def prepare(version: str, main_oid: str) -> None:
     path = Path("CHANGELOG.md")
     if path.exists() and (path.is_symlink() or not path.is_file()):
         raise ReleaseError("CHANGELOG.md is not a regular file")
-    path.write_text(expected_changelog(version, main_oid, previous), encoding="utf-8")
+    path.write_text(
+        expected_changelog(version, main_oid, previous), encoding="utf-8", newline="\n"
+    )
     print(f"Prepared CHANGELOG.md for {version} from {previous or 'root'}..{main_oid}")
 
 

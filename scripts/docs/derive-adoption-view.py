@@ -26,7 +26,9 @@ def derive(root: Path = docs_ledger.ROOT) -> None:
     view = docs_ledger.render_adoption_view(
         data, level=6 if docs_ledger.is_enveloped(text) else 4
     )
-    path.write_text(text[: bounds[0]] + view + text[bounds[1] :], encoding="utf-8")
+    path.write_text(
+        text[: bounds[0]] + view + text[bounds[1] :], encoding="utf-8", newline="\n"
+    )
 
 
 if __name__ == "__main__":

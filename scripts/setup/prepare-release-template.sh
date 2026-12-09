@@ -548,7 +548,7 @@ for prefix in sorted(renumbered_prefixes(preview) & set(high_water)):
         high_water[prefix] = present[prefix]
     else:
         del high_water[prefix]
-path.write_text(json.dumps(registry, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+path.write_text(json.dumps(registry, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 PY
 
 # The README of an emptied maintenance record folder indexes nothing.
@@ -576,7 +576,7 @@ for folder in sys.argv[2:]:
         raise SystemExit(1)
     replacement = render_documents_section([], level=6 if is_enveloped(text) else 4)
     projected = text[:span[0]] + replacement + "\n" + text[span[1]:]
-    readme.write_text(projected, encoding="utf-8")
+    readme.write_text(projected, encoding="utf-8", newline="\n")
 PY
 
 echo "Refreshing release preview README indexes..."
@@ -618,7 +618,7 @@ for relative in sys.argv[3:]:
         for match in reversed(removed):
             line = line[:match.start()] + match.group(1) + line[match.end():]
         projected.append(line)
-    preview.write_text("".join(projected), encoding="utf-8")
+    preview.write_text("".join(projected), encoding="utf-8", newline="\n")
 PY
 
 if ! project_template_root_is_base_template "$OUTPUT_DIR"; then

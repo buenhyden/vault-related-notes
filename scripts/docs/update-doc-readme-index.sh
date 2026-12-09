@@ -155,7 +155,7 @@ for member in direct_members(
     rows.append(member_row(member, field("title")))
 replacement = render_documents_section(rows, level=6 if is_enveloped(content) else 4 if current else 2) + "\n"
 content = content[:span[0]] + replacement + content[span[1]:]
-readme.write_text(content, encoding="utf-8")
+readme.write_text(content, encoding="utf-8", newline="\n")
 PYTHON
     return
   fi
@@ -403,7 +403,7 @@ if dropped:
     )
 
 if updated != content:
-    readme.write_text(updated, encoding="utf-8")
+    readme.write_text(updated, encoding="utf-8", newline="\n")
 EOF
 }
 
