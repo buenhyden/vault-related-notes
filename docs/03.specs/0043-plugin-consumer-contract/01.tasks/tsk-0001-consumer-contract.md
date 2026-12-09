@@ -1,6 +1,6 @@
 ---
 title: "Plugin Consumer Contract and Freshness"
-version: "0.1.1"
+version: "0.1.2"
 type: "sdlc/task"
 status: "blocked"
 owner: "Frontend Engineer"
@@ -296,6 +296,19 @@ despite reporting no findings; the rerun on the same verified bytes with
 the repository Gitleaks config and redaction, without report output, returned
 exit 0 and no findings. This is a scoped local scan, not the PR or CI gate.
 
+PR #4's first hosted application verifier failed on a clean checkout: it ran
+`npm test` before producing ignored `main.js`, causing a skip and an ENOENT.
+The fix is confined to the package's two test entry points: both build first,
+then run the existing tests without filtering or skipping either bundle case.
+In the WSL scratch export neither invocation started with `main.js` present;
+each passed all 21 tests, and the coverage gate measured 98.00% against 90%.
+The generated JS remained byte-identical to the earlier reviewed bundle.
+The restricted delta reviewer approved the script-only change and matched
+the package, diff, capture and bundle hashes. It observed a source read,
+denied source append and allowed scratch write; no live route was used.
+The failed hosted result remains evidence for the original head only. The
+PR must pass its own hosted checks after the correction before integration.
+
 The final WU1 diff, harness, capture and verdict SHA-256 values respectively:
 
 - `1adce8d8ddafee7afecd683e5b887f5eb71bef4326fcc8a737df64fb5365e79e`
@@ -358,6 +371,10 @@ for the candidate. No operation is authorized by these results.
 | EVD-0027 | AC-0001; AC-0002 | WU1 | automated | designated working checkout before this evidence update | Ubuntu WSL, scoped PATH with Node 26 and applicable lint tools | `bash scripts/ws.sh validate` | 0 | PASS | [Blockers and Decisions](#blockers-and-decisions) | true | EVD-0005; EVD-0023 |
 | EVD-0028 | AC-0002 | WU2 | automated | exact candidate ZIP and checked public 0.5.0 assets, synthetic settings and isolated Vault | Windows Obsidian 1.15.1, local fixture driver | `python native-lifecycle.py` | 0 | PASS | [Work Performed](#work-performed) | false | none |
 | EVD-0029 | AC-0001 | WU1 | automated | ten prospective public files copied to scratch and hash checked before this evidence update | WSL Gitleaks, repository config, full redaction | `gitleaks dir --config "$PWD/.gitleaks.toml" --redact=100 --no-banner --no-color "$s/input"` | 0 | PASS | [Blockers and Decisions](#blockers-and-decisions) | false | none |
+| EVD-0030 | AC-0001 | WU1 | automated | original PR #4 head, clean GitHub checkout without main.js | Ubuntu hosted verify-application hook | `pre-commit run verify-application --hook-stage manual --all-files` | 1 | FAIL | [CI run 48421362344](https://github.com/buenhyden/vault-related-notes/actions/runs/48421362344/job/148723199247) | false | none |
+| EVD-0031 | AC-0001 | WU1 | automated | corrected package scripts, clean Linux export without main.js | WSL Node 26.13.1 | `npm test` | 0 | PASS | [Blockers and Decisions](#blockers-and-decisions) | true | none |
+| EVD-0032 | AC-0001 | WU1 | automated | corrected package scripts, Linux export reset to no main.js | WSL Node 26.13.1 | `npm run test:coverage` | 0 | PASS | [Blockers and Decisions](#blockers-and-decisions) | true | none |
+| EVD-0033 | AC-0001 | WU1 | review | package-only diff and exact unchanged bundle; review capture `69b633de3254222bfbda0c9dd3cecc8ec3d9b884275197b475b8a849e168318b` | Codex in restricted WSL profile | review | n/a | PASS | [Blockers and Decisions](#blockers-and-decisions) | true | none |
 
 ##### Resolution Links
 
