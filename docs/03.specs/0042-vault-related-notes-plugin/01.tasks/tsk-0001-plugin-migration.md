@@ -1,10 +1,10 @@
 ---
 title: "Vault Related Notes Plugin Migration"
-version: "1.0.0"
+version: "1.0.1"
 type: "sdlc/task"
 status: "completed"
 owner: "Frontend Engineer"
-updated: "2026-12-09"
+updated: "2026-12-10"
 layer: "specs"
 artifact_id: "SPEC-0042-TSK-0001"
 parent_ids: ["SPEC-0042-PLAN-0001"]
@@ -138,7 +138,7 @@ An independent read-only review found that EVD-0016 observes the same guarantee,
 ##### Remaining Conditions
 
 - `template-distribution` did not run: it is not applicable in a derived workspace.
-- An installation through BRAT was not observed; the README states the steps. Owner: project owner.
+- Closed 2026-12-10: the project owner installed 0.5.0 through BRAT in the blog-data vault (installed `main.js` and `styles.css` match the release assets by SHA-256) and saw the related-notes panel and the connection check succeed.
 - The template's POSIX-only harness parts and the template contract suite on Windows stay as recorded in Work Performed; they are outside this package.
 
 #### Handoff
