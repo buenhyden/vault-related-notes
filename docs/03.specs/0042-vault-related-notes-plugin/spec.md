@@ -1,8 +1,8 @@
 ---
 title: "Vault Related Notes Plugin Migration"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/spec"
-status: "draft"
+status: "approved"
 owner: "System Architect"
 updated: "2026-12-09"
 layer: "specs"

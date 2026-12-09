@@ -1,8 +1,8 @@
 ---
 title: "Vault Related Notes Plugin Migration"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "draft"
+status: "ready"
 owner: "Frontend Engineer"
 updated: "2026-12-09"
 layer: "specs"
@@ -45,8 +45,15 @@ Frontend Engineer owns the work; the project owner accepts it.
 
 | Input | Required state | Source |
 | --- | --- | --- |
-| Change kind | feature | [Quality Standards](../../../00.workspace/04.quality/quality-standards.md) |
+| Change kind | behavior | [Quality Standards](../../../00.workspace/04.quality/quality-standards.md) |
 | Plan authority and execution scope | Actual approved parent, authorization and identified input | Parent Plan and authenticated instruction |
+
+###### Lifecycle Authorizations
+
+| Artifact | Path | Approving instruction | Authority | Evidence |
+| --- | --- | --- | --- | --- |
+| SPEC-0042 | draft->approved | Project owner, 2026-12-09: proceed Requirement, then Spec, then implementation for the plugin migration | docs/00.workspace/04.quality/approval-boundaries.md | docs/03.specs/0042-vault-related-notes-plugin/01.tasks/tsk-0001-plugin-migration.md |
+| SPEC-0042-PLAN-0001 | draft->approved | Project owner, 2026-12-09: proceed Requirement, then Spec, then implementation for the plugin migration | docs/00.workspace/04.quality/approval-boundaries.md | docs/03.specs/0042-vault-related-notes-plugin/01.tasks/tsk-0001-plugin-migration.md |
 
 #### Execution Log
 
@@ -55,6 +62,8 @@ Frontend Engineer owns the work; the project owner accepts it.
 2026-12-09: the Spec, Plan and this Task were drafted. Before them, under the same instruction, the template was changed for Windows and the owner's later decisions (commits `13375e4`, `ac71aa4`, `4fae722`, `d4a40bb`), bootstrap ran (`1b55636`) and REQ-0001 was approved (`d3ce417`).
 
 ##### Blockers and Decisions
+
+2026-12-09: the project owner's instruction to proceed Requirement, Spec, then implementation approves SPEC-0042, its Plan and ADR-0029 for the stated scope; this Task moves to ready.
 
 2026-12-09, project owner decisions: run bootstrap natively on Windows by making the template work on Linux, Windows and macOS; remove fcntl locking, prettier and detect-secrets from this repository.
 
