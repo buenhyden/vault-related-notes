@@ -1,11 +1,11 @@
 ---
 title: "Environment Readiness"
-version: "4.4.0"
+version: "4.4.1"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
 updated: "2026-12-09"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Environment Readiness
 
@@ -17,7 +17,7 @@ Document: Environment Readiness. Content: [본문과 규칙](#본문과-규칙).
 
 ### 책임과 적용 범위
 
-Owner: Governance Architect. Subject: Project-Template. Responsibility layer: `workspace`.
+Owner: Governance Architect. Subject: Vault Related Notes. Responsibility layer: `workspace`.
 
 ## 내용 계약
 

@@ -24240,10 +24240,7 @@
     "uniqueness_scope": "component-owner",
     "path_identity_match": true,
     "issued_high_water": {
-      "AD": 1,
-      "REQ": 1,
-      "RUN": 4,
-      "DATA": 1
+      "REQ": 1
     },
     "numbering_generations": [
       {

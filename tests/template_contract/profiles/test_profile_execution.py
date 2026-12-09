@@ -304,7 +304,7 @@ class ProfileExecutionTests(unittest.TestCase):
                                 {
                                     "schema_version": 1,
                                     "workspace_mode": mode,
-                                    "project_name": "Project-Template"
+                                    "project_name": "Vault Related Notes"
                                     if mode == "template"
                                     else "Sample",
                                 }

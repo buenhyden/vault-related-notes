@@ -1,11 +1,11 @@
 ---
 title: "GitHub Repository Surface"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "Infra DevOps"
-updated: "2026-11-20"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+updated: "2026-12-09"
+scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # GitHub Repository Surface
 
@@ -17,7 +17,7 @@ scope: {"subject": "Project-Template", "layer": "workspace"}
 
 ### 책임과 적용 범위
 
-소유자: Infra DevOps. 대상: Project-Template. 책임 계층: `workspace`.
+소유자: Infra DevOps. 대상: Vault Related Notes. 책임 계층: `workspace`.
 
 ## 내용 계약
 
@@ -69,7 +69,7 @@ issue 및 PR form은 협업 입력을 제공합니다. 아래 Documents 표는 �
 | `scripts/` | 생성 내용을 YAML 밖에 두기 위한 workflow helper |
 | `ISSUE_TEMPLATE/` | 구조화된 bug 및 feature request form |
 | [PULL_REQUEST_TEMPLATE.md](./PULL_REQUEST_TEMPLATE.md) | PR 추적성, validation evidence, risk checklist |
-| [CODEOWNERS](./CODEOWNERS) | placeholder ownership map이며, `@your-org/*`가 교체될 때까지 비활성입니다 |
+| [CODEOWNERS](./CODEOWNERS) | placeholder ownership map이며, `@buenhyden/*`가 교체될 때까지 비활성입니다 |
 | [SECURITY.md](./SECURITY.md) | 취약점 보고 정책 |
 | `dependabot.yml` | dependency update 일정과 그룹 구성 |
 | `labeler.yml` | labeler workflow가 읽는 path-to-label map |

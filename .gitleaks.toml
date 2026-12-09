@@ -1,4 +1,4 @@
-title = "Project-Template gitleaks config"
+title = "Vault Related Notes gitleaks config"
 
 [extend]
 useDefault = true

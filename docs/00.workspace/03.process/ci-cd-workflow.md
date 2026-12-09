@@ -1,11 +1,11 @@
 ---
 title: "CI/CD Workflow Governance"
-version: "5.0.0"
+version: "5.0.1"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-11-20"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+updated: "2026-12-09"
+scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # CI/CD Workflow Governance
 
@@ -17,7 +17,7 @@ Document: CI/CD Workflow Governance. Content: [본문과 규칙](#본문과-규�
 
 ### 책임과 적용 범위
 
-Owner: Governance Architect. Subject: Project-Template. Responsibility layer: `workspace`.
+Owner: Governance Architect. Subject: Vault Related Notes. Responsibility layer: `workspace`.
 
 ## 내용 계약
 

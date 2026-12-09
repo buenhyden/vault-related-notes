@@ -311,7 +311,7 @@ class ProjectNameParticleTests(unittest.TestCase):
     """Bootstrap replaces the name literally, so no particle may depend on it."""
 
     PARTICLE = re.compile(
-        r"Project-Template`?(?:은|는|이|가|을|를|와|과|으로|로)(?=[\s,.)]|$)", re.M
+        r"Vault Related Notes`?(?:은|는|이|가|을|를|와|과|으로|로)(?=[\s,.)]|$)", re.M
     )
 
     def test_no_final_consonant_particle_follows_the_project_name(self) -> None:

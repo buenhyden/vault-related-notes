@@ -27,7 +27,7 @@ class WorkspaceIdentityTests(unittest.TestCase):
             ("schema_version", "workspace_mode", "project_name"),
             tuple(field.name for field in fields(identity.WorkspaceIdentity)),
         )
-        value = identity.WorkspaceIdentity(1, "template", "Project-Template")
+        value = identity.WorkspaceIdentity(1, "template", "Vault Related Notes")
         with self.assertRaises(FrozenInstanceError):
             value.project_name = "changed"
 
@@ -36,7 +36,7 @@ class WorkspaceIdentityTests(unittest.TestCase):
             root = Path(directory)
             write_identity(root)
             self.assertEqual(
-                identity.WorkspaceIdentity(1, "template", "Project-Template"),
+                identity.WorkspaceIdentity(1, "template", "Vault Related Notes"),
                 identity.load_identity(root),
             )
 
@@ -64,7 +64,7 @@ class WorkspaceIdentityTests(unittest.TestCase):
         canonical = {
             "schema_version": 1,
             "workspace_mode": "template",
-            "project_name": "Project-Template",
+            "project_name": "Vault Related Notes",
         }
         mutations = (
             lambda value: value.pop("project_name"),
@@ -126,7 +126,7 @@ class WorkspaceIdentityTests(unittest.TestCase):
                     root,
                     expected_mode="derived",
                     new_mode="template",
-                    project_name="Project-Template",
+                    project_name="Vault Related Notes",
                 )
             self.assertEqual(before, (root / ".project-template.json").read_bytes())
 

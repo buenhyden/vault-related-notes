@@ -167,7 +167,7 @@ def write_identity(
     root: Path,
     *,
     mode: str = "template",
-    project_name: str = "Project-Template",
+    project_name: str = "Vault Related Notes",
 ) -> bytes:
     payload = {
         "schema_version": 1,

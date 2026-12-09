@@ -1,11 +1,11 @@
 ---
 title: "Requirements Hub"
-version: "5.0.0"
+version: "5.0.1"
 type: "common/readme"
 status: "active"
 owner: "Product Manager"
-updated: "2026-11-20"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+updated: "2026-12-09"
+scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Requirements Hub
 
@@ -17,7 +17,7 @@ scope: {"subject": "Project-Template", "layer": "workspace"}
 
 ### 책임과 적용 범위
 
-소유자: Product Manager. 대상: Project-Template. 책임 계층: `workspace`.
+소유자: Product Manager. 대상: Vault Related Notes. 책임 계층: `workspace`.
 
 ## 내용 계약
 
@@ -51,6 +51,7 @@ Architecture 선택, Spec 범위의 설계와 Task, 운영 절차와 과거 이�
 
 | Path | Purpose |
 | --- | --- |
+| [0001-project-intake.md](./0001-project-intake.md) | Project Initialization Intake |
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
 

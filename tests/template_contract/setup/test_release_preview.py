@@ -1129,7 +1129,7 @@ class ReleasePreviewTests(unittest.TestCase):
                 "project_template_identity_release_fixture",
             ).load_identity(preview)
             self.assertEqual("template", preview_identity.workspace_mode)
-            self.assertEqual("Project-Template", preview_identity.project_name)
+            self.assertEqual("Vault Related Notes", preview_identity.project_name)
             self.assertFalse((preview / "examples").exists())
 
 

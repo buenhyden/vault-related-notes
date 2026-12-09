@@ -180,7 +180,7 @@ class DesignInitializationTests(unittest.TestCase):
         write_identity(
             root,
             mode=mode,
-            project_name="Project-Template" if mode == "template" else "Derived",
+            project_name="Vault Related Notes" if mode == "template" else "Derived",
         )
         (root / "DESIGN.md").write_text(design, encoding="utf-8")
         specs = root / "docs/03.specs/0001-ui-fixture"

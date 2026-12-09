@@ -1,11 +1,11 @@
 ---
 title: "Application Test Surface"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "QA Inspector"
-updated: "2026-11-20"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+updated: "2026-12-09"
+scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Application Test Surface
 
@@ -17,7 +17,7 @@ scope: {"subject": "Project-Template", "layer": "workspace"}
 
 ### 책임과 적용 범위
 
-소유자: QA Inspector. 대상: Project-Template. 책임 계층: `workspace`.
+소유자: QA Inspector. 대상: Vault Related Notes. 책임 계층: `workspace`.
 
 ## 내용 계약
 

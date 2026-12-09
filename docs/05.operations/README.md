@@ -1,11 +1,11 @@
 ---
 title: "Operations Hub"
-version: "4.0.0"
+version: "4.0.1"
 type: "common/readme"
 status: "active"
 owner: "Ops Manager"
-updated: "2026-11-20"
-scope: {"subject": "Project-Template", "layer": "product"}
+updated: "2026-12-09"
+scope: {"subject": "Vault Related Notes", "layer": "product"}
 ---
 # Operations Hub
 
@@ -17,7 +17,7 @@ scope: {"subject": "Project-Template", "layer": "product"}
 
 ### 책임과 적용 범위
 
-소유자: Ops Manager. 대상: Project-Template. 책임 계층: `product`.
+소유자: Ops Manager. 대상: Vault Related Notes. 책임 계층: `product`.
 
 ## 내용 계약
 

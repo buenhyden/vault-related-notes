@@ -1,11 +1,11 @@
 ---
 title: "Workspace Maintenance"
-version: "2.3.0"
+version: "2.3.1"
 type: "governance/workspace-maintenance"
 status: "active"
 owner: "Ops Manager"
-updated: "2026-11-24"
-scope: {"subject": "Project-Template", "layer": "workspace"}
+updated: "2026-12-09"
+scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Workspace Maintenance
 
@@ -17,7 +17,7 @@ Document: Workspace Maintenance. Content: [본문과 규칙](#본문과-규칙).
 
 ### 책임과 적용 범위
 
-Owner: Ops Manager. Subject: Project-Template. Responsibility layer: `workspace`.
+Owner: Ops Manager. Subject: Vault Related Notes. Responsibility layer: `workspace`.
 
 ## 내용 계약
 

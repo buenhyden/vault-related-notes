@@ -1,7 +1,7 @@
 ---
-version: <string>
-name: <string>
-description: <string>
+version: "1.0.0"
+name: "Vault Related Notes"
+description: "Obsidian desktop plugin that shows notes related to the open note from a read-only Qdrant index and runs semantic search through the vault's search CLI."
 colors:
   primary-base: <Color>
   surface-base: <Color>

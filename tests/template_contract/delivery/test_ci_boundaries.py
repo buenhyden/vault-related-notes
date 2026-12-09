@@ -845,7 +845,7 @@ class CiBoundaryTests(unittest.TestCase):
                     {
                         "schema_version": 1,
                         "workspace_mode": "template",
-                        "project_name": "Project-Template",
+                        "project_name": "Vault Related Notes",
                     }
                 ),
                 encoding="utf-8",
