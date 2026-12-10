@@ -28,6 +28,11 @@ INSTALL_TIMEOUT_SECONDS = 600
 
 
 def _run_installer(command: tuple[str, ...], root: Path) -> int:
+    if os.name == "nt":
+        with open(os.devnull, "rb") as stdin:
+            return profiles._run_command(
+                command, root=root, stdin=stdin, timeout=INSTALL_TIMEOUT_SECONDS
+            )
     process = subprocess.Popen(command, cwd=root, start_new_session=True)
     previous_handler = signal.getsignal(signal.SIGTERM)
 

@@ -463,6 +463,47 @@ class CiBoundaryTests(unittest.TestCase):
                     repo_metadata.validate_pr_template(),
                 )
 
+    def test_pr_template_allows_authorized_solo_maintainer(self) -> None:
+        template = (ROOT / ".github/PULL_REQUEST_TEMPLATE.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("An authorized human must authorize the merge", template)
+        self.assertIn("the sole maintainer may authorize their own PR", template)
+        self.assertNotIn(
+            "At least one human approving review is required before merge", template
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory)
+            github = fixture / ".github"
+            github.mkdir()
+            (github / "PULL_REQUEST_TEMPLATE.md").write_text(template, encoding="utf-8")
+            with (
+                mock.patch.object(repo_metadata, "ROOT", fixture),
+                mock.patch.object(repo_metadata, "GITHUB_DIR", github),
+            ):
+                self.assertEqual([], repo_metadata.validate_pr_template())
+                (github / "PULL_REQUEST_TEMPLATE.md").write_text(
+                    template.replace(repo_metadata.HUMAN_APPROVAL_PR_MARKER, ""),
+                    encoding="utf-8",
+                )
+                self.assertTrue(
+                    any(
+                        "human approval" in error
+                        for error in repo_metadata.validate_pr_template()
+                    )
+                )
+                (github / "PULL_REQUEST_TEMPLATE.md").write_text(
+                    template
+                    + "\nAt least one human approving review is required before merge",
+                    encoding="utf-8",
+                )
+                self.assertTrue(
+                    any(
+                        "obsolete approval-review" in error
+                        for error in repo_metadata.validate_pr_template()
+                    )
+                )
+
     def test_null_branch_events_are_rejected(self) -> None:
         for event in ("push", "pull_request"):
             with self.subTest(event=event):

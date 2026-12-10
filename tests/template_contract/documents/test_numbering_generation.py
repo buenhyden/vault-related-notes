@@ -96,6 +96,13 @@ class NumberingGenerationTests(unittest.TestCase):
         self.assertEqual(TASK_TEXT, self.show(f"HEAD:{OLD}/{TASK}"))
         self.assertEqual("", self.show(f"HEAD:{NEW}/{TASK}"))
 
+    def test_git_history_reads_utf8_text(self) -> None:
+        path = self.root / OLD / "korean.md"
+        path.write_text("검증 기록\n", encoding="utf-8")
+        _git(self.root, "add", path.relative_to(self.root).as_posix())
+        _git(self.root, "commit", "-qm", "add utf8 document")
+        self.assertEqual("검증 기록\n", self.show(f"HEAD:{OLD}/korean.md"))
+
     def test_a_current_path_reads_its_former_text_as_converted(self) -> None:
         self.convert()
         text = self.show(f"{self.base}:{NEW}/{TASK}")

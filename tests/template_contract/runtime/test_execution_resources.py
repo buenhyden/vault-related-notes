@@ -21,6 +21,25 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts/lib"))
 
 
+@unittest.skipUnless(os.name == "nt", "Windows resource runtime boundary")
+class WindowsRuntimeBoundaryTests(unittest.TestCase):
+    def test_resource_operations_fail_before_creating_state(self) -> None:
+        er = importlib.import_module("execution_resources")
+        with tempfile.TemporaryDirectory() as directory:
+            pool = Path(directory) / "admission"
+            actions = (
+                er.pool_path,
+                lambda: er.recover(pool, "synthetic"),
+                lambda: er.Lease.reserve(pool, "synthetic", [], 30),
+            )
+            for action in actions:
+                with self.subTest(action=action):
+                    with self.assertRaises(er.ResourceError) as raised:
+                        action()
+                    self.assertEqual("RESOURCE_RUNTIME", raised.exception.code)
+                    self.assertFalse(pool.exists())
+
+
 class AdmissionTests(unittest.TestCase):
     def setUp(self) -> None:
         self.er = importlib.import_module("execution_resources")

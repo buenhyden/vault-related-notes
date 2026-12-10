@@ -1,10 +1,10 @@
 ---
 title: "Git Workflow Governance"
-version: "8.0.1"
+version: "8.1.0"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-09"
+updated: "2026-12-10"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Git Workflow Governance
@@ -55,22 +55,22 @@ applies.
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
-| R1 | Branch roles and topic branches | `main` is the clean release-template branch and `dev` the template-maintenance integration branch; development topics normally start from `dev` and their names describe their work without a separate prefix gate; hotfix branches start from `main` (section 1). | none | none |
+| R1 | Branch roles and topic branches | In the template, `main` is the release-template branch and `dev` the maintenance integration branch; topic branches normally start from `dev`. In this derived plugin repository, `main` is the product integration and release branch and topic branches start from `main`; branch names describe their work without a separate prefix gate (section 1). | none | none |
 | R2 | Changes to `main` and `dev` | Change only through a merged pull request (section 1). | PreToolUse guard (plain forms), Claude deny rules and the `protected-branch-push` pre-push hook where linked refuse direct pushes (section 4) | none |
-| R3 | A release branch based on `main` | Receives reviewed `release-prep` output for promotion; project-maintenance documents do not enter the `main` skeleton (section 1). | none | none |
+| R3 | A template release branch based on `main` | Receives reviewed `release-prep` output for promotion; project-maintenance documents do not enter the `main` skeleton (section 1). | none | none |
 | R4 | Each commit | Represents one logical change and leaves the repository in a reviewable state (section 2). | manual review | none |
 | R5 | Commit message grammar | Use the Conventional Commit grammar in `.cz.toml`; that schema alone owns allowed types, optional scope and breaking-change markers and nonempty Unicode summary shape; no uppercase, character-count or trailing-period gate applies; consumers read that schema instead of maintaining another grammar or type list (section 2). | Commitizen `commit-msg` hook | none |
 | R6 | Generated Merge/Revert messages, PR titles and the `release` type | Preserve the empty-abort path; the separate local exception guard reads the same schema-owned generated Merge/Revert shapes after Commitizen's normalization, a prefix alone is insufficient, and it delegates ordinary grammar validation to Commitizen; PR titles use the trusted base `.cz.toml` without commit-only exceptions; the `release` type is reserved for the Stage 05 release procedure (section 2). | local exception guard; Commitizen | none |
-| R7 | Breaking-change markers and version decisions | Authored `!` and footer-block `BREAKING CHANGE`/`BREAKING-CHANGE` share release classification; body prose mentioning a marker does not become a footer; the release consumer records native Revert under Removed and omits generated merge entries; Commitizen bump metadata is disabled and the versioned-release prepare/publish path remains the sole version producer; a commit type is an input to the version decision, never the decision itself (section 2). | existing release consumer; versioned-release path | none |
+| R7 | Breaking-change markers and version decisions | Authored `!` and footer-block `BREAKING CHANGE`/`BREAKING-CHANGE` share release classification; body prose mentioning a marker does not become a footer; the release consumer records native Revert under Removed and omits generated merge entries; Commitizen bump metadata is disabled and the versioned-release prepare/publish path remains the template version producer; a commit type is an input to the version decision, never the decision itself (section 2). | existing release consumer; versioned-release path | none |
 | R8 | Validating commit messages and squash titles | Validate the actual local message and proposed squash title at their existing stages; do not rewrite historical messages or add a historical-range gate to an ordinary change solely to impose the new authored grammar (section 2). | none | none |
 | R9 | Agent-authored commits | Include a short body explaining why the change exists and how it was verified (section 2). | manual review | Commit body (section 2) |
 | R10 | Issue references and branch tracking | Reference an issue when known; do not create a separate branch/SHA tracking document (section 2). | manual review | none |
 | R11 | Commit SHAs in governed documents | Copy a full commit SHA only when an operational release, incident, rollback, or external audit record needs that exact immutable identifier (the Documentation Protocol also permits one immutable baseline input observation in the owning Task); do not maintain branch-head snapshots, recovery-commit fields, or SHA inventories for ordinary Spec progress (section 2). | manual review (Verification) | none |
-| R12 | Opening a pull request | Use `.github/PULL_REQUEST_TEMPLATE.md` as the PR body source and complete all sections before requesting review; target normal work to `dev` and a reviewed release branch or hotfix to `main` as applicable; record the owning Spec file, change summary, actual validation evidence, risks, and rollback (section 3). | manual review | PR body (section 3) |
+| R12 | Opening a pull request | Use `.github/PULL_REQUEST_TEMPLATE.md` as the PR body source and complete all sections before requesting review; target template maintenance to `dev` and plugin work to `main`; record the owning Spec file, change summary, actual validation evidence, risks, and rollback (section 3). | manual review | PR body (section 3) |
 | R13 | Semantic verification of a PR | Follows Quality Standards; its review, matched to the Task's Review risk, satisfies that review obligation with the applicable checks and is not the human authorization to merge (section 3). | manual review | none |
 | R14 | Before merge | At least one authorized human integration authorization is required: a per-PR instruction or the standing delegation in Approval Boundaries while it is in force; record which one applied, separately from the semantic-review verdict; an agent's approving review is neither that authorization nor the independent verdict on work it authored; self-approval through any account is prohibited (section 3). | manual review | Record of which authorization applied (section 3) |
 | R15 | Local checks, hosted observations and hosted-success exceptions | Remain distinct; an authenticated scoped exception may permit integration without hosted success; preserve actual failures and do not claim server-side enforcement or bypass protection (section 3). | none | none |
-| R16 | Merge method | Use squash merge for ordinary feature, fix, refactor, and documentation PRs and for a release promotion PR; a PR whose commits carry a lifecycle-transition sequence or generation-9 Task evidence naming the branch's own commits merges with a merge commit; preserve hotfix identity with the repository-approved merge strategy, then open a focused PR carrying the reusable fix from `main` to `dev` (section 4). | none for the choice of merge method; for a merge-commit PR, the merge-commit check replays the branch's non-merge commits through `transitions.py` | none |
+| R16 | Merge method | Use squash merge for ordinary feature, fix, refactor, and documentation PRs and for a template release promotion PR; a PR whose commits carry a lifecycle-transition sequence or generation-9 Task evidence naming the branch's own commits merges with a merge commit; preserve hotfix identity with the repository-approved merge strategy and, in the template, open a focused PR carrying the reusable fix from `main` to `dev` (section 4). | none for the choice of merge method; for a merge-commit PR, the merge-commit check replays the branch's non-merge commits through `transitions.py` | none |
 | R17 | An agent merging a PR | Only after the Pull request row checks of section 6 pass for the candidate head and the disposition of the review its Review risk requires is recorded (section 4). | none | Review disposition in the owning Task or the PR body (section 4) |
 | R18 | A forced merge (`gh pr merge --admin`) | Prohibited (section 4). | PreToolUse guard; Claude deny rules | none |
 | R19 | Merging with a failed, pending, cancelled or unavailable section 6 Pull request row check for the candidate head, or an open merge conflict or changes-requested review | Prohibited as an agent conduct rule; integration without hosted success under the section 3 exception needs its own per-action approval (section 4). | none (no tool enforces it where server-side protection is absent) | Per-action approval (section 4) |
@@ -96,14 +96,16 @@ The rule text below is canonical; this table is its index.
 
 ###### 1. Branch roles
 
-- `main` is the clean release-template branch.
-- `dev` is the template-maintenance integration branch.
-- Development topics normally start from `dev`; `feat/`, `fix/`, `refactor/`,
+- In the template, `main` is the release-template branch and `dev` is the
+  maintenance integration branch; development topics normally start from `dev`.
+- In this derived plugin repository, `main` is the product integration and
+  release branch; development topics start from `main`.
+- `feat/`, `fix/`, `refactor/`,
   `docs/`, `ci/`, `test/`, `build/`, `chore/`, `perf/` and provider `codex/`
   names describe their work without a separate prefix gate. Hotfix branches
   start from `main`.
 - `main` and `dev` change only through a merged pull request.
-- A release branch based on `main` receives reviewed `release-prep` output for
+- A template release branch based on `main` receives reviewed `release-prep` output for
   promotion. Project-maintenance documents do not enter the `main` skeleton.
 
 ###### 2. Commits
@@ -126,7 +128,7 @@ The rule text below is canonical; this table is its index.
   classification; body prose mentioning a marker does not become a footer.
   The existing release consumer records native Revert under Removed and omits
   generated merge entries. Commitizen bump metadata is disabled; the existing
-  versioned-release prepare/publish path remains the sole version producer.
+  versioned-release prepare/publish path remains the template version producer.
   A commit type is an input to the version decision, never the decision itself;
   [Versioning](versioning.md) judges the actual contract difference.
 - Validate the actual local message and proposed squash title at their existing
@@ -149,8 +151,8 @@ Spec progress.
 
 - Use `.github/PULL_REQUEST_TEMPLATE.md` as the PR body source and complete all
   sections before requesting review.
-- Target normal work to `dev`; target a reviewed release branch or hotfix to
-  `main` as applicable.
+- Target template maintenance to `dev` and plugin work to `main`; a template
+  release branch or hotfix targets `main`.
 - Record the owning Spec file, change summary, actual validation evidence,
   risks, and rollback.
 - Semantic verification follows [Quality Standards](../04.quality/quality-standards.md).
@@ -163,6 +165,10 @@ Spec progress.
   agent's approving review is neither that authorization nor the independent
   verdict on work it authored, and self-approval through any account is
   prohibited.
+- In a single-maintainer repository, that maintainer may authorize and merge a
+  PR they authored after the required checks and applicable review. This does
+  not require another GitHub account or a fabricated GitHub approval; a
+  separate review, when required, is recorded under Quality Standards.
 - Local checks and hosted observations remain distinct. CI/CD Workflow owns
   current local aggregate and retained remote jobs. An authenticated scoped
   exception may permit integration without hosted success; preserve actual
@@ -174,14 +180,14 @@ Spec progress.
   A PR whose commits carry a lifecycle-transition sequence, such as a new
   governed document's `draft → in-review → active`, or carry generation-9
   Task evidence whose Candidate (generation 11: Input) cells name the branch's own commits, merges
-  with a merge commit instead, so those commits stay reachable from `dev`. Its check replays the branch's non-merge commits, each against its
+  with a merge commit instead, so those commits stay reachable from the target branch. Its check replays the branch's non-merge commits, each against its
   own parent, because `transitions.py` compares the working tree with HEAD
   only; the merge commit against its first parent, like a squash, shows the
   base-to-head jump as one undeclared start.
-- Use squash merge for a release promotion PR as well. `main` is the clean
+- Use squash merge for a template release promotion PR as well. `main` is the clean
   release-template branch, so the reviewed `release-prep` output enters it as
   one commit rather than as the release branch's working history.
-- Preserve hotfix identity with the repository-approved merge strategy, then
+- In the template, preserve hotfix identity with the repository-approved merge strategy, then
   open a focused PR carrying the reusable fix from `main` to `dev`.
 - An agent merges a PR only after the Pull request row checks of section 6
   pass for the candidate head and the disposition of the review its Review risk requires is

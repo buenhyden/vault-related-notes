@@ -20,7 +20,7 @@ import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from validation_env_support import EnvError, atomic_json, private_dir
+from validation_env_support import EnvError, atomic_json, hold_lock, private_dir
 
 SOURCE_TREES = ()
 TOKEN_ENV = "WORKSPACE_EXECUTION_TOKEN"
@@ -58,6 +58,11 @@ def validate_timeout(timeout: float) -> None:
 
 def pool_path() -> Path:
     # Placement overrides must never create another production capacity pool.
+    if sys.platform != "linux":
+        raise ResourceError(
+            "systemd execution resource management is available only on Linux",
+            "RESOURCE_RUNTIME",
+        )
     return Path("/tmp") / f"project-template-env-{os.getuid()}" / "admission"  # nosec B108
 
 
@@ -90,7 +95,9 @@ def _alive(identity: dict | None) -> bool:
     return bool(identity and _identity(identity["pid"]) == identity)
 
 
-def signal_identity(identity: dict | None, sig: int = signal.SIGKILL) -> bool:
+def signal_identity(
+    identity: dict | None, sig: int = getattr(signal, "SIGKILL", signal.SIGTERM)
+) -> bool:
     """Pin the process before checking its birth; a recycled numeric PID is never signalled."""
     if identity is None:
         return True
@@ -142,7 +149,14 @@ def _store(pool: Path):
         if pool == pool_path():
             private_dir(pool.parent)
         private_dir(pool)
-        fd = os.open(pool / "lock", os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+        fd = None
+        for _ in range(1000):
+            fd = hold_lock(pool)
+            if fd is not None:
+                break
+            time.sleep(0.01)
+        if fd is None:
+            raise ResourceError("admission store is busy", "RESOURCE_UNAVAILABLE")
     except (OSError, EnvError) as error:
         raise ResourceError(str(error), "RESOURCE_UNSAFE") from error
     try:
