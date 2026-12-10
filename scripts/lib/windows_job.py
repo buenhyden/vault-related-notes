@@ -282,7 +282,7 @@ class _Process:
 
 
 def _spawn_in_job(kernel, job, command, *, root, stdin, stdout, stderr):
-    """Create a process with its job and inherited handles set atomically."""
+    """Request Job membership and restricted handle inheritance at creation."""
     import msvcrt
 
     kernel.InitializeProcThreadAttributeList.argtypes = (
