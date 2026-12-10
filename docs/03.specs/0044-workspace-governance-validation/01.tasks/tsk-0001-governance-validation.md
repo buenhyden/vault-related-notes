@@ -1,6 +1,6 @@
 ---
 title: "Workspace Governance and Cross-Platform Validation"
-version: "0.1.0"
+version: "0.1.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "Governance Architect"
@@ -101,7 +101,12 @@ human authorization policy. EVD-0127 and EVD-0128 show that the full CI boundary
 test module still fails on Windows under both default and explicit Git Bash
 environments; the Linux run and targeted PR template test pass. Some Windows
 failures involve shell path translation and subprocess output decoding. This is
-an outstanding portability blocker, not a passing Windows test suite.
+the historical failure, not a passing Windows test suite. The test harness was
+then corrected to select Git Bash and compare its path format. EVD-0131 passes
+the Windows cases under PYTHONUTF8=1 and LC_ALL=C, except two rsync-dependent
+template-release tests. POSIX mode-000 denial is separately skipped on Windows;
+EVD-0133 verifies that the skipped subcase is reported explicitly. These skips
+are not passes. EVD-0132 passes all 50 cases on Linux.
 
 The current worktree contains corrections to agent descriptions, Git and CI
 policy, plugin release checks, Windows UTF-8 and platform diagnostics, locks,
@@ -296,6 +301,10 @@ is a new revert commit or PR.
 | EVD-0128 | AC-0002 | WU2 | automated | CI boundary module with Git Bash on PATH and PYTHONUTF8=1 | Windows Python 3.12 and Git Bash | `.\.workspace-env\venv\Scripts\python.exe -B -m unittest tests.template_contract.delivery.test_ci_boundaries` | 1 | FAIL | Work Performed | true | none |
 | EVD-0129 | AC-0001 | WU1 | automated | updated PR template and metadata guard before this evidence entry | Windows Python 3.12 | `.\.workspace-env\venv\Scripts\python.exe -B -m unittest tests.template_contract.delivery.test_ci_boundaries.CiBoundaryTests.test_pr_template_allows_authorized_solo_maintainer` | 0 | PASS | Work Performed | true | EVD-0126 |
 | EVD-0130 | AC-0001 | WU1 | automated | updated PR template and metadata guard before this evidence entry | WSL Linux Python 3 | `python3 -B -m unittest tests.template_contract.delivery.test_ci_boundaries` | 0 | PASS | Work Performed | true | none |
+| EVD-0131 | AC-0002 | WU2 | automated | CI boundary tests after Git Bash and fixture portability corrections, before explicit subcase skip | Windows Python 3.12, Git Bash, PYTHONUTF8=1 and LC_ALL=C | `.\.workspace-env\venv\Scripts\python.exe -B -m unittest tests.template_contract.delivery.test_ci_boundaries` | 0 | PASS | Work Performed | true | EVD-0127; EVD-0128 |
+| EVD-0132 | AC-0002 | WU2 | automated | CI boundary tests after Git Bash and fixture portability corrections, before explicit subcase skip | WSL Linux Python 3 | `python3 -B -m unittest tests.template_contract.delivery.test_ci_boundaries` | 0 | PASS | Work Performed | true | none |
+| EVD-0133 | AC-0002 | WU2 | automated | explicit Windows POSIX permission subcase skip before this evidence entry | Windows Python 3.12, Git Bash, PYTHONUTF8=1 and LC_ALL=C | `.\.workspace-env\venv\Scripts\python.exe -B -m unittest tests.template_contract.delivery.test_ci_boundaries.StackToolchainTests.test_standalone_security_separates_match_clean_and_scan_error` | 0 | PASS | Work Performed | true | none |
+| EVD-0134 | AC-0001 | WU1 | automated | staged follow-up Task before its version increment | Windows Python 3.12 and repository validation tools | `.\.workspace-env\venv\Scripts\python.exe -B scripts/validation/cli.py --profile changed --base HEAD --stage commit` | 1 | FAIL | Work Performed | true | none |
 
 ##### Resolution Links
 
