@@ -105,6 +105,13 @@ def release_staging_fragment() -> str:
     return run_text[start:end]
 
 
+def _skip_derived_release_without_rsync() -> bool:
+    return (
+        shutil.which("rsync") is None
+        and profiles.load_identity(ROOT).workspace_mode == "derived"
+    )
+
+
 def release_publish_fragment() -> str:
     run_text = step_by_name(
         "release-template-pr.yml", "Materialize release branch and open PR"
@@ -115,6 +122,17 @@ def release_publish_fragment() -> str:
 
 
 class CiBoundaryTests(unittest.TestCase):
+    def test_release_rsync_is_required_for_template_workspace(self) -> None:
+        with mock.patch.object(shutil, "which", return_value=None):
+            with mock.patch.object(profiles, "load_identity") as identity:
+                identity.return_value.workspace_mode = "template"
+                self.assertFalse(_skip_derived_release_without_rsync())
+                identity.return_value.workspace_mode = "derived"
+                self.assertTrue(_skip_derived_release_without_rsync())
+                identity.side_effect = ValueError("invalid identity")
+                with self.assertRaises(ValueError):
+                    _skip_derived_release_without_rsync()
+
     def test_release_template_pins_the_spec_reference_to_its_source(self) -> None:
         steps = workflow("release-template-pr.yml")["jobs"]["prepare-release-pr"][
             "steps"
@@ -1087,8 +1105,8 @@ class DeliveryEvidenceWorkflowTests(unittest.TestCase):
                 run_git(remote, "rev-parse", f"refs/heads/{ff_branch}").stdout.strip(),
             )
 
-    @unittest.skipUnless(
-        shutil.which("rsync"), "release materialization requires rsync"
+    @unittest.skipIf(
+        _skip_derived_release_without_rsync(), "template-release test needs rsync"
     )
     def test_release_stages_only_materialized_files_and_owned_deletions(self) -> None:
         fragment = release_staging_fragment()
@@ -1171,8 +1189,8 @@ class DeliveryEvidenceWorkflowTests(unittest.TestCase):
             # release proof must reject this cache entry at commit time.
             self.assertIn("__pycache__/noise.pyc", records)
 
-    @unittest.skipUnless(
-        shutil.which("rsync"), "release materialization requires rsync"
+    @unittest.skipIf(
+        _skip_derived_release_without_rsync(), "template-release test needs rsync"
     )
     def test_identical_release_materialization_has_empty_cached_diff(self) -> None:
         fragment = release_staging_fragment()

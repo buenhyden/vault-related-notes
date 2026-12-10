@@ -1,6 +1,6 @@
 ---
 title: "Workspace Governance and Cross-Platform Validation"
-version: "0.1.3"
+version: "0.1.4"
 type: "sdlc/task"
 status: "in-progress"
 owner: "Governance Architect"
@@ -128,6 +128,14 @@ before the launcher returns, and waits on the transferred child handle. It does
 not prove behavior if the creator dies inside the operating-system call.
 The unused per-process kill wrapper and its unused Win32 binding were removed;
 job termination remains the active cleanup path.
+Direct Windows container and design checks now use ASCII status markers; a
+synthetic cp949 fixture reproduces and verifies their repair. The release tests
+skip a missing rsync only in a derived workspace; template maintenance still
+executes and fails without its prerequisite. The test identity fixture and
+Windows inventory path diagnostic were corrected after observed failures.
+The GitHub rulesets endpoint returned an empty list; this does not establish
+whether any other tag protection mechanism applies. No independent reviewer or
+human sole-owner review has been recorded for the current PR.
 The toolset check now compares installed core tool versions with the lock; a
 preliminary release review also led to remote tag checks and draft asset byte
 comparison. The full run that observed the unbumped Stage 03 index and a format
@@ -332,6 +340,13 @@ is a new revert commit or PR.
 | EVD-0143 | AC-0002 | WU2 | automated | creator termination after native creation and before wrapper return, before later formatting | Windows Python 3.12 | `.\.workspace-env\venv\Scripts\python.exe -B -m unittest tests.template_contract.profiles.test_profile_execution.ProfileExecutionTests.test_windows_creator_dies_after_native_creation_before_return` | 0 | PASS | Work Performed | true | none |
 | EVD-0144 | AC-0002 | WU2 | automated | unused process kill wrapper removed before this evidence entry | Windows Python 3.12 | `.\.workspace-env\venv\Scripts\python.exe -B -m unittest tests.template_contract.profiles.test_profile_execution` | 0 | PASS | Work Performed | true | none |
 | EVD-0145 | AC-0002 | WU2 | automated | Windows ACL and creator-death tests while formatting completed | WSL Linux Python 3 | `python3 -B -m unittest tests.template_contract.delivery.test_ci_boundaries tests.template_contract.profiles.test_profile_execution` | 0 | PASS | Work Performed | true | none |
+| EVD-0146 | AC-0002 | WU2 | automated | direct commands before ASCII status correction | Windows Python 3.12 with PYTHONUTF8=0 | `.\.workspace-env\venv\Scripts\python.exe -B -m unittest tests.template_contract.profiles.test_readiness_commands.DesignInitializationTests.test_direct_validation_supports_legacy_windows_code_page` | 1 | FAIL | Work Performed | true | none |
+| EVD-0147 | AC-0002 | WU2 | automated | direct commands after ASCII status correction before this evidence entry | Windows Python 3.12 | `.\.workspace-env\venv\Scripts\python.exe -B -m unittest tests.template_contract.profiles.test_readiness_commands.DesignInitializationTests.test_direct_validation_supports_legacy_windows_code_page` | 0 | PASS | Work Performed | true | EVD-0146 |
+| EVD-0148 | AC-0002 | WU2 | automated | template identity fixture before correction | Windows Python 3.12 and Git Bash | `.\.workspace-env\venv\Scripts\python.exe -B -m unittest tests.template_contract.profiles.test_readiness_commands` | 1 | FAIL | Work Performed | true | none |
+| EVD-0149 | AC-0002 | WU2 | automated | template identity fixture after correction before this evidence entry | Windows Python 3.12 and Git Bash | `.\.workspace-env\venv\Scripts\python.exe -B -m unittest tests.template_contract.profiles.test_readiness_commands` | 0 | PASS | Work Performed | true | EVD-0148 |
+| EVD-0150 | AC-0002 | WU2 | automated | Windows stale path diagnostic before normalization | Windows Python 3.12 and Git Bash | `.\.workspace-env\venv\Scripts\python.exe -B -m unittest tests.template_contract.workspace.test_workspace_inventory` | 1 | FAIL | Work Performed | true | none |
+| EVD-0151 | AC-0002 | WU2 | automated | Windows stale path diagnostic after normalization before this evidence entry | Windows Python 3.12 and Git Bash | `.\.workspace-env\venv\Scripts\python.exe -B -m unittest tests.template_contract.workspace.test_workspace_inventory` | 0 | PASS | Work Performed | true | EVD-0150 |
+| EVD-0152 | AC-0002 | WU2 | automated | identity fixture and rsync condition after correction before this evidence entry | WSL Linux Python 3 | `python3 -B -m unittest tests.template_contract.delivery.test_ci_boundaries tests.template_contract.profiles.test_readiness_commands tests.template_contract.workspace.test_workspace_inventory` | 0 | PASS | Work Performed | true | none |
 
 ##### Resolution Links
 

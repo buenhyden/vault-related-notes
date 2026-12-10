@@ -140,6 +140,34 @@ class TddCoverageSummaryTests(unittest.TestCase):
 
 
 class DesignInitializationTests(unittest.TestCase):
+    def test_direct_validation_supports_legacy_windows_code_page(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.make_fixture(
+                root,
+                mode="derived",
+                design="version: <string>\nname: <string>\n",
+                frontend_spec=False,
+            )
+            env = {**os.environ, "PYTHONIOENCODING": "cp949"}
+            for script, command in (
+                ("workspace.py", "containers"),
+                ("readiness.py", "design-initialization"),
+            ):
+                with self.subTest(command=command):
+                    result = subprocess.run(
+                        [
+                            sys.executable,
+                            str(root / "scripts/validation" / script),
+                            command,
+                        ],
+                        cwd=root,
+                        env=env,
+                        capture_output=True,
+                        check=False,
+                    )
+                    self.assertEqual(0, result.returncode, result.stderr)
+
     def test_full_profile_owns_design_initialization_once(self) -> None:
         self.assertNotIn("design-initialization", validation_profile_members("fast"))
         self.assertEqual(
@@ -180,7 +208,7 @@ class DesignInitializationTests(unittest.TestCase):
         write_identity(
             root,
             mode=mode,
-            project_name="Vault Related Notes" if mode == "template" else "Derived",
+            project_name="Project-Template" if mode == "template" else "Derived",
         )
         (root / "DESIGN.md").write_text(design, encoding="utf-8")
         specs = root / "docs/03.specs/0001-ui-fixture"

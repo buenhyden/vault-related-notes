@@ -58,34 +58,34 @@ def _containers() -> int:
             except OSError:
                 result = None
             if result is not None and result.returncode == 0:
-                print(f"  ✅ {relative}: Dockerfile config OK")
+                print(f"  [OK] {relative}: Dockerfile config OK")
             else:
                 print(
-                    "  ❌ FAIL: High-severity Dockerfile misconfiguration "
+                    "  [ERROR] FAIL: High-severity Dockerfile misconfiguration "
                     f"found in {relative}."
                 )
                 failures += 1
         else:
             print(
-                "  ❌ FAIL: Trivy is required for Dockerfile config scan "
+                "  [ERROR] FAIL: Trivy is required for Dockerfile config scan "
                 f"for {relative}."
             )
             failures += 1
     if not dockerfiles:
-        print("  ✅ Container config scan: not required; no active Dockerfiles.")
+        print("  [OK] Container config scan: not required; no active Dockerfiles.")
     else:
-        print(f"  ℹ️ Scanned or checked {len(dockerfiles)} Dockerfile(s).")
+        print(f"  [INFO] Scanned or checked {len(dockerfiles)} Dockerfile(s).")
 
     images = os.environ.get("CONTAINER_IMAGES", "").split()
     if not images:
         print(
-            "  ✅ Image vulnerability scan: not required; set CONTAINER_IMAGES "
+            "  [OK] Image vulnerability scan: not required; set CONTAINER_IMAGES "
             "with explicit non-latest tags to scan built images."
         )
     for image in images:
         if image.endswith(":latest") or ":" not in image:
             print(
-                f"  ❌ FAIL: Container image '{image}' must use an explicit "
+                f"  [ERROR] FAIL: Container image '{image}' must use an explicit "
                 "non-latest tag."
             )
             failures += 1
@@ -108,16 +108,18 @@ def _containers() -> int:
             except OSError:
                 result = None
             if result is not None and result.returncode == 0:
-                print(f"  ✅ {image}: OK")
+                print(f"  [OK] {image}: OK")
             else:
-                print(f"  ❌ FAIL: High-severity vulnerabilities found in {image}.")
+                print(
+                    f"  [ERROR] FAIL: High-severity vulnerabilities found in {image}."
+                )
                 failures += 1
         else:
-            print(f"  ❌ FAIL: Trivy is required to scan {image}.")
+            print(f"  [ERROR] FAIL: Trivy is required to scan {image}.")
             failures += 1
     print()
     if failures:
-        print(f"❌ Container validation FAILED with {failures} issues.")
+        print(f"[ERROR] Container validation FAILED with {failures} issues.")
         return 1
-    print("✅ All applicable container validations passed.")
+    print("[OK] All applicable container validations passed.")
     return 0
