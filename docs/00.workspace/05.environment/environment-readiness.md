@@ -1,6 +1,6 @@
 ---
 title: "Environment Readiness"
-version: "4.4.2"
+version: "4.4.3"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -260,9 +260,10 @@ user approved it on 2026-11-18 with a hash-locked toolset in the Git-ignored
   hold, and `lint-format` needs a pinned base commit, so they are not
   offered. Admission and startup follow the shared resource rules below. The
   run removes its owned resources when it ends, fails, times out or is stopped;
-  uncertain cleanup retains its reservation for recovery. Windows reports
-  `run`, `selftest` and `cleanup` unavailable rather than claiming an
-  equivalent sandbox or systemd boundary.
+  uncertain cleanup retains its reservation for recovery. Isolated execution
+  is Linux only; Windows does not offer `run`,
+  `selftest` or `cleanup`. Use `bash scripts/ws.sh validate` for ordinary
+  Windows validation; it does not provide the Linux isolation boundary.
 - `selftest` runs a probe in the same sandbox. Writing in the clone and `/tmp`
   and loopback networking must work, and with the toolset installed every tool
   must run inside; writing `/usr`, `/etc` or the toolset, reaching an external

@@ -759,6 +759,7 @@ class LockTests(unittest.TestCase):
         )
         report = json.loads(doctor.stdout)
         self.assertFalse(report["isolation"]["available"])
+        self.assertIn("Linux only", report["isolation"]["reason"])
         self.assertTrue(report["toolset_management"]["available"])
         preview = subprocess.run(
             [sys.executable, str(SCRIPT), "install"],

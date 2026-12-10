@@ -1,6 +1,6 @@
 ---
 title: "Workspace Governance and Cross-Platform Validation"
-version: "0.1.6"
+version: "0.1.7"
 type: "sdlc/task"
 status: "in-progress"
 owner: "Governance Architect"
@@ -154,10 +154,29 @@ ACLs, network denial, child lifetime and cleanup have not been implemented or
 verified. Retain the existing explicit Windows isolation-unavailable failure and
 Linux sandbox; do not substitute an ordinary Job Object for isolation. The owner
 selected a tag update/deletion restriction. GitHub CLI reported no authenticated
-host, and the available GitHub connector has no ruleset mutation operation; the
-restriction is not applied or verified. The PR currently reports ready for review,
+host at that earlier check, and the GitHub connector has no ruleset mutation
+operation. The subsequent authenticated CLI result is recorded below. The PR currently reports ready for review,
 although its description and this Task still record unresolved high-risk review
 and boundary work.
+On the owner's instruction, Windows isolated execution is excluded from the
+workspace feature scope; ordinary Windows validation and toolset management
+remain available. Linux isolation stays supported, and Windows calls to its
+commands fail explicitly. GitHub ruleset 29191819 was created active for
+`refs/tags/[0-9]*`, with update and deletion restrictions and no bypass
+actors. Its configuration was read back successfully. A per-tag rules endpoint returned HTTP 404. A non-release synthetic numeric
+tag confirmed both forced update and deletion were rejected with HTTP 422
+repository rule violations. The probe alone was temporarily excluded for
+cleanup, then deleted; the restored active rule was read back with no
+exclusions or bypass actors. The existing release tag was not changed.
+Administrators can still change repository rules. Windows validation-env tests
+ran 65 cases successfully with 19 platform skips; script inventory, runtime
+contracts and Ruff formatting passed. The fast profile returned zero but
+reported four unavailable tools (Markdown, YAML and shell linters and Ruff in
+its Git Bash PATH), so those leaves did not pass. Native full unittest
+collection produced CP949 decoding errors and other failures before it was
+interrupted; it is not a completed or passing suite. Document-contract and
+lifecycle checks passed in the fast profile. The Windows native creation-call
+interruption case and actual high-risk review remain unresolved.
 The toolset check now compares installed core tool versions with the lock; a
 preliminary release review also led to remote tag checks and draft asset byte
 comparison. The full run that observed the unbumped Stage 03 index and a format

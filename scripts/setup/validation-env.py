@@ -588,7 +588,7 @@ def _sandboxed(
 def run(cwd: Path, profile: str, ref: str, keep: bool, timeout: float) -> dict:
     """Validate one commit in a clean clone inside the sandbox."""
     if os.name == "nt":
-        raise EnvError("ENV_UNAVAILABLE", "Windows isolation is not implemented")
+        raise EnvError("ENV_UNAVAILABLE", "Isolated validation is Linux only")
     argv = ["bash", "scripts/ws.sh", "validate", "--profile", profile]
     return {"profile": profile, **_sandboxed(cwd, ref, keep, timeout, argv, True)}
 
@@ -596,7 +596,7 @@ def run(cwd: Path, profile: str, ref: str, keep: bool, timeout: float) -> dict:
 def selftest(cwd: Path, ref: str) -> dict:
     """Probe the sandbox `run` uses: controls must pass and every boundary must hold."""
     if os.name == "nt":
-        raise EnvError("ENV_UNAVAILABLE", "Windows isolation is not implemented")
+        raise EnvError("ENV_UNAVAILABLE", "Isolated validation is Linux only")
     root = main_root(cwd)
     use_env = env_state(root)["matches_lock"]
     venv = venv_path(root) if use_env else None
@@ -646,7 +646,7 @@ def owned_runs(root: Path) -> list[dict]:
 def cleanup(cwd: Path, apply: bool) -> dict:
     """Remove this workspace's orphaned runs; never an unmarked or foreign directory."""
     if os.name == "nt":
-        raise EnvError("ENV_UNAVAILABLE", "Windows isolation is not implemented")
+        raise EnvError("ENV_UNAVAILABLE", "Isolated validation is Linux only")
     root = main_root(cwd)
     recovery = (
         recover(pool_path(), workspace_id(root), owned_root=runs_base())
@@ -700,7 +700,7 @@ def doctor(cwd: Path) -> dict:
             },
             "isolation": {
                 "available": False,
-                "reason": "Windows isolation is not implemented",
+                "reason": "Isolated validation is Linux only",
             },
             "toolset_management": {
                 "available": bool(powershell and powershell.is_file()),
@@ -764,7 +764,7 @@ def main(argv: list[str] | None = None) -> int:
         if os.name == "nt" and args.command in ("run", "selftest", "cleanup"):
             raise EnvError(
                 "ENV_UNAVAILABLE",
-                "Windows isolated execution is not implemented",
+                "Isolated validation is Linux only",
             )
         if args.command == "doctor":
             result, code = doctor(cwd), 0
