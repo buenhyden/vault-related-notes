@@ -1,6 +1,6 @@
 ---
 title: "Workspace Governance and Cross-Platform Validation"
-version: "0.1.5"
+version: "0.1.6"
 type: "sdlc/task"
 status: "in-progress"
 owner: "Governance Architect"
@@ -146,6 +146,18 @@ Microsoft does not list as supporting Windows Sandbox; checking optional feature
 state also required OS elevation. Resolving the tag race requires an enforceable
 tag immutability boundary or an explicit change to publication behavior; the
 creator's death inside CreateProcessW remains an unverified API-contract case.
+On 2026-12-10 the two Windows creator-death and descendant-termination tests
+passed again; neither injects death inside the native call. Microsoft's public
+AppContainer documentation describes a native Windows process, file and network
+isolation candidate, but its integration with this validation tool, least-access
+ACLs, network denial, child lifetime and cleanup have not been implemented or
+verified. Retain the existing explicit Windows isolation-unavailable failure and
+Linux sandbox; do not substitute an ordinary Job Object for isolation. The owner
+selected a tag update/deletion restriction. GitHub CLI reported no authenticated
+host, and the available GitHub connector has no ruleset mutation operation; the
+restriction is not applied or verified. The PR currently reports ready for review,
+although its description and this Task still record unresolved high-risk review
+and boundary work.
 The toolset check now compares installed core tool versions with the lock; a
 preliminary release review also led to remote tag checks and draft asset byte
 comparison. The full run that observed the unbumped Stage 03 index and a format
