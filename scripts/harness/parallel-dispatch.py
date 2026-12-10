@@ -687,6 +687,7 @@ def main(argv: list[str]) -> int:
     run.add_argument("--state-dir", type=Path)
     args = parser.parse_args(argv)
     try:
+        pool_path()
         plan = load_plan(args.plan)
         repo = Path(git(args.repo, "rev-parse", "--show-toplevel").strip())
         base = git(

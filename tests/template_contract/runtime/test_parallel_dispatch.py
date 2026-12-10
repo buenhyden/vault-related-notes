@@ -7,6 +7,8 @@ shell workers; no live file of this repository is read or written.
 from __future__ import annotations
 
 import importlib.util
+import contextlib
+import io
 import json
 import os
 import shutil
@@ -39,6 +41,59 @@ RUNTIME_UNAVAILABLE = runtime_unavailable()
 
 
 class PlanBudgetTests(unittest.TestCase):
+    @unittest.skipUnless(os.name == "nt", "Windows resource runtime boundary")
+    def test_windows_dispatch_refuses_before_creating_state(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            state = root / "state"
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "run",
+                    str(root / "plan"),
+                    "--state-dir",
+                    str(state),
+                ],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=20,
+                check=False,
+            )
+            self.assertEqual(2, result.returncode)
+            self.assertIn("available only on Linux", json.loads(result.stdout)["error"])
+            self.assertFalse(state.exists())
+
+    def test_unsupported_resource_platform_creates_no_dispatch_state(self) -> None:
+        spec = importlib.util.spec_from_file_location("parallel_runtime_test", SCRIPT)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            state = root / "state"
+            dispatcher = mock.Mock()
+            dispatcher.run.side_effect = RuntimeError("resource runtime unavailable")
+            with (
+                mock.patch.object(module, "load_plan", return_value={"units": []}),
+                mock.patch.object(module, "git", side_effect=[str(root), "a" * 40]),
+                mock.patch.object(
+                    module, "binding", return_value={"workspace": "test"}
+                ),
+                mock.patch.object(module, "Dispatcher", return_value=dispatcher),
+                mock.patch.object(
+                    module,
+                    "pool_path",
+                    side_effect=RuntimeError("resource runtime unavailable"),
+                ),
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
+                status = module.main(
+                    ["run", str(root / "plan"), "--state-dir", str(state)]
+                )
+            self.assertEqual(2, status)
+            self.assertFalse(state.exists())
+
     def test_invalid_budgets_are_refused_before_execution(self) -> None:
         spec = importlib.util.spec_from_file_location("parallel_budget_test", SCRIPT)
         module = importlib.util.module_from_spec(spec)

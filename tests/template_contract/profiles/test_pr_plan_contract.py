@@ -29,6 +29,16 @@ CHECK = ROOT / "scripts/validation/plan_contract.py"
 
 
 class PrPlanContractTests(unittest.TestCase):
+    @unittest.skipUnless(os.name == "nt", "Windows-specific installer timeout")
+    def test_windows_installer_timeout_is_propagated(self) -> None:
+        with (
+            patch.object(plan_contract, "INSTALL_TIMEOUT_SECONDS", 1),
+            self.assertRaises(subprocess.TimeoutExpired),
+        ):
+            plan_contract._run_installer(
+                (sys.executable, "-c", "import time; time.sleep(60)"), ROOT
+            )
+
     def test_installer_timeout_terminates_its_child_process_group(self) -> None:
         """A timed-out installer cannot leave selected-tool children running."""
         with tempfile.TemporaryDirectory() as directory:
@@ -180,7 +190,7 @@ class PrPlanContractTests(unittest.TestCase):
                     {
                         "schema_version": 1,
                         "workspace_mode": "template",
-                        "project_name": "Vault Related Notes",
+                        "project_name": "Project-Template",
                     }
                 ),
                 encoding="utf-8",
@@ -344,7 +354,7 @@ class PrPlanContractTests(unittest.TestCase):
                     {
                         "schema_version": 1,
                         "workspace_mode": "template",
-                        "project_name": "Vault Related Notes",
+                        "project_name": "Project-Template",
                     }
                 ),
                 encoding="utf-8",

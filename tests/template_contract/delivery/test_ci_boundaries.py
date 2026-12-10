@@ -17,7 +17,32 @@ import shutil
 
 import yaml
 
+
+def _bash_executable() -> str:
+    if os.name == "nt":
+        git = shutil.which("git")
+        if git:
+            candidate = Path(git).resolve().parent.parent / "bin" / "bash.exe"
+            if candidate.is_file():
+                return str(candidate)
+    return shutil.which("bash") or "bash"
+
+
+BASH = _bash_executable()
 ROOT = Path(__file__).resolve().parents[3]
+
+
+def _bash_pwd(path: Path) -> str:
+    if os.name != "nt":
+        return str(path)
+    return subprocess.run(
+        [BASH, "-c", 'cd "$1" && pwd -P', "bash", str(path)],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+
+
 sys.path.insert(0, str(ROOT / "scripts/validation"))
 import profiles  # noqa: E402
 import repo_metadata  # noqa: E402
@@ -80,6 +105,13 @@ def release_staging_fragment() -> str:
     return run_text[start:end]
 
 
+def _skip_derived_release_without_rsync() -> bool:
+    return (
+        shutil.which("rsync") is None
+        and profiles.load_identity(ROOT).workspace_mode == "derived"
+    )
+
+
 def release_publish_fragment() -> str:
     run_text = step_by_name(
         "release-template-pr.yml", "Materialize release branch and open PR"
@@ -90,6 +122,17 @@ def release_publish_fragment() -> str:
 
 
 class CiBoundaryTests(unittest.TestCase):
+    def test_release_rsync_is_required_for_template_workspace(self) -> None:
+        with mock.patch.object(shutil, "which", return_value=None):
+            with mock.patch.object(profiles, "load_identity") as identity:
+                identity.return_value.workspace_mode = "template"
+                self.assertFalse(_skip_derived_release_without_rsync())
+                identity.return_value.workspace_mode = "derived"
+                self.assertTrue(_skip_derived_release_without_rsync())
+                identity.side_effect = ValueError("invalid identity")
+                with self.assertRaises(ValueError):
+                    _skip_derived_release_without_rsync()
+
     def test_release_template_pins_the_spec_reference_to_its_source(self) -> None:
         steps = workflow("release-template-pr.yml")["jobs"]["prepare-release-pr"][
             "steps"
@@ -133,7 +176,7 @@ class CiBoundaryTests(unittest.TestCase):
             ):
                 with self.subTest(path=path):
                     result = subprocess.run(
-                        ["bash", "-c", step["run"]],
+                        [BASH, "-c", step["run"]],
                         cwd=root,
                         env={
                             **os.environ,
@@ -172,7 +215,7 @@ class CiBoundaryTests(unittest.TestCase):
         ):
             with self.subTest(changes=changes):
                 result = subprocess.run(
-                    ["bash", "-c", check["run"]],
+                    [BASH, "-c", check["run"]],
                     env={**environment, **changes},
                     capture_output=True,
                     text=True,
@@ -276,7 +319,7 @@ class CiBoundaryTests(unittest.TestCase):
             ):
                 summary = Path(directory) / "summary.md"
                 result = subprocess.run(
-                    ["bash", "-c", summary_step["run"]],
+                    [BASH, "-c", summary_step["run"]],
                     cwd=ROOT,
                     capture_output=True,
                     text=True,
@@ -319,9 +362,9 @@ class CiBoundaryTests(unittest.TestCase):
                 threshold=threshold,
             ):
                 result = subprocess.run(
-                    ["bash", "-c", step["run"]],
+                    [BASH, "-c", step["run"]],
                     env={
-                        "GITHUB_STEP_SUMMARY": os.devnull,
+                        "GITHUB_STEP_SUMMARY": "/dev/null",
                         "PR_RESULT": prerequisite,
                         "APPLICATION_REQUIRED": scope,
                         "PRODUCER_RESULT": producer,
@@ -347,7 +390,7 @@ class CiBoundaryTests(unittest.TestCase):
                         prerequisite=prerequisite, required=required, coverage=coverage
                     ):
                         result = subprocess.run(
-                            ["bash", "-c", step["run"]],
+                            [BASH, "-c", step["run"]],
                             capture_output=True,
                             text=True,
                             check=False,
@@ -355,7 +398,7 @@ class CiBoundaryTests(unittest.TestCase):
                                 "PR_RESULT": prerequisite,
                                 "APPLICATION_REQUIRED": required,
                                 "COVERAGE_RESULT": coverage,
-                                "GITHUB_STEP_SUMMARY": os.devnull,
+                                "GITHUB_STEP_SUMMARY": "/dev/null",
                             },
                         )
                         expected = prerequisite == "success" and (
@@ -404,7 +447,7 @@ class CiBoundaryTests(unittest.TestCase):
             for required in ("true", "false", "False", ""):
                 with self.subTest(prerequisite=prerequisite, required=required):
                     result = subprocess.run(
-                        ["bash", "-c", "[[ " + expression + " ]]"],
+                        [BASH, "-c", "[[ " + expression + " ]]"],
                         env={
                             "PR_RESULT": prerequisite,
                             "APPLICATION_REQUIRED": required,
@@ -459,8 +502,49 @@ class CiBoundaryTests(unittest.TestCase):
                     template.replace(checklist, ""), encoding="utf-8"
                 )
                 self.assertIn(
-                    ".github/PULL_REQUEST_TEMPLATE.md: missing project coverage threshold checklist wording",
+                    f"{Path('.github/PULL_REQUEST_TEMPLATE.md')}: missing project coverage threshold checklist wording",
                     repo_metadata.validate_pr_template(),
+                )
+
+    def test_pr_template_allows_authorized_solo_maintainer(self) -> None:
+        template = (ROOT / ".github/PULL_REQUEST_TEMPLATE.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("An authorized human must authorize the merge", template)
+        self.assertIn("the sole maintainer may authorize their own PR", template)
+        self.assertNotIn(
+            "At least one human approving review is required before merge", template
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory)
+            github = fixture / ".github"
+            github.mkdir()
+            (github / "PULL_REQUEST_TEMPLATE.md").write_text(template, encoding="utf-8")
+            with (
+                mock.patch.object(repo_metadata, "ROOT", fixture),
+                mock.patch.object(repo_metadata, "GITHUB_DIR", github),
+            ):
+                self.assertEqual([], repo_metadata.validate_pr_template())
+                (github / "PULL_REQUEST_TEMPLATE.md").write_text(
+                    template.replace(repo_metadata.HUMAN_APPROVAL_PR_MARKER, ""),
+                    encoding="utf-8",
+                )
+                self.assertTrue(
+                    any(
+                        "human approval" in error
+                        for error in repo_metadata.validate_pr_template()
+                    )
+                )
+                (github / "PULL_REQUEST_TEMPLATE.md").write_text(
+                    template
+                    + "\nAt least one human approving review is required before merge",
+                    encoding="utf-8",
+                )
+                self.assertTrue(
+                    any(
+                        "obsolete approval-review" in error
+                        for error in repo_metadata.validate_pr_template()
+                    )
                 )
 
     def test_null_branch_events_are_rejected(self) -> None:
@@ -953,7 +1037,7 @@ class DeliveryEvidenceWorkflowTests(unittest.TestCase):
                     0, run_git(root, "commit", "-qm", "release candidate").returncode
                 )
                 result = subprocess.run(
-                    ["bash", "-eu", "-o", "pipefail", "-c", publish_script],
+                    [BASH, "-eu", "-o", "pipefail", "-c", publish_script],
                     cwd=root,
                     env={**os.environ, "RELEASE_BRANCH": branch},
                     capture_output=True,
@@ -1021,6 +1105,9 @@ class DeliveryEvidenceWorkflowTests(unittest.TestCase):
                 run_git(remote, "rev-parse", f"refs/heads/{ff_branch}").stdout.strip(),
             )
 
+    @unittest.skipIf(
+        _skip_derived_release_without_rsync(), "template-release test needs rsync"
+    )
     def test_release_stages_only_materialized_files_and_owned_deletions(self) -> None:
         fragment = release_staging_fragment()
         self.assertIn("git --literal-pathspecs add", fragment)
@@ -1048,7 +1135,7 @@ class DeliveryEvidenceWorkflowTests(unittest.TestCase):
             source.mkdir()
             (source / "same.md").write_text("same\n", encoding="utf-8")
             (source / "new.md").write_text("new\n", encoding="utf-8")
-            adversarial = ":(glob)*.md"
+            adversarial = "[glob].md" if os.name == "nt" else ":(glob)*.md"
             (source / adversarial).write_text("literal\n", encoding="utf-8")
             ignored = source / "__pycache__/noise.pyc"
             ignored.parent.mkdir()
@@ -1080,7 +1167,7 @@ class DeliveryEvidenceWorkflowTests(unittest.TestCase):
             (fixture / "runner").mkdir()
 
             result = subprocess.run(
-                ["bash", "-eu", "-o", "pipefail", "-c", fragment],
+                [BASH, "-eu", "-o", "pipefail", "-c", fragment],
                 cwd=release,
                 env=environment,
                 capture_output=True,
@@ -1102,6 +1189,9 @@ class DeliveryEvidenceWorkflowTests(unittest.TestCase):
             # release proof must reject this cache entry at commit time.
             self.assertIn("__pycache__/noise.pyc", records)
 
+    @unittest.skipIf(
+        _skip_derived_release_without_rsync(), "template-release test needs rsync"
+    )
     def test_identical_release_materialization_has_empty_cached_diff(self) -> None:
         fragment = release_staging_fragment()
         with tempfile.TemporaryDirectory() as temp:
@@ -1125,7 +1215,7 @@ class DeliveryEvidenceWorkflowTests(unittest.TestCase):
             runner = fixture / "runner"
             runner.mkdir()
             result = subprocess.run(
-                ["bash", "-eu", "-o", "pipefail", "-c", fragment],
+                [BASH, "-eu", "-o", "pipefail", "-c", fragment],
                 cwd=release,
                 env={
                     **os.environ,
@@ -1687,6 +1777,8 @@ class HostedJsExecutionTests(unittest.TestCase):
     def execute(
         root: Path, environment: dict[str, str], command: list[str]
     ) -> subprocess.CompletedProcess[str]:
+        if command and command[0] == "bash":
+            command = [BASH, *command[1:]]
         return subprocess.run(
             command,
             cwd=root,
@@ -1855,7 +1947,7 @@ class StackToolchainTests(unittest.TestCase):
                         )
 
                     result = subprocess.run(
-                        ["bash", "scripts/qa/validate-security.sh"],
+                        [BASH, "scripts/qa/validate-security.sh"],
                         cwd=root,
                         capture_output=True,
                         text=True,
@@ -1907,7 +1999,7 @@ class StackToolchainTests(unittest.TestCase):
                     probe.write_text(fixture_assignment, encoding="utf-8")
 
                 result = subprocess.run(
-                    ["bash", "scripts/qa/validate-security.sh"],
+                    [BASH, "scripts/qa/validate-security.sh"],
                     cwd=root,
                     capture_output=True,
                     text=True,
@@ -1932,7 +2024,7 @@ class StackToolchainTests(unittest.TestCase):
                 shutil.copy2(ROOT / source_relative, destination)
 
             result = subprocess.run(
-                ["bash", "scripts/qa/validate-security.sh"],
+                [BASH, "scripts/qa/validate-security.sh"],
                 cwd=root,
                 capture_output=True,
                 text=True,
@@ -1959,8 +2051,10 @@ class StackToolchainTests(unittest.TestCase):
             ("unreadable", "Policy text only.\n", True, 1, "could not complete"),
         )
         for label, payload, unreadable, status, message in cases:
-            if unreadable and os.geteuid() == 0:
-                continue  # root reads mode-000 files, so grep cannot fail here
+            if unreadable and os.name != "nt" and os.geteuid() == 0:
+                with self.subTest(label=label):
+                    self.skipTest("mode-000 denial is unavailable as root")
+                continue
             with self.subTest(label=label), tempfile.TemporaryDirectory() as temp:
                 root = Path(temp)
                 for relative in (
@@ -1975,10 +2069,20 @@ class StackToolchainTests(unittest.TestCase):
                 policy.write_text(payload, encoding="utf-8")
                 subprocess.run(["git", "init", "-q"], cwd=root, check=True)
                 if unreadable:
-                    policy.chmod(0)
+                    if os.name == "nt":
+                        subprocess.run(
+                            ["icacls", str(policy), "/deny", "*S-1-1-0:(RD)"],
+                            check=True,
+                            stdout=subprocess.DEVNULL,
+                        )
+                    else:
+                        policy.chmod(0)
                 try:
+                    if unreadable and os.name == "nt":
+                        with self.assertRaises(PermissionError):
+                            policy.read_text(encoding="utf-8")
                     result = subprocess.run(
-                        ["bash", "scripts/qa/validate-security.sh", "--skip-js-lint"],
+                        [BASH, "scripts/qa/validate-security.sh", "--skip-js-lint"],
                         cwd=root,
                         capture_output=True,
                         text=True,
@@ -1986,7 +2090,14 @@ class StackToolchainTests(unittest.TestCase):
                         check=False,
                     )
                 finally:
-                    policy.chmod(0o644)
+                    if unreadable and os.name == "nt":
+                        subprocess.run(
+                            ["icacls", str(policy), "/remove:d", "*S-1-1-0"],
+                            check=True,
+                            stdout=subprocess.DEVNULL,
+                        )
+                    else:
+                        policy.chmod(0o644)
                 self.assertEqual(
                     status, result.returncode, result.stdout + result.stderr
                 )
@@ -2016,7 +2127,7 @@ class StackToolchainTests(unittest.TestCase):
                 (root / "package-lock.json").write_text("{}")
                 subprocess.run(["git", "init", "-q"], cwd=root, check=True)
                 result = subprocess.run(
-                    ["bash", "scripts/qa/validate-security.sh"],
+                    [BASH, "scripts/qa/validate-security.sh"],
                     cwd=root,
                     capture_output=True,
                     text=True,
@@ -2054,7 +2165,7 @@ class StackToolchainTests(unittest.TestCase):
             executable.write_text(program)
             executable.chmod(0o755)
         result = subprocess.run(
-            ["bash", str(ROOT / ".github/checks/install-stack-toolchain.sh"), purpose],
+            [BASH, str(ROOT / ".github/checks/install-stack-toolchain.sh"), purpose],
             cwd=root,
             capture_output=True,
             text=True,
@@ -2119,7 +2230,9 @@ class StackToolchainTests(unittest.TestCase):
                 (root / "requirements.txt").write_text("example==1.0\n")
                 result, calls = self.run_installer(root, purpose)
                 self.assertEqual(0, result.returncode, result.stderr)
-                self.assertEqual([f"python3|{root}|-m pip install {spec}"], calls)
+                self.assertEqual(
+                    [f"python3|{_bash_pwd(root)}|-m pip install {spec}"], calls
+                )
 
     def test_normal_security_skips_js_install_but_rejects_missing_lockfile(
         self,
@@ -2154,9 +2267,11 @@ class StackToolchainTests(unittest.TestCase):
                 (package / lock).write_text("{}")
                 result, calls = self.run_installer(root, "security")
                 self.assertEqual(0, result.returncode, result.stderr)
-                self.assertIn(expected.format(root=root), calls)
+                self.assertIn(expected.format(root=_bash_pwd(root)), calls)
                 if manager != "npm":
-                    self.assertEqual(f"npm|{root}|install -g corepack@0.34.6", calls[0])
+                    self.assertEqual(
+                        f"npm|{_bash_pwd(root)}|install -g corepack@0.34.6", calls[0]
+                    )
 
     def test_installation_failure_propagates(self) -> None:
         with tempfile.TemporaryDirectory() as temp:

@@ -269,6 +269,7 @@ class ChangedProfileSelectionTests(unittest.TestCase):
                 "apps/build/package.json",
                 "examples/package.json",
                 "build/package.json",
+                ".workspace-env/node-tools/node_modules/tool/package.json",
             ):
                 write(root, name, "{}\n")
             shell = subprocess.run(
@@ -297,6 +298,25 @@ class ChangedProfileSelectionTests(unittest.TestCase):
             )
             self.assertEqual(shell_paths, python_paths)
             self.assertTrue(impact._active_application(root))
+
+    def test_discovery_does_not_walk_workspace_tool_environment(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write(root, "package.json", "{}\n")
+            write(root, ".workspace-env/node-tools/package.json", "{}\n")
+            real_scandir = os.scandir
+            visited = []
+
+            def observe(path):
+                visited.append(Path(path))
+                return real_scandir(path)
+
+            with patch("os.scandir", side_effect=observe):
+                self.assertEqual(
+                    [root / "package.json"],
+                    stack_discovery.active_stack_manifests(root),
+                )
+            self.assertNotIn(root / ".workspace-env", visited)
 
     def test_dockerfile_only_does_not_require_application_verification(self) -> None:
         """Container scanning is separate from application tests and coverage."""

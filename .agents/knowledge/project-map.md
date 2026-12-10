@@ -1,11 +1,11 @@
 ---
 title: "Project Map"
-version: "2.0.0"
+version: "2.0.2"
 type: "governance/knowledge"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-11-20"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2026-12-10"
+scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Project Map
 
@@ -17,7 +17,7 @@ Document: Project Map. Purpose and readers: [Purpose](#purpose).
 
 ### 책임과 적용 범위
 
-Owner: Governance Architect. Subject: Project-Template agent execution. Responsibility layer: `agent`.
+Owner: Governance Architect. Subject: Vault Related Notes agent execution. Responsibility layer: `agent`.
 
 ## 내용 계약
 
@@ -43,10 +43,9 @@ about the state of current work.
 
 ##### What this repository is
 
-A language-agnostic template for governed agent work. Its product is the
-governance system and its checks, not an application. The maintenance toolchain
-is Python and Bash; that is what maintains the template and is not a declared
-application stack for a project derived from it.
+An Obsidian desktop plugin that finds related notes using a read-only Qdrant
+index and a configurable search CLI. Its application is TypeScript, built and
+tested with Node.js; Python and Bash maintain the workspace governance and checks.
 
 ##### Where a concern is answered
 
@@ -88,13 +87,15 @@ is ignored transient support and is never authority.
 | --- | --- |
 | Prerequisite status without installing | `bash scripts/ws.sh setup` |
 | Current document profiles, relations, links and lifecycle; unknown scope expands within the selected stage | `bash scripts/ws.sh validate --profile changed --base HEAD --stage author` |
-| The complete registered check set | `bash scripts/ws.sh validate --profile full` |
+| The complete applicable current-surface profile | `bash scripts/ws.sh validate --profile full` |
 | Adapter drift without writing | `python3 scripts/harness/render-provider-projections.py --check` |
 | One focused runtime family | `python3 scripts/validation/runtime.py <contracts\|harness-contract\|skill-quality\|doc-governance>` |
 
-The aggregate route already composes the focused checks. Running the whole
-contract suite again after a passing full profile repeats work rather than
-adding evidence.
+The full profile composes the registered current-surface checks; it does not
+run the application test suite or the separate authoring regression profile.
+Run `npm test` for the plugin's build and application tests when required.
+Select affected regressions under Git Workflow; a derived workspace may report
+template-maintenance regression as not applicable rather than passed.
 
 #### Maintenance
 

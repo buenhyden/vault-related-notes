@@ -1,10 +1,10 @@
 ---
 title: "Agent Quality and Safety Standards"
-version: "8.1.1"
+version: "8.1.2"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-09"
+updated: "2026-12-10"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Agent Quality and Safety Standards
@@ -76,12 +76,12 @@ role-document evidence rule record these boundaries.
 | R14 | Validator changes | Measure the changed executable validator source against the owning Task's approved coverage scope and threshold; that measurement does not establish application coverage or reduce an applicable project threshold (section 2). | manual review | Validator coverage measurement (section 2) |
 | R15 | Safety baseline for all work | Never store credentials, tokens, private keys, auth databases, shell history, unredacted sensitive logs, or private personal data in tracked or generated workspace files; do not execute destructive, external, paid, publishing, deployment, or protected-branch actions without the applicable approval; keep tracked references portable and do not expose machine-specific paths; record material assumptions, residual risk, rollback, and unavailable checks explicitly; a skipped, unavailable, not-applicable, neutral or unknown check is not a pass (section 3). | manual review; `validate-security.sh` for security-sensitive work (Verification) | Recorded assumptions, residual risk, rollback and unavailable checks (section 3) |
 | R16 | Actionable review findings | State severity, affected file and location, impact, and a concrete remediation or blocking question; reviewers must distinguish observed defects from unexecuted hypotheses, reconcile duplicate findings, and return one evidence-backed disposition (section 4). | Change Review procedure | Recorded findings and disposition (section 4) |
-| R17 | Every current Task's Review risk | Records one `Review risk` row, `low`, `medium` or `high`, in the same Ownership table as its `Change kind`; a Task without the row is `high`; classify the whole Task by its most sensitive surface and never lower the class to save time; each class receives the review the Review risk table requires (section 4). | completion check: `low` needs a review PASS, `medium` affirmative separate-reviewer evidence, `high` independent review evidence; explicit native boundary contradictions fail closed | Review row (section 4) |
+| R17 | Every current Task's Review risk | Records one `Review risk` row, `low`, `medium` or `high`, in the same Ownership table as its `Change kind`; a Task without the row is `high`; classify the whole Task by its most sensitive surface and never lower the class to save time; each class receives the review the Review risk table requires (section 4). | completion check: `low` and `medium` need a review PASS, `high` independent review or a direct sole-owner review receipt; explicit native boundary contradictions fail closed | Review row (section 4) |
 | R18 | The review's scope | Covers meaning that checks do not decide, including scope and acceptance alignment, authority conflicts, reference meaning, claim support and residual risk; a green check alone never supplies it; independent assignment follows Role Activation; a Task declared below its surface is a blocking finding of the review (section 4). | Change Review procedure | Review verdict (section 4) |
 | R19 | A one-person project's `high` review | May instead be the accountable owner's own review of the current diff, criteria and counterexamples, done separately from writing; that review path calls no agent or model inference API under any name and through no local address or relay; static tools, tests, direct diff reading and GitHub business APIs remain allowed; it is recorded as one review, never as two independent human approvals, and no automated check, App or signature stands in for that person's acceptance (section 4). | manual review | One recorded review (section 4) |
-| R20 | After the required review is recorded | Do not require a person to repeat the same semantic verification; the accountable owner still owns corrections and any fact promotion, modification or erasure; the reviewer returns findings and edits nothing under review, including its Task record (section 4). | none | none |
+| R20 | After the required review is recorded | Do not require a person to repeat the same semantic verification; the accountable owner still owns corrections and any fact promotion, modification or erasure; a separate reviewer returns findings and edits nothing under review, including its Task record (section 4). | none | none |
 | R21 | Recording review and adding review layers | Record the actual review findings and disposition in that Task; do not add a parallel mandatory QA, readiness or review layer that repeats the same semantic obligation; a distinct required concern must name its current owner, affected inputs and additional assurance (section 4). | manual review | Findings and disposition in the Task (section 4) |
-| R22 | Retaining review evidence | Retain the reviewed subject and paths, writer and separate reviewer identity, applicable authority and acceptance criteria, actual check results, semantic findings, verdict, limitations and residual risk in the owning Task; bind evidence to the reviewed inputs, where a revision alone is insufficient when uncommitted changes exist; a source, authority or relevant input change invalidates the affected evidence and requires the affected checks and semantic review again; an unchanged result need not be repeated merely at another phase or handoff (section 4). | manual review | Owning Task's verification and review sections (section 4) |
+| R22 | Retaining review evidence | Retain the reviewed subject and paths, writer and reviewer identity, applicable authority and acceptance criteria, actual check results, semantic findings, verdict, limitations and residual risk in the owning Task; bind evidence to the reviewed inputs, where a revision alone is insufficient when uncommitted changes exist; a source, authority or relevant input change invalidates the affected evidence and requires the affected checks and semantic review again; an unchanged result need not be repeated merely at another phase or handoff (section 4). | manual review | Owning Task's verification and review sections (section 4) |
 | R23 | Missing evidence and scope decisions in review | Missing, failed, unavailable or inconclusive required evidence and unresolved blocking findings leave the affected review incomplete; a not-applicable check needs its applicability reason and is never reported as a pass; review does not settle an unspecified requirement or grant a new scope decision, which returns to its authorized owner (section 4). | manual review | Applicability reason (section 4) |
 | R24 | Review verdicts and protected actions | A review verdict, including `approve`, grants no human approval for Requirements, Spec authorization, Git merge, deployment or any other action reserved by Approval Boundaries; existing user authorization remains valid for its actual scope; this review process creates no additional approval request; hosted enforcement still requires its own evidence (section 4). | none | Hosted evidence for hosted enforcement (section 4) |
 | R25 | Checks, profiles and authorization points | A check never reaches an authorization point itself; adding a check adds no authorization point; a passing profile authorizes no lifecycle transition; every other document routes to these definitions, and to SDLC Gates for the authorization points, rather than restating any of the three (section 5). | none | none |
@@ -265,8 +265,8 @@ surface, and never lower the class to save time:
 | Review risk | Applies when the Task changes | Review required beside the applicable automated checks |
 | --- | --- | --- |
 | `low` | Authored meaning or a deterministic representation only, touching no surface named for `medium` or `high` | The writer's own check of the diff against its criteria, recorded as a review row |
-| `medium` | Executable behavior, a validator or a check, without touching a `high` surface | One review by a reviewer other than the writer, matched to the affected surface |
-| `high` | Permissions, secrets or credentials, data loss or destruction, CI trust or the delivery guard, the public or distribution boundary, the final cutover, or a review, acceptance or completion procedure | An independent read-only review, separate from writing in context and authority |
+| `medium` | Executable behavior, a validator or a check, without touching a `high` surface | A review of the diff against its criteria and affected behavior; the writer may review their own change |
+| `high` | Permissions, secrets or credentials, data loss or destruction, CI trust or the delivery guard, the public or distribution boundary, the final cutover, or a review, acceptance or completion procedure | An independent read-only review, or the one-person owner's direct review described below |
 
 The review covers meaning that checks do not decide, including scope and
 acceptance alignment, authority conflicts, reference meaning, claim support and
@@ -274,7 +274,8 @@ residual risk; a green check alone never supplies it. Independent assignment
 follows [Role Activation](../../../.agents/governance/role-activation.md); the existing
 [Change Review](../../../.agents/skills/change-review/SKILL.md) procedure supplies the verdict.
 The completion check enforces that the declared class has its review row:
-`low` needs a review PASS, `medium` a PASS affirmatively naming a non-author, non-writer, non-implementer, separate reviewer or independent review, and `high` independent review evidence.
+`low` and `medium` need a review PASS. `high` needs independent review evidence
+or a complete direct sole-owner review receipt described below.
 Whether the declared class is right is not machine-enforced; a Task declared
 below its surface is a blocking finding of the review.
 
@@ -309,10 +310,14 @@ local address or relay. Static tools, tests, direct diff reading and GitHub
 business APIs remain allowed. One person's review is recorded as one review,
 never as two independent human approvals, and no automated check, App or
 signature stands in for that person's acceptance.
+For the completion check, record the actual owner review as a required review
+PASS with `sole_owner_review=direct; reviewer=<human identity>; model_inference=none`
+in Tool and Config. These declarations do not authenticate the reviewer or
+prove the process; the owner must actually perform the review.
 
 Do not require a person to repeat the same semantic verification after the review its
 class requires is recorded. The accountable owner still owns corrections and any fact
-promotion, modification or erasure; the reviewer returns findings and edits
+promotion, modification or erasure; a separate reviewer returns findings and edits
 nothing under review, including its Task record.
 
 Record the actual review findings and disposition in that Task. Do not
@@ -320,7 +325,7 @@ add a parallel mandatory QA, readiness or review layer that repeats the same
 semantic obligation; a distinct required concern must name its current owner,
 affected inputs and additional assurance.
 
-Retain the reviewed subject and paths, writer and separate reviewer identity,
+Retain the reviewed subject and paths, writer and reviewer identity,
 applicable authority and acceptance criteria, actual check results, semantic
 findings, verdict, limitations and residual risk in the owning Task's existing
 verification and review sections. Bind evidence to the reviewed inputs: a

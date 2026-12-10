@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import os
+from collections.abc import Iterator
 from pathlib import Path
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
@@ -10,6 +12,7 @@ SOURCE_TREES = ()
 
 EXCLUDED_PARTS = {
     ".git",
+    ".workspace-env",
     "node_modules",
     ".venv",
     "venv",
@@ -51,10 +54,25 @@ def is_dockerfile(path: Path) -> bool:
     return path.name == "Dockerfile" or path.suffix == ".Dockerfile"
 
 
+def active_paths(root: Path) -> Iterator[Path]:
+    """Walk active paths without descending into excluded top-level trees."""
+
+    def raise_error(error: OSError) -> None:
+        raise error
+
+    for directory, names, files in os.walk(root, onerror=raise_error):
+        parent = Path(directory)
+        names[:] = [name for name in names if not is_excluded(parent / name, root)]
+        for name in (*names, *files):
+            path = parent / name
+            if not is_excluded(path, root):
+                yield path
+
+
 def active_stack_manifests(root: Path) -> list[Path]:
     manifests: list[Path] = []
-    for path in root.rglob("*"):
-        if not path.is_file() or is_excluded(path, root):
+    for path in active_paths(root):
+        if not path.is_file():
             continue
         if path.name in STACK_MARKER_NAMES or is_dockerfile(path):
             manifests.append(path)

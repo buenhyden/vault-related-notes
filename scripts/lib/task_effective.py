@@ -285,14 +285,10 @@ def _review_boundary_available(text: str) -> bool:
     )
 
 
-def _affirmative_review(text: str, *, independent: bool) -> bool:
+def _independent_review(text: str) -> bool:
     """Read bounded review declarations, not authenticated reviewer identity."""
 
-    qualifier = (
-        "independent"
-        if independent
-        else r"(?:independent|non[- ](?:author|writer|implementer)|separate)"
-    )
+    qualifier = "independent"
     for clause in re.split(r"[;.\n]", text):
         if re.search(
             r"\bnon[- ]independent\b|\b(?:not|no)\s+(?:an?\s+)?"
@@ -310,11 +306,32 @@ def _affirmative_review(text: str, *, independent: bool) -> bool:
     return False
 
 
+def _sole_owner_review(text: str) -> bool:
+    """Read a declared direct human review; this does not authenticate it."""
+    fields = re.findall(
+        r"\b(sole_owner_review|reviewer|model_inference)\s*[:=]\s*([^;]*)",
+        text,
+    )
+    if len(fields) != 3 or {key for key, _ in fields} != {
+        "sole_owner_review",
+        "reviewer",
+        "model_inference",
+    }:
+        return False
+    values = {key: value.strip().strip("`\"'").casefold() for key, value in fields}
+    return (
+        values["sole_owner_review"] == "direct"
+        and values["model_inference"] == "none"
+        and values["reviewer"]
+        not in {"", "none", "unknown", "unavailable", "n/a", "agent", "model"}
+    )
+
+
 def package_review_issue(bodies: list[str]) -> str | None:
     """Quality Standards 4: the review required for the declared package risk.
 
-    Medium names a separate reviewer and high independent review. Legacy rows
-    prove presence only; native markers must succeed, not authenticate permissions.
+    Low and medium require a review; high also allows a declared sole-owner
+    direct review. Markers do not authenticate identity or permissions.
     """
 
     try:
@@ -341,13 +358,11 @@ def package_review_issue(bodies: list[str]) -> str | None:
     reviews = [text for text in reviews if _review_boundary_available(text)]
     risk = review_risk(bodies)
     if risk == "high":
-        if not any(_affirmative_review(text, independent=True) for text in reviews):
+        if not any(
+            _independent_review(text) or _sole_owner_review(text) for text in reviews
+        ):
             return "independent package review is unavailable"
         return None
-    if risk == "medium" and not any(
-        _affirmative_review(text, independent=False) for text in reviews
-    ):
-        return "separate package review is unavailable"
     if not reviews:
         return "package review is unavailable"
     return None

@@ -452,6 +452,35 @@ def check_selected_prerequisites(members: tuple[str, ...], *, root: Path = ROOT)
 
 def _stop_process_group(process: subprocess.Popen[bytes]) -> None:
     """Reap a validator or installer and stop its own descendants on cancellation."""
+    if os.name == "nt":
+        if process.poll() is not None:
+            return
+        system_root = os.environ.get("SystemRoot")
+        if not system_root:
+            process.kill()
+            process.wait()
+            raise RuntimeError("Cannot stop process tree: SystemRoot is unavailable")
+        taskkill = str(Path(system_root) / "System32" / "taskkill.exe")
+        try:
+            result = subprocess.run(
+                [taskkill, "/PID", str(process.pid), "/T", "/F"],
+                capture_output=True,
+                timeout=10,
+                check=False,
+                creationflags=subprocess.CREATE_NO_WINDOW,
+            )
+        except (OSError, subprocess.TimeoutExpired) as error:
+            if process.poll() is None:
+                process.kill()
+            process.wait()
+            raise RuntimeError("Could not stop the process tree") from error
+        if result.returncode:
+            if process.poll() is None:
+                process.kill()
+            process.wait()
+            raise RuntimeError("Could not stop the process tree")
+        process.wait()
+        return
     for signal_name in (signal.SIGTERM, getattr(signal, "SIGKILL", signal.SIGTERM)):
         try:
             if hasattr(os, "killpg"):
@@ -467,7 +496,26 @@ def _stop_process_group(process: subprocess.Popen[bytes]) -> None:
     process.wait()
 
 
-def _run_command(command: tuple[str, ...], *, root: Path, stdin: BinaryIO) -> int:
+def _unsafe_windows_batch(command: tuple[str, ...]) -> bool:
+    if not command or os.name != "nt":
+        return False
+    executable = command[0]
+    if Path(executable).suffix.lower() not in {".bat", ".cmd"}:
+        return False
+    if re.search(r'[%!"\r\n]', executable):
+        return True
+    if re.search(r"[&|<>^()]", executable) and not re.search(r"[ \t]", executable):
+        return True
+    return any(re.search(r'[&|<>^()%!"\r\n]', part) for part in command[1:])
+
+
+def _run_command(
+    command: tuple[str, ...],
+    *,
+    root: Path,
+    stdin: BinaryIO,
+    timeout: float | None = None,
+) -> int:
     previous_handler = signal.getsignal(signal.SIGTERM)
     handles_signal = threading.current_thread() is threading.main_thread()
 
@@ -483,11 +531,25 @@ def _run_command(command: tuple[str, ...], *, root: Path, stdin: BinaryIO) -> in
         # A leaf named `python3` runs under this interpreter, so every OS uses
         # the same Python and its pinned modules.
         if command and command[0] == "python3":
-            command = (sys.executable, *command[1:])
+            options = ("-X", "utf8") if os.name == "nt" else ()
+            command = (sys.executable, *options, *command[1:])
         elif command and not os.path.isabs(command[0]):
             # Windows CreateProcess neither finds `.cmd` shims nor prefers PATH
             # over System32, so the name is resolved the way a shell would.
-            command = (shutil.which(command[0]) or command[0], *command[1:])
+            executable = shutil.which(command[0])
+            if os.name == "nt" and executable is None:
+                raise FileNotFoundError
+            command = (executable or command[0], *command[1:])
+        if os.name == "nt":
+            if _unsafe_windows_batch(command):
+                print(
+                    "ERROR: unsafe characters in a Windows batch command.",
+                    file=sys.stderr,
+                )
+                return 1
+            from windows_job import run as run_windows_job
+
+            return run_windows_job(command, root=root, stdin=stdin, timeout=timeout)
         process = subprocess.Popen(
             command,
             cwd=root,
@@ -495,7 +557,7 @@ def _run_command(command: tuple[str, ...], *, root: Path, stdin: BinaryIO) -> in
             start_new_session=os.name != "nt",
         )
         try:
-            return process.wait()
+            return process.wait() if timeout is None else process.wait(timeout=timeout)
         except BaseException:
             _stop_process_group(process)
             raise
@@ -541,15 +603,29 @@ def _run_markdownlint_command(
 ) -> int:
     """Run one lint batch without exposing child-controlled output."""
     command = (shutil.which(command[0]) or command[0], *command[1:])
+    if _unsafe_windows_batch(command):
+        print("ERROR: unsafe characters in a Windows batch command.", file=sys.stderr)
+        return 1
     try:
-        status = subprocess.run(
-            command,
-            cwd=root,
-            stdin=stdin,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            check=False,
-        ).returncode
+        if os.name == "nt":
+            from windows_job import run as run_windows_job
+
+            status = run_windows_job(
+                command,
+                root=root,
+                stdin=stdin,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+        else:
+            status = subprocess.run(
+                command,
+                cwd=root,
+                stdin=stdin,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                check=False,
+            ).returncode
     except OSError:
         print(
             "ERROR: validation command could not be started.",

@@ -1,10 +1,10 @@
 ---
 title: "GitHub Repository Governance"
-version: "5.0.1"
+version: "5.0.2"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-09"
+updated: "2026-12-10"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # GitHub Repository Governance
@@ -70,7 +70,7 @@ observation; sections 1 and 6 record both boundaries.
 | R9 | Local Project view adapter | `scripts/validation/project_view.py` emits stable IDs, short titles and derived Task state; `--issue-metadata` supplies only the same repository's Issue URL and priority, labelled external input rather than verified server authority; it writes neither documents nor Project state and copies no Task body [2. Ownership and metadata] | `scripts/validation/project_view.py` | none |
 | R10 | Source references and hosted Project facts | Immutable blob URLs require exact committed-byte equality; Project configuration, fields, App permissions and sync behavior require separate actual readback; unavailable scope or HTTP errors remain unknown [2. Ownership and metadata] | none | separate actual readback |
 | R11 | GitHub-native agent instructions | GitHub-native agent instruction copies are prohibited unless a future approved architecture explicitly changes this boundary [2. Ownership and metadata] | none | none |
-| R12 | Workflow files | They follow the CI/CD policy: least privilege, bounded timeouts, explicit concurrency where required, immutable third-party action pins, disabled checkout credentials by default, no untrusted privileged trigger, and no self-approval or self-merge [3. Actions security] | local workflow validation | none |
+| R12 | Workflow files | They follow the CI/CD policy: least privilege, bounded timeouts, explicit concurrency where required, immutable third-party action pins, disabled checkout credentials by default, no untrusted privileged trigger, and no workflow self-approval or self-merge [3. Actions security] | local workflow validation | none |
 | R13 | Action pins | Resolve each approved action SHA from the current workflow declaration and its change evidence; do not copy a dated pin example from policy or replace an immutable pin with a mutable tag [3. Actions security] | none | the change evidence |
 | R14 | Self-hosted PR jobs | They use the untrusted-code isolation boundary defined by CI/CD Workflow; retain configuration and execution evidence before claiming that boundary is enforced [3. Actions security] | none | configuration and execution evidence |
 | R15 | Workflow inventory | The active workflow set and job topology are derived from `.github/workflows/**`; do not maintain a frozen inventory or exact role matrix in prose or validation fixtures [3. Actions security] | none | none |
@@ -145,7 +145,9 @@ boundary.
 Workflow files follow the CI/CD policy: least privilege, bounded timeouts,
 explicit concurrency where required, immutable third-party action pins,
 disabled checkout credentials by default, no untrusted privileged trigger, and
-no self-approval or self-merge. Resolve each approved action SHA from the
+no workflow approving or merging its own output. This does not prohibit the
+authorized sole maintainer from merging their own PR under Git Workflow.
+Resolve each approved action SHA from the
 current workflow declaration and its change evidence; do not copy a dated pin
 example from policy or replace an immutable pin with a mutable tag.
 

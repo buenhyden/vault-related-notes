@@ -6,7 +6,7 @@ from __future__ import annotations
 from pathlib import Path
 import json
 import sys
-from workspace_constants import active_stack_roots
+from workspace_constants import active_paths, active_stack_roots
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()
@@ -61,8 +61,9 @@ def _validate_docker(root: Path) -> list[str]:
     errors: list[str] = []
     dockerfiles = [
         path
-        for path in root.rglob("*")
-        if path.name == "Dockerfile" or path.suffix == ".Dockerfile"
+        for path in active_paths(ROOT)
+        if path.is_relative_to(root)
+        and (path.name == "Dockerfile" or path.suffix == ".Dockerfile")
     ]
     for path in dockerfiles:
         text = path.read_text(encoding="utf-8", errors="ignore")

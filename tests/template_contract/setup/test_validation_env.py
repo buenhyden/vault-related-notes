@@ -10,6 +10,7 @@ removes its own directory; and cleanup removes only this workspace's orphans.
 from __future__ import annotations
 
 import importlib.util
+import contextlib
 import itertools
 import json
 import os
@@ -21,7 +22,7 @@ import tempfile
 import time
 import unittest
 import unittest.mock
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()
@@ -66,6 +67,821 @@ SANDBOX = _sandbox_works()
 
 
 class LockTests(unittest.TestCase):
+    def test_reservation_timeout_is_reported_as_timeout(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            run = root / "run"
+            run.mkdir()
+            for resource_code, expected in (
+                ("RESOURCE_TIMEOUT", "ENV_TIMEOUT"),
+                ("RESOURCE_RUNTIME", "ENV_RESOURCE"),
+            ):
+                with self.subTest(resource_code=resource_code):
+                    with (
+                        unittest.mock.patch.object(ve, "main_root", return_value=root),
+                        unittest.mock.patch.object(ve, "git", return_value="0" * 40),
+                        unittest.mock.patch.object(
+                            ve, "_new_run", return_value=(run, None)
+                        ),
+                        unittest.mock.patch.object(
+                            ve, "pool_path", return_value=root / "pool"
+                        ),
+                        unittest.mock.patch.object(
+                            ve.Lease,
+                            "reserve",
+                            side_effect=ve.ResourceError("synthetic", resource_code),
+                        ),
+                        unittest.mock.patch.object(
+                            ve, "_shielded", contextlib.nullcontext
+                        ),
+                        unittest.mock.patch.object(
+                            ve, "remove_owned", return_value=False
+                        ),
+                        self.assertRaises(ve.EnvError) as raised,
+                    ):
+                        ve._sandboxed(root, "HEAD", False, 1, ["true"], False)
+                    self.assertEqual(expected, raised.exception.code)
+
+    def test_recovery_preserves_unmarked_current_environment(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            old = root / ve.ENV_DIR / "venv.old-synthetic"
+            old.mkdir(parents=True)
+            ve.write_marker(
+                old, {"workspace": ve.workspace_id(root), "lock_sha256": "old"}
+            )
+            current = ve.venv_path(root)
+            current.mkdir()
+            sentinel = current / "unowned-data"
+            sentinel.write_text("preserve", encoding="utf-8")
+            ve._recover(root)
+            self.assertEqual("preserve", sentinel.read_text(encoding="utf-8"))
+            self.assertTrue(old.is_dir())
+
+    def test_recovery_keeps_backup_if_partial_cannot_be_removed(self) -> None:
+        import validation_env_support as support
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            old = root / ve.ENV_DIR / "venv.old-synthetic"
+            old.mkdir(parents=True)
+            ve.write_marker(
+                old, {"workspace": ve.workspace_id(root), "lock_sha256": "old"}
+            )
+            previous = old / "previous"
+            previous.write_text("preserve", encoding="utf-8")
+            stage = ve.venv_path(root)
+            stage.mkdir()
+            ve.write_marker(stage, {"workspace": ve.workspace_id(root)})
+            (stage / "busy-file").write_text("fixture", encoding="utf-8")
+            with (
+                unittest.mock.patch.object(support, "_clear", return_value=False),
+                self.assertRaises(ve.EnvError) as raised,
+            ):
+                ve._recover(root)
+            self.assertEqual("ENV_CLEANUP", raised.exception.code)
+            self.assertEqual("preserve", previous.read_text(encoding="utf-8"))
+            self.assertEqual(ve.workspace_id(root), ve.read_marker(stage)["workspace"])
+
+    def test_failed_remove_preserves_ownership_marker(self) -> None:
+        import validation_env_support as support
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            base = ve.private_dir(root / ve.ENV_DIR)
+            stage = base / "venv"
+            stage.mkdir()
+            ve.write_marker(stage, {"workspace": ve.workspace_id(root)})
+            (stage / "busy-file").write_text("fixture", encoding="utf-8")
+            with (
+                unittest.mock.patch.object(ve, "main_root", return_value=root),
+                unittest.mock.patch.object(ve, "recover", return_value={"blocked": []}),
+                unittest.mock.patch.object(support, "_clear", return_value=False),
+                self.assertRaises(ve.EnvError) as raised,
+            ):
+                ve.remove(root, True)
+            self.assertEqual("ENV_REMOVE", raised.exception.code)
+            self.assertEqual(ve.workspace_id(root), ve.read_marker(stage)["workspace"])
+            self.assertTrue((stage / "busy-file").exists())
+
+    def test_remove_keeps_stable_lock_path(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            base = ve.private_dir(root / ve.ENV_DIR)
+            stage = base / "venv"
+            stage.mkdir()
+            ve.write_marker(stage, {"workspace": ve.workspace_id(root)})
+            with (
+                unittest.mock.patch.object(ve, "main_root", return_value=root),
+                unittest.mock.patch.object(ve, "recover", return_value={"blocked": []}),
+            ):
+                self.assertEqual("remove", ve.remove(root, True)["action"])
+            self.assertTrue((base / "lock").is_file())
+
+    def test_update_reports_incomplete_backup_cleanup(self) -> None:
+        import validation_env_support as support
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            stage = ve.venv_path(root)
+            stage.mkdir(parents=True)
+            ve.write_marker(stage, {"workspace": ve.workspace_id(root)})
+            (stage / "busy-file").write_text("fixture", encoding="utf-8")
+            result = subprocess.CompletedProcess([], 0, "", "")
+            with (
+                unittest.mock.patch.object(
+                    ve, "_base_interpreter", return_value=Path(sys.executable)
+                ),
+                unittest.mock.patch.object(ve, "_shielded", contextlib.nullcontext),
+                unittest.mock.patch.object(ve.subprocess, "run", return_value=result),
+                unittest.mock.patch.object(
+                    ve, "_tool_versions", return_value={"tool": "1"}
+                ),
+                unittest.mock.patch.object(
+                    ve, "_tool_versions_match_lock", return_value=True
+                ),
+                unittest.mock.patch.object(
+                    ve, "_installed_pins_match_lock", return_value=True
+                ),
+                unittest.mock.patch.object(support, "_clear", return_value=False),
+                self.assertRaises(ve.EnvError) as raised,
+            ):
+                ve._install(root, True, True)
+            self.assertEqual("ENV_CLEANUP", raised.exception.code)
+            backups = list(stage.parent.glob("venv.old-*"))
+            self.assertEqual(1, len(backups))
+            self.assertEqual(
+                ve.workspace_id(root), ve.read_marker(backups[0])["workspace"]
+            )
+
+    def test_recovery_after_process_killed_before_stage_marker(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            stage = ve.venv_path(root)
+            stage.mkdir(parents=True)
+            ve.write_marker(
+                stage, {"workspace": ve.workspace_id(root), "lock_sha256": "old"}
+            )
+            (stage / "previous").write_text("preserve", encoding="utf-8")
+            ready = root / "ready"
+            driver = (
+                "import sys, time; from pathlib import Path; "
+                "from tests.template_contract.setup.test_validation_env import ve; "
+                "root=Path(sys.argv[1]); ready=Path(sys.argv[2]); "
+                "ve._base_interpreter=lambda: Path(sys.executable); "
+                "exec('def pause(*args):\\n ready.touch()\\n time.sleep(60)'); "
+                "ve.write_marker=pause; ve._install(root, True, True)"
+            )
+            base_python = getattr(sys, "_base_executable", sys.executable)
+            process = subprocess.Popen(
+                [base_python, "-c", driver, str(root), str(ready)],
+                cwd=ROOT,
+                stderr=subprocess.PIPE,
+            )
+            try:
+                deadline = time.monotonic() + 15
+                while not ready.exists() and process.poll() is None:
+                    if time.monotonic() >= deadline:
+                        self.fail("install did not reach the unmarked stage")
+                    time.sleep(0.01)
+                self.assertTrue(ready.exists())
+            finally:
+                if process.poll() is None:
+                    process.kill()
+                process.communicate(timeout=10)
+            self.assertFalse(stage.exists())
+            partials = list((root / ve.ENV_DIR).glob("venv.stage-*"))
+            self.assertEqual(1, len(partials))
+            ve._recover(root)
+            self.assertEqual(
+                "preserve", (stage / "previous").read_text(encoding="utf-8")
+            )
+            self.assertTrue(partials[0].exists())
+
+    def test_recovery_after_process_killed_after_stage_published(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            stage = ve.venv_path(root)
+            stage.mkdir(parents=True)
+            ve.write_marker(
+                stage, {"workspace": ve.workspace_id(root), "lock_sha256": "old"}
+            )
+            (stage / "previous").write_text("preserve", encoding="utf-8")
+            ready = root / "ready"
+            driver = (
+                "import sys, time; from pathlib import Path; "
+                "from tests.template_contract.setup.test_validation_env import ve; "
+                "root=Path(sys.argv[1]); ready=Path(sys.argv[2]); "
+                "ve._base_interpreter=lambda: Path(sys.executable); "
+                "original=Path.rename; "
+                "exec('def pause(path, target):\\n result=original(path,target)\\n"
+                ' if path.name.startswith(\\"venv.stage-\\"):\\n  ready.touch()\\n'
+                "  time.sleep(60)\\n return result'); "
+                "Path.rename=pause; ve._install(root, True, True)"
+            )
+            base_python = getattr(sys, "_base_executable", sys.executable)
+            process = subprocess.Popen(
+                [base_python, "-c", driver, str(root), str(ready)],
+                cwd=ROOT,
+                stderr=subprocess.PIPE,
+            )
+            try:
+                deadline = time.monotonic() + 15
+                while not ready.exists() and process.poll() is None:
+                    if time.monotonic() >= deadline:
+                        self.fail("install did not publish the marked stage")
+                    time.sleep(0.01)
+                self.assertTrue(ready.exists())
+            finally:
+                if process.poll() is None:
+                    process.kill()
+                process.communicate(timeout=10)
+            self.assertEqual(ve.workspace_id(root), ve.read_marker(stage)["workspace"])
+            ve._recover(root)
+            self.assertEqual(
+                "preserve", (stage / "previous").read_text(encoding="utf-8")
+            )
+
+    def test_stop_during_stage_publication_restores_previous_venv(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            stage = ve.venv_path(root)
+            stage.mkdir(parents=True)
+            ve.write_marker(stage, {"workspace": ve.workspace_id(root)})
+            (stage / "previous").write_text("preserve", encoding="utf-8")
+            rename = Path.rename
+
+            def interrupted(path, target):
+                result = rename(path, target)
+                if path.name.startswith("venv.stage-"):
+                    raise ve._Stop
+                return result
+
+            with (
+                unittest.mock.patch.object(
+                    ve, "_base_interpreter", return_value=Path(sys.executable)
+                ),
+                unittest.mock.patch.object(ve, "_shielded", contextlib.nullcontext),
+                unittest.mock.patch.object(Path, "rename", interrupted),
+                self.assertRaises(ve.EnvError) as raised,
+            ):
+                ve._install(root, True, True)
+            self.assertEqual("ENV_STOPPED", raised.exception.code)
+            self.assertEqual(
+                "preserve", (stage / "previous").read_text(encoding="utf-8")
+            )
+
+    @unittest.skipUnless(os.name == "nt", "Windows isolation boundary")
+    def test_windows_posix_helpers_refuse_before_creating_state(self) -> None:
+        with self.assertRaises(ve.EnvError) as raised:
+            ve.runs_base()
+        self.assertEqual("ENV_UNAVAILABLE", raised.exception.code)
+
+    @unittest.skipUnless(os.name == "nt", "Windows access control")
+    def test_windows_private_directory_has_user_only_acl(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "private"
+            self.assertEqual(target, ve.private_dir(target))
+            powershell = (
+                Path(os.environ["SystemRoot"])
+                / "System32/WindowsPowerShell/v1.0/powershell.exe"
+            )
+            code = (
+                "$a=[IO.Directory]::GetAccessControl($env:VRN_TEST_PATH); "
+                "$u=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value; "
+                "$r=@($a.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier])); "
+                "@{owner=($a.GetOwner([Security.Principal.SecurityIdentifier]).Value -eq $u); "
+                "protected=$a.AreAccessRulesProtected; count=$r.Count; "
+                "user=($r[0].IdentityReference.Value -eq $u)} | ConvertTo-Json -Compress"
+            )
+            result = subprocess.run(
+                [str(powershell), "-NoProfile", "-NonInteractive", "-Command", code],
+                env={**os.environ, "VRN_TEST_PATH": str(target)},
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=True,
+                timeout=30,
+            )
+            self.assertEqual(
+                {"owner": True, "protected": True, "count": 1, "user": True},
+                json.loads(result.stdout),
+            )
+
+    @unittest.skipUnless(os.name == "nt", "Windows access control")
+    def test_windows_existing_unprotected_directory_is_preserved(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "existing"
+            target.mkdir()
+            sentinel = target / "keep"
+            sentinel.write_text("preserve", encoding="utf-8")
+            with self.assertRaises(ve.EnvError) as raised:
+                ve.private_dir(target)
+            self.assertEqual("ENV_UNSAFE", raised.exception.code)
+            self.assertEqual("preserve", sentinel.read_text(encoding="utf-8"))
+
+    @unittest.skipUnless(os.name == "nt", "Windows access control")
+    def test_windows_private_directory_rejects_added_access(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            target = ve.private_dir(Path(directory) / "private")
+            sentinel = target / "keep"
+            sentinel.write_text("preserve", encoding="utf-8")
+            powershell = (
+                Path(os.environ["SystemRoot"])
+                / "System32/WindowsPowerShell/v1.0/powershell.exe"
+            )
+            code = (
+                "$p=$env:VRN_TEST_PATH; $a=[IO.Directory]::GetAccessControl($p); "
+                "$sid=New-Object Security.Principal.SecurityIdentifier('S-1-1-0'); "
+                "$r=New-Object Security.AccessControl.FileSystemAccessRule($sid,'Read',"
+                "'ContainerInherit,ObjectInherit','None','Allow'); "
+                "$a.AddAccessRule($r); [IO.Directory]::SetAccessControl($p,$a)"
+            )
+            subprocess.run(
+                [str(powershell), "-NoProfile", "-NonInteractive", "-Command", code],
+                env={**os.environ, "VRN_TEST_PATH": str(target)},
+                capture_output=True,
+                check=True,
+                timeout=30,
+            )
+            with self.assertRaises(ve.EnvError) as raised:
+                ve.private_dir(target)
+            self.assertEqual("ENV_UNSAFE", raised.exception.code)
+            self.assertEqual("preserve", sentinel.read_text(encoding="utf-8"))
+
+    @unittest.skipUnless(os.name == "nt", "Windows junction boundary")
+    def test_windows_owner_marker_rejects_junction(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            external = root / "external"
+            external.mkdir()
+            ve.write_marker(external, {"workspace": "synthetic"})
+            junction = root / "junction"
+            cmd = Path(os.environ["SystemRoot"]) / "System32/cmd.exe"
+            subprocess.run(
+                [str(cmd), "/d", "/c", "mklink", "/J", str(junction), str(external)],
+                capture_output=True,
+                check=True,
+                timeout=30,
+            )
+            self.assertIsNone(ve.read_marker(junction))
+            self.assertEqual("synthetic", ve.read_marker(external)["workspace"])
+            with self.assertRaises(ve.EnvError) as raised:
+                ve.private_dir(junction / "private")
+            self.assertEqual("ENV_UNSAFE", raised.exception.code)
+            self.assertFalse((external / "private").exists())
+
+    def test_venv_python_uses_platform_layout(self) -> None:
+        venv = Path("synthetic-venv")
+        expected = (
+            venv / "Scripts" / "python.exe"
+            if os.name == "nt"
+            else venv / "bin" / "python"
+        )
+        self.assertEqual(expected, ve._venv_python(venv))
+
+    @unittest.skipUnless(os.name == "nt", "Windows interpreter layout")
+    def test_windows_base_interpreter_is_usable(self) -> None:
+        base = ve._base_interpreter()
+        self.assertTrue(base.is_file())
+        self.assertEqual(
+            base, Path(getattr(sys, "_base_executable", sys.executable)).resolve()
+        )
+
+    @unittest.skipUnless(os.name == "nt", "Windows interpreter layout")
+    def test_windows_install_uses_venv_python_for_pip(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / ve.ENV_DIR).mkdir()
+            result = subprocess.CompletedProcess([], 0, "", "")
+            with (
+                unittest.mock.patch.object(
+                    ve.subprocess, "run", return_value=result
+                ) as run,
+                unittest.mock.patch.object(
+                    ve, "_tool_versions", return_value={"tool": "1"}
+                ),
+                unittest.mock.patch.object(
+                    ve, "_tool_versions_match_lock", return_value=True
+                ),
+                unittest.mock.patch.object(
+                    ve, "_installed_pins_match_lock", return_value=True
+                ),
+                unittest.mock.patch.object(ve, "_shielded", contextlib.nullcontext),
+            ):
+                ve._install(root, True, False)
+            commands = [call.args[0] for call in run.call_args_list]
+            pip = next(command for command in commands if "pip" in command)
+            self.assertEqual(
+                str(root / ve.ENV_DIR / "venv" / "Scripts" / "python.exe"), pip[0]
+            )
+            self.assertEqual(["-I", "-m", "pip"], pip[1:4])
+
+    @unittest.skipUnless(os.name == "nt", "Windows tool management lifecycle")
+    def test_windows_toolset_install_update_remove_with_mocked_pip(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            versions = {
+                "pre-commit": "pre-commit 4.6.2",
+                "ruff": "ruff 0.16.6",
+                "yamllint": "yamllint 1.38.0",
+                "yaml jsonschema": "6.0.1 4.10.3",
+            }
+            actual_run = subprocess.run
+
+            def run(argv, *args, **kwargs):
+                if len(argv) > 3 and argv[1:4] == ["-I", "-m", "pip"]:
+                    return subprocess.CompletedProcess(argv, 0, "", "")
+                return actual_run(argv, *args, **kwargs)
+
+            with (
+                unittest.mock.patch.object(ve, "main_root", return_value=root),
+                unittest.mock.patch.object(ve, "_tool_versions", return_value=versions),
+                unittest.mock.patch.object(
+                    ve, "_installed_pins_match_lock", return_value=True
+                ),
+                unittest.mock.patch.object(ve.subprocess, "run", side_effect=run),
+            ):
+                self.assertTrue(ve.install(root, True)["matches_lock"])
+                shared = ve.hold_lock(root / ve.ENV_DIR, exclusive=False)
+                self.assertIsNotNone(shared)
+                try:
+                    with self.assertRaises(ve.EnvError) as raised:
+                        ve.install(root, True, update=True)
+                    self.assertEqual("ENV_BUSY", raised.exception.code)
+                finally:
+                    if shared is not None:
+                        os.close(shared)
+                self.assertTrue(ve.install(root, True, update=True)["matches_lock"])
+                keep = root / ve.ENV_DIR / "keep.txt"
+                keep.write_text("preserve", encoding="utf-8")
+                self.assertEqual("remove", ve.remove(root, True)["action"])
+                self.assertFalse(ve.venv_path(root).exists())
+                self.assertEqual("preserve", keep.read_text(encoding="utf-8"))
+
+    @unittest.skipUnless(os.name == "nt", "Windows tool management lifecycle")
+    def test_windows_failed_update_restores_owned_environment(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            versions = {
+                "pre-commit": "pre-commit 4.6.2",
+                "ruff": "ruff 0.16.6",
+                "yamllint": "yamllint 1.38.0",
+                "yaml jsonschema": "6.0.1 4.10.3",
+            }
+            actual_run = subprocess.run
+            fail_pip = False
+
+            def run(argv, *args, **kwargs):
+                if len(argv) > 3 and argv[1:4] == ["-I", "-m", "pip"]:
+                    return subprocess.CompletedProcess(
+                        argv, int(fail_pip), "", "synthetic failure"
+                    )
+                return actual_run(argv, *args, **kwargs)
+
+            with (
+                unittest.mock.patch.object(ve, "main_root", return_value=root),
+                unittest.mock.patch.object(ve, "_tool_versions", return_value=versions),
+                unittest.mock.patch.object(
+                    ve, "_installed_pins_match_lock", return_value=True
+                ),
+                unittest.mock.patch.object(ve.subprocess, "run", side_effect=run),
+            ):
+                self.assertTrue(ve.install(root, True)["matches_lock"])
+                stage = ve.venv_path(root)
+                (stage / "previous").write_text("preserve", encoding="utf-8")
+                fail_pip = True
+                with self.assertRaises(ve.EnvError) as raised:
+                    ve.install(root, True, update=True)
+                self.assertEqual("ENV_INSTALL", raised.exception.code)
+                self.assertEqual(
+                    "preserve", (stage / "previous").read_text(encoding="utf-8")
+                )
+                self.assertEqual(
+                    ve.workspace_id(root), ve.read_marker(stage)["workspace"]
+                )
+                self.assertEqual([], list((root / ve.ENV_DIR).glob("venv.old-*")))
+
+    @unittest.skipUnless(os.name == "nt", "Windows isolation boundary")
+    def test_windows_direct_isolation_is_rejected_before_mutation(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            actions = (
+                lambda: ve.run(root, "fast", "HEAD", False, 60),
+                lambda: ve.selftest(root, "HEAD"),
+                lambda: ve.cleanup(root, True),
+            )
+            for action in actions:
+                with self.subTest(action=action):
+                    with self.assertRaises(ve.EnvError) as raised:
+                        action()
+                    self.assertEqual(raised.exception.code, "ENV_UNAVAILABLE")
+                    self.assertEqual(list(root.iterdir()), [])
+
+    def test_toolset_rejects_installed_version_drift(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            venv = ve.venv_path(root)
+            venv.mkdir(parents=True)
+            ve.write_marker(
+                venv,
+                {
+                    "workspace": ve.workspace_id(root),
+                    "lock_sha256": ve._sha256(ve.LOCK),
+                },
+            )
+            versions = {
+                "pre-commit": "pre-commit 4.6.2",
+                "ruff": "ruff 0.16.6",
+                "yamllint": "yamllint 1.38.0",
+                "yaml jsonschema": "6.0.1 4.10.3",
+            }
+            for name in versions:
+                with self.subTest(tool=name):
+                    actual = {**versions, name: "unexpected 0.0.0"}
+                    with unittest.mock.patch.object(
+                        ve, "_tool_versions", return_value=actual
+                    ):
+                        self.assertFalse(ve.env_state(root)["matches_lock"])
+            with (
+                unittest.mock.patch.object(ve, "_tool_versions", return_value=versions),
+                unittest.mock.patch.object(
+                    ve, "_installed_pins_match_lock", return_value=True
+                ),
+            ):
+                self.assertTrue(ve.env_state(root)["matches_lock"])
+
+    def test_toolset_rejects_transitive_dependency_drift(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            venv = ve.venv_path(root)
+            venv.mkdir(parents=True)
+            ve.write_marker(
+                venv,
+                {
+                    "workspace": ve.workspace_id(root),
+                    "lock_sha256": ve._sha256(ve.LOCK),
+                },
+            )
+            versions = {
+                "pre-commit": "pre-commit 4.6.2",
+                "ruff": "ruff 0.16.6",
+                "yamllint": "yamllint 1.38.0",
+                "yaml jsonschema": "6.0.1 4.10.3",
+            }
+            with (
+                unittest.mock.patch.object(ve, "_tool_versions", return_value=versions),
+                unittest.mock.patch.object(
+                    ve, "_installed_pins_match_lock", return_value=False
+                ),
+            ):
+                self.assertFalse(ve.env_state(root)["matches_lock"])
+
+    def test_lock_parser_rejects_unknown_and_duplicate_requirements(self) -> None:
+        cases = (
+            "pkg==1 \\\nother>=2 \\\n",
+            "pkg==1 \\\nPKG==2 \\\n",
+            "my_pkg==1 \\\nmy-pkg==2 \\\n",
+            "pkg==1 \\\nother==2;python_version>'3' \\\n",
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            lock = Path(directory) / "lock"
+            for text in cases:
+                with self.subTest(text=text):
+                    lock.write_text(text, encoding="utf-8")
+                    with unittest.mock.patch.object(ve, "LOCK", lock):
+                        self.assertEqual({}, ve._locked_pins())
+
+    def test_installed_pins_check_detects_missing_and_mismatched_packages(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            venv = Path(directory) / "venv"
+            subprocess.run(
+                [sys.executable, "-m", "venv", str(venv)],
+                check=True,
+                capture_output=True,
+                timeout=60,
+            )
+            python = ve._venv_python(venv)
+            version = subprocess.check_output(
+                [
+                    str(python),
+                    "-I",
+                    "-c",
+                    "import importlib.metadata as m; print(m.version('pip'))",
+                ],
+                text=True,
+                timeout=30,
+            ).strip()
+            for pins, expected in (
+                ({"pip": version}, True),
+                ({"pip": "0.0.0"}, False),
+                ({"package-that-does-not-exist-vrn": "1"}, False),
+            ):
+                with self.subTest(pins=pins):
+                    with unittest.mock.patch.object(
+                        ve, "_locked_pins", return_value=pins
+                    ):
+                        self.assertEqual(expected, ve._installed_pins_match_lock(venv))
+
+    def test_installed_pins_ignore_system_site_packages(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            venv = Path(directory) / "venv"
+            subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "venv",
+                    "--system-site-packages",
+                    "--without-pip",
+                    str(venv),
+                ],
+                check=True,
+                capture_output=True,
+                timeout=60,
+            )
+            python = ve._venv_python(venv)
+            version = subprocess.check_output(
+                [
+                    str(python),
+                    "-I",
+                    "-c",
+                    "import importlib.metadata as m; print(m.version('pip'))",
+                ],
+                text=True,
+                timeout=30,
+            ).strip()
+            with unittest.mock.patch.object(
+                ve, "_locked_pins", return_value={"pip": version}
+            ):
+                self.assertFalse(ve._installed_pins_match_lock(venv))
+
+    @unittest.skipUnless(os.name == "nt", "Windows pip isolation")
+    def test_windows_venv_pip_ignores_pythonpath(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            venv = root / "venv"
+            subprocess.run(
+                [sys.executable, "-m", "venv", str(venv)],
+                check=True,
+                capture_output=True,
+                timeout=60,
+            )
+            shadow = root / "shadow"
+            shadow.mkdir()
+            injected = root / "shadow-ran"
+            (shadow / "pip.py").write_text(
+                f"from pathlib import Path\nPath({str(injected)!r}).touch()\n",
+                encoding="utf-8",
+            )
+            result = subprocess.run(
+                [str(ve._venv_python(venv)), "-I", "-m", "pip", "--version"],
+                env={**os.environ, "PYTHONPATH": str(shadow)},
+                capture_output=True,
+                timeout=30,
+                check=False,
+            )
+            self.assertEqual(0, result.returncode, result.stderr)
+            self.assertFalse(injected.exists())
+
+    @unittest.skipUnless(os.name == "nt", "Windows-specific behavior")
+    def test_windows_doctor_and_unavailable_isolation(self) -> None:
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name)
+        subprocess.run(["git", "init", "-q", str(root)], check=True)
+        doctor = subprocess.run(
+            [sys.executable, str(SCRIPT), "doctor"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=True,
+        )
+        report = json.loads(doctor.stdout)
+        self.assertFalse(report["isolation"]["available"])
+        self.assertIn("Linux only", report["isolation"]["reason"])
+        self.assertTrue(report["toolset_management"]["available"])
+        preview = subprocess.run(
+            [sys.executable, str(SCRIPT), "install"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=True,
+        )
+        self.assertFalse(json.loads(preview.stdout)["applied"])
+        run = subprocess.run(
+            [sys.executable, str(SCRIPT), "run"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+        self.assertEqual(2, run.returncode)
+        self.assertEqual("ENV_UNAVAILABLE", json.loads(run.stderr)["error"])
+
+    def test_exclusive_lock_prevents_a_second_holder(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            first = ve.hold_lock(path)
+            self.assertIsNotNone(first)
+            try:
+                self.assertFalse(ve.lock_free(path))
+                self.assertIsNone(ve.hold_lock(path))
+            finally:
+                os.close(first)
+            self.assertTrue(ve.lock_free(path))
+
+    def test_shared_locks_coexist_and_exclude_a_writer(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            first = ve.hold_lock(path, exclusive=False)
+            self.assertIsNotNone(first)
+            second = None
+            try:
+                second = ve.hold_lock(path, exclusive=False)
+                self.assertIsNotNone(second)
+                self.assertIsNone(ve.hold_lock(path, exclusive=True))
+                os.close(first)
+                first = None
+                self.assertIsNone(ve.hold_lock(path, exclusive=True))
+            finally:
+                if first is not None:
+                    os.close(first)
+                if second is not None:
+                    os.close(second)
+            writer = ve.hold_lock(path, exclusive=True)
+            self.assertIsNotNone(writer)
+            if writer is not None:
+                os.close(writer)
+
+    def test_lock_is_released_when_holder_process_terminates(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            source = (
+                "import os, sys, time; "
+                "sys.path.insert(0, sys.argv[1]); "
+                "from validation_env_support import hold_lock; "
+                "from pathlib import Path; "
+                "fd = hold_lock(Path(sys.argv[2])); "
+                "assert fd is not None; "
+                "Path(sys.argv[2], 'ready').touch(); time.sleep(60)"
+            )
+            process = subprocess.Popen(
+                [sys.executable, "-c", source, str(ROOT / "scripts/lib"), str(path)],
+                stderr=subprocess.PIPE,
+                text=True,
+            )
+            try:
+                deadline = time.monotonic() + 10
+                while not (path / "ready").exists() and process.poll() is None:
+                    if time.monotonic() >= deadline:
+                        self.fail("lock holder did not become ready")
+                    time.sleep(0.01)
+                self.assertTrue((path / "ready").exists())
+                self.assertFalse(ve.lock_free(path))
+                self.assertIsNone(ve.hold_lock(path))
+            finally:
+                process.kill()
+                process.communicate(timeout=10)
+            self.assertTrue(ve.lock_free(path))
+
+    def test_shared_lock_is_compatible_across_processes(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            source = (
+                "import sys, time; "
+                "sys.path.insert(0, sys.argv[1]); "
+                "from validation_env_support import hold_lock; "
+                "from pathlib import Path; "
+                "fd = hold_lock(Path(sys.argv[2]), exclusive=False); "
+                "assert fd is not None; "
+                "Path(sys.argv[2], 'ready').touch(); time.sleep(60)"
+            )
+            process = subprocess.Popen(
+                [sys.executable, "-c", source, str(ROOT / "scripts/lib"), str(path)],
+                stderr=subprocess.PIPE,
+                text=True,
+            )
+            shared = None
+            try:
+                deadline = time.monotonic() + 10
+                while not (path / "ready").exists() and process.poll() is None:
+                    if time.monotonic() >= deadline:
+                        self.fail("shared lock holder did not become ready")
+                    time.sleep(0.01)
+                self.assertTrue((path / "ready").exists())
+                shared = ve.hold_lock(path, exclusive=False)
+                self.assertIsNotNone(shared)
+                self.assertIsNone(ve.hold_lock(path, exclusive=True))
+            finally:
+                process.kill()
+                process.communicate(timeout=10)
+                if shared is not None:
+                    os.close(shared)
+            self.assertTrue(ve.lock_free(path))
+
     def pins(self) -> dict[str, str]:
         text = ve.LOCK.read_text(encoding="utf-8")
         return {
@@ -125,7 +941,8 @@ class Fixture(unittest.TestCase):
 
     def fake_venv(self, workspace: str | None = None, path: Path | None = None) -> Path:
         venv = path or ve.venv_path(self.root)
-        (venv / "bin").mkdir(parents=True)
+        ve.private_dir(venv.parent)
+        (venv / ("Scripts" if os.name == "nt" else "bin")).mkdir(parents=True)
         venv.parent.chmod(0o700)
         ve.write_marker(venv, {"workspace": workspace or ve.workspace_id(self.root)})
         return venv
@@ -163,6 +980,14 @@ class ToolsetTests(Fixture):
         venv = self.fake_venv()
         (venv / "previous").write_text("x", encoding="utf-8")
         offline = {**ve._pip_env(), "PIP_NO_INDEX": "1"}
+        shadow = self.base / "shadow"
+        shadow.mkdir()
+        injected = self.base / "shadow-ran"
+        (shadow / "pip.py").write_text(
+            f"from pathlib import Path\nPath({str(injected)!r}).touch()\n",
+            encoding="utf-8",
+        )
+        offline["PYTHONPATH"] = str(shadow)
         calls: list[list[str]] = []
         real = subprocess.run
 
@@ -179,13 +1004,16 @@ class ToolsetTests(Fixture):
         ):
             ve.install(self.root, True, update=True)
         self.assertEqual(raised.exception.code, "ENV_INSTALL")
+        self.assertFalse(injected.exists())
         self.assertTrue((venv / "previous").exists())
         entries = sorted(p.name for p in (self.root / ve.ENV_DIR).iterdir())
         self.assertEqual(entries, ["lock", "venv"])
         pip = next(c for c in calls if "pip" in c)
+        self.assertEqual(["-I", "-m", "pip"], pip[1:4])
         for flag in ("--require-hashes", "--no-deps", "--only-binary=:all:"):
             self.assertIn(flag, pip)
 
+    @unittest.skipUnless(os.name == "posix", "Linux sandbox interpreter constraint")
     def test_an_interpreter_outside_usr_is_refused(self) -> None:
         with (
             unittest.mock.patch.object(
@@ -198,10 +1026,18 @@ class ToolsetTests(Fixture):
         self.assertFalse(ve.venv_path(self.root).exists())
 
     def test_a_venv_creation_failure_is_reported(self) -> None:
+        real = subprocess.run
+
+        def failed_venv(argv, *args, **kwargs):
+            if len(argv) > 2 and argv[1:3] == ["-m", "venv"]:
+                return subprocess.CompletedProcess(argv, 1, "", "synthetic failure")
+            return real(argv, *args, **kwargs)
+
         with (
             unittest.mock.patch.object(
-                ve, "_base_interpreter", return_value=Path("/bin/false")
+                ve, "_base_interpreter", return_value=Path(sys.executable)
             ),
+            unittest.mock.patch.object(ve.subprocess, "run", side_effect=failed_venv),
             self.assertRaises(ve.EnvError) as raised,
         ):
             ve.install(self.root, True)
@@ -214,6 +1050,7 @@ class ToolsetTests(Fixture):
         (good / "kept").write_text("x", encoding="utf-8")
         partial = ve.venv_path(self.root)
         partial.mkdir()
+        ve.write_marker(partial, {"workspace": ve.workspace_id(self.root)})
         ve._recover(self.root)
         self.assertTrue((partial / "kept").exists())
         self.assertEqual([p.name for p in (self.root / ve.ENV_DIR).iterdir()], ["venv"])
@@ -249,6 +1086,7 @@ class ToolsetTests(Fixture):
         self.assertEqual(raised.exception.code, "ENV_STOPPED")
         self.assertTrue((venv / "previous").exists())
 
+    @unittest.skipUnless(hasattr(signal, "SIGHUP"), "POSIX SIGHUP behavior")
     def test_ignored_signals_stay_ignored(self) -> None:
         previous = signal.signal(signal.SIGHUP, signal.SIG_IGN)
         try:
@@ -265,7 +1103,11 @@ class ToolsetTests(Fixture):
             "lock_sha256": ve._sha256(ve.LOCK),
         }
         ve.write_marker(venv, marker)
-        script = venv / "bin" / "pre-commit"
+        script = (
+            venv
+            / ("Scripts" if os.name == "nt" else "bin")
+            / ("pre-commit.exe" if os.name == "nt" else "pre-commit")
+        )
         script.write_text("#!/nonexistent/python\n", encoding="utf-8")
         script.chmod(0o755)
         state = ve.env_state(self.root)
@@ -281,6 +1123,7 @@ class ToolsetTests(Fixture):
         self.assertEqual(env["PIP_CONFIG_FILE"], os.devnull)
         self.assertEqual(env["PIP_NO_CACHE_DIR"], "1")
 
+    @unittest.skipUnless(os.name == "posix", "Windows isolation unavailable")
     def test_a_run_needs_the_installed_toolset(self) -> None:
         with self.assertRaises(ve.EnvError) as raised:
             ve.run(self.root, "fast", "HEAD", False, 60)
@@ -294,6 +1137,7 @@ class ToolsetTests(Fixture):
         with unittest.mock.patch.dict(os.environ, {"GIT_DIR": str(other / ".git")}):
             self.assertEqual(ve.main_root(self.root), self.root)
 
+    @unittest.skipUnless(os.name == "posix", "POSIX private mode semantics")
     def test_a_shared_run_base_must_be_private(self) -> None:
         base = ve.runs_base()
         base.mkdir(parents=True)
@@ -304,11 +1148,11 @@ class ToolsetTests(Fixture):
 
 
 class SandboxShapeTests(unittest.TestCase):
-    def command(self, venv: Path | None) -> list[str]:
+    def command(self, venv: PurePosixPath | None) -> list[str]:
         with unittest.mock.patch.object(
             ve.shutil, "which", return_value="/usr/bin/bwrap"
         ):
-            return ve.sandbox_command(Path("/tmp/clone"), venv, ["true"])
+            return ve.sandbox_command(PurePosixPath("/tmp/clone"), venv, ["true"])
 
     def test_the_sandbox_binds_no_host_home_socket_or_network(self) -> None:
         command = self.command(None)
@@ -329,7 +1173,7 @@ class SandboxShapeTests(unittest.TestCase):
         self.assertEqual(tmpfs, {"/tmp", "/home"})
 
     def test_the_toolset_is_the_only_extra_bind_and_is_read_only(self) -> None:
-        venv = Path("/srv/ws/.workspace-env/venv")
+        venv = PurePosixPath("/srv/ws/.workspace-env/venv")
         command = self.command(venv)
         bound = [
             (a, b)
@@ -341,6 +1185,7 @@ class SandboxShapeTests(unittest.TestCase):
         self.assertEqual(rw, ["/tmp/clone"])
 
 
+@unittest.skipUnless(os.name == "posix", "Windows isolated run cleanup unavailable")
 class CleanupTests(Fixture):
     def test_kept_output_holds_disk_reservation_until_explicit_cleanup(self) -> None:
         pool = self.base / "admission"
