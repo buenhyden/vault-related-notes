@@ -399,6 +399,76 @@ class ProfileExecutionTests(unittest.TestCase):
                     kernel.CloseHandle(handle)
 
     @unittest.skipUnless(os.name == "nt", "Windows-specific process cleanup")
+    def test_windows_creator_dies_after_native_creation_before_return(self) -> None:
+        import ctypes
+        from ctypes import wintypes
+
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel.WaitForSingleObject.argtypes = (wintypes.HANDLE, wintypes.DWORD)
+        kernel.WaitForSingleObject.restype = wintypes.DWORD
+        kernel.TerminateProcess.argtypes = (wintypes.HANDLE, wintypes.UINT)
+        kernel.CloseHandle.argtypes = (wintypes.HANDLE,)
+        driver = """
+import ctypes, os, sys
+from ctypes import wintypes
+from pathlib import Path
+import windows_job
+
+k = windows_job._kernel()
+k.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
+k.OpenProcess.restype = wintypes.HANDLE
+k.DuplicateHandle.argtypes = (wintypes.HANDLE, wintypes.HANDLE, wintypes.HANDLE, ctypes.POINTER(wintypes.HANDLE), wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
+k.DuplicateHandle.restype = wintypes.BOOL
+k.TerminateProcess.argtypes = (wintypes.HANDLE, wintypes.UINT)
+real_create = k.CreateProcessW
+
+class CreateAndDie:
+    def __call__(self, *args):
+        ok = real_create(*args)
+        if not ok:
+            return ok
+        info = ctypes.cast(args[-1], ctypes.POINTER(windows_job._ProcessInfo)).contents
+        receiver = k.OpenProcess(0x40, False, int(sys.argv[2]))
+        if not receiver:
+            raise ctypes.WinError(ctypes.get_last_error())
+        duplicate = wintypes.HANDLE()
+        if not k.DuplicateHandle(k.GetCurrentProcess(), info.process, receiver, ctypes.byref(duplicate), 0, False, 2):
+            raise ctypes.WinError(ctypes.get_last_error())
+        Path(sys.argv[1]).write_text(str(duplicate.value), encoding="ascii")
+        k.TerminateProcess(k.GetCurrentProcess(), 73)
+        raise RuntimeError("termination did not complete")
+
+k.CreateProcessW = CreateAndDie()
+windows_job._kernel = lambda: k
+with open(os.devnull, "rb") as stdin:
+    windows_job.run((sys.executable, "-c", "import time; time.sleep(60)"), root=Path.cwd(), stdin=stdin)
+"""
+        with tempfile.TemporaryDirectory() as directory:
+            marker = _Path(directory) / "handle"
+            process = subprocess.Popen(
+                [_sys.executable, "-c", driver, str(marker), str(os.getpid())],
+                cwd=ROOT,
+                env={**os.environ, "PYTHONPATH": str(ROOT / "scripts/lib")},
+            )
+            child = None
+            try:
+                self.assertEqual(73, process.wait(timeout=15))
+                self.assertTrue(
+                    marker.exists(), "created process handle not transferred"
+                )
+                child = wintypes.HANDLE(int(marker.read_text(encoding="ascii")))
+                self.assertEqual(0, kernel.WaitForSingleObject(child, 5000))
+            finally:
+                if process.poll() is None:
+                    process.kill()
+                    process.wait(timeout=10)
+                if child:
+                    if kernel.WaitForSingleObject(child, 0) != 0:
+                        kernel.TerminateProcess(child, 1)
+                        kernel.WaitForSingleObject(child, 5000)
+                    kernel.CloseHandle(child)
+
+    @unittest.skipUnless(os.name == "nt", "Windows-specific process cleanup")
     def test_windows_killed_runner_cannot_leave_descendant(self) -> None:
         import ctypes
         from ctypes import wintypes

@@ -1,6 +1,6 @@
 ---
 title: "Workspace Governance and Cross-Platform Validation"
-version: "0.1.2"
+version: "0.1.3"
 type: "sdlc/task"
 status: "in-progress"
 owner: "Governance Architect"
@@ -116,8 +116,18 @@ are not passes. EVD-0132 passes all 50 cases on Linux.
 
 The current worktree contains corrections to agent descriptions, Git and CI
 policy, plugin release checks, Windows UTF-8 and platform diagnostics, locks,
-stack discovery and associated tests. The existing SPEC-0043 Task edits and
-untracked `.hermes/` predate this work and are not part of this Task.
+stack discovery and associated tests. The existing SPEC-0043 Task edits predate
+this work and are not part of this Task.
+The Windows read-denial fixture now uses a data-read ACL denial and restores it;
+the first broader ACL attempt failed during restoration (EVD-0139), while the
+narrowed fixture completed successfully (EVD-0140). Both rsync-dependent release
+tests were run with temporary, hash-verified native Windows MSYS2 binaries;
+the 50-case Windows CI boundary module passed (EVD-0142). The creator-death
+test EVD-0143 terminates the creator immediately after CreateProcessW succeeds,
+before the launcher returns, and waits on the transferred child handle. It does
+not prove behavior if the creator dies inside the operating-system call.
+The unused per-process kill wrapper and its unused Win32 binding were removed;
+job termination remains the active cleanup path.
 The toolset check now compares installed core tool versions with the lock; a
 preliminary release review also led to remote tag checks and draft asset byte
 comparison. The full run that observed the unbumped Stage 03 index and a format
@@ -315,6 +325,13 @@ is a new revert commit or PR.
 | EVD-0136 | AC-0001 | WU1 | automated | updated agent and provider identity with the default Windows code page | Windows Python 3.12 | `.\.workspace-env\venv\Scripts\python.exe -B scripts/validation/runtime.py skill-quality` | 1 | FAIL | Work Performed | true | none |
 | EVD-0137 | AC-0001 | WU1 | automated | updated agent and provider identity in UTF-8 mode before this evidence entry | Windows Python 3.12 | `.\.workspace-env\venv\Scripts\python.exe -X utf8 -B scripts/validation/runtime.py skill-quality` | 0 | PASS | Work Performed | true | none |
 | EVD-0138 | AC-0001 | WU1 | automated | ASCII agent quality status output before this evidence entry | Windows Python 3.12 with PYTHONUTF8=0 | `.\.workspace-env\venv\Scripts\python.exe -B scripts/validation/runtime.py skill-quality` | 0 | PASS | Work Performed | true | EVD-0136 |
+| EVD-0139 | AC-0002 | WU2 | automated | broad Windows read-deny ACL fixture | Windows Python 3.12 and Git Bash | `.\.workspace-env\venv\Scripts\python.exe -B -m unittest tests.template_contract.delivery.test_ci_boundaries.StackToolchainTests.test_standalone_security_separates_match_clean_and_scan_error` | 1 | FAIL | Work Performed | true | none |
+| EVD-0140 | AC-0002 | WU2 | automated | narrowed Windows data-read deny ACL fixture before this evidence entry | Windows Python 3.12 and Git Bash | `.\.workspace-env\venv\Scripts\python.exe -B -m unittest tests.template_contract.delivery.test_ci_boundaries.StackToolchainTests.test_standalone_security_separates_match_clean_and_scan_error` | 0 | PASS | Work Performed | true | EVD-0139 |
+| EVD-0141 | AC-0002 | WU2 | automated | isolated Windows rsync 3.5.2 and release fixtures before this evidence entry | Windows Python 3.12 and Git Bash | `.\.workspace-env\venv\Scripts\python.exe -B -m unittest tests.template_contract.delivery.test_ci_boundaries.DeliveryEvidenceWorkflowTests.test_release_stages_only_materialized_files_and_owned_deletions tests.template_contract.delivery.test_ci_boundaries.DeliveryEvidenceWorkflowTests.test_identical_release_materialization_has_empty_cached_diff` | 0 | PASS | Work Performed | true | none |
+| EVD-0142 | AC-0002 | WU2 | automated | Windows ACL and temporary rsync tool before later formatting | Windows Python 3.12, Git Bash, rsync 3.5.2, PYTHONUTF8=1 and LC_ALL=C | `.\.workspace-env\venv\Scripts\python.exe -B -m unittest tests.template_contract.delivery.test_ci_boundaries` | 0 | PASS | Work Performed | true | EVD-0127; EVD-0128 |
+| EVD-0143 | AC-0002 | WU2 | automated | creator termination after native creation and before wrapper return, before later formatting | Windows Python 3.12 | `.\.workspace-env\venv\Scripts\python.exe -B -m unittest tests.template_contract.profiles.test_profile_execution.ProfileExecutionTests.test_windows_creator_dies_after_native_creation_before_return` | 0 | PASS | Work Performed | true | none |
+| EVD-0144 | AC-0002 | WU2 | automated | unused process kill wrapper removed before this evidence entry | Windows Python 3.12 | `.\.workspace-env\venv\Scripts\python.exe -B -m unittest tests.template_contract.profiles.test_profile_execution` | 0 | PASS | Work Performed | true | none |
+| EVD-0145 | AC-0002 | WU2 | automated | Windows ACL and creator-death tests while formatting completed | WSL Linux Python 3 | `python3 -B -m unittest tests.template_contract.delivery.test_ci_boundaries tests.template_contract.profiles.test_profile_execution` | 0 | PASS | Work Performed | true | none |
 
 ##### Resolution Links
 

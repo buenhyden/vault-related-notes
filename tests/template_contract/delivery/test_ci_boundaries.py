@@ -2033,11 +2033,9 @@ class StackToolchainTests(unittest.TestCase):
             ("unreadable", "Policy text only.\n", True, 1, "could not complete"),
         )
         for label, payload, unreadable, status, message in cases:
-            if unreadable and (os.name == "nt" or os.geteuid() == 0):
+            if unreadable and os.name != "nt" and os.geteuid() == 0:
                 with self.subTest(label=label):
-                    self.skipTest(
-                        "mode-000 denial is unavailable on Windows or as root"
-                    )
+                    self.skipTest("mode-000 denial is unavailable as root")
                 continue
             with self.subTest(label=label), tempfile.TemporaryDirectory() as temp:
                 root = Path(temp)
@@ -2053,8 +2051,18 @@ class StackToolchainTests(unittest.TestCase):
                 policy.write_text(payload, encoding="utf-8")
                 subprocess.run(["git", "init", "-q"], cwd=root, check=True)
                 if unreadable:
-                    policy.chmod(0)
+                    if os.name == "nt":
+                        subprocess.run(
+                            ["icacls", str(policy), "/deny", "*S-1-1-0:(RD)"],
+                            check=True,
+                            stdout=subprocess.DEVNULL,
+                        )
+                    else:
+                        policy.chmod(0)
                 try:
+                    if unreadable and os.name == "nt":
+                        with self.assertRaises(PermissionError):
+                            policy.read_text(encoding="utf-8")
                     result = subprocess.run(
                         [BASH, "scripts/qa/validate-security.sh", "--skip-js-lint"],
                         cwd=root,
@@ -2064,7 +2072,14 @@ class StackToolchainTests(unittest.TestCase):
                         check=False,
                     )
                 finally:
-                    policy.chmod(0o644)
+                    if unreadable and os.name == "nt":
+                        subprocess.run(
+                            ["icacls", str(policy), "/remove:d", "*S-1-1-0"],
+                            check=True,
+                            stdout=subprocess.DEVNULL,
+                        )
+                    else:
+                        policy.chmod(0o644)
                 self.assertEqual(
                     status, result.returncode, result.stdout + result.stderr
                 )

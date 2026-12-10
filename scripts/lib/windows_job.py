@@ -276,10 +276,6 @@ class _Process:
             raise ctypes.WinError(ctypes.get_last_error())
         return code.value
 
-    def kill(self):
-        if not self.kernel.TerminateProcess(self.handle, 1):
-            raise ctypes.WinError(ctypes.get_last_error())
-
     def close(self):
         if not self.kernel.CloseHandle(self.handle):
             raise ctypes.WinError(ctypes.get_last_error())
@@ -339,8 +335,6 @@ def _spawn_in_job(kernel, job, command, *, root, stdin, stdout, stderr):
         ctypes.POINTER(wintypes.DWORD),
     )
     kernel.GetExitCodeProcess.restype = wintypes.BOOL
-    kernel.TerminateProcess.argtypes = (wintypes.HANDLE, wintypes.UINT)
-    kernel.TerminateProcess.restype = wintypes.BOOL
     size = ctypes.c_size_t()
     kernel.InitializeProcThreadAttributeList(None, 2, 0, ctypes.byref(size))
     if not size.value:
