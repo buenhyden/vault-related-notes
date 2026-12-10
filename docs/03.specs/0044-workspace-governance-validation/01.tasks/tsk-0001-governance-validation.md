@@ -1,6 +1,6 @@
 ---
 title: "Workspace Governance and Cross-Platform Validation"
-version: "0.1.4"
+version: "0.1.5"
 type: "sdlc/task"
 status: "in-progress"
 owner: "Governance Architect"
@@ -136,6 +136,16 @@ Windows inventory path diagnostic were corrected after observed failures.
 The GitHub rulesets endpoint returned an empty list; this does not establish
 whether any other tag protection mechanism applies. No independent reviewer or
 human sole-owner review has been recorded for the current PR.
+The release publication sequence was exercised with a synthetic GitHub CLI:
+simulating a tag move at publication after the last tag read still reached the
+publish command (EVD-0153). No live release or tag was changed. The current
+Windows host exposes no Windows Sandbox command; Podman could not determine its
+home/configuration (EVD-0154). Neither observation establishes an isolated
+Windows validation boundary. The host reports Windows 11 Home, an edition
+Microsoft does not list as supporting Windows Sandbox; checking optional feature
+state also required OS elevation. Resolving the tag race requires an enforceable
+tag immutability boundary or an explicit change to publication behavior; the
+creator's death inside CreateProcessW remains an unverified API-contract case.
 The toolset check now compares installed core tool versions with the lock; a
 preliminary release review also led to remote tag checks and draft asset byte
 comparison. The full run that observed the unbumped Stage 03 index and a format
@@ -347,6 +357,8 @@ is a new revert commit or PR.
 | EVD-0150 | AC-0002 | WU2 | automated | Windows stale path diagnostic before normalization | Windows Python 3.12 and Git Bash | `.\.workspace-env\venv\Scripts\python.exe -B -m unittest tests.template_contract.workspace.test_workspace_inventory` | 1 | FAIL | Work Performed | true | none |
 | EVD-0151 | AC-0002 | WU2 | automated | Windows stale path diagnostic after normalization before this evidence entry | Windows Python 3.12 and Git Bash | `.\.workspace-env\venv\Scripts\python.exe -B -m unittest tests.template_contract.workspace.test_workspace_inventory` | 0 | PASS | Work Performed | true | EVD-0150 |
 | EVD-0152 | AC-0002 | WU2 | automated | identity fixture and rsync condition after correction before this evidence entry | WSL Linux Python 3 | `python3 -B -m unittest tests.template_contract.delivery.test_ci_boundaries tests.template_contract.profiles.test_readiness_commands tests.template_contract.workspace.test_workspace_inventory` | 0 | PASS | Work Performed | true | none |
+| EVD-0153 | AC-0003 | WU3 | automated | simulated tag change after last tag read and before publication, before this evidence entry | Windows Python 3.12, Git Bash and synthetic GitHub CLI | `.\.workspace-env\venv\Scripts\python.exe -B -` | 0 | FAIL | Work Performed | true | none |
+| EVD-0154 | AC-0002 | WU2 | automated | Windows host Podman readiness | Windows Podman | `podman machine list --format json` | 1 | FAIL | Work Performed | true | none |
 
 ##### Resolution Links
 
