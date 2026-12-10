@@ -752,7 +752,7 @@ def validate_skill_quality() -> int:
     if not safe_skill_directory(skill_dir, runtime_scan.ROOT, fail):
         return 2
     governed_skills = validate_skill_metadata(skill_dir, fail, warn)
-    print("  ✅ Governed skill frontmatter check: done")
+    print("  [OK] Governed skill frontmatter check: done")
 
     print("[ Check 1.1 ] Skill authority boundary...")
     for finding in governed_skill_form_findings(governed_skills):
@@ -773,7 +773,7 @@ def validate_skill_quality() -> int:
         fail(finding)
     for finding in unreadable_skill_content_findings((skill_dir,)):
         fail(finding)
-    print("  ✅ Skill authority boundary check: done")
+    print("  [OK] Skill authority boundary check: done")
 
     print("[ Check 7 ] Core governed Skills...")
     # The Skills whose absence this repository treats as a defect. Debugging
@@ -788,7 +788,7 @@ def validate_skill_quality() -> int:
     actual_skills = set(top_level_governed_skill_names(skill_dir))
     for missing in sorted(core_skills - actual_skills):
         fail(f".agents/skills/{missing}/SKILL.md missing")
-    print("  ✅ Core governed Skill check: done")
+    print("  [OK] Core governed Skill check: done")
 
     print("\n=== Summary ===")
     print(f"Failures: {failures} | Warnings: {warnings}")
@@ -796,5 +796,5 @@ def validate_skill_quality() -> int:
         return 2
     if warnings:
         return 1
-    print("✅ All skill/agent quality checks passed.")
+    print("[OK] All skill/agent quality checks passed.")
     return 0

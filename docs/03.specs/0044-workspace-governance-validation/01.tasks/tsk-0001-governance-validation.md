@@ -1,6 +1,6 @@
 ---
 title: "Workspace Governance and Cross-Platform Validation"
-version: "0.1.1"
+version: "0.1.2"
 type: "sdlc/task"
 status: "in-progress"
 owner: "Governance Architect"
@@ -88,6 +88,12 @@ An accounting-only attempt was removed after it rejected normal Python
 virtual-environment launcher processes. The monitor still needs high-risk review;
 notification loss or a process that exits before its handle can be opened can
 make a legitimate validation fail rather than report unverified cleanup.
+The active agent, knowledge and Claude indexes now identify Vault Related Notes;
+the workspace project index names its actual glossary. The user-requested local
+`.hermes` directory was removed. A direct Windows invocation of `runtime.py
+skill-quality` without UTF-8 mode failed to encode its status symbols; the
+status output was changed to ASCII and EVD-0138 repeats the direct check under
+the default code page. This observation does not cover other entry points.
 EVD-0118 failed because a temporary Markdown tool directory was discovered as
 application packages; after relocating it under the existing excluded
 `node_modules` directory, EVD-0119 passed all applicable checks and marked the
@@ -305,6 +311,10 @@ is a new revert commit or PR.
 | EVD-0132 | AC-0002 | WU2 | automated | CI boundary tests after Git Bash and fixture portability corrections, before explicit subcase skip | WSL Linux Python 3 | `python3 -B -m unittest tests.template_contract.delivery.test_ci_boundaries` | 0 | PASS | Work Performed | true | none |
 | EVD-0133 | AC-0002 | WU2 | automated | explicit Windows POSIX permission subcase skip before this evidence entry | Windows Python 3.12, Git Bash, PYTHONUTF8=1 and LC_ALL=C | `.\.workspace-env\venv\Scripts\python.exe -B -m unittest tests.template_contract.delivery.test_ci_boundaries.StackToolchainTests.test_standalone_security_separates_match_clean_and_scan_error` | 0 | PASS | Work Performed | true | none |
 | EVD-0134 | AC-0001 | WU1 | automated | staged follow-up Task before its version increment | Windows Python 3.12 and repository validation tools | `.\.workspace-env\venv\Scripts\python.exe -B scripts/validation/cli.py --profile changed --base HEAD --stage commit` | 1 | FAIL | Work Performed | true | none |
+| EVD-0135 | AC-0001 | WU1 | automated | updated agent and provider identity before this evidence entry | Windows Python 3.12 | `.\.workspace-env\venv\Scripts\python.exe -B scripts/validation/documents.py contracts --mode all` | 0 | PASS | Work Performed | true | none |
+| EVD-0136 | AC-0001 | WU1 | automated | updated agent and provider identity with the default Windows code page | Windows Python 3.12 | `.\.workspace-env\venv\Scripts\python.exe -B scripts/validation/runtime.py skill-quality` | 1 | FAIL | Work Performed | true | none |
+| EVD-0137 | AC-0001 | WU1 | automated | updated agent and provider identity in UTF-8 mode before this evidence entry | Windows Python 3.12 | `.\.workspace-env\venv\Scripts\python.exe -X utf8 -B scripts/validation/runtime.py skill-quality` | 0 | PASS | Work Performed | true | none |
+| EVD-0138 | AC-0001 | WU1 | automated | ASCII agent quality status output before this evidence entry | Windows Python 3.12 with PYTHONUTF8=0 | `.\.workspace-env\venv\Scripts\python.exe -B scripts/validation/runtime.py skill-quality` | 0 | PASS | Work Performed | true | EVD-0136 |
 
 ##### Resolution Links
 
