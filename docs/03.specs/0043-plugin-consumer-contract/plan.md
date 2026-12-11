@@ -1,6 +1,6 @@
 ---
 title: "Plugin Consumer Contract and Freshness"
-version: "0.1.0"
+version: "0.1.1"
 type: "sdlc/plan"
 status: "approved"
 owner: "Frontend Engineer"
@@ -47,6 +47,7 @@ registry identity allocation. ADR changes are limited to the requested contract.
 
 Keep the existing read-only and network boundary. No secrets or real note content
 enter public fixtures. No release or operational transition without prerequisites.
+Use existing observations and isolated verification for operator review.
 
 ###### Risks and Mitigations
 
@@ -62,7 +63,7 @@ Task; resume after their owner supplies the required access or observation.
 
 ##### Prerequisites
 
-Current blog-data CLI contract and approved environment for live observations.
+Current blog-data CLI contract and an isolated Vault for lifecycle verification.
 
 ##### Shared Resources
 
@@ -73,7 +74,7 @@ The plugin source, synthetic fixtures and operator-controlled installation.
 | Work Unit | Outcome | Depends On | Owner | Write Scope | Acceptance | Checks |
 | --- | --- | --- | --- | --- | --- | --- |
 | WU1 | Contract, instructions and freshness regression | none | Frontend Engineer | src, tests/application, README, package | AC-0001; AC-0002 | SPEC-0043-PLAN-0001-CHK-0001 |
-| WU2 | Actual installation and adoption evidence | WU1 | Frontend Engineer | package | AC-0002; AC-0003 | SPEC-0043-PLAN-0001-CHK-0002 |
+| WU2 | Release and installation recovery evidence plus an operator adoption decision | WU1 | Frontend Engineer | package | AC-0002; AC-0003 | SPEC-0043-PLAN-0001-CHK-0002 |
 
 ##### Work Units
 
@@ -96,12 +97,13 @@ PR; restore backed-up plugin assets and settings if deployment fails.
 | Check ID | Guarantee | Input | Trust Boundary | Required When | Evidence |
 | --- | --- | --- | --- | --- | --- |
 | SPEC-0043-PLAN-0001-CHK-0001 | Consumer behavior and build pass | synthetic tests | local | WU1 | Task Results |
-| SPEC-0043-PLAN-0001-CHK-0002 | Actual use is observed | operator environment | external | WU2 | Task Results |
+| SPEC-0043-PLAN-0001-CHK-0002 | Candidate lifecycle and operator decisions are evidenced | Isolated Vault, release records and existing usage evidence | local and operator review | WU2 | Task Results |
 
 ##### Selected Checks
 
-Run build and application tests, compare the current exclusion implementation,
-then verify the installed candidate and usage only in an authorized environment.
+Run build and application tests, verify exclusion behavior and the isolated
+candidate lifecycle, and obtain the operator's decisions from the retained
+evidence. Any operating Vault installation is separately authorized.
 
 ##### Evidence Plan
 

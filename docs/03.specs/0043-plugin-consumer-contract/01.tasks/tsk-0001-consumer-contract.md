@@ -1,6 +1,6 @@
 ---
 title: "Plugin Consumer Contract and Freshness"
-version: "0.1.3"
+version: "0.1.5"
 type: "sdlc/task"
 status: "blocked"
 owner: "Frontend Engineer"
@@ -50,6 +50,15 @@ ancestry, and clean up only the merged task branch. Keep the local plan and
 private test artifacts out of the commit. The PR records the delivery outcome
 and the merge-revert route without rewriting history.
 
+The project owner subsequently directed removal of the live-service
+comparison. This withdraws the WU2 candidate and CLI
+comparison, its independent connection, its live read-scope receipt, and its
+representative cases. The Spec and Plan retain isolated regression and desktop
+lifecycle verification and the operator's lifecycle and adoption decisions.
+The revised scope passed all-document contracts with 252 documents and zero
+diagnostics before this evidence entry (EVD-0049). The 38 evidence rows
+already committed on the branch were verified against its HEAD.
+
 ### 본문과 규칙
 
 #### Scope
@@ -82,6 +91,46 @@ Frontend Engineer owns implementation; the project owner decides adoption.
 #### Execution Log
 
 ##### Work Performed
+
+2026-12-11 source reconciliation: blog-data `dev` is now
+`fbdab6aa48ede17a10a0d1ae29642a99154ed6a3`. Its CLI entry and search
+implementation blobs still match the 2026-12-10 pins below. Infrastructure
+`main` is now `bab9b0033e77cf9d66ea5c004b9be421d7e57cde`. Its service
+integration policy blob changed from `fc38279f81f795965fdc6267a39a7cc28bf4b62c`
+to `9cb8718e96743a03b796e376a9186ebc1d3cf319`; the public-search policy blob
+is unchanged. A value-redacted structural comparison found the existing three
+Qdrant/Vault-related interface entries unchanged but found a newly introduced
+bindings section containing a Qdrant/Vault-related entry. This comparison does
+not establish deployed configuration, active credential scope, operator
+approval or current service access. Under the former comparison scope, the
+new binding would have required an effective read-scope attestation.
+The previously recorded 2026-12-10 source identities are historical, not the
+current branch tips. GitHub still reports public release 0.5.0.
+
+A later 2026-12-11 read-only check found the local blog-data `dev` checkout and
+remote `dev` at `ec7a08a32ea93c83f7c64a562e80d94b63512f93`; the checkout had
+no tracked or untracked changes in its reported status. The same two CLI blobs
+remain unchanged. A filename and redacted-presence search of the current
+blog-data specification and operations documentation and plugin integration
+guides found the existing public 0.5.0 inventory, but did not find an explicit
+0.5.1 independent read-only connection, temporary Vault or opaque comparison
+case receipt (EVD-0041). This was a scoped documentation search, not proof
+that no receipt exists elsewhere; no notes, credential values or live service
+were accessed. The comparison and its handoff have since been withdrawn.
+During the same check, the blog-data checkout changed concurrently to a separate
+documentation branch with staged changes. A keyword-presence check of its newly
+staged operator-acceptance document found no mention of this plugin, 0.5.1,
+SPEC-0043, an independent read-only temporary Vault or an opaque case ID. This
+is not proof of that document's complete meaning or of other private records.
+No blog-data files or staging state were modified; recheck its branch and head
+before relying on the checkout for subsequent work.
+A subsequent read-only recheck on 2026-12-11 observed local and remote blog-data
+`dev` at `318d43453579820e1556c297e71888f48728a901`, with the same two CLI
+blobs cited above. An unrelated untracked user file exists and was not opened or
+modified. The Obsidian app and CLI were running, but the CLI reported only one
+registered Vault; this does not establish an independent test Vault or authorize
+using the existing Vault's credentials. Desktop automation failed to initialize,
+so no new activation, reload, connection or adoption observation is claimed.
 
 2026-12-10, WU2 handoff reconciliation: the product candidate is repository
 `main` at `0922a1527a34f1363fcc56df637f5dbc344681b4`; PR #4 is merged. The
@@ -140,26 +189,83 @@ not cross that boundary; this failed attempt is not a gate pass. The candidate
 remains subject to operator evidence,
 final-input checks, risk review and publication approval.
 
+Preliminary author review of PR #6 source `2c0e237` found that EVD-0028
+exercised the earlier candidate with a 0.5.0 manifest, not the later 0.5.1
+manifest; the acceptance and work-list wording below now distinguishes them.
+The prior candidate's `main.js` matches the 0.5.1 candidate, but an unchanged
+bundle does not establish 0.5.1 installation, settings recovery or operator
+acceptance. The read-only key allowlist, CLI argument boundary and current-file
+hash checks remain in the integrated source. These source observations do not
+confirm the active service credential or a live result. PR #6 hosted CI failed
+because the all-ref identity history includes the separate SPEC-0044 branch
+while this candidate's main-based registry ends at SPEC-0043; product and
+coverage jobs did not run. This writer's preliminary inspection is not the
+required independent high-risk review or a human acceptance.
+A new file-level check used a disposable directory and synthetic `data.json`.
+It downloaded the published 0.5.0 assets and verified their existing recorded
+hashes, checked all three 0.5.1 archive entries against EVD-0036, replaced the
+three files, checked the new manifest version and unchanged synthetic settings,
+then restored and rechecked the three public files and settings (EVD-0039).
+No Obsidian process was running and desktop automation could not initialize;
+plugin activation, window reload, live connections and actual operator
+acceptance were not exercised. This file-level test does not close EVD-0028's
+0.5.1 desktop gap or any production installation condition.
+On 2026-12-11, an isolated native Obsidian 1.15.1 profile and a synthetic Vault
+were created under this workspace with an empty environment apart from isolated
+profile and OS paths. The running app's Vault path was checked before each
+interaction. The previous public 0.5.0 assets were hash-verified and activated;
+then the 0.5.1 candidate's three assets were installed, activated and verified
+again after a window reload. The original 0.5.0 assets were restored and
+verified after a second reload, while a synthetic settings file remained
+byte-for-byte unchanged (EVD-0044). No production connection, credentials,
+notes or service query were used. The final harness SHA-256 is
+`b40ac213ffa6849cf20cfbf1c9fc9bebc5bae0a78c5767442d005d2d30f998c6` and its
+local copy is retained with the candidate for inspection. Initial attempts
+failed because the new synthetic profile was in restricted mode (EVD-0042);
+an immediate reload also failed verification (EVD-0043). The final test enabled
+community plugins only in the verified synthetic profile and waited
+four seconds before reload. These failures remain historical observations, not
+claims about the product's operating Vault. The final synthetic test does not
+establish live service behavior or operator acceptance. The owner subsequently
+reported creating an independent Vault named `test`. A read-only Obsidian CLI
+check found exactly one registered `test` Vault and established that its path
+is distinct from and non-overlapping with the blog-data Vault; it is outside
+this workspace's writable root. The Vault reported one file. Plugin metadata
+did not indicate an enabled 0.5.1 candidate (EVD-0045). No Vault file contents,
+settings or secrets were read and nothing was installed. Its independent
+read-only service connection and approved sample remain unconfirmed. After the
+owner selected actual comparison in this independent Vault, the previously
+absent plugin directory was created and the three hash-verified 0.5.1 assets
+were staged without overwriting an existing installation (EVD-0046). A separate
+readback found only the three expected files, no `data.json` and matching asset
+hashes. No note, setting, credential or plugin activation was changed. The user
+selected the candidate comparison; this staging does not itself authorize or
+prove a service query, operational Vault installation or adoption.
+The selected comparison was for the provisional 0.5.1 assets whose hashes are
+recorded above. The outside-workspace write received a separate sandbox
+authorization after the target Vault and absent plugin directory were checked.
+Rollback is to remove only those three staged assets after confirming their
+hashes and that the directory remains the one created for this test; preserve
+any subsequently added files. No rollback has been performed.
+After a Windows sandbox ACL repair, all-document validation under the sandbox
+account failed because its Git history reader cleared ambient Git settings and
+Git rejected the worktree's different owner (EVD-0047). The same validation
+under the current user passed 252 documents with no diagnostics (EVD-0048).
+This was before these evidence rows and is not an exact final-input result.
 Current work list:
 
 | Work item | Status | Evidence or next owner |
 | --- | --- | --- |
 | WU1 consumer behavior and integration | Complete | Merged PR #4; historical WU1 evidence remains unchanged. |
 | 0.5.1 version preparation | Prepared | Version-only patch and EVD-0036; EVD-0037. No release or tag. |
-| Read-only candidate connection and approved sample | Waiting | blog-data and Vault operators; independent connection and opaque case ID. |
-| Active policy and candidate read scope | Waiting | Infrastructure owner supplies a redacted current receipt. |
-| Same-case service and usefulness comparison | Waiting | blog-data operator performs the authorized read once; Vault owner assesses adoption. |
-| Temporary lifecycle and operational installation | Waiting | Vault owner separately accepts EVD-0028 and decides actual installation scope. |
+| Live-service comparison and its prerequisites | Withdrawn | Project owner's scope decision. Historical observations remain in this Task. |
+| Temporary lifecycle and operational installation | Waiting | Synthetic 0.5.1 desktop lifecycle passed EVD-0044; Vault owner decides acceptance and actual installation scope. |
+| Adoption decision | Waiting | Vault operator evaluates retained observations and isolated candidate evidence. |
 | Release and integration | Waiting | Current evidence, review, final version and separate publication conditions; reassess PR #5 impact if it merges. |
 
-Next required external handoff: the blog-data and Vault operators provide one
-approved read-only candidate comparison using an opaque case ID and an
-independent candidate connection, without sending private note contents, query,
-paths, addresses or credentials into this Task. Infrastructure supplies a
-redacted receipt for the active policy and candidate read scope. The Vault owner
-separately decides lifecycle acceptance and same-note usefulness/adoption. No
-new operator observation, operational installation, index write, release or
-acceptance is claimed from the repository checks above.
+The Vault operator has the next acceptance decisions on isolated lifecycle
+evidence and adoption. A future request to install in an operating Vault
+requires its own authorization and confirmation of its effective read scope.
 
 Windows native document checks on the shared Git worktree first failed under
 the default CP949 locale because Git history output could not be decoded. With
@@ -329,14 +435,12 @@ old panel result; the built-plugin test covers that transition.
   results. Final readback confirmed the saved loopback setting, closed test
   dialog and unchanged public asset hashes. No candidate, indexing, write
   denial, or adoption test took place.
-- **Candidate live-test boundary.** The owner selected a temporary Vault with
-  an independently provisioned read-only connection, keeping Vault B unchanged.
+- **Former candidate live-test preparation.** The owner selected a temporary
+  Vault and required an independently provisioned read-only connection.
   The three exact candidate assets were staged in a new scratch Vault and
   hash-checked; the plugin was not enabled and the Vault had no copied notes,
-  settings, or credentials. Before running a live comparison, the operator
-  provides the approved read-only connection and an approved sample with the
-  indexed Vault-relative path and current bytes. Do not reuse or extract Vault
-  B credentials, or infer a candidate result from the public-build readback.
+  settings, or credentials. The final comparison scope was withdrawn before
+  a candidate service query was recorded.
 - **Offline candidate preflight.** Rechecked all three staged asset hashes.
   The temporary Vault has no default relative CLI entry. From that Vault as
   the working directory, the existing absolute blog-data CLI entry and its
@@ -397,13 +501,9 @@ old panel result; the built-plugin test covers that transition.
 The provider filesystem makes the current `.git` read-only: `git switch -c
 fix/plugin-consumer-contract` failed creating the ref. A local clone also failed
 because Git's shell could not create its Windows process synchronization object.
-The owner is the execution environment operator; resume after a writable Git
-worktree and functional shell are provided. A current private-workspace CLI test,
-installation manifest and reload, Docker write denial and representative usage
-comparison have not been observed; their respective operators own them.
-The implementation has not yet been exercised against a private live CLI,
-actual Obsidian or operating Qdrant. The required final review and full
-repository validation remain open before acceptance or delivery.
+At that point the execution environment operator needed to restore the writable
+Git worktree and shell. Later entries record the private CLI and desktop checks.
+Final review and applicable repository validation remain open for delivery.
 The required aggregate `bash scripts/ws.sh validate` exited 1 because Bash
 could not start (`Bash/E_ACCESSDENIED`). The document-readiness command was
 interrupted after it produced no result; it is not a pass. The execution query
@@ -425,28 +525,26 @@ tracked worktree, newer than the pinned contract. Its existence does not establi
 a successful live consumer test or authorize any modification of its working tree.
 
 Current disposition: keep the read-only plugin at the existing release pending
-same-note use evidence. `buenhyden/hy-home.llm-wiki` has only template material
+operator adoption and the publication decision. `buenhyden/hy-home.llm-wiki` had
+template material
 at `e549e706dc2ad0e186ea5b6cba472c3e438a48f3` and no releases. There is no
 verified running API, evidence retrieval, authorization or withdrawal path;
 there is no basis for an adapter or retirement. The direct observation
 partially covers active-note Backlinks and the public panel, not adoption or
-a candidate service query. The later public-build service query is recorded above. The Vault operator supplies the remaining
-redacted comparison: useful new matches,
-supporting excerpts, exclusions and withdrawals, elapsed times and adopted
-results. Only verified extra value plus the ready API permits an optional
+a candidate service query. The later public-build service query is recorded
+above. The Vault operator can use the retained observations to decide adoption
+or record why a decision remains open. Verified extra value and a ready API
+would be prerequisites for a future optional
 read-only adapter. Equivalence and operator adoption would instead trigger
 disable, replacement acceptance, restore-and-reload test, then end distribution.
 
 The missing Ollama URL caused the public search prerequisite failure. After
 the approved URL appeared in live and persisted settings, the public CLI and
-UI query succeeded. The blog-data operator still owns the read-only service
-comparison for the exact candidate; the public-build result does not establish
-candidate compatibility or prove operator adoption.
+UI query succeeded. This observation applies to public version 0.5.0.
 The Vault operator's install, reload and rollback report applies to the public
 `0.5.0` only. The candidate-specific desktop lifecycle was observed in the
 approved temporary Vault, not in Vault B. The declared role and collection in
-Vault B match E16; hy-home.docker still owns confirmation of active policy and
-the candidate's separate read scope. No write was attempted here. Review
+Vault B match historical E16. No write was attempted here. Review
 `t_49b36e56` read the prior snapshot and returned advisory and
 unconfirmed findings, not an approval. The final independent Codex 0.173.0
 review approved WU1 only after inspecting the exact source, application-test
@@ -562,8 +660,23 @@ for the candidate. No operation is authorized by these results.
 | EVD-0036 | AC-0002 | WU2 | automated | provisional 0.5.1 main-source candidate, local clone | Windows Node 26.13.1 and npm 11.20.0, offline lockfile | `npm test` | 0 | PASS | [Work Performed](#work-performed) | false | none |
 | EVD-0037 | AC-0002 | WU2 | automated | provisional 0.5.1 version patch applied to WU2 working branch | Windows Node 26.13.1 and npm 11.20.0, offline lockfile | `npm test` | 0 | PASS | [Work Performed](#work-performed) | false | EVD-0036 |
 | EVD-0038 | AC-0002 | WU2 | automated | provisional 0.5.1 working input, src/core.ts | Windows Node 26.13.1, native Git Bash, threshold 90% | `npm run test:coverage` | 0 | PASS | [Work Performed](#work-performed) | false | none |
+| EVD-0039 | AC-0002 | WU2 | automated | public 0.5.0 and provisional 0.5.1 assets with synthetic settings | Windows Python 3.12, temporary directory and SHA-256 | `python -B -` | 0 | PASS | [Work Performed](#work-performed) | false | none |
+| EVD-0040 | AC-0002 | WU2 | automated | 2026-12-11 current blog-data and infrastructure source metadata and redacted structural policy comparison | GitHub CLI and Windows Python 3.12, no credentials disclosed | `python -B -` | 0 | PASS | [Work Performed](#work-performed) | false | none |
+| EVD-0041 | AC-0002 | WU2 | automated | blog-data dev metadata and scoped documentation presence search, no service or secret access | Windows Python 3.12, read-only local checkout | `python -B -` | 0 | PASS | [Work Performed](#work-performed) | false | none |
+| EVD-0042 | AC-0002 | WU2 | automated | 0.5.1 native lifecycle probe before enabling community plugins | Windows Obsidian 1.15.1, isolated synthetic Vault | `node probe.cjs` | 1 | FAIL | [Work Performed](#work-performed) | false | none |
+| EVD-0043 | AC-0002 | WU2 | automated | 0.5.1 native lifecycle probe before waiting for settings save | Windows Obsidian 1.15.1, isolated synthetic Vault | `node probe.cjs` | 1 | FAIL | [Work Performed](#work-performed) | false | none |
+| EVD-0044 | AC-0002 | WU2 | automated | 0.5.1 candidate and public 0.5.0 rollback, synthetic settings | Windows Obsidian 1.15.1, isolated synthetic Vault and Node 26 | `node probe.cjs` | 0 | PASS | [Work Performed](#work-performed) | false | EVD-0042; EVD-0043 |
+| EVD-0045 | AC-0002 | WU2 | automated | operator-created test Vault identity and plugin metadata only, no note or credential access | Windows Obsidian CLI 1.15.1, read-only metadata | `Obsidian.com vault=test vault info=path` | 0 | PASS | [Work Performed](#work-performed) | false | none |
+| EVD-0046 | AC-0002 | WU2 | automated | 0.5.1 assets staged to previously absent plugin directory in user-selected test Vault | Windows PowerShell, SHA-256 readback | `Get-FileHash` | 0 | PASS | [Work Performed](#work-performed) | false | none |
+| EVD-0047 | AC-0002 | WU2 | automated | worktree before these evidence rows | Windows sandbox account, Python UTF-8 | `python scripts/validation/documents.py contracts --mode all` | 1 | FAIL | [Work Performed](#work-performed) | false | none |
+| EVD-0048 | AC-0002 | WU2 | automated | same worktree before these evidence rows | Windows current user, Python UTF-8 | `python scripts/validation/documents.py contracts --mode all` | 0 | PASS | [Work Performed](#work-performed) | false | EVD-0047 |
+| EVD-0049 | AC-0002 | WU2 | automated | Spec, Plan and Task after live comparison withdrawal, before this evidence row | Windows current user, Python UTF-8 | `python scripts/validation/documents.py contracts --mode all` | 0 | PASS | [Work Performed](#work-performed) | false | none |
 
 ##### Resolution Links
+
+EVD-0028 refers to the earlier WU1 candidate with a 0.5.0 manifest; it is
+not an exact 0.5.1 manifest test. EVD-0044 separately observes 0.5.1 in a
+synthetic isolated Obsidian Vault; neither establishes operational acceptance.
 
 EVD-0009 passes the freshness tests that could not load before the new cache
 was implemented in EVD-0007. Neither result verifies the live CLI or Obsidian.
@@ -576,9 +689,9 @@ and local tool discovery; EVD-0005 and EVD-0023 remain historical observations.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | EVD-0018; EVD-0020; EVD-0021; EVD-0022; EVD-0027 | WU1 integrated. Active policy confirmation for the candidate scope and candidate live comparison remain | none | Frontend Engineer | none |
-| AC-0002 | undecided | pending | EVD-0014; EVD-0017; EVD-0026; EVD-0028; EVD-0035 | Public install and operator report; public JWT claims match E16, but the new connection check was inconclusive. Exact candidate lifecycle verified only in a temporary Vault | none | Frontend Engineer | none |
-| AC-0003 | undecided | pending | EVD-0034 | Same-note Backlinks and public panel sampled and public semantic query succeeded; usefulness, exclusion/withdrawal and operator adoption remain open | none | Frontend Engineer | none |
+| AC-0001 | undecided | pending | EVD-0018; EVD-0020; EVD-0021; EVD-0022; EVD-0027 | WU1 integrated with read-only behavior, exclusions and freshness evidence. Record the criterion decision using the retained checks | none | Frontend Engineer | none |
+| AC-0002 | undecided | pending | EVD-0014; EVD-0017; EVD-0026; EVD-0028; EVD-0035; EVD-0044 | Public 0.5.0 and isolated 0.5.1 lifecycle evidence retained. Candidate release and operator lifecycle acceptance pending | none | Frontend Engineer | none |
+| AC-0003 | undecided | pending | EVD-0034 | Existing usage and isolated candidate observations available for the operator's adoption decision or reason for deferral | none | Frontend Engineer | none |
 
 ##### Remaining Conditions
 
@@ -587,38 +700,23 @@ check or by the public `0.5.0` query.
 
 | Condition | Responsible Owner | Evidence That Clears the Condition |
 | --- | --- | --- |
-| Candidate connection and sample | blog-data and Vault operators | Identify the approved temporary Vault and opaque case ID. Provision its independent read-only connection and approved local sample with the same indexed relative path and current bytes. Do not copy Vault B settings or credentials. |
-| Read scope and active policy | hy-home.docker | Supply a redacted owner attestation or evidence ID binding E16's denial to the active policy and the candidate's collection-scoped `r` role. E16 is historical denial; EVD-0035 is declared public-build scope only. Do not repeat a write probe. |
-| Candidate live comparison | Frontend Engineer | Recheck asset identity and compare exact candidate and CLI on the prepared environment. Record raw and display-eligible counts, order agreement, and elapsed times; record any service warning or unmatched case without disclosing query or note content. |
-| Desktop lifecycle acceptance | Vault operator | Accept or reject EVD-0028 for install, reload, and recovery in the temporary Vault. Keep the decision distinct from BRAT, Vault B installation or live search. |
-| Usefulness and adoption | Vault operator | On the same representative case, evaluate the additional useful matches, supporting passages, and adopted results. Record exclusion and withdrawal separately; mark unavailable Wiki or negative cases as unobserved, not pass. |
+| Desktop lifecycle acceptance | Vault operator | Accept or reject EVD-0028 and EVD-0044. The 0.5.1 lifecycle was tested in a synthetic isolated Vault only. Keep the decision distinct from BRAT, operating Vault installation and live search. |
+| Adoption decision | Vault operator | Record the decision based on existing usage and isolated candidate observations, or explain why it remains open. |
 
-For parity, use the same query, snapshot, embedding contract and exclusion
-settings. Project CLI rows to the candidate's display contract: keep current,
-non-excluded rows with a matching local file hash, keep the first eligible row
-per path, and compare the first 15 in order. The CLI's raw limit of 30 is not
-the UI's row count. A missing file in the temporary Vault only tests local
-withholding; it does not prove live withdrawal. Use an already approved
-negative case for operational exclusion or withdrawal; do not edit or reindex
-production data to create one. Any candidate install in Vault B or public
-release needs its own scope and approval; `0.5.0` remains installed and published.
+Any candidate install in Vault B or public release has its own scope and
+approval. The recorded operating installation and public release are `0.5.0`.
 
 On 2026-12-10 KST, `bash scripts/ws.sh validate` exited 0 with full document
 readiness passing. The derived-workspace `template-distribution` check was not
 applicable; it was not a pass. `npm test` rebuilt the same candidate bundle and
 passed 21 of 21 application tests with no skips. These resolve local verification
-uncertainty only. The prepared Vault still had three candidate assets and no
-sample Markdown, plugin settings file, or activation file at readback.
+uncertainty only. The earlier prepared synthetic Vault had three candidate
+assets and no sample Markdown, plugin settings file, or activation file at
+readback.
 
-A redacted operator handoff can use an opaque case ID. Record the date and
-build, CLI and plugin outcomes (including counts, elapsed times and whether
-eligible matches agreed), whether the existing read-scope receipt still
-applies, and the same-note Backlinks/plugin/Wiki comparison. For each available
-surface, record useful new matches, whether supporting passages were accurate,
-whether exclusion and withdrawal worked, and what the operator adopted. Mark
-unavailable or untested surfaces as such. Record acceptance of the temporary
-Vault lifecycle evidence separately. Do not include query text, note paths or
-contents, private endpoints, or credentials in the public Task.
+Record the date, candidate version, evidence IDs, lifecycle decision and
+adoption decision or reason for deferral. Keep private endpoints and note data
+out of the public Task.
 
 #### Handoff
 
@@ -628,11 +726,9 @@ No promotion has occurred.
 
 ##### Next Owner
 
-The Frontend Engineer owns the candidate and workspace verification; blog-data
-owns the query/index contract and Vault data. Its operator supplies the service
-query; the Vault operator owns reload, rollback and usage observation;
-hy-home.docker owns Qdrant and the read-scope receipt. Keep the published
-version unchanged pending these gates.
+The Frontend Engineer owns the candidate and workspace verification. The Vault
+operator decides lifecycle acceptance and adoption. The project owner decides
+publication after review and the applicable checks.
 
 ## 적용과 확인
 
