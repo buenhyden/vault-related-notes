@@ -1,6 +1,6 @@
 ---
 title: "Plugin Consumer Contract and Freshness"
-version: "0.1.7"
+version: "0.1.8"
 type: "sdlc/task"
 status: "blocked"
 owner: "Frontend Engineer"
@@ -267,7 +267,24 @@ Current work list:
 | Live-service comparison and its prerequisites | Withdrawn | Project owner's scope decision. Historical observations remain in this Task. |
 | Temporary lifecycle and operational installation | Waiting | Synthetic 0.5.1 desktop lifecycle passed EVD-0044; Vault owner decides acceptance and actual installation scope. |
 | Adoption decision | Waiting | Vault operator evaluates retained observations and isolated candidate evidence. |
-| Release and integration | In progress | PR #5 is integrated. After independent review and the required checks, publish the owner-authorized 0.5.1 tag from main and verify the BRAT download. |
+| Release and integration | Delivered | PR #6 merged, 0.5.1 published, and the BRAT update verified in isolated Obsidian. |
+
+PR #6 merged as `6dccf5a4c73eb1bceff2a013b0c827e1cdaefe66` after independent
+source review and the required GitHub checks on `6348416`. The reviewer ran
+in a separate Codex CLI 0.173.0 WSL session. Controlled probes confirmed
+source reads and scratch writes, denied source writes, and hid a protected
+dummy file from the sandbox namespace (EVD-0052). The merged source passed
+the release lint and style checks and all 21 application tests, with 98
+percent line coverage for `src/core.ts`.
+
+The protected `0.5.1` tag points to the verified merge commit. GitHub's
+Plugin Release workflow published the three assets (EVD-0053). Their
+published SHA-256 digests match EVD-0036. BRAT 2.2.0 in a freshly isolated
+Obsidian 1.15.1 Vault downloaded public 0.5.0 and then updated it to 0.5.1
+(EVD-0054). The installed `main.js` and `styles.css` matched the published
+bytes. The installed manifest named version 0.5.1 and matched the published
+JSON fields after BRAT reserialized it. Its installed SHA-256 is
+`88b76d6521ff88e508efe686f75cdb70b813c9882b8d5856c27c2a6112594115`.
 
 The Vault operator has the next acceptance decisions on isolated lifecycle
 evidence and adoption. A future request to install in an operating Vault
@@ -530,8 +547,8 @@ On inspection it is on `feat/spec-0172-answer-identity` at `c6d172e` with a clea
 tracked worktree, newer than the pinned contract. Its existence does not establish
 a successful live consumer test or authorize any modification of its working tree.
 
-Current disposition: keep the read-only plugin at the existing release pending
-operator adoption and the publication decision. `buenhyden/hy-home.llm-wiki` had
+Before 0.5.1 publication, the disposition was to keep the existing release
+pending operator adoption and the publication decision. `buenhyden/hy-home.llm-wiki` had
 template material
 at `e549e706dc2ad0e186ea5b6cba472c3e438a48f3` and no releases. There is no
 verified running API, evidence retrieval, authorization or withdrawal path;
@@ -679,6 +696,9 @@ for the candidate. No operation is authorized by these results.
 | EVD-0049 | AC-0002 | WU2 | automated | Spec, Plan and Task after live comparison withdrawal, before this evidence row | Windows current user, Python UTF-8 | `python scripts/validation/documents.py contracts --mode all` | 0 | PASS | [Work Performed](#work-performed) | false | none |
 | EVD-0050 | AC-0002 | WU2 | automated | PR #6 candidate `ecbedc3` after integrating merged PR #5 and registry 44 | GitHub Actions Template CI, application verifier; coverage and aggregate also passed in the linked run | `pre-commit run verify-application --hook-stage manual --all-files` | 0 | PASS | [GitHub run 48681457098](https://github.com/buenhyden/vault-related-notes/actions/runs/48681457098) | false | none |
 | EVD-0051 | AC-0002 | WU2 | automated | staged document changes later committed as `a5e858b` | Windows Git Bash, Python UTF-8, change profile | `python scripts/validation/cli.py --profile changed --base HEAD --stage commit` | 0 | PASS | [Work Performed](#work-performed) | false | none |
+| EVD-0052 | AC-0002 | WU2 | review | PR #6 `6348416` candidate delta | Codex CLI 0.173.0 WSL, read_only_status=enforced; source_write=denied; execution_surface=restricted WSL shell | review | n/a | PASS | [PR #6](https://github.com/buenhyden/vault-related-notes/pull/6) | true | none |
+| EVD-0053 | AC-0002 | WU2 | automated | tag `0.5.1` at `6dccf5a`, three published assets | GitHub Actions release workflow, matching asset digests | `gh release edit 0.5.1 --repo buenhyden/vault-related-notes --draft=false` | 0 | PASS | [Plugin Release run](https://github.com/buenhyden/vault-related-notes/actions/runs/48684568927) | true | none |
+| EVD-0054 | AC-0002 | WU2 | automated | public 0.5.0 to 0.5.1 download in isolated Vault | Windows Obsidian 1.15.1, BRAT 2.2.0, GitHub, three assets checked | `node brat-download.cjs 0.5.1 expected-051.json` | 0 | PASS | [Work Performed](#work-performed) | true | none |
 
 ##### Resolution Links
 
@@ -698,7 +718,7 @@ and local tool discovery; EVD-0005 and EVD-0023 remain historical observations.
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0001 | undecided | pending | EVD-0018; EVD-0020; EVD-0021; EVD-0022; EVD-0027 | WU1 integrated with read-only behavior, exclusions and freshness evidence. Record the criterion decision using the retained checks | none | Frontend Engineer | none |
-| AC-0002 | undecided | pending | EVD-0014; EVD-0017; EVD-0026; EVD-0028; EVD-0044 | Public 0.5.0 and isolated 0.5.1 lifecycle evidence retained. Verify the published 0.5.1 update through BRAT. EVD-0035 is historical read-scope context for 0.5.0 | none | Frontend Engineer | none |
+| AC-0002 | undecided | pending | EVD-0044; EVD-0052; EVD-0053; EVD-0054 | Published update downloaded successfully through BRAT. The isolated recovery record is available to the Vault operator | none | Frontend Engineer | none |
 | AC-0003 | undecided | pending | EVD-0034; EVD-0044 | Existing usage and isolated candidate observations available for the operator's adoption decision or reason for deferral | none | Frontend Engineer | none |
 
 ##### Remaining Conditions
@@ -708,12 +728,12 @@ check or by the public `0.5.0` query.
 
 | Condition | Responsible Owner | Evidence That Clears the Condition |
 | --- | --- | --- |
-| Obsidian download | Frontend Engineer | Confirm the three public 0.5.1 release assets, then install the update via BRAT and verify its version and asset hashes in an isolated Vault. |
 | Desktop lifecycle acceptance | Vault operator | Accept or reject EVD-0028 and EVD-0044. The 0.5.1 lifecycle was tested in a synthetic isolated Vault only. Keep the decision distinct from BRAT, operating Vault installation and live search. |
 | Adoption decision | Vault operator | Record the decision based on existing usage and isolated candidate observations, or explain why it remains open. |
 
-Any candidate install in Vault B or public release has its own scope and
-approval. The recorded operating installation and public release are `0.5.0`.
+Installation in Vault B has its own scope and approval. Its last recorded
+installed version is `0.5.0`. BRAT download of public `0.5.1` was verified in
+the isolated Vault.
 
 On 2026-12-10 KST, `bash scripts/ws.sh validate` exited 0 with full document
 readiness passing. The derived-workspace `template-distribution` check was not
@@ -735,10 +755,8 @@ No promotion has occurred.
 
 ##### Next Owner
 
-The Frontend Engineer owns the candidate and workspace verification. The Vault
-operator decides lifecycle acceptance and adoption. The project owner has
-authorized publication after final review and applicable checks. The
-maintainer tags the verified main revision and verifies the download through BRAT.
+The Vault operator decides lifecycle acceptance and adoption. The
+Frontend Engineer maintains the published 0.5.1 delivery evidence.
 
 ## 적용과 확인
 
