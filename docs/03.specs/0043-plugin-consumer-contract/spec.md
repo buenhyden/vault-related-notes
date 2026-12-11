@@ -1,6 +1,6 @@
 ---
 title: "Plugin Consumer Contract and Freshness"
-version: "0.1.0"
+version: "0.1.2"
 type: "sdlc/spec"
 status: "approved"
 owner: "System Architect"
@@ -60,7 +60,9 @@ for maintain, extend or retire decisions. Actual deployment is separately gated.
 ##### Out of Scope
 
 Implementing an indexer or a new search engine, writing Qdrant data from the
-plugin, duplicating Wiki ingestion, and exposing secrets.
+plugin, duplicating Wiki ingestion, exposing secrets, and comparing the
+candidate and CLI against a live service. This package does not provision a
+connection or prepare cases for that comparison.
 
 #### Behavior Contract
 
@@ -82,23 +84,23 @@ successful observations.
 | Check ID | Guarantee | Input | Trust Boundary | Required When | Evidence |
 | --- | --- | --- | --- | --- | --- |
 | SPEC-0043-CHK-0001 | Contract and freshness are verified | Synthetic fixtures and built plugin | local test | source change | SPEC-0043-VER-0001 |
-| SPEC-0043-CHK-0002 | Installation and operation are evidenced | Release and operator observations | external | handoff | SPEC-0043-VER-0002 |
+| SPEC-0043-CHK-0002 | The published update can be downloaded in Obsidian | GitHub Release and BRAT in an isolated Vault | external and local desktop | completion | SPEC-0043-VER-0002 |
 
 ##### Criteria
 
 | ID | Observable result | Requirement ID |
 | --- | --- | --- |
 | AC-0001 | Read-only consumer behavior, exclusions and freshness pass regression and compatibility checks | REQ-0001-FR-0002 |
-| AC-0002 | Installation recovery, actual release and operator evidence are documented | REQ-0001-FR-0005 |
-| AC-0003 | Usage evidence supports an adoption decision, or missing observations are explicitly blocked | REQ-0001-FR-0002 |
+| AC-0002 | The versioned release can be downloaded and installed through BRAT in Obsidian, with recovery evidence recorded | REQ-0001-FR-0005 |
+| AC-0003 | The Vault operator records an adoption decision from existing usage and isolated candidate evidence, or records why the decision remains open | REQ-0001-FR-0002 |
 
 ##### Verification Strategy
 
 | Verification ID | Acceptance ID | Observable evidence | Method | Test or evidence location |
 | --- | --- | --- | --- | --- |
 | SPEC-0043-VER-0001 | AC-0001 | Build and synthetic regression; private CLI consumer test | behavior-test | tests/application; Task |
-| SPEC-0043-VER-0002 | AC-0002 | Release hashes, installation and reload observation | manual-review | Task |
-| SPEC-0043-VER-0003 | AC-0003 | Same-note usage comparison and adoption | manual-review | Task |
+| SPEC-0043-VER-0002 | AC-0002 | Published asset hashes, BRAT download and installed version in an isolated Vault, and lifecycle evidence | manual-review | Task |
+| SPEC-0043-VER-0003 | AC-0003 | Operator decision and its evidence or reason for deferral | manual-review | Task |
 
 ###### Normative and Evidence
 
