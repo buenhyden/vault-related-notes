@@ -25,6 +25,10 @@ MAX_SCRIPT_LINES = 800
 # fails, and a listed file that no longer exceeds the limit fails too, so a
 # resolved entry is removed rather than left as a standing permission.
 SCRIPT_SIZE_EXCEPTIONS: dict[str, str] = {
+    "scripts/setup/validation-env.py": (
+        "the toolset transaction and isolated validation command share the "
+        "workspace ownership and toolset lock; keep their orchestration together"
+    ),
     "scripts/validation/workspace_python_statements.py": (
         "one statement-kind dispatch whose branches share the walker's "
         "accumulated state; dividing it would rewrite control flow"

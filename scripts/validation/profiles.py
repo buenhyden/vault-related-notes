@@ -451,41 +451,12 @@ def check_selected_prerequisites(members: tuple[str, ...], *, root: Path = ROOT)
 
 
 def _stop_process_group(process: subprocess.Popen[bytes]) -> None:
-    """Reap a validator or installer and stop its own descendants on cancellation."""
-    if os.name == "nt":
-        if process.poll() is not None:
-            return
-        system_root = os.environ.get("SystemRoot")
-        if not system_root:
-            process.kill()
-            process.wait()
-            raise RuntimeError("Cannot stop process tree: SystemRoot is unavailable")
-        taskkill = str(Path(system_root) / "System32" / "taskkill.exe")
-        try:
-            result = subprocess.run(
-                [taskkill, "/PID", str(process.pid), "/T", "/F"],
-                capture_output=True,
-                timeout=10,
-                check=False,
-                creationflags=subprocess.CREATE_NO_WINDOW,
-            )
-        except (OSError, subprocess.TimeoutExpired) as error:
-            if process.poll() is None:
-                process.kill()
-            process.wait()
-            raise RuntimeError("Could not stop the process tree") from error
-        if result.returncode:
-            if process.poll() is None:
-                process.kill()
-            process.wait()
-            raise RuntimeError("Could not stop the process tree")
-        process.wait()
-        return
+    """Reap a POSIX validator or installer and stop its process group."""
     for signal_name in (signal.SIGTERM, getattr(signal, "SIGKILL", signal.SIGTERM)):
         try:
             if hasattr(os, "killpg"):
                 os.killpg(process.pid, signal_name)
-            else:  # Windows: no process groups; stop the validator itself.
+            else:  # POSIX without process group support.
                 process.kill()
         except ProcessLookupError:
             pass
@@ -547,9 +518,16 @@ def _run_command(
                     file=sys.stderr,
                 )
                 return 1
-            from windows_job import run as run_windows_job
+            from windows_job import JobConfirmationError, run as run_windows_job
 
-            return run_windows_job(command, root=root, stdin=stdin, timeout=timeout)
+            try:
+                return run_windows_job(command, root=root, stdin=stdin, timeout=timeout)
+            except JobConfirmationError:
+                print(
+                    "ERROR: validation process exit could not be confirmed.",
+                    file=sys.stderr,
+                )
+                return 1
         process = subprocess.Popen(
             command,
             cwd=root,
@@ -608,15 +586,22 @@ def _run_markdownlint_command(
         return 1
     try:
         if os.name == "nt":
-            from windows_job import run as run_windows_job
+            from windows_job import JobConfirmationError, run as run_windows_job
 
-            status = run_windows_job(
-                command,
-                root=root,
-                stdin=stdin,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-            )
+            try:
+                status = run_windows_job(
+                    command,
+                    root=root,
+                    stdin=stdin,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
+            except JobConfirmationError:
+                print(
+                    "ERROR: validation process exit could not be confirmed.",
+                    file=sys.stderr,
+                )
+                return 1
         else:
             status = subprocess.run(
                 command,

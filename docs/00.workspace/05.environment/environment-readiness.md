@@ -1,10 +1,10 @@
 ---
 title: "Environment Readiness"
-version: "4.4.3"
+version: "4.4.4"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-10"
+updated: "2026-12-11"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Environment Readiness
@@ -241,8 +241,24 @@ user approved it on 2026-11-18 with a hash-locked toolset in the Git-ignored
   managed venv. Existing unowned or non-private directories are preserved and
   refused. Install builds the
   venv in place from the hash lock with wheels only and user pip
-  configuration and caches ignored, and restores the previous venv when it
-  fails or is stopped; a later install recovers one that was killed.
+  configuration and caches ignored. A failed install restores the previous
+  venv once its children have stopped. Windows `doctor` and previews inspect
+  metadata. Windows install and update verify executable versions and
+  dependency pins under the installation lock before removing the backup.
+  Windows moves an owned backup out of the recovery path before deleting it.
+  A receipt records ownership until deletion of the retired directory completes.
+  If deletion fails, rerun `bash scripts/ws.sh env remove --apply` to finish
+  deleting the owned files, including when the live venv is already gone.
+
+  On Windows, `ENV_RECOVERY_REQUIRED` means a child may still be using the
+  installation path. The installer retains the partial venv, any backup and
+  the `.workspace-env/windows-install.pending` marker. To recover, use Windows
+  **Restart**, then, before running toolset commands, remove only that marker
+  from the main checkout's `.workspace-env` directory. Run
+  `bash scripts/ws.sh env install --apply` to restore the owned backup when
+  present and install from the lock. Keep the backup until that command
+  completes. A process ID disappearing or the install lock being free is
+  insufficient to clear the marker.
 - `run` resolves one commit where the caller stands, fetches that commit and
   its history into a run directory under a private, user-owned
   `<temp>/project-template-env-<uid>/`, holds the run's lock and marks it

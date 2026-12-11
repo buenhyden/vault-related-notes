@@ -5,7 +5,6 @@ from __future__ import annotations
 import ctypes
 import os
 import subprocess
-import sys
 import threading
 import time
 from ctypes import wintypes
@@ -13,6 +12,10 @@ from pathlib import Path
 from typing import BinaryIO
 
 SOURCE_TREES = ()
+
+
+class JobConfirmationError(OSError):
+    """Windows could not confirm that all processes in the Job stopped."""
 
 
 class _BasicLimits(ctypes.Structure):
@@ -226,13 +229,13 @@ class _JobMonitor:
                 handles = list(self.handles.values())
                 failed = bool(self.failed) or self.error is not None
             if failed:
-                raise RuntimeError("Cannot confirm every job process handle")
+                raise JobConfirmationError("Cannot confirm every job process handle")
             if len(handles) == total:
                 for handle, _owned in handles:
                     remaining = max(0, int((deadline - time.monotonic()) * 1000))
                     result = self.kernel.WaitForSingleObject(handle, remaining)
                     if result == 258:
-                        raise RuntimeError(
+                        raise JobConfirmationError(
                             "Cannot confirm every job process terminated"
                         )
                     if result != 0:
@@ -246,7 +249,7 @@ class _JobMonitor:
                         ):
                             return
             if time.monotonic() >= deadline:
-                raise RuntimeError("Cannot confirm every job process handle")
+                raise JobConfirmationError("Cannot confirm every job process handle")
             time.sleep(0.01)
 
     def close(self):
@@ -281,7 +284,7 @@ class _Process:
             raise ctypes.WinError(ctypes.get_last_error())
 
 
-def _spawn_in_job(kernel, job, command, *, root, stdin, stdout, stderr):
+def _spawn_in_job(kernel, job, command, *, root, stdin, stdout, stderr, env=None):
     """Request Job membership and restricted handle inheritance at creation."""
     import msvcrt
 
@@ -355,7 +358,7 @@ def _spawn_in_job(kernel, job, command, *, root, stdin, stdout, stderr):
             elif value == subprocess.DEVNULL:
                 raw.append(msvcrt.get_osfhandle(null_fd))
             else:
-                raise ValueError("unsupported output redirection")
+                raw.append(msvcrt.get_osfhandle(value.fileno()))
         current = kernel.GetCurrentProcess()
         for handle in raw:
             duplicate = wintypes.HANDLE()
@@ -386,14 +389,32 @@ def _spawn_in_job(kernel, job, command, *, root, stdin, stdout, stderr):
         startup.attributes = attrs
         info = _ProcessInfo()
         command_line = ctypes.create_unicode_buffer(subprocess.list2cmdline(command))
+        environment = None
+        if env is not None:
+            if any(
+                not isinstance(k, str)
+                or not isinstance(v, str)
+                or not k
+                or "=" in k
+                or "\0" in k
+                or "\0" in v
+                for k, v in env.items()
+            ):
+                raise ValueError("invalid Windows process environment")
+            entries = [
+                f"{k}={v}" for k, v in sorted(env.items(), key=lambda p: p[0].upper())
+            ]
+            environment = ctypes.create_unicode_buffer("\0".join(entries) + "\0\0")
         if not kernel.CreateProcessW(
             None,
             command_line,
             None,
             None,
             True,
-            0x80000,
-            None,
+            0x80000 | (0x400 if environment is not None else 0),
+            ctypes.cast(environment, ctypes.c_void_p)
+            if environment is not None
+            else None,
             str(root),
             ctypes.byref(startup),
             ctypes.byref(info),
@@ -436,8 +457,9 @@ def run(
     root: Path,
     stdin: BinaryIO,
     timeout: float | None = None,
-    stdout: int | None = None,
-    stderr: int | None = None,
+    stdout: BinaryIO | int | None = None,
+    stderr: BinaryIO | int | None = None,
+    env: dict[str, str] | None = None,
 ) -> int:
     """Run a command in a job and verify every observed process has exited."""
     kernel = _kernel()
@@ -453,33 +475,29 @@ def run(
             raise ctypes.WinError(ctypes.get_last_error())
         monitor = _JobMonitor(kernel, handle)
         try:
+            process = _spawn_in_job(
+                kernel,
+                handle,
+                command,
+                root=root,
+                stdin=stdin,
+                stdout=stdout,
+                stderr=stderr,
+                env=env,
+            )
             try:
-                process = _spawn_in_job(
-                    kernel,
-                    handle,
-                    command,
-                    root=root,
-                    stdin=stdin,
-                    stdout=stdout,
-                    stderr=stderr,
-                )
-            except OSError:
-                print(
-                    "ERROR: validation command could not be started.", file=sys.stderr
-                )
-                return 1
-            try:
-                monitor.root(process)
                 try:
+                    monitor.root(process)
                     status = process.wait(timeout=timeout)
-                except BaseException:
-                    if not kernel.TerminateJobObject(handle, 1):
-                        raise ctypes.WinError(ctypes.get_last_error())
-                    monitor.wait_all()
-                    raise
-                if not kernel.TerminateJobObject(handle, 1):
-                    raise ctypes.WinError(ctypes.get_last_error())
-                monitor.wait_all()
+                finally:
+                    try:
+                        if not kernel.TerminateJobObject(handle, 1):
+                            raise ctypes.WinError(ctypes.get_last_error())
+                        monitor.wait_all()
+                    except OSError as error:
+                        raise JobConfirmationError(
+                            "Cannot confirm every job process terminated"
+                        ) from error
                 return status
             finally:
                 process.close()

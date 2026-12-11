@@ -60,7 +60,10 @@ def venv_python(venv: Path) -> Path:
 
 
 def tool_versions(
-    venv: Path, tools: tuple[str, ...] = ("pre-commit", "ruff", "yamllint")
+    venv: Path,
+    tools: tuple[str, ...] = ("pre-commit", "ruff", "yamllint"),
+    *,
+    runner=None,
 ) -> dict:
     versions: dict = {}
     probe = "import importlib.metadata as m; print(m.version('PyYAML'), m.version('jsonschema'))"
@@ -70,8 +73,12 @@ def tool_versions(
     checks.append(("yaml jsonschema", [str(venv_python(venv)), "-c", probe]))
     for name, argv in checks:
         try:
-            result = subprocess.run(
-                argv, capture_output=True, text=True, timeout=60, check=False
+            result = (
+                subprocess.run(
+                    argv, capture_output=True, text=True, timeout=60, check=False
+                )
+                if runner is None
+                else runner(argv, timeout=60)
             )
         except OSError:
             versions[name] = None
@@ -101,7 +108,7 @@ def locked_pins(lock: Path) -> dict[str, str]:
     return pins
 
 
-def installed_pins_match_lock(venv: Path, pins: dict[str, str]) -> bool:
+def installed_pins_match_lock(venv: Path, pins: dict[str, str], *, runner=None) -> bool:
     if not pins:
         return False
     probe = (
@@ -118,11 +125,11 @@ def installed_pins_match_lock(venv: Path, pins: dict[str, str]) -> bool:
         "for name, version in pins.items()))\n"
     )
     try:
-        result = subprocess.run(
-            [str(venv_python(venv)), "-I", "-c", probe, json.dumps(pins)],
-            capture_output=True,
-            timeout=60,
-            check=False,
+        argv = [str(venv_python(venv)), "-I", "-c", probe, json.dumps(pins)]
+        result = (
+            subprocess.run(argv, capture_output=True, timeout=60, check=False)
+            if runner is None
+            else runner(argv, timeout=60)
         )
     except (OSError, subprocess.SubprocessError):
         return False
