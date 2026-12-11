@@ -21,6 +21,7 @@ import argparse
 import contextlib
 import hashlib
 import json
+import locale
 import os
 import platform
 import secrets
@@ -50,6 +51,7 @@ from validation_env_support import (
     PUBLISHED_REF,
     SECRET_NAMES,
     EnvError,
+    _is_link_or_reparse,
     git,
     git_env,
     hold_lock,
@@ -73,6 +75,7 @@ SOURCE_TREES = ()
 
 ENV_DIR = ".workspace-env"
 VENV = "venv"
+WINDOWS_INSTALL_PENDING = "windows-install.pending"
 LOCK = Path(__file__).with_name("validation-env.lock")
 INSTALL_TIMEOUT = 900
 RUN_TIMEOUT = 3600
@@ -163,24 +166,32 @@ def _locked_pins() -> dict[str, str]:
     return locked_pins(LOCK)
 
 
-def _installed_pins_match_lock(venv: Path) -> bool:
-    return installed_pins_match_lock(venv, _locked_pins())
+def _installed_pins_match_lock(venv: Path, *, runner=None) -> bool:
+    return installed_pins_match_lock(
+        venv,
+        _locked_pins(),
+        runner=runner
+        if runner is not None
+        else (_run_install_command if os.name == "nt" else None),
+    )
 
 
 def _tool_versions_match_lock(versions: dict) -> bool:
     return tool_versions_match_lock(versions, _locked_pins())
 
 
-def env_state(root: Path) -> dict:
+def env_state(root: Path, *, runner=None) -> dict:
     venv = venv_path(root)
     marker = read_marker(venv) if venv.is_dir() else None
     owned = bool(marker and marker.get("workspace") == workspace_id(root))
+    pending = _windows_recovery_pending(root)
     lock = _sha256(LOCK)
-    tools = _tool_versions(venv) if owned else {}
+    verified = owned and not pending and (os.name != "nt" or runner is not None)
+    tools = _tool_versions(venv, runner=runner) if verified else {}
     healthy = (
         bool(tools)
         and _tool_versions_match_lock(tools)
-        and _installed_pins_match_lock(venv)
+        and _installed_pins_match_lock(venv, runner=runner)
     )
     return {
         "path": str(venv),
@@ -190,8 +201,10 @@ def env_state(root: Path) -> dict:
         "matches_lock": bool(
             owned and healthy and marker and marker.get("lock_sha256") == lock
         ),
+        "verified": verified,
         "installed_at": marker.get("installed_at") if owned and marker else None,
         "tools": tools,
+        "recovery_required": pending,
     }
 
 
@@ -207,6 +220,35 @@ def _pip_env() -> dict:
     return env
 
 
+def _run_install_command(
+    argv: list[str], *, timeout: float, env: dict | None = None
+) -> subprocess.CompletedProcess:
+    """Capture installer output while ensuring Windows children share a Job."""
+    if os.name != "nt":
+        return subprocess.run(
+            argv, env=env, capture_output=True, text=True, timeout=timeout, check=False
+        )
+    from windows_job import run as run_in_job
+
+    if not Path(argv[0]).is_file():
+        return subprocess.CompletedProcess(argv, 1, "", "Tool executable is missing.")
+
+    with (
+        open(os.devnull, "rb") as stdin,
+        tempfile.TemporaryFile() as stdout,
+        tempfile.TemporaryFile() as stderr,
+    ):
+        code = run_in_job(tuple(argv), root=Path.cwd(), stdin=stdin, timeout=timeout,
+                          stdout=stdout, stderr=stderr, env=env)  # fmt: skip
+        stdout.seek(0)
+        stderr.seek(0)
+        encoding = locale.getpreferredencoding(False)
+        return subprocess.CompletedProcess(
+            argv, code, stdout.read().decode(encoding, errors="replace"),
+            stderr.read().decode(encoding, errors="replace"),
+        )  # fmt: skip
+
+
 def _base_interpreter() -> Path:
     """Use the base interpreter; Linux sandbox execution additionally requires /usr."""
     base = Path(getattr(sys, "_base_executable", sys.executable)).resolve()
@@ -217,6 +259,106 @@ def _base_interpreter() -> Path:
     return base
 
 
+def _windows_recovery_pending(root: Path) -> bool:
+    if os.name != "nt":
+        return False
+    try:
+        (root / ENV_DIR / WINDOWS_INSTALL_PENDING).lstat()
+    except FileNotFoundError:
+        return False
+    return True
+
+
+def _require_recoverable(root: Path) -> None:
+    if _windows_recovery_pending(root):
+        raise EnvError(
+            "ENV_RECOVERY_REQUIRED",
+            "installer child exit was not confirmed; see Windows toolset recovery",
+        )
+
+
+def _removal_receipt(path: Path, workspace: str) -> Path:
+    return path.with_name(f".{path.name}.remove-{workspace}")
+
+
+def _remove_retired_toolset(path: Path, workspace: str) -> bool:
+    receipt = _removal_receipt(path, workspace)
+    if _is_link_or_reparse(path) or _is_link_or_reparse(receipt):
+        return False
+    if (read_marker(path) or {}).get("workspace") == workspace:
+        # The inner marker is unlinked before rmdir. Keep ownership outside it.
+        if not receipt.is_file():
+            with receipt.open("xb"):
+                pass
+        if not remove_owned(path, workspace):
+            return False
+    elif receipt.is_file():
+        # With just a receipt, retry only the final empty-directory removal.
+        try:
+            path.rmdir()
+        except FileNotFoundError:
+            pass
+        except OSError:
+            return False
+    else:
+        return False
+    receipt.unlink()
+    return True
+
+
+def _remove_toolset_path(path: Path, workspace: str) -> bool:
+    if os.name != "nt":
+        return remove_owned(path, workspace)
+    if path.name.startswith(f"{VENV}.discard-"):
+        return _remove_retired_toolset(path, workspace)
+    marker = read_marker(path)
+    if not marker or marker.get("workspace") != workspace:
+        return False
+    # Retire a backup before deleting any of its contents.
+    detached = path.rename(path.with_name(f"{VENV}.discard-{secrets.token_hex(4)}"))
+    if path.name != VENV:
+        return _remove_retired_toolset(detached, workspace)
+
+    # Never unlink the live path's ownership marker in place.
+    removed = False
+    try:
+        if "lock_sha256" in marker:
+            # If removal fails, the returned directory may be partially deleted.
+            marker.pop("lock_sha256")
+            write_marker(detached, marker)
+        removed = _remove_retired_toolset(detached, workspace)
+        return removed
+    finally:
+        if not removed and (read_marker(detached) or {}).get("workspace") == workspace:
+            detached.rename(path)
+            receipt = _removal_receipt(detached, workspace)
+            if not _is_link_or_reparse(receipt):
+                receipt.unlink(missing_ok=True)
+
+
+def _backup_paths(base: Path, workspace: str):
+    if os.name == "nt":
+        suffix = f".remove-{workspace}"
+        retired = {
+            path
+            for path in base.glob(f"{VENV}.discard-*")
+            if (read_marker(path) or {}).get("workspace") == workspace
+        }
+        for receipt in base.glob(f".{VENV}.discard-*{suffix}"):
+            if receipt.is_file() and not _is_link_or_reparse(receipt):
+                retired.add(receipt.with_name(receipt.name[1 : -len(suffix)]))
+        yield from sorted(retired)
+    for path in base.glob(f"{VENV}.old-*"):
+        if (read_marker(path) or {}).get("workspace") == workspace:
+            yield path
+
+
+def _clear_backups(paths, workspace: str, *, error: str = "ENV_CLEANUP") -> None:
+    for path in paths:
+        if not _remove_toolset_path(path, workspace):
+            raise EnvError(error, "owned backup could not be completely removed")
+
+
 def _recover(root: Path) -> None:
     """Restore an owned leftover of an install that was killed before its rollback.
 
@@ -224,10 +366,17 @@ def _recover(root: Path) -> None:
     complete venv of this workspace is in place, so the last good copy is
     never lost.
     """
+    _require_recoverable(root)
     base, venv = root / ENV_DIR, venv_path(root)
     mine = workspace_id(root)
     leftovers = sorted(base.glob(f"{VENV}.old-*"), key=lambda p: p.stat().st_mtime)
-    ours = [p for p in leftovers if (read_marker(p) or {}).get("workspace") == mine]
+    ours = []
+    for path in leftovers:
+        marker = read_marker(path) or {}
+        if marker.get("workspace") == mine and (
+            os.name != "nt" or marker.get("lock_sha256")
+        ):
+            ours.append(path)
     if not ours:
         return
     current = read_marker(venv) if venv.is_dir() and not venv.is_symlink() else None
@@ -239,18 +388,15 @@ def _recover(root: Path) -> None:
             return
         if venv.exists() and (current is None or current.get("workspace") != mine):
             return
-        if current is not None and not remove_owned(venv, mine):
+        if current is not None and not _remove_toolset_path(venv, mine):
             raise EnvError(
                 "ENV_CLEANUP", "partial toolset could not be completely removed"
             )
         if venv.exists():
             return
         ours.pop().rename(venv)
-    for path in ours:
-        if not remove_owned(path, mine):
-            raise EnvError(
-                "ENV_CLEANUP", "owned backup could not be completely removed"
-            )
+    if os.name != "nt":
+        _clear_backups(ours, mine)
 
 
 def install(cwd: Path, apply: bool, update: bool = False) -> dict:
@@ -274,12 +420,34 @@ def install(cwd: Path, apply: bool, update: bool = False) -> dict:
 
 
 def _install(root: Path, apply: bool, update: bool) -> dict:
-    state = env_state(root)
+    _require_recoverable(root)
+
+    def run_install(argv, **kwargs):
+        if os.name != "nt":
+            return _run_install_command(argv, **kwargs)
+        pending = root / ENV_DIR / WINDOWS_INSTALL_PENDING
+        # Publish before launch. Only a return after Job cleanup clears it.
+        with pending.open("xb"):
+            pass
+        try:
+            result = _run_install_command(argv, **kwargs)
+        except Exception:
+            _require_recoverable(root)
+            raise
+        pending.unlink()
+        return result
+
+    runner = run_install if apply and os.name == "nt" else None
+    state = env_state(root, runner=runner)
+    _require_recoverable(root)
     if state["foreign"]:
         raise EnvError(
             "ENV_FOREIGN", f"{state['path']} exists but this workspace does not own it"
         )
     if state["matches_lock"] and not update:
+        if apply and os.name == "nt":
+            mine = workspace_id(root)
+            _clear_backups(_backup_paths(root / ENV_DIR, mine), mine)
         return {"action": "none", "reason": "installed from the current lock", **state}
     plan = {
         "action": "update" if state["installed"] else "install",
@@ -297,6 +465,7 @@ def _install(root: Path, apply: bool, update: bool) -> dict:
     stage, old = venv_path(root), root / ENV_DIR / f"{VENV}.old-{secrets.token_hex(4)}"
     prepared = root / ENV_DIR / f"{VENV}.stage-{secrets.token_hex(4)}"
     done = staged = prepared_created = False
+
     try:
         with _stoppable():
             if stage.exists():
@@ -307,23 +476,21 @@ def _install(root: Path, apply: bool, update: bool) -> dict:
             write_marker(prepared, owner)
             prepared.rename(stage)
             staged = True
-            made = subprocess.run([str(python), "-m", "venv", str(stage)], capture_output=True,
-                                  text=True, timeout=300, check=False)  # fmt: skip
+            made = run_install([str(python), "-m", "venv", str(stage)], timeout=300)
             if made.returncode:
                 raise EnvError(
                     "ENV_INSTALL", made.stderr.strip()[-2000:] or "venv failed"
                 )
-            result = subprocess.run(
+            result = run_install(
                 [str(_venv_python(stage)), "-I", "-m", "pip", "install", "--require-hashes",
                  "--no-deps", "--only-binary=:all:", "--no-input", "-r", str(LOCK)],
-                env=_pip_env(), capture_output=True, text=True, timeout=INSTALL_TIMEOUT,
-                check=False,
+                env=_pip_env(), timeout=INSTALL_TIMEOUT,
             )  # fmt: skip
             if result.returncode:
                 raise EnvError(
                     "ENV_INSTALL", (result.stderr or result.stdout).strip()[-2000:]
                 )
-            versions = _tool_versions(stage)
+            versions = _tool_versions(stage, runner=runner)
             missing = [t for t, v in versions.items() if v is None]
             if missing:
                 raise EnvError(
@@ -333,7 +500,7 @@ def _install(root: Path, apply: bool, update: bool) -> dict:
                 raise EnvError(
                     "ENV_INSTALL", "installed tool versions do not match the lock"
                 )
-            if not _installed_pins_match_lock(stage):
+            if not _installed_pins_match_lock(stage, runner=runner):
                 raise EnvError(
                     "ENV_INSTALL", "installed dependencies do not match the lock"
                 )
@@ -346,8 +513,12 @@ def _install(root: Path, apply: bool, update: bool) -> dict:
         ) from None
     finally:
         with _shielded():
+            _require_recoverable(root)
             if done:
-                if old.exists() and not remove_owned(old, workspace_id(root)):
+                if os.name == "nt":
+                    mine = workspace_id(root)
+                    _clear_backups(_backup_paths(stage.parent, mine), mine)
+                elif old.exists() and not remove_owned(old, workspace_id(root)):
                     raise EnvError(
                         "ENV_CLEANUP",
                         "toolset updated but backup cleanup is incomplete",
@@ -360,7 +531,7 @@ def _install(root: Path, apply: bool, update: bool) -> dict:
                     and not prepared.exists()
                     and read_marker(stage) == owner
                 ):
-                    if not remove_owned(stage, workspace_id(root)):
+                    if not _remove_toolset_path(stage, workspace_id(root)):
                         raise EnvError(
                             "ENV_CLEANUP", "partial toolset cleanup is incomplete"
                         )
@@ -368,39 +539,45 @@ def _install(root: Path, apply: bool, update: bool) -> dict:
                     old.rename(stage)
             if prepared_created and prepared.exists():
                 shutil.rmtree(prepared, ignore_errors=True)
-    return {**plan, **env_state(root)}
+    result = env_state(root)
+    if os.name == "nt":
+        result.update(tools=versions, matches_lock=True, verified=True)
+    return {**plan, **result}
 
 
 def remove(cwd: Path, apply: bool) -> dict:
     root = main_root(cwd)
+    base, mine = root / ENV_DIR, workspace_id(root)
+    _require_recoverable(root)
     state = env_state(root)
     if state["foreign"]:
         raise EnvError(
             "ENV_FOREIGN", f"{state['path']} exists but this workspace does not own it"
         )
-    plan = {"action": "remove" if state["installed"] else "none", "path": state["path"],
+    leftovers = os.name == "nt" and next(_backup_paths(base, mine), None) is not None
+    plan = {"action": "remove" if state["installed"] or leftovers else "none", "path": state["path"],
             "applied": apply}  # fmt: skip
-    if apply and state["installed"]:
+    if apply and plan["action"] == "remove":
         if os.name == "nt" and Path(sys.executable).resolve().is_relative_to(
             venv_path(root).resolve()
         ):
             raise EnvError("ENV_INTERPRETER", "run toolset management outside its venv")
-        held = hold_lock(private_dir(root / ENV_DIR))
+        held = hold_lock(private_dir(base))
         if held is None:
             raise EnvError("ENV_BUSY", "a run or an install is using the toolset")
         try:
-            if os.name != "nt" and recover(pool_path(), workspace_id(root))["blocked"]:
+            _require_recoverable(root)
+            if os.name == "nt":
+                state = env_state(root)
+                if state["foreign"]:
+                    raise EnvError("ENV_FOREIGN", "the live toolset is not owned")
+            elif recover(pool_path(), mine)["blocked"]:
                 raise EnvError("ENV_BUSY", "owned execution resources have not stopped")
-            if not remove_owned(venv_path(root), workspace_id(root)):
+            if state["installed"] and not _remove_toolset_path(venv_path(root), mine):
                 raise EnvError(
                     "ENV_REMOVE", "owned toolset could not be completely removed"
                 )
-            for leftover in (root / ENV_DIR).glob(f"{VENV}.old-*"):
-                if (read_marker(leftover) or {}).get("workspace") == workspace_id(root):
-                    if not remove_owned(leftover, workspace_id(root)):
-                        raise EnvError(
-                            "ENV_REMOVE", "owned backup could not be completely removed"
-                        )
+            _clear_backups(_backup_paths(base, mine), mine, error="ENV_REMOVE")
         finally:
             os.close(held)
         # Retain the lock inode so a new holder cannot race an unlink.

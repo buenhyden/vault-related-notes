@@ -193,7 +193,9 @@ class LockTests(unittest.TestCase):
                     ve, "_base_interpreter", return_value=Path(sys.executable)
                 ),
                 unittest.mock.patch.object(ve, "_shielded", contextlib.nullcontext),
-                unittest.mock.patch.object(ve.subprocess, "run", return_value=result),
+                unittest.mock.patch.object(
+                    ve, "_run_install_command", return_value=result
+                ),
                 unittest.mock.patch.object(
                     ve, "_tool_versions", return_value={"tool": "1"}
                 ),
@@ -208,7 +210,8 @@ class LockTests(unittest.TestCase):
             ):
                 ve._install(root, True, True)
             self.assertEqual("ENV_CLEANUP", raised.exception.code)
-            backups = list(stage.parent.glob("venv.old-*"))
+            pattern = "venv.discard-*" if os.name == "nt" else "venv.old-*"
+            backups = list(stage.parent.glob(pattern))
             self.assertEqual(1, len(backups))
             self.assertEqual(
                 ve.workspace_id(root), ve.read_marker(backups[0])["workspace"]
@@ -300,6 +303,384 @@ class LockTests(unittest.TestCase):
             ve._recover(root)
             self.assertEqual(
                 "preserve", (stage / "previous").read_text(encoding="utf-8")
+            )
+
+    @unittest.skipUnless(os.name == "nt", "Windows managed tool probes")
+    def test_windows_toolset_probes_use_managed_processes(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            stage = ve.venv_path(root)
+            stage.mkdir(parents=True)
+            ve.write_marker(
+                stage,
+                {
+                    "workspace": ve.workspace_id(root),
+                    "lock_sha256": ve._sha256(ve.LOCK),
+                },
+            )
+
+            def fake(argv, *, timeout, env=None):
+                self.assertTrue((stage.parent / ve.WINDOWS_INSTALL_PENDING).exists())
+                return subprocess.CompletedProcess(argv, 0, "synthetic version\n", "")
+
+            with (
+                unittest.mock.patch.object(
+                    ve, "_run_install_command", side_effect=fake
+                ) as runner,
+                unittest.mock.patch.object(
+                    ve, "_tool_versions_match_lock", return_value=True
+                ),
+                unittest.mock.patch.object(
+                    ve, "_locked_pins", return_value={"pip": "1"}
+                ),
+            ):
+                preview = ve.env_state(root)
+                self.assertFalse(preview["verified"])
+                runner.assert_not_called()
+                state = ve._install(root, True, False)
+            self.assertTrue(state["installed"])
+            self.assertTrue(state["verified"])
+            self.assertEqual(5, runner.call_count)
+            commands = [call.args[0] for call in runner.call_args_list]
+            self.assertTrue(any("--version" in command for command in commands))
+            self.assertTrue(
+                any("-I" in command and "-c" in command for command in commands)
+            )
+
+    @unittest.skipUnless(os.name == "nt", "Windows interrupted rollback")
+    def test_interrupted_stage_deletion_preserves_a_recoverable_live_path(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            stage = ve.venv_path(root)
+            old = stage.with_name("venv.old-interrupted")
+            stage.mkdir(parents=True)
+            old.mkdir()
+            owner = {"workspace": ve.workspace_id(root)}
+            ve.write_marker(stage, owner)
+            ve.write_marker(old, {**owner, "lock_sha256": "old"})
+            (old / "previous").touch()
+
+            def interrupt(path, workspace):
+                self.assertEqual(owner["workspace"], workspace)
+                from validation_env_support import MARKER
+
+                (path / MARKER).unlink()
+                raise OSError("interrupted removal")
+
+            with (
+                unittest.mock.patch.object(ve, "remove_owned", side_effect=interrupt),
+                self.assertRaisesRegex(OSError, "interrupted removal"),
+            ):
+                ve._recover(root)
+            self.assertFalse(stage.exists())
+            ve._recover(root)
+            self.assertTrue((stage / "previous").is_file())
+
+    @unittest.skipUnless(os.name == "nt", "Windows preflight recovery")
+    def test_unconfirmed_preflight_leaves_live_venv_in_place(self):
+        import windows_job
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            stage = ve.venv_path(root)
+            stage.mkdir(parents=True)
+            ve.write_marker(stage, {"workspace": ve.workspace_id(root)})
+            (stage / "previous").touch()
+            (stage / "Scripts").mkdir()
+            (stage / "Scripts/pre-commit.exe").touch()
+            with (
+                unittest.mock.patch.object(
+                    windows_job,
+                    "_spawn_in_job",
+                    side_effect=OSError("Job assignment failed"),
+                ) as probe,
+                self.assertRaises(ve.EnvError) as raised,
+            ):
+                ve._install(root, True, True)
+            self.assertEqual("ENV_RECOVERY_REQUIRED", raised.exception.code)
+            self.assertTrue((stage / "previous").is_file())
+            self.assertTrue((stage.parent / ve.WINDOWS_INSTALL_PENDING).exists())
+            probe.assert_called_once()
+
+    @unittest.skipUnless(os.name == "nt", "Windows removal error recovery")
+    def test_delete_error_restores_the_owned_live_name(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            stage = ve.venv_path(root)
+            stage.mkdir(parents=True)
+            owner = {"workspace": ve.workspace_id(root)}
+            ve.write_marker(stage, owner)
+            with (
+                unittest.mock.patch.object(
+                    ve, "remove_owned", side_effect=PermissionError("denied")
+                ),
+                self.assertRaisesRegex(PermissionError, "denied"),
+            ):
+                ve._remove_toolset_path(stage, owner["workspace"])
+            self.assertEqual(owner, ve.read_marker(stage))
+
+    @unittest.skipUnless(os.name == "nt", "Windows interrupted backup recovery")
+    def test_partial_remove_cannot_discard_the_previous_backup_on_retry(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            ve.private_dir(root / ve.ENV_DIR)
+            stage = ve.venv_path(root)
+            old = stage.with_name("venv.old-intact")
+            stage.mkdir(parents=True)
+            old.mkdir()
+            owner = {"workspace": ve.workspace_id(root), "lock_sha256": "known"}
+            ve.write_marker(stage, owner)
+            ve.write_marker(old, owner)
+            (stage / "tool.exe").touch()
+            (old / "tool.exe").write_bytes(b"backup bytes")
+
+            def partial_remove(path, workspace):
+                (path / "tool.exe").unlink()
+                raise PermissionError("partial removal")
+
+            with (
+                unittest.mock.patch.object(
+                    ve, "remove_owned", side_effect=partial_remove
+                ),
+                self.assertRaisesRegex(PermissionError, "partial removal"),
+            ):
+                ve._remove_toolset_path(stage, owner["workspace"])
+            self.assertFalse((stage / "tool.exe").exists())
+            self.assertNotIn("lock_sha256", ve.read_marker(stage))
+
+            def inspect_restored(root, apply, update):
+                self.assertEqual(b"backup bytes", (stage / "tool.exe").read_bytes())
+                return {"action": "none"}
+
+            with (
+                unittest.mock.patch.object(ve, "main_root", return_value=root),
+                unittest.mock.patch.object(
+                    ve, "_install", side_effect=inspect_restored
+                ),
+            ):
+                self.assertEqual("none", ve.install(root, True)["action"])
+            self.assertFalse(old.exists())
+
+    @unittest.skipUnless(os.name == "nt", "Windows backup deletion and retry")
+    def test_partial_backup_deletion_cannot_restore_it_and_remove_resumes(self):
+        import validation_env_support as support
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            base = ve.private_dir(root / ve.ENV_DIR)
+            stage = ve.venv_path(root)
+            old = base / "venv.old-complete"
+            foreign = base / "venv.discard-foreign"
+            owner = {"workspace": ve.workspace_id(root), "lock_sha256": "known"}
+            for path in (stage, old, foreign):
+                path.mkdir()
+            ve.write_marker(stage, owner)
+            ve.write_marker(old, owner)
+            ve.write_marker(foreign, {"workspace": "foreign"})
+            (old / "tool.exe").touch()
+            clear = support._clear
+
+            def partial_delete(path):
+                self.assertTrue(path.parent.name.startswith("venv.discard-"))
+                self.assertTrue(clear(path))
+                return False
+
+            with unittest.mock.patch.object(ve, "main_root", return_value=root):
+                with (
+                    unittest.mock.patch.object(
+                        support, "_clear", side_effect=partial_delete
+                    ),
+                    self.assertRaises(ve.EnvError) as raised,
+                ):
+                    ve.remove(root, True)
+                self.assertEqual("ENV_REMOVE", raised.exception.code)
+                self.assertFalse(old.exists())
+
+                with unittest.mock.patch.object(ve, "_install") as install:
+                    ve.install(root, True)
+                    install.assert_called_once_with(root, True, False)
+                self.assertFalse(stage.exists())
+                self.assertEqual("remove", ve.remove(root, False)["action"])
+                self.assertEqual("remove", ve.remove(root, True)["action"])
+                self.assertEqual("none", ve.remove(root, True)["action"])
+                self.assertCountEqual(
+                    ["lock", foreign.name], [p.name for p in base.iterdir()]
+                )
+
+    @unittest.skipUnless(os.name == "nt", "Windows final directory deletion")
+    def test_remove_retries_after_the_retired_owner_marker_is_gone(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            base = ve.private_dir(root / ve.ENV_DIR)
+            old = base / "venv.old-complete"
+            old.mkdir()
+            mine = ve.workspace_id(root)
+            ve.write_marker(old, {"workspace": mine, "lock_sha256": "known"})
+            (old / "tool.exe").touch()
+            rmdir = Path.rmdir
+
+            def busy_directory(path):
+                if path.parent == base and path.name.startswith("venv.discard-"):
+                    raise PermissionError("directory is open")
+                rmdir(path)
+
+            with unittest.mock.patch.object(ve, "main_root", return_value=root):
+                with (
+                    unittest.mock.patch.object(Path, "rmdir", busy_directory),
+                    self.assertRaises(ve.EnvError) as raised,
+                ):
+                    ve.remove(root, True)
+                self.assertEqual("ENV_REMOVE", raised.exception.code)
+                self.assertFalse(old.exists())
+                (retired,) = base.glob("venv.discard-*")
+                self.assertIsNone(ve.read_marker(retired))
+                self.assertFalse(list(retired.iterdir()))
+                self.assertEqual("remove", ve.remove(root, False)["action"])
+                self.assertEqual("remove", ve.remove(root, True)["action"])
+                self.assertEqual("none", ve.remove(root, True)["action"])
+                self.assertEqual(["lock"], [p.name for p in base.iterdir()])
+
+    @unittest.skipUnless(os.name == "nt", "Windows installer process environment")
+    def test_windows_installer_preserves_environment_and_captures_output(self) -> None:
+        python = str(Path(getattr(sys, "_base_executable", sys.executable)).resolve())
+        env = {"SystemRoot": os.environ["SystemRoot"], "SYNTHETIC": "값"}
+        command = [
+            python,
+            "-c",
+            "import os,sys; print('ok' if os.environ.get('SYNTHETIC') == '\\uac12' else 'bad'); print('err', file=sys.stderr)",
+        ]
+        result = ve._run_install_command(command, timeout=30, env=env)
+        self.assertEqual(0, result.returncode)
+        self.assertEqual("ok", result.stdout.strip())
+        self.assertEqual("err", result.stderr.strip())
+
+    @unittest.skipUnless(os.name == "nt", "Windows installer process lifetime")
+    def test_killed_installer_cannot_write_after_recovery(self) -> None:
+        import ctypes
+        from ctypes import wintypes
+
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
+        kernel.OpenProcess.restype = wintypes.HANDLE
+        kernel.WaitForSingleObject.argtypes = (wintypes.HANDLE, wintypes.DWORD)
+        kernel.WaitForSingleObject.restype = wintypes.DWORD
+        kernel.TerminateProcess.argtypes = (wintypes.HANDLE, wintypes.UINT)
+        kernel.CloseHandle.argtypes = (wintypes.HANDLE,)
+        driver = r"""
+import subprocess, sys, time
+from pathlib import Path
+from tests.template_contract.setup.test_validation_env import ve
+root = Path(sys.argv[1])
+child = ("import os,sys,time;from pathlib import Path;"
+         "r=Path(sys.argv[1]);(r/'ready').write_text(str(os.getpid()));"
+         "time.sleep(60)")
+ve.main_root = lambda _: root
+ve._base_interpreter = lambda: Path(sys.executable)
+if hasattr(ve, '_run_install_command'):
+    original = ve._run_install_command
+    def intercept(argv, **kwargs):
+        if len(argv) > 2 and argv[1:3] == ['-m', 'venv']:
+            argv = [sys.executable, '-c', child, str(root)]
+        return original(argv, **kwargs)
+    ve._run_install_command = intercept
+else:
+    original = ve.subprocess.run
+    def intercept(argv, *args, **kwargs):
+        if len(argv) > 2 and argv[1:3] == ['-m', 'venv']:
+            argv = [sys.executable, '-c', child, str(root)]
+        return original(argv, *args, **kwargs)
+    ve.subprocess.run = intercept
+ve.install(root, True, update=True)
+"""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            envdir = ve.private_dir(root / ve.ENV_DIR)
+            stage = ve.venv_path(root)
+            stage.mkdir()
+            ve.write_marker(
+                stage, {"workspace": ve.workspace_id(root), "lock_sha256": "old"}
+            )
+            (stage / "previous").write_text("preserve", encoding="utf-8")
+            base = getattr(sys, "_base_executable", sys.executable)
+            process = subprocess.Popen(
+                [base, "-c", driver, str(root)], cwd=ROOT, stderr=subprocess.DEVNULL
+            )
+            child_handle = None
+            try:
+                ready = root / "ready"
+                deadline = time.monotonic() + 20
+                while not ready.exists() and process.poll() is None:
+                    if time.monotonic() >= deadline:
+                        self.fail("installer did not launch the synthetic child")
+                    time.sleep(0.02)
+                self.assertTrue(ready.exists())
+                child_handle = kernel.OpenProcess(
+                    0x00100001, False, int(ready.read_text())
+                )
+                self.assertTrue(child_handle)
+                process.kill()
+                process.wait(timeout=10)
+                with (
+                    unittest.mock.patch.object(ve, "main_root", return_value=root),
+                    self.assertRaises(ve.EnvError) as raised,
+                ):
+                    ve.install(root, True, update=True)
+                self.assertEqual("ENV_RECOVERY_REQUIRED", raised.exception.code)
+                self.assertFalse((stage / "previous").exists())
+                self.assertEqual(
+                    0,
+                    kernel.WaitForSingleObject(child_handle, 5000),
+                    "installer child survived its owner",
+                )
+                held = ve.hold_lock(envdir)
+                self.assertIsNotNone(held)
+                try:
+                    # The test holds the actual child handle and observed exit.
+                    (envdir / "windows-install.pending").unlink()
+                    ve._recover(root)
+                finally:
+                    if held is not None:
+                        os.close(held)
+                self.assertEqual("preserve", (stage / "previous").read_text())
+            finally:
+                if process.poll() is None:
+                    process.kill()
+                    process.wait(timeout=10)
+                if child_handle:
+                    if kernel.WaitForSingleObject(child_handle, 0) != 0:
+                        kernel.TerminateProcess(child_handle, 1)
+                        kernel.WaitForSingleObject(child_handle, 5000)
+                    kernel.CloseHandle(child_handle)
+
+    @unittest.skipUnless(os.name == "nt", "Windows installation recovery")
+    def test_unconfirmed_child_exit_preserves_partial_install_and_backup(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            stage = ve.venv_path(root)
+            stage.mkdir(parents=True)
+            ve.write_marker(stage, {"workspace": ve.workspace_id(root)})
+            (stage / "previous").write_text("preserve", encoding="utf-8")
+
+            def run(argv, **kwargs):
+                if argv[1:3] == ["-m", "venv"]:
+                    (stage / "partial").touch()
+                    raise RuntimeError("Cannot confirm every job process terminated")
+                return subprocess.CompletedProcess(argv, 1, "", "")
+
+            with (
+                unittest.mock.patch.object(ve, "_run_install_command", side_effect=run),
+                self.assertRaises(ve.EnvError) as raised,
+            ):
+                ve._install(root, True, True)
+            self.assertEqual("ENV_RECOVERY_REQUIRED", raised.exception.code)
+            self.assertTrue((stage / "partial").is_file())
+            self.assertFalse((stage / "previous").exists())
+            self.assertEqual(
+                ["preserve"],
+                [
+                    prior.read_text(encoding="utf-8")
+                    for prior in stage.parent.glob("venv.old-*/previous")
+                ],
             )
 
     def test_stop_during_stage_publication_restores_previous_venv(self) -> None:
@@ -456,7 +837,7 @@ class LockTests(unittest.TestCase):
             result = subprocess.CompletedProcess([], 0, "", "")
             with (
                 unittest.mock.patch.object(
-                    ve.subprocess, "run", return_value=result
+                    ve, "_run_install_command", return_value=result
                 ) as run,
                 unittest.mock.patch.object(
                     ve, "_tool_versions", return_value={"tool": "1"}
@@ -487,7 +868,7 @@ class LockTests(unittest.TestCase):
                 "yamllint": "yamllint 1.38.0",
                 "yaml jsonschema": "6.0.1 4.10.3",
             }
-            actual_run = subprocess.run
+            actual_run = ve._run_install_command
 
             def run(argv, *args, **kwargs):
                 if len(argv) > 3 and argv[1:4] == ["-I", "-m", "pip"]:
@@ -500,7 +881,7 @@ class LockTests(unittest.TestCase):
                 unittest.mock.patch.object(
                     ve, "_installed_pins_match_lock", return_value=True
                 ),
-                unittest.mock.patch.object(ve.subprocess, "run", side_effect=run),
+                unittest.mock.patch.object(ve, "_run_install_command", side_effect=run),
             ):
                 self.assertTrue(ve.install(root, True)["matches_lock"])
                 shared = ve.hold_lock(root / ve.ENV_DIR, exclusive=False)
@@ -529,7 +910,7 @@ class LockTests(unittest.TestCase):
                 "yamllint": "yamllint 1.38.0",
                 "yaml jsonschema": "6.0.1 4.10.3",
             }
-            actual_run = subprocess.run
+            actual_run = ve._run_install_command
             fail_pip = False
 
             def run(argv, *args, **kwargs):
@@ -545,7 +926,7 @@ class LockTests(unittest.TestCase):
                 unittest.mock.patch.object(
                     ve, "_installed_pins_match_lock", return_value=True
                 ),
-                unittest.mock.patch.object(ve.subprocess, "run", side_effect=run),
+                unittest.mock.patch.object(ve, "_run_install_command", side_effect=run),
             ):
                 self.assertTrue(ve.install(root, True)["matches_lock"])
                 stage = ve.venv_path(root)
@@ -602,14 +983,20 @@ class LockTests(unittest.TestCase):
                     with unittest.mock.patch.object(
                         ve, "_tool_versions", return_value=actual
                     ):
-                        self.assertFalse(ve.env_state(root)["matches_lock"])
+                        self.assertFalse(
+                            ve.env_state(root, runner=ve._run_install_command)[
+                                "matches_lock"
+                            ]
+                        )
             with (
                 unittest.mock.patch.object(ve, "_tool_versions", return_value=versions),
                 unittest.mock.patch.object(
                     ve, "_installed_pins_match_lock", return_value=True
                 ),
             ):
-                self.assertTrue(ve.env_state(root)["matches_lock"])
+                self.assertTrue(
+                    ve.env_state(root, runner=ve._run_install_command)["matches_lock"]
+                )
 
     def test_toolset_rejects_transitive_dependency_drift(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -635,7 +1022,9 @@ class LockTests(unittest.TestCase):
                     ve, "_installed_pins_match_lock", return_value=False
                 ),
             ):
-                self.assertFalse(ve.env_state(root)["matches_lock"])
+                self.assertFalse(
+                    ve.env_state(root, runner=ve._run_install_command)["matches_lock"]
+                )
 
     def test_lock_parser_rejects_unknown_and_duplicate_requirements(self) -> None:
         cases = (
@@ -989,7 +1378,7 @@ class ToolsetTests(Fixture):
         )
         offline["PYTHONPATH"] = str(shadow)
         calls: list[list[str]] = []
-        real = subprocess.run
+        real = ve._run_install_command
 
         def recording(argv, *args, **kwargs):
             calls.append(list(argv))
@@ -999,7 +1388,7 @@ class ToolsetTests(Fixture):
         with (
             unittest.mock.patch.object(ve, "_base_interpreter", return_value=system),
             unittest.mock.patch.object(ve, "_pip_env", return_value=offline),
-            unittest.mock.patch.object(ve.subprocess, "run", recording),
+            unittest.mock.patch.object(ve, "_run_install_command", recording),
             self.assertRaises(ve.EnvError) as raised,
         ):
             ve.install(self.root, True, update=True)
@@ -1026,7 +1415,7 @@ class ToolsetTests(Fixture):
         self.assertFalse(ve.venv_path(self.root).exists())
 
     def test_a_venv_creation_failure_is_reported(self) -> None:
-        real = subprocess.run
+        real = ve._run_install_command
 
         def failed_venv(argv, *args, **kwargs):
             if len(argv) > 2 and argv[1:3] == ["-m", "venv"]:
@@ -1037,7 +1426,9 @@ class ToolsetTests(Fixture):
             unittest.mock.patch.object(
                 ve, "_base_interpreter", return_value=Path(sys.executable)
             ),
-            unittest.mock.patch.object(ve.subprocess, "run", side_effect=failed_venv),
+            unittest.mock.patch.object(
+                ve, "_run_install_command", side_effect=failed_venv
+            ),
             self.assertRaises(ve.EnvError) as raised,
         ):
             ve.install(self.root, True)
@@ -1110,7 +1501,7 @@ class ToolsetTests(Fixture):
         )
         script.write_text("#!/nonexistent/python\n", encoding="utf-8")
         script.chmod(0o755)
-        state = ve.env_state(self.root)
+        state = ve.env_state(self.root, runner=ve._run_install_command)
         self.assertIsNone(state["tools"]["pre-commit"])
         self.assertFalse(state["matches_lock"])
 

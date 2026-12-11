@@ -7,6 +7,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -22,6 +23,19 @@ WORKFLOW = ROOT / ".github/workflows/ci-global.yml"
 
 HOOK_ID = "verify-application"
 COVERAGE_SCRIPT = "test:coverage"
+
+
+def _bash_executable() -> str:
+    if os.name == "nt":
+        git = shutil.which("git")
+        if git:
+            candidate = Path(git).resolve().parent.parent / "bin" / "bash.exe"
+            if candidate.is_file():
+                return str(candidate)
+    return shutil.which("bash") or "bash"
+
+
+BASH = _bash_executable()
 
 # The verifier and the coverage step are reached by the same push and
 # pull_request events, so a producer in each one measures the same commit
@@ -62,6 +76,8 @@ class ApplicationVerificationBoundaryTests(unittest.TestCase):
                 root, stub_dir, calls = self._workspace(directory)
                 (stub_dir / "npm").unlink()
                 for binary in ("bash", "find", "python3"):
+                    if (stub_dir / binary).exists():
+                        continue
                     target = shutil.which(binary)
                     assert target is not None
                     (stub_dir / binary).symlink_to(target)
@@ -78,7 +94,7 @@ class ApplicationVerificationBoundaryTests(unittest.TestCase):
                     "CI": "false",
                 }
                 result = subprocess.run(
-                    ["/bin/bash", "-c", _hook_entry()],
+                    [BASH, "-c", _hook_entry()],
                     cwd=root,
                     capture_output=True,
                     text=True,
@@ -100,7 +116,7 @@ class ApplicationVerificationBoundaryTests(unittest.TestCase):
                 "APPLICATION_TEST_CALLS": str(calls),
                 "CI": "false",
             }
-            command = ["bash", "-c", _hook_entry()]
+            command = [BASH, "-c", _hook_entry()]
             absent = subprocess.run(
                 command,
                 cwd=root,
@@ -165,6 +181,13 @@ class ApplicationVerificationBoundaryTests(unittest.TestCase):
         npm = stub_dir / "npm"
         npm.write_text(NPM_STUB, encoding="utf-8")
         npm.chmod(0o755)
+        if os.name == "nt":
+            python = stub_dir / "python3"
+            executable = sys.executable.replace("\\", "/").replace("'", "'\\''")
+            python.write_text(
+                f"#!/bin/sh\nexec '{executable}' \"$@\"\n", encoding="utf-8"
+            )
+            python.chmod(0o755)
         calls = root / "calls.txt"
         calls.touch()
         return root, stub_dir, calls
@@ -187,7 +210,7 @@ class ApplicationVerificationBoundaryTests(unittest.TestCase):
             "CI": "true",
         }
         return subprocess.run(
-            ["bash", "-c", _hook_entry()],
+            [BASH, "-c", _hook_entry()],
             cwd=root,
             capture_output=True,
             text=True,
@@ -269,10 +292,17 @@ class ApplicationVerificationBoundaryTests(unittest.TestCase):
         jobs = workflow["jobs"]
         self.assertIn("test-coverage", jobs)
         self.assertEqual(
-            "${{ always() && (needs.pre-commit.result != 'success' || "
-            "needs.pre-commit.outputs.application_required != 'false') }}",
+            "${{ needs.pre-commit.result == 'success' && "
+            "needs.pre-commit.outputs.application_required == 'true' }}",
             jobs["test-coverage"]["if"],
         )
+        aggregate = jobs["ci-result"]
+        self.assertEqual("${{ always() }}", aggregate["if"])
+        script = aggregate["steps"][0]["run"]
+        self.assertIn('[[ "$PR_RESULT" == success ]] || exit 1', script)
+        self.assertIn('true) [[ "$COVERAGE_RESULT" == success ]] || exit 1', script)
+        self.assertIn('[[ "$COVERAGE_RESULT" == skipped ]] || exit 1', script)
+        self.assertIn("*) echo 'Application applicability is unavailable.'", script)
         steps = jobs["test-coverage"]["steps"]
         self.assertTrue(
             any("prepare-coverage.sh" in step.get("run", "") for step in steps),

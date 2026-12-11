@@ -1739,6 +1739,13 @@ class HostedJsExecutionTests(unittest.TestCase):
         subprocess.run(["git", "init", "-q"], cwd=root, check=True)
         tools = root / "fake-bin"
         tools.mkdir()
+        if os.name == "nt":
+            python = tools / "python3"
+            executable = sys.executable.replace("\\", "/").replace("'", "'\\''")
+            python.write_text(
+                f"#!/bin/sh\nexec '{executable}' \"$@\"\n", encoding="utf-8"
+            )
+            python.chmod(0o755)
         npm = tools / "npm"
         npm.write_text(
             chr(10).join(
@@ -1859,6 +1866,19 @@ class HostedJsExecutionTests(unittest.TestCase):
 
 
 class StackToolchainTests(unittest.TestCase):
+    @staticmethod
+    def security_environment(root: Path) -> dict[str, str]:
+        environment = {**os.environ, "CI": "false"}
+        if os.name == "nt":
+            tools = root / ".test-tools"
+            tools.mkdir(exist_ok=True)
+            python = sys.executable.replace("\\", "/").replace("'", "'\\''")
+            shim = tools / "python3"
+            shim.write_text(f"#!/bin/sh\nexec '{python}' \"$@\"\n", encoding="utf-8")
+            shim.chmod(0o755)
+            environment["PATH"] = str(tools) + os.pathsep + environment["PATH"]
+        return environment
+
     def test_standalone_security_counts_one_full_target_finding_once(self) -> None:
         cases = (
             "docs/probe.md",
@@ -1951,7 +1971,7 @@ class StackToolchainTests(unittest.TestCase):
                         cwd=root,
                         capture_output=True,
                         text=True,
-                        env={**os.environ, "CI": "false"},
+                        env=self.security_environment(root),
                         check=False,
                     )
 
@@ -2003,7 +2023,7 @@ class StackToolchainTests(unittest.TestCase):
                     cwd=root,
                     capture_output=True,
                     text=True,
-                    env={**os.environ, "CI": "false"},
+                    env=self.security_environment(root),
                     check=False,
                 )
 
@@ -2028,7 +2048,7 @@ class StackToolchainTests(unittest.TestCase):
                 cwd=root,
                 capture_output=True,
                 text=True,
-                env={**os.environ, "CI": "false"},
+                env=self.security_environment(root),
                 check=False,
             )
 
@@ -2086,7 +2106,7 @@ class StackToolchainTests(unittest.TestCase):
                         cwd=root,
                         capture_output=True,
                         text=True,
-                        env={**os.environ, "CI": "false"},
+                        env=self.security_environment(root),
                         check=False,
                     )
                 finally:
@@ -2131,7 +2151,7 @@ class StackToolchainTests(unittest.TestCase):
                     cwd=root,
                     capture_output=True,
                     text=True,
-                    env={**os.environ, "CI": "false"},
+                    env=self.security_environment(root),
                 )
                 self.assertEqual(1 if invalid else 0, result.returncode, result.stdout)
                 if invalid:
@@ -2153,7 +2173,11 @@ class StackToolchainTests(unittest.TestCase):
         tools = root / "fake-bin"
         tools.mkdir(exist_ok=True)
         log = root / "calls.txt"
-        python = shutil.which("python3")
+        python = (
+            sys.executable.replace("\\", "/")
+            if os.name == "nt"
+            else shutil.which("python3")
+        )
         assert python is not None
         for name in ("python3", "npm", "corepack"):
             executable = tools / name

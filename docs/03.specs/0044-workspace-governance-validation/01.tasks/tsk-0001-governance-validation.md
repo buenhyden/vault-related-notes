@@ -1,6 +1,6 @@
 ---
 title: "Workspace Governance and Cross-Platform Validation"
-version: "0.1.7"
+version: "0.1.8"
 type: "sdlc/task"
 status: "in-progress"
 owner: "Governance Architect"
@@ -65,6 +65,120 @@ Governance Architect owns integration; Platform Engineer owns validation changes
 #### Execution Log
 
 ##### Work Performed
+
+A separate preliminary review of PR #5 head `887ab22` found a Windows
+installation recovery defect. In a temporary synthetic workspace, the reviewer
+replaced only the venv subprocess with a controlled child, killed the
+installer, restored the previous venv through `_recover`, and observed the
+surviving child write into the restored path (EVD-0155). This reproduction
+called `_install` directly; it did not independently exercise lock reacquisition.
+The reviewer used no production venv, credentials or service. The prior native
+full test discovery remains incomplete. The review environment did not prove
+an OS-enforced read-only boundary, so this is a blocking preliminary finding,
+not the required independent review PASS or human acceptance.
+
+The subsequent local fix launches Windows environment creation, installation,
+and tool probes in a Job. A regression test kills the installer, waits for its
+child to exit and verifies recovery of the previous environment. The Windows
+setup test module ran 68 tests with 19 platform skips and no failures. A native
+temporary-workspace install, update and removal with locked packages passed.
+These observations do not settle termination inside CreateProcessW or replace
+the final independent high-risk review.
+Native full discovery was interrupted after early failures in an isolated clone
+(EVD-0157). A fail-fast rerun identified the first failing application verifier
+test (EVD-0158). Its synthetic child launched the Windows WSL `bash.exe` and
+received `Bash/E_ACCESSDENIED` as UTF-16 output; the test's text capture then
+failed decoding it. This does not establish whether later tests pass. The
+clone used only this change's files, not the unrelated consumer Task.
+An experimental test-only change selected Git Bash by absolute path. The
+module still failed five of eight tests: the sandbox could not execute the
+WindowsApps `python3` alias in synthetic fixtures, and one workflow-condition
+assertion differed from the workflow (EVD-0159). The experimental change was
+removed; these separate failures need resolution before full native discovery.
+Subsequently, the two affected test modules were changed to resolve Bash from
+PATH explicitly. The application verifier fixtures also supply a Windows
+Python shim, and their workflow assertion checks the current coverage condition
+and failure-propagating aggregate. The modules passed on Windows and Linux
+(EVD-0160; EVD-0161; EVD-0162). Full Windows discovery remains separate.
+The next isolated discovery reached 52 tests and failed in another synthetic
+fixture where the WindowsApps Python alias could not be executed; two rsync
+cases were skipped (EVD-0163). After adding a fixture-local Python shim, the
+three related hosted JavaScript execution tests passed on Windows (EVD-0164).
+The same three tests passed on Linux (EVD-0165). Ruff formatting passed for
+the three touched test modules, while an explicit broad `ruff check` reported
+existing issues elsewhere in those modules (EVD-0166); that run was not a pass.
+Another isolated discovery reached 56 tests, with two rsync skips, before a
+separate WindowsApps alias failure (EVD-0167). Its two focused fixture cases
+passed on both Windows and Linux after correction (EVD-0168; EVD-0169).
+A wider security fixture run subsequently failed on another Python alias
+(EVD-0170); two targeted cases passed after fixture correction on Windows and
+Linux (EVD-0171; EVD-0172). A subsequent complete Windows class run passed all
+13 tests (EVD-0173).
+A separate preliminary reviewer identified a remaining failure path: if Job
+process registration or termination confirmation fails, closing the Job may
+terminate children asynchronously while installation cleanup proceeds. The
+existing normal-path recovery test does not resolve that observation; failure
+reproduction, safe recovery and final independent review remain open.
+The reviewer also noted that a new installer can acquire the lock and recover
+immediately after the previous installer is killed, before asynchronous Job
+termination is confirmed. A prior test waits for the child first and therefore
+does not establish safety at this boundary. A durable fail-closed recovery
+protocol and tests for supervisor and installer interruption need design.
+PR #5 was merged at `aa343bf`. The follow-up begins there and addresses the
+Windows recovery findings. Before each child can modify the staged environment,
+installation creates `windows-install.pending` in the owned toolset directory.
+It removes the marker after the Job wrapper returns. An interruption or failed
+confirmation leaves the marker, partial venv and previous backup in place.
+Recovery and removal then stop with `ENV_RECOVERY_REQUIRED`. The Windows
+restart route in Environment Readiness lets the operator clear the marker
+after the old processes are gone. The original implementation did not block
+immediate retry or preserve the backup on monitor failure. The two regression
+tests reproduced these errors and now pass on Windows (EVD-0174; EVD-0175).
+The test for abrupt exit observes the real child handle after the immediate
+retry was rejected. Termination inside CreateProcessW remains unobserved.
+
+Restricted independent review also found unguarded preflight and status
+probes, a second probe pass after backup deletion, and interruption between
+marker deletion and directory removal. Windows inspection without the
+installation lock now uses metadata. The installer guards its preflight and
+validates the replacement before backup deletion, then returns those results.
+Rollback detaches the owned directory from the live path before removing its
+marker. An ordinary failed removal restores the detached directory if its
+marker still proves ownership. An interruption cannot leave an unmarked
+directory at the live path through this deletion sequence.
+The final recovery check found that partial removal could return an incomplete
+venv to its live path with its ownership marker intact. Windows recovery now
+retains every owned backup until guarded validation of the live replacement
+succeeds. A Windows regression verifies that retry preserves the previous
+backup after a partial removal (EVD-0179). Before deleting files, Windows
+clears the detached directory's completion hash while retaining its owner.
+Retry can then restore a surviving backup even if the remaining tool probes
+would have passed. Job confirmation errors propagate as an OS error with
+an explicit, redacted validation diagnostic (EVD-0180).
+The restricted follow-up review found a similar failure during backup cleanup.
+Windows now renames a backup out of the recovery namespace before deleting its
+contents. Applied removal retries owned remnants when the live venv is absent.
+An ownership receipt survives the inner marker and is cleared after the retired
+directory is gone. A receipt alone permits retrying only empty-directory removal.
+The targeted Windows tests exercised update cleanup, partial backup deletion
+and retry after the inner ownership marker was removed (EVD-0181; EVD-0182).
+Independent review passed for implementation patch SHA-256
+`a999ad90005685544664a2a3d2a53471359ec0eee82a64a7880848c8fad36733`.
+The reviewer directly observed source write denial, protected sibling read
+denial, and writable scratch (EVD-0183). Subsequent Task edits record the
+review and exact test commands. Linux affected tests and Windows installation,
+update and repeated removal with actual pinned wheels passed (EVD-0184;
+EVD-0185).
+Windows lock and Job tests passed with one platform skip (EVD-0176).
+The Linux affected-module run passed with Windows and host-specific skips
+(EVD-0177). The normal Windows install, update and removal ran against actual
+locked packages in a temporary workspace (EVD-0178).
+
+The old Windows `taskkill` branch and its two dedicated tests were removed.
+Its only callers, `profiles._run_command` and `plan_contract._run_installer`,
+return through the Job wrapper on Windows. POSIX retains process-group
+cleanup. The Job tests retain cancellation, descendant and grandchild exit,
+and failure to terminate as the Windows verification route.
 
 The root router now refers to the SDLC's proportional work records instead of
 requiring a Spec Task for every change. The project map and scripts guide name
@@ -209,7 +323,9 @@ the implementation must not report cleanup complete before it is confirmed.
 Creation-time Job assignment using `PROC_THREAD_ATTRIBUTE_JOB_LIST` is a
 candidate for removing the helper-assignment gap; it requires supported Windows
 APIs, restricted handle inheritance and separate observation of interruption
-during process creation. It has not yet been implemented or verified.
+during process creation. This was the state when the candidate was proposed;
+creation-time assignment was subsequently implemented and exercised, while
+termination inside CreateProcessW itself remains unverified.
 Final high-risk review is required: either independent review or an actual
 direct sole-owner review under Quality Standards. Neither is claimed here.
 An injected shell metacharacter in a synthetic Windows batch argument executed
@@ -390,6 +506,37 @@ is a new revert commit or PR.
 | EVD-0152 | AC-0002 | WU2 | automated | identity fixture and rsync condition after correction before this evidence entry | WSL Linux Python 3 | `python3 -B -m unittest tests.template_contract.delivery.test_ci_boundaries tests.template_contract.profiles.test_readiness_commands tests.template_contract.workspace.test_workspace_inventory` | 0 | PASS | Work Performed | true | none |
 | EVD-0153 | AC-0003 | WU3 | automated | simulated tag change after last tag read and before publication, before this evidence entry | Windows Python 3.12, Git Bash and synthetic GitHub CLI | `.\.workspace-env\venv\Scripts\python.exe -B -` | 0 | FAIL | Work Performed | true | none |
 | EVD-0154 | AC-0002 | WU2 | automated | Windows host Podman readiness | Windows Podman | `podman machine list --format json` | 1 | FAIL | Work Performed | true | none |
+| EVD-0155 | AC-0002 | WU2 | automated | synthetic installer death, previous environment recovery and surviving child write | Windows Python 3.12, temporary workspace, preliminary reviewer | `python -B -` | 0 | FAIL | Work Performed | true | none |
+| EVD-0156 | AC-0002 | WU2 | automated | local Windows Job and setup changes before this evidence entry | Windows Python 3.12, 68 tests, 19 skipped | `python -B -m unittest tests.template_contract.setup.test_validation_env` | 0 | PASS | Work Performed | true | EVD-0155 |
+| EVD-0157 | AC-0002 | WU2 | automated | isolated PR 5 clone with current local changes before this evidence entry | Windows Python 3.12, UTF-8 mode, sandbox account | `python -B -m unittest discover -s tests/template_contract -t .` | 1 | CANCELLED | Work Performed | true | none |
+| EVD-0158 | AC-0002 | WU2 | automated | isolated PR 5 clone with current local changes before this evidence entry | Windows Python 3.12, UTF-8 mode, sandbox account | `python -B -m unittest discover -v -f -s tests/template_contract -t .` | 1 | FAIL | Work Performed | true | none |
+| EVD-0159 | AC-0002 | WU2 | automated | temporary test-only Git Bash path experiment, later removed | Windows Python 3.12, UTF-8 mode, sandbox account | `python -B -m unittest tests.template_contract.delivery.test_application_verification_boundary` | 1 | FAIL | Work Performed | true | none |
+| EVD-0160 | AC-0002 | WU2 | automated | corrected application verifier test module before this evidence entry | Windows Python 3.12, Git Bash, UTF-8 mode | `python -B -m unittest -v tests.template_contract.delivery.test_application_verification_boundary` | 0 | PASS | Work Performed | true | EVD-0159 |
+| EVD-0161 | AC-0002 | WU2 | automated | corrected checkout test module before this evidence entry | Windows Python 3.12, Git Bash, UTF-8 mode | `python -B -m unittest -f tests.template_contract.delivery.test_checkout_materialization` | 0 | PASS | Work Performed | true | none |
+| EVD-0162 | AC-0002 | WU2 | automated | two corrected delivery test modules before this evidence entry | WSL Linux Python 3 | `python3 -B -m unittest -f tests.template_contract.delivery.test_application_verification_boundary tests.template_contract.delivery.test_checkout_materialization` | 0 | PASS | Work Performed | true | none |
+| EVD-0163 | AC-0002 | WU2 | automated | isolated PR 5 clone after two test fixes before this evidence entry | Windows Python 3.12, Git Bash, 52 tests, 2 rsync skips | `python -B -m unittest discover -v -f -s tests/template_contract -t .` | 1 | FAIL | Work Performed | true | none |
+| EVD-0164 | AC-0002 | WU2 | automated | fixture-local Windows Python shim before this evidence entry | Windows Python 3.12, Git Bash | `python -B -m unittest -v tests.template_contract.delivery.test_ci_boundaries.HostedJsExecutionTests` | 0 | PASS | Work Performed | true | none |
+| EVD-0165 | AC-0002 | WU2 | automated | fixture-local Windows Python shim before this evidence entry | WSL Linux Python 3 | `python3 -B -m unittest -f tests.template_contract.delivery.test_ci_boundaries.HostedJsExecutionTests` | 0 | PASS | Work Performed | true | none |
+| EVD-0166 | AC-0002 | WU2 | automated | three changed delivery test modules before this evidence entry | Windows Ruff | `python -m ruff check tests/template_contract/delivery/test_application_verification_boundary.py tests/template_contract/delivery/test_checkout_materialization.py tests/template_contract/delivery/test_ci_boundaries.py` | 1 | FAIL | Work Performed | false | none |
+| EVD-0167 | AC-0002 | WU2 | automated | isolated PR 5 clone after fixture update, before later fixes | Windows Python 3.12, Git Bash, 56 tests, 2 rsync skips | `python -B -m unittest discover -f -s tests/template_contract -t .` | 1 | FAIL | Work Performed | true | none |
+| EVD-0168 | AC-0002 | WU2 | automated | two security fixtures after Windows Python path correction | Windows Python 3.12, Git Bash | `python -B -m unittest -f tests.template_contract.delivery.test_ci_boundaries.StackToolchainTests.test_invalid_security_manifest_fails_before_installation tests.template_contract.delivery.test_ci_boundaries.StackToolchainTests.test_standalone_security_counts_one_full_target_finding_once` | 0 | PASS | Work Performed | true | none |
+| EVD-0169 | AC-0002 | WU2 | automated | same two security fixtures | WSL Linux Python 3 | `python3 -B -m unittest -f tests.template_contract.delivery.test_ci_boundaries.StackToolchainTests.test_invalid_security_manifest_fails_before_installation tests.template_contract.delivery.test_ci_boundaries.StackToolchainTests.test_standalone_security_counts_one_full_target_finding_once` | 0 | PASS | Work Performed | true | none |
+| EVD-0170 | AC-0002 | WU2 | automated | security fixture class before later fixture correction | Windows Python 3.12, Git Bash, fail-fast | `python -B -m unittest -f tests.template_contract.delivery.test_ci_boundaries.StackToolchainTests` | 1 | FAIL | Work Performed | true | none |
+| EVD-0171 | AC-0002 | WU2 | automated | two security fixtures after Python shim correction | Windows Python 3.12, Git Bash | `python -B -m unittest -f tests.template_contract.delivery.test_ci_boundaries.StackToolchainTests.test_invalid_security_manifest_fails_before_installation tests.template_contract.delivery.test_ci_boundaries.StackToolchainTests.test_standalone_security_counts_one_full_target_finding_once` | 0 | PASS | Work Performed | true | none |
+| EVD-0172 | AC-0002 | WU2 | automated | same two security fixtures | WSL Linux Python 3 | `python3 -B -m unittest -f tests.template_contract.delivery.test_ci_boundaries.StackToolchainTests.test_invalid_security_manifest_fails_before_installation tests.template_contract.delivery.test_ci_boundaries.StackToolchainTests.test_standalone_security_counts_one_full_target_finding_once` | 0 | PASS | Work Performed | true | none |
+| EVD-0173 | AC-0002 | WU2 | automated | security fixture class after Windows Python path corrections | Windows Python 3.12, Git Bash | `python -B -m unittest -f tests.template_contract.delivery.test_ci_boundaries.StackToolchainTests` | 0 | PASS | Work Performed | true | EVD-0170 |
+| EVD-0174 | AC-0002 | WU2 | automated | forced installer exit and unconfirmed child exit before recovery marker | Windows Python 3.12, owned temporary environment | `python -B -m unittest tests.template_contract.setup.test_validation_env.LockTests.test_killed_installer_cannot_write_after_recovery tests.template_contract.setup.test_validation_env.LockTests.test_unconfirmed_child_exit_preserves_partial_install_and_backup` | 1 | FAIL | Work Performed | true | none |
+| EVD-0175 | AC-0002 | WU2 | automated | same tests after recovery marker and Job cleanup change | Windows Python 3.12, owned temporary environment | `python -B -m unittest tests.template_contract.setup.test_validation_env.LockTests.test_killed_installer_cannot_write_after_recovery tests.template_contract.setup.test_validation_env.LockTests.test_unconfirmed_child_exit_preserves_partial_install_and_backup` | 0 | PASS | Work Performed | true | EVD-0174 |
+| EVD-0176 | AC-0002 | WU2 | automated | Windows recovery, ownership, preflight and process-profile changes | Windows Python 3.12, 75 tests, 1 skip | `python -B -m unittest -f tests.template_contract.setup.test_validation_env.LockTests tests.template_contract.profiles.test_profile_execution` | 0 | PASS | Work Performed | true | none |
+| EVD-0177 | AC-0002 | WU2 | automated | same recovery and delivery test changes | WSL Linux Python 3, 90 tests, 35 skips | `python3 -B -m unittest -f tests.template_contract.setup.test_validation_env.LockTests tests.template_contract.profiles.test_profile_execution tests.template_contract.delivery.test_application_verification_boundary tests.template_contract.delivery.test_checkout_materialization` | 0 | PASS | Work Performed | true | none |
+| EVD-0178 | AC-0002 | WU2 | automated | actual Windows install, update and removal with current lock | Windows Python 3.12, disposable repository, actual pinned wheels | `python -B -` | 0 | PASS | Work Performed | true | none |
+| EVD-0179 | AC-0002 | WU2 | automated | corrected backup retention, detach and preflight behavior | Windows Python 3.12, 4 focused recovery tests | `python -B -m unittest -f tests.template_contract.setup.test_validation_env.LockTests.test_partial_remove_cannot_discard_the_previous_backup_on_retry tests.template_contract.setup.test_validation_env.LockTests.test_delete_error_restores_the_owned_live_name tests.template_contract.setup.test_validation_env.LockTests.test_interrupted_stage_deletion_preserves_a_recoverable_live_path tests.template_contract.setup.test_validation_env.LockTests.test_unconfirmed_preflight_leaves_live_venv_in_place` | 0 | PASS | Work Performed | true | none |
+| EVD-0180 | AC-0002 | WU2 | automated | completion marker invalidation and Job confirmation error refinement | Windows Python 3.12, 5 focused cases | `python -B -m unittest -f tests.template_contract.setup.test_validation_env.LockTests.test_partial_remove_cannot_discard_the_previous_backup_on_retry tests.template_contract.setup.test_validation_env.LockTests.test_delete_error_restores_the_owned_live_name tests.template_contract.setup.test_validation_env.LockTests.test_interrupted_stage_deletion_preserves_a_recoverable_live_path tests.template_contract.profiles.test_profile_execution.ProfileExecutionTests.test_windows_job_rejects_unobserved_descendant tests.template_contract.profiles.test_profile_execution.ProfileExecutionTests.test_windows_job_redacts_launch_failure` | 0 | PASS | Work Performed | true | none |
+| EVD-0181 | AC-0002 | WU2 | automated | retired backups remain unavailable for recovery and removal resumes | Windows Python 3.12, 2 focused cases | `python -B -m unittest -f tests.template_contract.setup.test_validation_env.LockTests.test_partial_backup_deletion_cannot_restore_it_and_remove_resumes tests.template_contract.setup.test_validation_env.LockTests.test_update_reports_incomplete_backup_cleanup` | 0 | PASS | Work Performed | true | none |
+| EVD-0182 | AC-0002 | WU2 | automated | retry after deletion of the inner ownership marker and final directory removal failure | Windows Python 3.12, 5 focused recovery cases | `python -B -m unittest -f tests.template_contract.setup.test_validation_env.LockTests.test_remove_retries_after_the_retired_owner_marker_is_gone tests.template_contract.setup.test_validation_env.LockTests.test_partial_backup_deletion_cannot_restore_it_and_remove_resumes tests.template_contract.setup.test_validation_env.LockTests.test_update_reports_incomplete_backup_cleanup tests.template_contract.setup.test_validation_env.LockTests.test_interrupted_stage_deletion_preserves_a_recoverable_live_path tests.template_contract.setup.test_validation_env.LockTests.test_delete_error_restores_the_owned_live_name` | 0 | PASS | Work Performed | true | none |
+| EVD-0183 | AC-0002 | WU2 | review | Windows recovery implementation and final removal receipt | distinct read-only reviewer, synthetic boundary probes and exact staged patch digest | review | n/a | PASS | Work Performed | true | none |
+| EVD-0184 | AC-0002 | WU2 | automated | Linux affected lock, recovery and process-profile tests | Linux via WSL, 79 tests, 39 platform or host skips | `python3 -m unittest tests.template_contract.setup.test_validation_env.LockTests tests.template_contract.profiles.test_profile_execution` | 0 | PASS | Work Performed | true | none |
+| EVD-0185 | AC-0002 | WU2 | automated | actual locked Windows toolset lifecycle including repeat removal | native Windows Python 3.12, separate temporary path, pinned wheels | `python -B -` | 0 | PASS | Work Performed | true | none |
 
 ##### Resolution Links
 
@@ -515,8 +662,8 @@ tests do not establish it. EVD-0095 and EVD-0096 exposed solo-review policy and
 validator conflicts; EVD-0097 covers the corrected declarations without
 claiming any actual human review. EVD-0098 created a short-lived synthetic
 process using `PROC_THREAD_ATTRIBUTE_JOB_LIST` and observed job membership;
-it did not integrate the path or verify descendant termination and parent
-death. Current process cleanup and the actual high-risk review remain open.
+it preceded the integrated descendant and creator-death tests and the
+follow-up independent review.
 EVD-0099 found that Git Workflow's accumulated minor revision incorrectly kept
 a nonzero patch component; the version was corrected against the committed base.
 
@@ -527,14 +674,14 @@ a nonzero patch component; the version was corrected against the committed base.
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0001 | undecided | pending | EVD-0003 | Await final checks and independent review | none | Governance Architect | none |
-| AC-0002 | undecided | pending | EVD-0001; EVD-0002 | Await Windows tool management and final checks | none | Platform Engineer | none |
+| AC-0002 | undecided | pending | EVD-0182; EVD-0183; EVD-0184; EVD-0185 | Follow-up implementation reviewed; final checks and named interruption limit remain | none | Platform Engineer | none |
 | AC-0003 | undecided | pending | none | Await reviewed candidate and hosted checks | none | Governance Architect | none |
 
 ##### Remaining Conditions
 
-Windows process monitoring high-risk review, creator death during process
-creation, remaining platform regressions, current-input checks and hosted
-delivery remain incomplete.
+The focused independent review passed. Interruption inside `CreateProcessW`
+remains unobserved. Final current-input and hosted delivery checks are
+recorded with the follow-up PR.
 
 #### Handoff
 

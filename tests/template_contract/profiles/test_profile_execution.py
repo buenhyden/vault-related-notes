@@ -237,7 +237,9 @@ class ProfileExecutionTests(unittest.TestCase):
         with (
             open(os.devnull, "rb") as stdin,
             mock.patch.object(windows_job._JobMonitor, "_record"),
-            self.assertRaisesRegex(RuntimeError, "confirm.*job process"),
+            self.assertRaisesRegex(
+                windows_job.JobConfirmationError, "confirm.*job process"
+            ),
         ):
             windows_job.run(command, root=ROOT, stdin=stdin)
 
@@ -276,14 +278,14 @@ class ProfileExecutionTests(unittest.TestCase):
                 windows_job, "_spawn_in_job", side_effect=OSError("assignment failed")
             ),
             mock.patch.object(windows_job.subprocess, "Popen") as fallback,
+            self.assertRaisesRegex(OSError, "assignment failed"),
         ):
-            status = windows_job.run(("untrusted-command",), root=ROOT, stdin=stdin)
-        self.assertEqual(1, status)
+            windows_job.run(("untrusted-command",), root=ROOT, stdin=stdin)
         fallback.assert_not_called()
 
     @unittest.skipUnless(os.name == "nt", "Windows-specific process cleanup")
     def test_windows_job_redacts_launch_failure(self) -> None:
-        profile_owner()
+        owner = profile_owner()
         import windows_job
 
         stderr = io.StringIO()
@@ -295,7 +297,9 @@ class ProfileExecutionTests(unittest.TestCase):
             ),
             contextlib.redirect_stderr(stderr),
         ):
-            status = windows_job.run(("missing-command",), root=ROOT, stdin=stdin)
+            status = owner._run_command(
+                (str(ROOT / "missing-command.exe"),), root=ROOT, stdin=stdin
+            )
         self.assertEqual(1, status)
         self.assertEqual(
             "ERROR: validation command could not be started.\n", stderr.getvalue()
@@ -587,70 +591,6 @@ with open(os.devnull, "rb") as stdin:
             finally:
                 release.touch()
                 worker.join(timeout=10)
-                if child:
-                    if kernel.WaitForSingleObject(child, 0) != 0:
-                        kernel.TerminateProcess(child, 1)
-                        kernel.WaitForSingleObject(child, 5000)
-                    kernel.CloseHandle(child)
-
-    @unittest.skipUnless(os.name == "nt", "Windows-specific process cleanup")
-    def test_windows_process_tree_cleanup_failure_is_reported(self) -> None:
-        owner = profile_owner()
-        process = subprocess.Popen(
-            [_sys.executable, "-c", "import time; time.sleep(60)"]
-        )
-        try:
-            with mock.patch.object(
-                owner.subprocess,
-                "run",
-                return_value=subprocess.CompletedProcess(["taskkill"], 1),
-            ):
-                with self.assertRaisesRegex(
-                    RuntimeError, "Could not stop the process tree"
-                ):
-                    owner._stop_process_group(process)
-            self.assertIsNotNone(process.poll())
-        finally:
-            if process.poll() is None:
-                process.kill()
-                process.wait(timeout=10)
-
-    @unittest.skipUnless(os.name == "nt", "Windows-specific process cleanup")
-    def test_windows_cancellation_stops_descendant_process(self) -> None:
-        import ctypes
-        from ctypes import wintypes
-
-        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
-        kernel.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
-        kernel.OpenProcess.restype = wintypes.HANDLE
-        kernel.WaitForSingleObject.argtypes = (wintypes.HANDLE, wintypes.DWORD)
-        kernel.WaitForSingleObject.restype = wintypes.DWORD
-        kernel.TerminateProcess.argtypes = (wintypes.HANDLE, wintypes.UINT)
-        kernel.CloseHandle.argtypes = (wintypes.HANDLE,)
-        with tempfile.TemporaryDirectory() as directory:
-            marker = _Path(directory) / "child.pid"
-            script = (
-                "import subprocess, sys; from pathlib import Path; "
-                "child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)']); "
-                "Path(sys.argv[1]).write_text(str(child.pid)); child.wait()"
-            )
-            process = subprocess.Popen([_sys.executable, "-c", script, str(marker)])
-            child = None
-            try:
-                deadline = time.monotonic() + 10
-                while not marker.exists() and process.poll() is None:
-                    if time.monotonic() >= deadline:
-                        self.fail("child process did not start")
-                    time.sleep(0.01)
-                self.assertTrue(marker.exists())
-                child = kernel.OpenProcess(0x00100001, False, int(marker.read_text()))
-                self.assertTrue(child, "could not open owned child process")
-                profile_owner()._stop_process_group(process)
-                self.assertEqual(0, kernel.WaitForSingleObject(child, 5000))
-            finally:
-                if process.poll() is None:
-                    process.kill()
-                    process.wait(timeout=10)
                 if child:
                     if kernel.WaitForSingleObject(child, 0) != 0:
                         kernel.TerminateProcess(child, 1)

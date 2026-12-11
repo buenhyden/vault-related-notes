@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -14,6 +15,19 @@ import yaml
 SOURCE_TREES = ()
 
 ROOT = Path(__file__).resolve().parents[3]
+
+
+def _bash_executable() -> str:
+    if os.name == "nt":
+        git = shutil.which("git")
+        if git:
+            candidate = Path(git).resolve().parent.parent / "bin" / "bash.exe"
+            if candidate.is_file():
+                return str(candidate)
+    return shutil.which("bash") or "bash"
+
+
+BASH = _bash_executable()
 REQUIRED = (
     ".pre-commit-config.yaml",
     ".github/checks/install-stack-toolchain.sh",
@@ -137,7 +151,12 @@ def run_materialize(
     step: dict | None, root: Path, workspace: Path, environment: dict[str, str]
 ) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        ["bash", "-e", "-c", "" if step is None else step["run"]],
+        [
+            BASH,
+            "-e",
+            "-c",
+            "" if step is None else step["run"],
+        ],
         cwd=root,
         env={
             "GITHUB_SHA": git(root, "rev-parse", "HEAD", env=environment),
