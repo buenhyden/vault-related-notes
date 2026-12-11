@@ -1,6 +1,6 @@
 ---
 title: "Plugin Consumer Contract and Freshness"
-version: "0.1.6"
+version: "0.1.7"
 type: "sdlc/task"
 status: "blocked"
 owner: "Frontend Engineer"
@@ -267,7 +267,7 @@ Current work list:
 | Live-service comparison and its prerequisites | Withdrawn | Project owner's scope decision. Historical observations remain in this Task. |
 | Temporary lifecycle and operational installation | Waiting | Synthetic 0.5.1 desktop lifecycle passed EVD-0044; Vault owner decides acceptance and actual installation scope. |
 | Adoption decision | Waiting | Vault operator evaluates retained observations and isolated candidate evidence. |
-| Release and integration | Waiting | Current evidence, review, final version and separate publication conditions; reassess PR #5 impact if it merges. |
+| Release and integration | In progress | PR #5 is integrated. After independent review and the required checks, publish the owner-authorized 0.5.1 tag from main and verify the BRAT download. |
 
 The Vault operator has the next acceptance decisions on isolated lifecycle
 evidence and adoption. A future request to install in an operating Vault
@@ -677,6 +677,8 @@ for the candidate. No operation is authorized by these results.
 | EVD-0047 | AC-0002 | WU2 | automated | worktree before these evidence rows | Windows sandbox account, Python UTF-8 | `python scripts/validation/documents.py contracts --mode all` | 1 | FAIL | [Work Performed](#work-performed) | false | none |
 | EVD-0048 | AC-0002 | WU2 | automated | same worktree before these evidence rows | Windows current user, Python UTF-8 | `python scripts/validation/documents.py contracts --mode all` | 0 | PASS | [Work Performed](#work-performed) | false | EVD-0047 |
 | EVD-0049 | AC-0002 | WU2 | automated | Spec, Plan and Task after live comparison withdrawal, before this evidence row | Windows current user, Python UTF-8 | `python scripts/validation/documents.py contracts --mode all` | 0 | PASS | [Work Performed](#work-performed) | false | none |
+| EVD-0050 | AC-0002 | WU2 | automated | PR #6 candidate `ecbedc3` after integrating merged PR #5 and registry 44 | GitHub Actions Template CI, application verifier; coverage and aggregate also passed in the linked run | `pre-commit run verify-application --hook-stage manual --all-files` | 0 | PASS | [GitHub run 48681457098](https://github.com/buenhyden/vault-related-notes/actions/runs/48681457098) | false | none |
+| EVD-0051 | AC-0002 | WU2 | automated | staged document changes later committed as `a5e858b` | Windows Git Bash, Python UTF-8, change profile | `python scripts/validation/cli.py --profile changed --base HEAD --stage commit` | 0 | PASS | [Work Performed](#work-performed) | false | none |
 
 ##### Resolution Links
 
@@ -734,8 +736,9 @@ No promotion has occurred.
 ##### Next Owner
 
 The Frontend Engineer owns the candidate and workspace verification. The Vault
-operator decides lifecycle acceptance and adoption. The project owner decides
-publication after review and the applicable checks.
+operator decides lifecycle acceptance and adoption. The project owner has
+authorized publication after final review and applicable checks. The
+maintainer tags the verified main revision and verifies the download through BRAT.
 
 ## 적용과 확인
 
