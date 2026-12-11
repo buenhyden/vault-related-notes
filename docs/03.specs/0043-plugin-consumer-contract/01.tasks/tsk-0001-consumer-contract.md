@@ -1,6 +1,6 @@
 ---
 title: "Plugin Consumer Contract and Freshness"
-version: "0.1.5"
+version: "0.1.6"
 type: "sdlc/task"
 status: "blocked"
 owner: "Frontend Engineer"
@@ -58,6 +58,12 @@ lifecycle verification and the operator's lifecycle and adoption decisions.
 The revised scope passed all-document contracts with 252 documents and zero
 diagnostics before this evidence entry (EVD-0049). The 38 evidence rows
 already committed on the branch were verified against its HEAD.
+
+The owner subsequently made Obsidian downloadability the delivery condition.
+This authorizes source integration after the required checks, the matching
+`0.5.1` tag on main and publication by the existing release workflow. The
+delivery check installs the published update via BRAT in an isolated Vault.
+Operating Vault adoption remains a separate decision.
 
 ### 본문과 규칙
 
@@ -690,8 +696,8 @@ and local tool discovery; EVD-0005 and EVD-0023 remain historical observations.
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0001 | undecided | pending | EVD-0018; EVD-0020; EVD-0021; EVD-0022; EVD-0027 | WU1 integrated with read-only behavior, exclusions and freshness evidence. Record the criterion decision using the retained checks | none | Frontend Engineer | none |
-| AC-0002 | undecided | pending | EVD-0014; EVD-0017; EVD-0026; EVD-0028; EVD-0035; EVD-0044 | Public 0.5.0 and isolated 0.5.1 lifecycle evidence retained. Candidate release and operator lifecycle acceptance pending | none | Frontend Engineer | none |
-| AC-0003 | undecided | pending | EVD-0034 | Existing usage and isolated candidate observations available for the operator's adoption decision or reason for deferral | none | Frontend Engineer | none |
+| AC-0002 | undecided | pending | EVD-0014; EVD-0017; EVD-0026; EVD-0028; EVD-0044 | Public 0.5.0 and isolated 0.5.1 lifecycle evidence retained. Verify the published 0.5.1 update through BRAT. EVD-0035 is historical read-scope context for 0.5.0 | none | Frontend Engineer | none |
+| AC-0003 | undecided | pending | EVD-0034; EVD-0044 | Existing usage and isolated candidate observations available for the operator's adoption decision or reason for deferral | none | Frontend Engineer | none |
 
 ##### Remaining Conditions
 
@@ -700,6 +706,7 @@ check or by the public `0.5.0` query.
 
 | Condition | Responsible Owner | Evidence That Clears the Condition |
 | --- | --- | --- |
+| Obsidian download | Frontend Engineer | Confirm the three public 0.5.1 release assets, then install the update via BRAT and verify its version and asset hashes in an isolated Vault. |
 | Desktop lifecycle acceptance | Vault operator | Accept or reject EVD-0028 and EVD-0044. The 0.5.1 lifecycle was tested in a synthetic isolated Vault only. Keep the decision distinct from BRAT, operating Vault installation and live search. |
 | Adoption decision | Vault operator | Record the decision based on existing usage and isolated candidate observations, or explain why it remains open. |
 

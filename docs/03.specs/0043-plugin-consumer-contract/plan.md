@@ -1,6 +1,6 @@
 ---
 title: "Plugin Consumer Contract and Freshness"
-version: "0.1.1"
+version: "0.1.2"
 type: "sdlc/plan"
 status: "approved"
 owner: "Frontend Engineer"
@@ -104,6 +104,9 @@ PR; restore backed-up plugin assets and settings if deployment fails.
 Run build and application tests, verify exclusion behavior and the isolated
 candidate lifecycle, and obtain the operator's decisions from the retained
 evidence. Any operating Vault installation is separately authorized.
+After review and hosted checks, integrate the source, tag the matching
+version on main, verify the published asset hashes and install the update
+through BRAT in an isolated Obsidian Vault. Record the actual installed version.
 
 ##### Evidence Plan
 
