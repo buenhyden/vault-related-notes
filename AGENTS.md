@@ -2,13 +2,13 @@
 
 > Common agent entrypoint for every provider.
 
-`Vault Related Notes` is a language-agnostic, AI-native template for governed autonomous SDLC work.
+`Vault Related Notes` is an Obsidian desktop plugin that finds related notes using a read-only Qdrant index and a configurable search CLI.
 
 ## Scope
 
 ### Allowed Scope
 
-This router covers the whole repository for every provider. The selected canonical role, the owning Spec Task and approval boundaries set who may write and where.
+This router covers the whole repository for every provider. The selected canonical role, applicable work record and approval boundaries set who may write and where.
 
 #### Non-goals
 
@@ -30,14 +30,14 @@ Obligations here are pointers to the sources above and the closest folder `AGENT
 
 ### Execution
 
-- Work only inside the owning Spec Task's scope.
+- Work within the authorized scope and use the record required by the SDLC Proportional Records table.
 - Before working inside a folder, read the closest folder `AGENTS.md` on its path when one exists; it names that folder's owning role, procedure and provider projections.
 
 ## Boundaries
 
 ### Authority
 
-Approval boundaries state when a protected operation stops for new authorization, and postflight states what blocks completion. On a conflict or failure, stop only the affected mutation, record the blocker, current evidence, required authority and recovery trigger in the owning Task, and recover by reverting through a new commit or PR.
+Approval boundaries state when a protected operation stops for new authorization, and postflight states what blocks completion. On a conflict or failure, stop only the affected mutation and record the blocker, current evidence, required authority and recovery trigger in the applicable work record.
 
 ### Secrets and External Effects
 
@@ -51,8 +51,8 @@ Run from the repository root in the environment [Environment Readiness](docs/00.
 
 ### Reporting
 
-Record actual results, checks not run and acceptance in the owning Spec Task, as postflight requires.
+Record actual results, checks not run and acceptance in the applicable work record, as postflight requires.
 
 #### Handoff
 
-The owning Spec Task alone records status, blockers, approvals and evidence; memory, chat and summaries never replace it.
+The owning Spec Task records status, blockers, approvals and evidence when one is required; otherwise use the record specified by Proportional Records. Memory, chat and summaries do not replace that record.

@@ -1,11 +1,11 @@
 ---
 title: "Repository Vocabulary"
-version: "6.0.0"
+version: "6.0.1"
 type: "governance/knowledge"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-11-20"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2026-12-10"
+scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Repository Vocabulary
 
@@ -17,7 +17,7 @@ Document: Repository Vocabulary. Purpose and readers: [Purpose](#purpose).
 
 ### 책임과 적용 범위
 
-Owner: Governance Architect. Subject: Project-Template agent execution. Responsibility layer: `agent`.
+Owner: Governance Architect. Subject: Vault Related Notes agent execution. Responsibility layer: `agent`.
 
 ## 내용 계약
 
@@ -35,8 +35,8 @@ A definition does not grant approval or become another policy body.
 
 #### Scope
 
-Covers common meaning for adopting repositories and both providers. Concrete
-Project-Template branch and mode bindings belong to the
+Covers common meaning for this repository and both providers. Concrete
+workspace branch and mode bindings belong to the
 [Workspace Glossary](../../docs/00.workspace/01.project/glossary.md).
 Existing TERM- and LOCAL- identifiers remain stable search identifiers until
 the final cutover; the source table and scope, not an identifier prefix,

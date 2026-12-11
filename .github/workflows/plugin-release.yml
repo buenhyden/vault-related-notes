@@ -31,6 +31,11 @@ jobs:
           node-version: "26"
           cache: npm
 
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
       - name: Check the tag is on main
         run: |
           set -euo pipefail
@@ -51,11 +56,23 @@ jobs:
             exit 1
           }
 
+      - name: Install publication lint and format tools
+        run: bash .github/checks/install-validation-toolchain.sh --lint-format
+
+      - name: Check lint and format before publication
+        run: |
+          set -euo pipefail
+          [[ "$(git rev-parse --verify 'HEAD^{commit}')" == "$GITHUB_SHA" ]] || {
+            echo "Checkout does not match the release candidate." >&2
+            exit 1
+          }
+          BASE_SHA="$(git rev-parse --verify 'HEAD^')"
+          bash scripts/ws.sh validate --profile lint-format --base "$BASE_SHA"
+
       - name: Install, build and test
         run: |
           set -euo pipefail
           npm ci --ignore-scripts
-          npm run build
           npm test
 
       - name: Publish the release
@@ -65,8 +82,35 @@ jobs:
         run: |
           set -euo pipefail
           : "${GH_TOKEN:?GitHub token is required to publish the release}"
+          check_tag() {
+            local remote_commit
+            remote_commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)
+            [[ "$remote_commit" == "$GITHUB_SHA" ]] || {
+              echo "Release tag no longer points to the verified candidate." >&2
+              return 1
+            }
+          }
+          check_tag
           gh release create "$TAG" main.js manifest.json styles.css \
             --repo "$GITHUB_REPOSITORY" \
             --title "$TAG" \
             --generate-notes \
+            --draft \
             --verify-tag
+          assets=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --json assets --jq '[.assets[].name] | sort | join(",")')
+          [[ "$assets" == "main.js,manifest.json,styles.css" ]] || {
+            echo "Draft release assets do not match the plugin contract." >&2
+            exit 1
+          }
+          verify_dir=$(mktemp -d)
+          trap 'rm -rf -- "$verify_dir"' EXIT
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$verify_dir"
+          for asset in main.js manifest.json styles.css; do
+            [[ -s "$verify_dir/$asset" ]] && cmp -s -- "$asset" "$verify_dir/$asset" || {
+              echo "Draft release asset $asset does not match the built file." >&2
+              exit 1
+            }
+          done
+          check_tag
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false

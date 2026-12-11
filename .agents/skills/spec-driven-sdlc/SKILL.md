@@ -3,11 +3,11 @@ name: "spec-driven-sdlc"
 description: "Create, execute, verify, and close one Spec Package through the canonical SDLC without introducing a second planning or completion workflow. Use this Skill when opening or resuming a Spec Package, when a Task needs the completion evidence its change kind requires, or when checking Task-derived package completion against current Spec and Plan authority."
 metadata:
   title: "Spec-Driven SDLC"
-  version: "9.0.4"
+  version: "9.0.5"
   type: "governance/skill"
   status: "active"
   owner: "Governance Architect"
-  updated: "2026-11-19"
+  updated: "2026-12-10"
 ---
 
 # Spec-Driven SDLC
@@ -156,10 +156,7 @@ familiar explanation leaves the other reasons unread. The execution query is
 read-only: valid incomplete work exits successfully, so inspect its completion
 value and diagnostics rather than treating exit zero as completion.
 
-Assign the semantic reading under Limits by the Review risk: the
-writer's own check for `low`, another reviewer for `medium`, and a separate
-read-only agent using [Change Review](../change-review/SKILL.md) for `high`;
-record the returned verdict in the owning Task.
+Apply the review required by [Quality Standards](../../../docs/00.workspace/04.quality/quality-standards.md), and record the actual reviewer and verdict in the owning Task.
 
 ### Limits
 

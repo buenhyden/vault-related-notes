@@ -1,10 +1,10 @@
 ---
 title: "CI/CD Workflow Governance"
-version: "5.0.1"
+version: "5.1.0"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-09"
+updated: "2026-12-10"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # CI/CD Workflow Governance
@@ -81,17 +81,17 @@ applies.
 | R23 | The fixed PR coverage check and result aggregate | Coverage needs a runner only after a successful quality job declares canonical applicability true; canonical false is reported as not applicable; failed prerequisites and missing or invalid applicability schedule no coverage worker and fail the always-run result aggregate; selected coverage must succeed and retains its candidate-bound report producer and threshold (section 3). | quality job; coverage job; result aggregate | Summary records the non-applicability reason or failed result (section 3) |
 | R24 | Coverage reports | Coverage consumes only a report the current producer run generated; compare file identity and state with their values before the producer run and exclude unchanged candidates; automatic report discovery excludes the example, template and build output paths that stack discovery excludes; a report needed from such a path uses an explicit target path and confirmation that the same producer run generated it (section 3). | coverage consumer | File identity and state before the producer run (section 3) |
 | R25 | Merging application `test` and `test:coverage` | Only after the actual scripts, inputs, executed cases and the containment of their guarantees are confirmed; the base template with no active application is not forced to run application checks (section 3). | manual review | none |
-| R26 | Release promotion | Uses the Stage 05 release procedure and a reviewed branch based on `main`; a raw maintenance-history merge is not the release path (section 4). | manual review | none |
+| R26 | Template release promotion | Uses the Stage 05 release procedure and a reviewed branch based on `main`; a raw maintenance-history merge is not the release path (section 4). | manual review | none |
 | R27 | Workflow-created PRs | Workflows may create or update a PR but may not approve or merge their own PR (section 4). | none | none |
-| R28 | Tags, GitHub Releases and release assets | A `v<SemVer>` tag or GitHub Release is created only by `scripts/setup/versioned-release.py`; a hand-made tag or release stays prohibited; every hosted gate still applies; a release never deletes or moves a tag or a GitHub Release, and never deletes or overwrites a release asset (section 4). | none (conduct rules, not enforced by the guard) | none |
-| R29 | Release steps | No release step pushes to `main` or `dev`; it publishes a work branch and opens a PR (section 4). | none | none |
+| R28 | Template tags, GitHub Releases and release assets | A template `v<SemVer>` tag or GitHub Release is created only by `scripts/setup/versioned-release.py`; a hand-made template tag or release stays prohibited; every hosted gate still applies; a release never deletes or moves a tag or a GitHub Release, and never deletes or overwrites a release asset (section 4). | none (conduct rules, not enforced by the guard) | none |
+| R29 | Template release steps | No release step pushes to `main` or `dev`; it publishes a work branch and opens a PR (section 4). | none | none |
 | R30 | Generated changes and generated branches | Staged before index-aware validation and validated before publishing their branch; an existing generated branch advances only by normal fast-forward, an identical candidate tree is a no-op and divergence stops for manual reconciliation; generated commits must not include CI-skipping markers; a maintainer's approval to run workflows is separate from the human approving review required before integration (section 4). | index-aware validation | none |
 | R31 | Applicable server build, deployment and publication consumers | Run read-only format/lint checks on the candidate they consume; publication uses the canonical `lint-format` profile on its exact candidate; reuse the consuming validation job when purpose, inputs and trust boundary are identical; do not add a second full QA run to integrated pushes; a violation stops that consumer without rewriting candidate bytes (section 4). | `lint-format` profile | none |
 | R32 | A real deployment | Uses a protected environment or equivalent explicit human approval and has current release, rollback, and incident procedures (section 4). | protected environment or human approval | none |
 | R33 | Stack-specific jobs | Remain conditional until derived-project intake declares the stack and its toolchain (section 4). | none | none |
-| R34 | Release preparation and publication | One explicitly dispatched producer owns them; Commitizen bump metadata is disabled; version choice follows the reviewed public compatibility decision rather than automatic message-to-version inference; preparation creates a reviewed `main`-target release-preparation PR and commits its versioned `CHANGELOG.md`; publication is a separate dispatch; neither operation approves or merges the PR on its own (section 4). | `scripts/setup/versioned-release.py` | Reviewed release-preparation PR (section 4) |
+| R34 | Template release preparation and publication | One explicitly dispatched producer owns them; Commitizen bump metadata is disabled; version choice follows the reviewed public compatibility decision rather than automatic message-to-version inference; preparation creates a reviewed `main`-target release-preparation PR and commits its versioned `CHANGELOG.md`; publication is a separate dispatch; neither operation approves or merges the PR on its own (section 4). | `scripts/setup/versioned-release.py` | Reviewed release-preparation PR (section 4) |
 | R35 | `CHANGELOG.md` | Canonical only on the template `main` release surface; must be reviewed and merged before publication; do not generate a dev changelog, amend it after release as the normal path, or let tag pushes launch a second changelog/release producer (section 4). | manual review | none |
-| R36 | Publication of a tag and Release | Binds one immutable `v<SemVer>` tag and its matching GitHub Release to the exact merged main release candidate; version, changelog, release assets and target must agree; reject an existing tag at another target without moving or deleting it; accept a retry only after verifying the existing target and matching release state; creation races require the same re-read and exact comparison (section 4). | release producer | none |
+| R36 | Publication of a template tag and Release | Binds one immutable `v<SemVer>` tag and its matching GitHub Release to the exact merged main release candidate; version, changelog, release assets and target must agree; reject an existing tag at another target without moving or deleting it; accept a retry only after verifying the existing target and matching release state; creation races require the same re-read and exact comparison (section 4). | release producer | none |
 | R37 | Release assets | Upload and verify on a draft Release before making it public; a failed preparation, missing asset or conflicting publication state stops publication with recoverable draft state; published assets and version tags are immutable; corrections use a new approved version (section 4). | release producer | Explicit recovery record (section 4) |
 | R38 | Release tagging workflows | Automatic main-SHA tagging is retired prospectively; existing identity tags and historical Task evidence remain unchanged; no integrated push, PR-close, or tag-push workflow creates a competing release tag or Release (section 4). | none | none |
 | R39 | Recording evidence | Each evidence type proves only what the evidence-boundaries table states; record pass, fail, skipped, cancelled, and unavailable outcomes accurately; do not duplicate branch-head tracking in governance documents (section 5). | manual review | Evidence-boundaries table (section 5) |
@@ -103,6 +103,7 @@ applies.
 | R45 | `.readthedocs.yaml` | Publishes documentation only: it cuts no release, approves nothing, and is neither an integration nor a deployment path (section 6). | none | Settings or run capture (section 6) |
 | R46 | Workflow and metadata changes | Run `python3 scripts/validation/delivery.py workflows` and `metadata`; use `bash scripts/ws.sh validate` when the complete applicable scope is needed; for security-sensitive workflow changes also run `bash scripts/qa/validate-security.sh`; for hosted claims capture the actual run or settings evidence (Verification). | `delivery.py`; `ws.sh validate`; `validate-security.sh` | Actual run or settings capture (Verification) |
 | R47 | A conditionally absent check | Only when its owning policy declares the condition; workflow security, human approval, and protected-environment boundaries cannot be bypassed by a local tool limitation (Exceptions). | none | Owning policy's declared condition (Approval and Review) |
+| R48 | Plugin release | A version tag without a `v` prefix matches the plugin manifest and package versions, points to a commit on `main`, and triggers the plugin release workflow; its draft must contain the three plugin assets before publication (section 4). | `.github/workflows/plugin-release.yml` | Hosted workflow result and release assets |
 
 The rule text below is canonical; this table is its index.
 
@@ -246,10 +247,17 @@ rewrite or extra commit-range grammar producer is introduced.
 
 ###### 4. Release and deployment
 
-- Release promotion uses the Stage 05 release procedure and a reviewed branch
+- Template release promotion uses the Stage 05 release procedure and a reviewed branch
   based on `main`; a raw maintenance-history merge is not the release path.
 - Workflows may create or update a PR but may not approve or merge their own PR.
-- Dispatching the release producer, whose local entry is
+- For the Obsidian plugin, a version tag without a `v` prefix matches
+  `manifest.json` and `package.json`,
+  points to a commit on `main`, and triggers the plugin release workflow. The
+  workflow builds and tests the plugin, creates a draft release, verifies that
+  it contains `main.js`, `manifest.json` and `styles.css`, then publishes it.
+  A failed asset check leaves the draft for recovery. The template-specific
+  producer and `v<SemVer>` rules below do not govern this plugin release.
+- For template releases, dispatching the release producer, whose local entry is
   `scripts/setup/versioned-release.py`, and workflows, and observing their
   runs, fall under the standing delegation whose scope
   [Approval Boundaries](../04.quality/approval-boundaries.md) (R7) states.
@@ -260,7 +268,7 @@ rewrite or extra commit-range grammar producer is introduced.
   never deletes or overwrites a release asset (a conduct rule, not enforced
   by the guard). The two excluded actions, a forced merge and a direct push
   to `main` or `dev`, are listed in Approval Boundaries R10.
-- No release step pushes to `main` or `dev`; it publishes a work branch and
+- No template release step pushes to `main` or `dev`; it publishes a work branch and
   opens a PR.
 - Generated changes are staged before index-aware validation and validated
   before publishing their branch. An existing generated branch may advance only
@@ -279,7 +287,7 @@ rewrite or extra commit-range grammar producer is introduced.
   approval and has current release, rollback, and incident procedures.
 - Stack-specific jobs remain conditional until derived-project intake declares
   the stack and its toolchain.
-- One explicitly dispatched producer owns release preparation and publication.
+- For template releases, one explicitly dispatched producer owns release preparation and publication.
   The existing `scripts/setup/versioned-release.py` consumes the same schema for
   classification, including native Revert and breaking footers. Commitizen bump
   metadata is disabled so its message tooling cannot become a second version
@@ -295,7 +303,7 @@ rewrite or extra commit-range grammar producer is introduced.
   pushes launch a second changelog/release producer.
 - [Versioning](versioning.md) owns what a version value means and when it
   increases; this policy owns how the tag and release are produced.
-- Publication binds one immutable `v<SemVer>` tag and its matching GitHub
+- Template publication binds one immutable `v<SemVer>` tag and its matching GitHub
   Release to the exact merged main release candidate. The version, changelog,
   release assets and target must agree. Reject an existing tag at another
   target without moving or deleting it; accept a retry only after verifying

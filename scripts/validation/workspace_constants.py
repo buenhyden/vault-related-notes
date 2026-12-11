@@ -15,7 +15,7 @@ from diagnostic_secrets import (  # noqa: E402
     GITHUB_TOKEN_RE,
     contains_unredacted_credential,
 )
-from stack_discovery import active_stack_manifests, active_stack_roots  # noqa: E402
+from stack_discovery import active_paths, active_stack_manifests, active_stack_roots  # noqa: E402
 
 WORKSPACE_PREFIX = "_workspace"
 REGISTERED_SUPPORT = {

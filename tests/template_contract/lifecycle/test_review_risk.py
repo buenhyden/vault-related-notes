@@ -50,6 +50,26 @@ SEPARATE = ("EVD-0004", "Non-author review by a focused reviewer", "PASS")
 
 
 class ReviewRiskTests(unittest.TestCase):
+    def test_medium_accepts_an_explicit_author_review(self) -> None:
+        self.assertIsNone(package_review_issue([task("medium", AUTHOR)]))
+
+    def test_high_accepts_only_complete_sole_owner_review_receipts(self) -> None:
+        valid = "sole_owner_review=direct; reviewer=maintainer; model_inference=none"
+        self.assertIsNone(
+            package_review_issue([task("high", ("EVD-9", valid, "PASS"))])
+        )
+        for invalid in (
+            "sole_owner_review=direct; reviewer=maintainer",
+            "sole_owner_review=direct; reviewer=unknown; model_inference=none",
+            "sole_owner_review=unavailable; reviewer=maintainer; model_inference=none",
+            "sole_owner_review=direct; reviewer=maintainer; model_inference=used",
+        ):
+            with self.subTest(receipt=invalid):
+                self.assertEqual(
+                    "independent package review is unavailable",
+                    package_review_issue([task("high", ("EVD-9", invalid, "PASS"))]),
+                )
+
     def test_declared_classes_are_read_and_a_missing_row_is_high(self) -> None:
         self.assertEqual("low", review_risk([task("low")]))
         self.assertEqual("medium", review_risk([task("`medium`")]))
@@ -73,11 +93,11 @@ class ReviewRiskTests(unittest.TestCase):
             "low with explicit self-review": ([task("low", self_review)], None),
             "medium with author review": (
                 [task("medium", AUTHOR)],
-                "separate package review is unavailable",
+                None,
             ),
             "medium with self-review denying independence": (
                 [task("medium", self_review)],
-                "separate package review is unavailable",
+                None,
             ),
             "medium with independent review explicitly not performed": (
                 [
@@ -90,7 +110,7 @@ class ReviewRiskTests(unittest.TestCase):
                         ),
                     )
                 ],
-                "separate package review is unavailable",
+                None,
             ),
             "medium with separate reviewer explicitly unavailable": (
                 [
@@ -103,7 +123,7 @@ class ReviewRiskTests(unittest.TestCase):
                         ),
                     )
                 ],
-                "separate package review is unavailable",
+                None,
             ),
             "medium with author review denying non-author review": (
                 [
@@ -116,7 +136,7 @@ class ReviewRiskTests(unittest.TestCase):
                         ),
                     )
                 ],
-                "separate package review is unavailable",
+                None,
             ),
             "medium with non-author review": ([task("medium", SEPARATE)], None),
             "medium with non-author review and no independent review": (
@@ -181,6 +201,10 @@ class ReviewRiskTests(unittest.TestCase):
                 "independent package review is unavailable",
             ),
             "low without review": ([task("low")], "package review is unavailable"),
+            "medium without review": (
+                [task("medium")],
+                "package review is unavailable",
+            ),
             "high with author review only": (
                 [task("high", AUTHOR)],
                 "independent package review is unavailable",

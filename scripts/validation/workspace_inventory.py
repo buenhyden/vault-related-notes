@@ -432,7 +432,7 @@ def main() -> int:
             ):
                 if root_script_ref in nested_script_basenames:
                     active_script_refs.append(
-                        f"{text_file.relative_to(ROOT)} references stale root script path `scripts/{root_script_ref}`"
+                        f"{text_file.relative_to(ROOT).as_posix()} references stale root script path `scripts/{root_script_ref}`"
                     )
             for command in re.findall("\\bws\\s+([a-z][a-z0-9-]*)", text):
                 if command not in active_ws_commands and command not in {

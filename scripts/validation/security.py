@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts/lib"))
 
 from diagnostic_secrets import redact_repository_path  # noqa: E402
-from stack_discovery import is_excluded  # noqa: E402
+from stack_discovery import active_paths  # noqa: E402
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = (
@@ -106,9 +106,7 @@ def _dependency_nodes(root: Path) -> tuple[dict[str, list[Path]], list[str]]:
     errors: list[str] = []
     try:
         candidates = sorted(
-            path
-            for path in root.rglob("*")
-            if path.name in DEPENDENCY_NODE_NAMES and not is_excluded(path, root)
+            path for path in active_paths(root) if path.name in DEPENDENCY_NODE_NAMES
         )
     except OSError:
         return nodes, ["[DEPENDENCY_PATH] dependency manifest discovery failed"]

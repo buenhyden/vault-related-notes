@@ -140,18 +140,18 @@ def design_initialization() -> int:
 
     design_path = ROOT / "DESIGN.md"
     if not design_path.is_file():
-        print("❌ FAIL: DESIGN.md missing from root")
+        print("[ERROR] FAIL: DESIGN.md missing from root")
         return 2
 
     try:
         workspace_mode = load_identity(ROOT).workspace_mode
     except (OSError, ValueError):
-        print("❌ FAIL: Workspace identity manifest is missing or invalid.")
+        print("[ERROR] FAIL: Workspace identity manifest is missing or invalid.")
         return 2
 
     if workspace_mode == "template":
         print(
-            "✅ Skipping DESIGN.md initialization check for Project-Template base template."
+            "[OK] Skipping DESIGN.md initialization check for Project-Template base template."
         )
         return 0
 
@@ -168,7 +168,9 @@ def design_initialization() -> int:
                 continue
 
     if not frontend_specs:
-        print("✅ No frontend specs detected. Skipping DESIGN.md initialization check.")
+        print(
+            "[OK] No frontend specs detected. Skipping DESIGN.md initialization check."
+        )
         return 0
 
     print("Detected frontend specs:")
@@ -179,22 +181,22 @@ def design_initialization() -> int:
     try:
         design_content = design_path.read_text(encoding="utf-8", errors="ignore")
     except OSError:
-        print("❌ FAIL: DESIGN.md could not be read")
+        print("[ERROR] FAIL: DESIGN.md could not be read")
         return 2
 
     failures = 0
     version_value = design_front_matter_version(design_content)
     if version_value == "<string>":
-        print("❌ FAIL: DESIGN.md is NOT initialized (version is still <string>)")
+        print("[ERROR] FAIL: DESIGN.md is NOT initialized (version is still <string>)")
         failures += 1
     elif not valid_document_version(version_value):
         print(
-            f"❌ FAIL: DESIGN.md front matter version {version_value!r} must be "
+            f"[ERROR] FAIL: DESIGN.md front matter version {version_value!r} must be "
             "X.Y.Z; keep a stage label out of version"
         )
         failures += 1
     if re.search(r"^name:[ \t]+<string>", design_content, re.MULTILINE):
-        print("❌ FAIL: DESIGN.md is NOT initialized (name is still <string>)")
+        print("[ERROR] FAIL: DESIGN.md is NOT initialized (name is still <string>)")
         failures += 1
 
     for required_token in (
@@ -207,7 +209,7 @@ def design_initialization() -> int:
     ):
         if required_token not in design_content:
             print(
-                f"❌ FAIL: DESIGN.md is missing required token group '{required_token}'"
+                f"[ERROR] FAIL: DESIGN.md is missing required token group '{required_token}'"
             )
             failures += 1
 
@@ -215,18 +217,18 @@ def design_initialization() -> int:
         r"<Color>|<Dimension>|fontFamily:[ \t]+<string>",
         design_content,
     ):
-        print("❌ FAIL: DESIGN.md still contains placeholder design token values.")
+        print("[ERROR] FAIL: DESIGN.md still contains placeholder design token values.")
         failures += 1
 
     if failures:
         print()
         print(
-            "❌ Error: Frontend work detected but DESIGN.md UI tokens are in placeholder state."
+            "[ERROR] Error: Frontend work detected but DESIGN.md UI tokens are in placeholder state."
         )
         print("Please initialize DESIGN.md UI metadata and token values.")
         return 2
 
-    print("✅ DESIGN.md is initialized for frontend specs.")
+    print("[OK] DESIGN.md is initialized for frontend specs.")
     return 0
 
 
@@ -262,7 +264,7 @@ def _cli(argv: list[str] | None = None) -> int:
             return main()
         packages = changed_spec_packages(arguments.base)
         if packages is None:
-            print("ℹ️  Changed Spec packages unavailable; checking every package.")
+            print("[INFO]  Changed Spec packages unavailable; checking every package.")
         return main(packages)
     if arguments.command == "design-initialization":
         return design_initialization()

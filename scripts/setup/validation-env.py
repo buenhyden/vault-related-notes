@@ -53,13 +53,18 @@ from validation_env_support import (
     git,
     git_env,
     hold_lock,
+    installed_pins_match_lock,
     judge,
+    locked_pins,
     lock_free,
     private_dir,
     read_marker,
     remove_owned,
     sandbox_command,
     tail,
+    tool_versions as _tool_versions,
+    tool_versions_match_lock,
+    venv_python as _venv_python,
     write_marker,
 )
 
@@ -69,14 +74,17 @@ SOURCE_TREES = ()
 ENV_DIR = ".workspace-env"
 VENV = "venv"
 LOCK = Path(__file__).with_name("validation-env.lock")
-TOOLS = ("pre-commit", "ruff", "yamllint")
 INSTALL_TIMEOUT = 900
 RUN_TIMEOUT = 3600
 # `full`, `release` and `regression` need Node (Node-based contract
 # tests), which the Python toolset does not hold; `lint-format` needs a pinned base
 # commit. The sandbox offers neither.
 PROFILES = ("fast", "task")
-SIGNALS = (signal.SIGTERM, signal.SIGINT, signal.SIGHUP)
+SIGNALS = tuple(
+    getattr(signal, name)
+    for name in ("SIGTERM", "SIGINT", "SIGHUP")
+    if hasattr(signal, name)
+)
 
 
 def _now() -> str:
@@ -97,6 +105,10 @@ def workspace_id(root: Path) -> str:
 
 
 def runs_base() -> Path:
+    if os.name == "nt":
+        raise EnvError(
+            "ENV_UNAVAILABLE", "Windows isolated run storage is not implemented"
+        )
     base = os.environ.get("VALIDATION_ENV_RUNS") or tempfile.gettempdir()
     return Path(base) / f"project-template-env-{os.getuid()}"
 
@@ -124,7 +136,15 @@ def _stoppable():
 
 @contextlib.contextmanager
 def _shielded():
-    """Hold termination signals while removal runs, so a second signal cannot strand it."""
+    """Ignore catchable signals during cleanup; a forced termination can still occur."""
+    if os.name == "nt":
+        previous = {sig: signal.signal(sig, signal.SIG_IGN) for sig in SIGNALS}
+        try:
+            yield
+        finally:
+            for sig, handler in previous.items():
+                signal.signal(sig, handler)
+        return
     blocked = signal.pthread_sigmask(signal.SIG_BLOCK, SIGNALS)
     try:
         yield
@@ -139,23 +159,16 @@ def venv_path(root: Path) -> Path:
     return root / ENV_DIR / VENV
 
 
-def _tool_versions(venv: Path) -> dict:
-    versions: dict = {}
-    probe = "import importlib.metadata as m; print(m.version('PyYAML'), m.version('jsonschema'))"
-    checks = [(t, [str(venv / "bin" / t), "--version"]) for t in TOOLS]
-    checks.append(("yaml jsonschema", [str(venv / "bin" / "python"), "-c", probe]))
-    for name, argv in checks:
-        try:
-            result = subprocess.run(
-                argv, capture_output=True, text=True, timeout=60, check=False
-            )
-        except OSError:
-            # A script whose interpreter is gone cannot run: the tool is missing.
-            versions[name] = None
-            continue
-        lines = (result.stdout or result.stderr).strip().splitlines()
-        versions[name] = lines[-1] if result.returncode == 0 and lines else None
-    return versions
+def _locked_pins() -> dict[str, str]:
+    return locked_pins(LOCK)
+
+
+def _installed_pins_match_lock(venv: Path) -> bool:
+    return installed_pins_match_lock(venv, _locked_pins())
+
+
+def _tool_versions_match_lock(versions: dict) -> bool:
+    return tool_versions_match_lock(versions, _locked_pins())
 
 
 def env_state(root: Path) -> dict:
@@ -164,7 +177,11 @@ def env_state(root: Path) -> dict:
     owned = bool(marker and marker.get("workspace") == workspace_id(root))
     lock = _sha256(LOCK)
     tools = _tool_versions(venv) if owned else {}
-    healthy = bool(tools) and all(v is not None for v in tools.values())
+    healthy = (
+        bool(tools)
+        and _tool_versions_match_lock(tools)
+        and _installed_pins_match_lock(venv)
+    )
     return {
         "path": str(venv),
         "installed": owned,
@@ -191,9 +208,9 @@ def _pip_env() -> dict:
 
 
 def _base_interpreter() -> Path:
-    """The sandbox sees only /usr, so the venv must be built from an interpreter there."""
+    """Use the base interpreter; Linux sandbox execution additionally requires /usr."""
     base = Path(getattr(sys, "_base_executable", sys.executable)).resolve()
-    if not base.is_relative_to("/usr"):
+    if os.name != "nt" and not base.is_relative_to("/usr"):
         raise EnvError(
             "ENV_INTERPRETER", f"{base} is outside /usr; run with the system python3"
         )
@@ -220,26 +237,35 @@ def _recover(root: Path) -> None:
     if not complete:
         if venv.is_symlink():
             return
-        # An owned leftover proves our install was interrupted: the partial venv,
-        # even one killed before its marker was written, is ours to discard.
-        if current is None or current.get("workspace") == mine:
-            shutil.rmtree(venv, ignore_errors=True)
+        if venv.exists() and (current is None or current.get("workspace") != mine):
+            return
+        if current is not None and not remove_owned(venv, mine):
+            raise EnvError(
+                "ENV_CLEANUP", "partial toolset could not be completely removed"
+            )
         if venv.exists():
             return
         ours.pop().rename(venv)
     for path in ours:
-        shutil.rmtree(path, ignore_errors=True)
+        if not remove_owned(path, mine):
+            raise EnvError(
+                "ENV_CLEANUP", "owned backup could not be completely removed"
+            )
 
 
 def install(cwd: Path, apply: bool, update: bool = False) -> dict:
     root = main_root(cwd)
     if not apply:
         return _install(root, False, update)
+    if os.name == "nt" and Path(sys.executable).resolve().is_relative_to(
+        venv_path(root).resolve()
+    ):
+        raise EnvError("ENV_INTERPRETER", "run toolset management outside its venv")
     held = hold_lock(private_dir(root / ENV_DIR))
     if held is None:
         raise EnvError("ENV_BUSY", "a run or another install is using the toolset")
     try:
-        if recover(pool_path(), workspace_id(root))["blocked"]:
+        if os.name != "nt" and recover(pool_path(), workspace_id(root))["blocked"]:
             raise EnvError("ENV_BUSY", "owned execution resources have not stopped")
         _recover(root)
         return _install(root, True, update)
@@ -269,16 +295,18 @@ def _install(root: Path, apply: bool, update: bool) -> dict:
     # A virtual environment is not relocatable: its scripts name its own path.
     # Build it in place and keep the previous one aside until the new one works.
     stage, old = venv_path(root), root / ENV_DIR / f"{VENV}.old-{secrets.token_hex(4)}"
-    done = staged = False
+    prepared = root / ENV_DIR / f"{VENV}.stage-{secrets.token_hex(4)}"
+    done = staged = prepared_created = False
     try:
         with _stoppable():
             if stage.exists():
                 stage.rename(old)
-            # Owned before anything is built, so a kill at any point stays recoverable;
-            # it matches the lock only once pip and the tool check have finished.
-            stage.mkdir(mode=0o700)
+            # Publish only an already-marked directory at the final venv path.
+            prepared.mkdir(mode=0o700)
+            prepared_created = True
+            write_marker(prepared, owner)
+            prepared.rename(stage)
             staged = True
-            write_marker(stage, owner)
             made = subprocess.run([str(python), "-m", "venv", str(stage)], capture_output=True,
                                   text=True, timeout=300, check=False)  # fmt: skip
             if made.returncode:
@@ -286,7 +314,7 @@ def _install(root: Path, apply: bool, update: bool) -> dict:
                     "ENV_INSTALL", made.stderr.strip()[-2000:] or "venv failed"
                 )
             result = subprocess.run(
-                [str(stage / "bin" / "python"), "-m", "pip", "install", "--require-hashes",
+                [str(_venv_python(stage)), "-I", "-m", "pip", "install", "--require-hashes",
                  "--no-deps", "--only-binary=:all:", "--no-input", "-r", str(LOCK)],
                 env=_pip_env(), capture_output=True, text=True, timeout=INSTALL_TIMEOUT,
                 check=False,
@@ -295,10 +323,19 @@ def _install(root: Path, apply: bool, update: bool) -> dict:
                 raise EnvError(
                     "ENV_INSTALL", (result.stderr or result.stdout).strip()[-2000:]
                 )
-            missing = [t for t, v in _tool_versions(stage).items() if v is None]
+            versions = _tool_versions(stage)
+            missing = [t for t, v in versions.items() if v is None]
             if missing:
                 raise EnvError(
                     "ENV_INSTALL", f"installed toolset lacks {', '.join(missing)}"
+                )
+            if not _tool_versions_match_lock(versions):
+                raise EnvError(
+                    "ENV_INSTALL", "installed tool versions do not match the lock"
+                )
+            if not _installed_pins_match_lock(stage):
+                raise EnvError(
+                    "ENV_INSTALL", "installed dependencies do not match the lock"
                 )
             write_marker(stage, {**owner, "lock_sha256": state["lock_sha256"],
                                  "installed_at": _now(), "python": platform.python_version()})  # fmt: skip
@@ -310,14 +347,27 @@ def _install(root: Path, apply: bool, update: bool) -> dict:
     finally:
         with _shielded():
             if done:
-                shutil.rmtree(old, ignore_errors=True)
+                if old.exists() and not remove_owned(old, workspace_id(root)):
+                    raise EnvError(
+                        "ENV_CLEANUP",
+                        "toolset updated but backup cleanup is incomplete",
+                    )
             else:
                 # Only a stage this install created is discarded; a stop before the
                 # rename leaves the previous venv where it was.
-                if staged:
-                    shutil.rmtree(stage, ignore_errors=True)
+                if staged or (
+                    prepared_created
+                    and not prepared.exists()
+                    and read_marker(stage) == owner
+                ):
+                    if not remove_owned(stage, workspace_id(root)):
+                        raise EnvError(
+                            "ENV_CLEANUP", "partial toolset cleanup is incomplete"
+                        )
                 if old.exists() and not stage.exists():
                     old.rename(stage)
+            if prepared_created and prepared.exists():
+                shutil.rmtree(prepared, ignore_errors=True)
     return {**plan, **env_state(root)}
 
 
@@ -331,21 +381,29 @@ def remove(cwd: Path, apply: bool) -> dict:
     plan = {"action": "remove" if state["installed"] else "none", "path": state["path"],
             "applied": apply}  # fmt: skip
     if apply and state["installed"]:
-        held = hold_lock(root / ENV_DIR)
+        if os.name == "nt" and Path(sys.executable).resolve().is_relative_to(
+            venv_path(root).resolve()
+        ):
+            raise EnvError("ENV_INTERPRETER", "run toolset management outside its venv")
+        held = hold_lock(private_dir(root / ENV_DIR))
         if held is None:
             raise EnvError("ENV_BUSY", "a run or an install is using the toolset")
         try:
-            if recover(pool_path(), workspace_id(root))["blocked"]:
+            if os.name != "nt" and recover(pool_path(), workspace_id(root))["blocked"]:
                 raise EnvError("ENV_BUSY", "owned execution resources have not stopped")
-            shutil.rmtree(venv_path(root))
+            if not remove_owned(venv_path(root), workspace_id(root)):
+                raise EnvError(
+                    "ENV_REMOVE", "owned toolset could not be completely removed"
+                )
             for leftover in (root / ENV_DIR).glob(f"{VENV}.old-*"):
                 if (read_marker(leftover) or {}).get("workspace") == workspace_id(root):
-                    shutil.rmtree(leftover)
+                    if not remove_owned(leftover, workspace_id(root)):
+                        raise EnvError(
+                            "ENV_REMOVE", "owned backup could not be completely removed"
+                        )
         finally:
             os.close(held)
-        with contextlib.suppress(OSError):
-            (root / ENV_DIR / "lock").unlink()
-            (root / ENV_DIR).rmdir()
+        # Retain the lock inode so a new holder cannot race an unlink.
     return plan
 
 
@@ -501,7 +559,8 @@ def _sandboxed(
             result["exit"] = _execute(command, directory / "output.log", lease)
             result["log_tail"] = tail(directory / "output.log")
     except ResourceError as error:
-        raise EnvError("ENV_RESOURCE", str(error)) from error
+        code = "ENV_TIMEOUT" if error.code == "RESOURCE_TIMEOUT" else "ENV_RESOURCE"
+        raise EnvError(code, str(error)) from error
     except _Stop:
         result["exit"], result["stopped"] = 130, True
     finally:
@@ -528,12 +587,16 @@ def _sandboxed(
 
 def run(cwd: Path, profile: str, ref: str, keep: bool, timeout: float) -> dict:
     """Validate one commit in a clean clone inside the sandbox."""
+    if os.name == "nt":
+        raise EnvError("ENV_UNAVAILABLE", "Isolated validation is Linux only")
     argv = ["bash", "scripts/ws.sh", "validate", "--profile", profile]
     return {"profile": profile, **_sandboxed(cwd, ref, keep, timeout, argv, True)}
 
 
 def selftest(cwd: Path, ref: str) -> dict:
     """Probe the sandbox `run` uses: controls must pass and every boundary must hold."""
+    if os.name == "nt":
+        raise EnvError("ENV_UNAVAILABLE", "Isolated validation is Linux only")
     root = main_root(cwd)
     use_env = env_state(root)["matches_lock"]
     venv = venv_path(root) if use_env else None
@@ -582,6 +645,8 @@ def owned_runs(root: Path) -> list[dict]:
 
 def cleanup(cwd: Path, apply: bool) -> dict:
     """Remove this workspace's orphaned runs; never an unmarked or foreign directory."""
+    if os.name == "nt":
+        raise EnvError("ENV_UNAVAILABLE", "Isolated validation is Linux only")
     root = main_root(cwd)
     recovery = (
         recover(pool_path(), workspace_id(root), owned_root=runs_base())
@@ -618,6 +683,31 @@ def cleanup(cwd: Path, apply: bool) -> dict:
 
 def doctor(cwd: Path) -> dict:
     root = main_root(cwd)
+    if os.name == "nt":
+        system_root = os.environ.get("SystemRoot")
+        powershell = (
+            Path(system_root) / "System32/WindowsPowerShell/v1.0/powershell.exe"
+            if system_root
+            else None
+        )
+        return {
+            "workspace": {"root": str(root), "id": workspace_id(root), **binding(cwd)},
+            "host": {
+                "os": platform.platform(),
+                "arch": platform.machine(),
+                "cpus": os.cpu_count(),
+                "python": platform.python_version(),
+            },
+            "isolation": {
+                "available": False,
+                "reason": "Isolated validation is Linux only",
+            },
+            "toolset_management": {
+                "available": bool(powershell and powershell.is_file()),
+                "reason": "requires a private Windows ACL and a Python outside the managed venv",
+            },
+            "toolset": env_state(root),
+        }
     meminfo: dict[str, int] = {}
     with contextlib.suppress(OSError, ValueError):
         for line in Path("/proc/meminfo").read_text().splitlines():
@@ -671,6 +761,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     cwd = Path.cwd()
     try:
+        if os.name == "nt" and args.command in ("run", "selftest", "cleanup"):
+            raise EnvError(
+                "ENV_UNAVAILABLE",
+                "Isolated validation is Linux only",
+            )
         if args.command == "doctor":
             result, code = doctor(cwd), 0
         elif args.command in ("install", "update"):

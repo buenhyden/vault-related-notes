@@ -51,8 +51,8 @@ CONDITIONAL_COVERAGE_MARKERS = (
 
 
 HUMAN_APPROVAL_PR_MARKER = (
-    "At least one human approving review is required before merge; "
-    "agent or automated review output is advisory only."
+    "An authorized human must authorize the merge; "
+    "the sole maintainer may authorize their own PR under Git Workflow."
 )
 
 
@@ -168,6 +168,8 @@ def validate_pr_template() -> list[str]:
         errors.append(
             f"{path.relative_to(ROOT)}: missing human approval requirement checklist wording"
         )
+    if "At least one human approving review is required before merge" in text:
+        errors.append(f"{path.relative_to(ROOT)}: obsolete approval-review requirement")
     return errors
 
 
