@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import docs_inventory  # noqa: E402
 import docs_a02b  # noqa: E402
+import docs_ownership  # noqa: E402
 import docs_links  # noqa: E402
 import docs_ledger  # noqa: E402
 import evaluation_records  # noqa: E402
@@ -98,6 +99,7 @@ def main(packages: set[str] | None = None) -> int:
     errors.extend(docs_links.docs_stage_link_findings())
     errors.extend(docs_prose.validate_overview_heading_language_suffixes())
     errors.extend(docs_a02b.findings())
+    errors.extend(docs_ownership.findings())
 
     if errors:
         print("Template readiness validation failed:")
