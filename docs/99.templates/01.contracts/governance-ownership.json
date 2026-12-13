@@ -228,6 +228,10 @@
         {
           "path": "scripts/harness/session-analysis.py",
           "format": "native"
+        },
+        {
+          "path": "scripts/lib/workspace_memory_layout.py",
+          "format": "native"
         }
       ],
       "projections": []
