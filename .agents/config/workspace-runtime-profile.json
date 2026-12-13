@@ -1,0 +1,26 @@
+{
+  "profile_version": "2.0.0",
+  "workspace_key": "vault-related-notes",
+  "workspace_mode": "derived",
+  "shared_memory_contract": ".agents/config/shared-memory-contract.json",
+  "interaction_policy": ".agents/config/interaction-policy.json",
+  "roots": {
+    "memory_root": ".workspace-memory",
+    "temporary_root": ".workspace",
+    "worktree_root": ".worktrees",
+    "legacy_capture_root": ".workspace-capture",
+    "legacy_temporary_root": "_workspace"
+  },
+  "adapters": {
+    "memory_store": "scripts/harness/memory-store.py",
+    "session_capture": "scripts/harness/session-capture.py",
+    "session_analysis": "scripts/harness/session-analysis.py",
+    "question_budget": "scripts/lib/question_budget.py",
+    "parallel_dispatch": "scripts/harness/parallel-dispatch.py"
+  },
+  "runtime_state_files": {
+    "question_ledger": ".workspace-memory/runtime/question-ledger.json",
+    "dispatch_leases": ".workspace-memory/runtime/dispatch-leases.json",
+    "task_forecast": ".workspace-memory/runtime/task-forecast.json"
+  }
+}

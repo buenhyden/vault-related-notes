@@ -188,6 +188,40 @@
         }
       ],
       "projections": []
+    },
+    {
+      "rule_id": "SHARED-MEMORY-LAYOUT",
+      "owner_role": "Governance Architect",
+      "scope": "workspace",
+      "status": "active",
+      "normative_owner": {
+        "path": ".agents/governance/memory-and-context.md",
+        "format": "markdown"
+      },
+      "value_owner": {
+        "path": ".agents/config/shared-memory-contract.json",
+        "format": "json",
+        "pointer": "/contract_version"
+      },
+      "consumers": [
+        {
+          "path": ".agents/config/workspace-runtime-profile.json",
+          "format": "json"
+        },
+        {
+          "path": "scripts/harness/memory-store.py",
+          "format": "native"
+        },
+        {
+          "path": "scripts/harness/session-capture.py",
+          "format": "native"
+        },
+        {
+          "path": "scripts/harness/session-analysis.py",
+          "format": "native"
+        }
+      ],
+      "projections": []
     }
   ]
 }

@@ -1,0 +1,93 @@
+{
+  "contract_id": "workspace-shared-memory",
+  "contract_version": "2.0.0",
+  "scope": "one canonical workspace, all linked worktrees, codex/claude/antigravity",
+  "canonical_root": ".workspace-memory",
+  "temporary_root": ".workspace",
+  "worktree_root": ".worktrees",
+  "providers": [
+    "codex",
+    "claude",
+    "antigravity"
+  ],
+  "identity": {
+    "file": "identity.json",
+    "required_fields": [
+      "workspace_id",
+      "generation",
+      "contract_version",
+      "state",
+      "started_at"
+    ],
+    "states": [
+      "uninitialized",
+      "active",
+      "maintenance",
+      "fenced",
+      "verify_only"
+    ],
+    "generation_field": "generation",
+    "duplicate_runtime_epoch_field": false,
+    "derived_from_git_sha": false,
+    "normal_admission_only_state": "active",
+    "allowed_transitions": [
+      ["uninitialized", "maintenance"],
+      ["active", "maintenance"],
+      ["maintenance", "fenced"],
+      ["fenced", "verify_only"],
+      ["verify_only", "active"],
+      ["verify_only", "fenced"],
+      ["fenced", "maintenance"]
+    ]
+  },
+  "stores": [
+    {
+      "file": "memory.sqlite3",
+      "purpose": "workspace-memory",
+      "required_meta": [
+        "purpose",
+        "workspace_id",
+        "generation",
+        "contract_version",
+        "storage_revision"
+      ]
+    },
+    {
+      "file": "sessions.sqlite3",
+      "purpose": "session-capture",
+      "required_meta": [
+        "purpose",
+        "workspace_id",
+        "generation",
+        "contract_version",
+        "storage_revision"
+      ]
+    },
+    {
+      "file": "analysis.sqlite3",
+      "purpose": "session-analysis",
+      "required_meta": [
+        "purpose",
+        "workspace_id",
+        "generation",
+        "contract_version",
+        "storage_revision"
+      ]
+    }
+  ],
+  "subdirectories": {
+    "spool_capture": "spool/capture",
+    "runtime": "runtime",
+    "backups": "backups",
+    "logs": "logs",
+    "locks": "locks",
+    "tmp": "tmp"
+  },
+  "retention": {
+    "selected_content_days": 30,
+    "metadata_summary_days": 90,
+    "candidate_open_days": 90,
+    "candidate_decided_days": 30,
+    "pending_outbox_extends_ttl": false
+  }
+}
