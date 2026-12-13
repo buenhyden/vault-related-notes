@@ -49,7 +49,7 @@ CONTENT_DAYS, METADATA_DAYS = 30, 90
 BODY_QUOTA = 256 << 20
 SPOOL_LIMIT = 64 << 20
 MARKER_LIMIT = 1 << 20
-PROVIDERS = ("claude", "codex")
+PROVIDERS = ("claude", "codex", "antigravity")
 TEXT_FIELDS = {
     "UserPromptSubmit": "prompt",
     "Stop": "last_assistant_message",
