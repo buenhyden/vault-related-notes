@@ -20,18 +20,18 @@ A02B rule.
 
 from __future__ import annotations
 
-from datetime import date, datetime
 import json
-from pathlib import Path, PurePosixPath
 import posixpath
 import re
 import subprocess
 import sys
+from datetime import date, datetime
+from pathlib import Path, PurePosixPath
 
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
-from markdown_links import local_markdown_link_paths  # noqa: E402
+from markdown_links import local_markdown_link_paths
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()
@@ -54,7 +54,7 @@ def load_contract(root: Path = ROOT) -> tuple[dict, dict]:
     contract = json.loads((root / CONTRACT).read_text(encoding="utf-8"))
     section = contract.get(SECTION)
     if not isinstance(section, dict):
-        raise ValueError(f"{CONTRACT}: the {SECTION} section is missing")
+        raise TypeError(f"{CONTRACT}: the {SECTION} section is missing")
     return contract, section
 
 
@@ -91,7 +91,7 @@ def parse_frontmatter(text: str) -> dict:
     except yaml.YAMLError as error:
         raise ValueError(f"Frontmatter is not valid YAML ({error})") from error
     if not isinstance(value, dict):
-        raise ValueError("Frontmatter must be a mapping")
+        raise TypeError("Frontmatter must be a mapping")
     return _plain(value)
 
 
@@ -151,7 +151,7 @@ def required_h4_findings(
     for title in profile["required_h4"]:
         try:
             position = payload.index(title, position) + 1
-        except ValueError:
+        except (ValueError, TypeError):
             findings.append(
                 f"{rel}: A02B_MISSING_H4 `{kind}` requires `#### {title}` under "
                 f"`### {PAYLOAD_HEADING}` in its registered order"
@@ -210,7 +210,7 @@ def prefix_findings(rel: str, fields: dict, section: dict) -> list[str]:
 def _iso_date(value: object) -> bool:
     try:
         return isinstance(value, str) and date.fromisoformat(value).isoformat() == value
-    except ValueError:
+    except (ValueError, TypeError):
         return False
 
 
@@ -256,7 +256,7 @@ def reference_findings(root: Path, rel: str, text: str, section: dict) -> list[s
         return []
     try:
         links = local_markdown_link_paths(text)
-    except ValueError:
+    except (ValueError, TypeError):
         return [f"{rel}: A02B_REFERENCE Markdown links cannot be read"]
     candidates = [(link, False) for link in links]
     candidates += [(span, True) for span in CODE_PATH.findall(COMMENT.sub("", text))]
@@ -298,7 +298,7 @@ def template_findings(root: Path, contract: dict, section: dict) -> list[str]:
         text = path.read_text(encoding="utf-8")
         try:
             fields = parse_frontmatter(text)
-        except ValueError as error:
+        except (ValueError, TypeError) as error:
             findings.append(f"{rel}: A02B_TEMPLATE {error}")
             continue
         for key in (
@@ -401,7 +401,7 @@ def findings(root: Path = ROOT) -> list[str]:
             continue
         try:
             fields = parse_frontmatter(text)
-        except ValueError as error:
+        except (ValueError, TypeError) as error:
             if archived and rel not in section["archive_contract"]["excluded_files"]:
                 problems.append(f"{rel}: A02B_ARCHIVE {error}")
             continue

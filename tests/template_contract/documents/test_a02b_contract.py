@@ -3,18 +3,18 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.validation import docs_a02b  # noqa: E402
+from scripts.validation import docs_a02b
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ("scripts/validation",)
@@ -83,7 +83,7 @@ class A02BContractTests(unittest.TestCase):
         self.assertEqual(
             docs_a02b.parse_frontmatter(flat), docs_a02b.parse_frontmatter(block)
         )
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             docs_a02b.parse_frontmatter("---\n- not\n- a mapping\n---\n")
 
     def test_folder_and_artifact_id_prefix_mismatch_is_rejected(self) -> None:

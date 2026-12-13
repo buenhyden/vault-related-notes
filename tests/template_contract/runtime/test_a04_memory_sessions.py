@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts/lib"))
-import session_analysis_support as support  # noqa: E402
+import session_analysis_support as support
 
 
 def _load_session_capture():

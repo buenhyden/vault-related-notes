@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts/validation"))
-import docs_ownership  # noqa: E402
+import docs_ownership
 
 
 def _seed_workspace(tmp: Path, instance: dict) -> None:
