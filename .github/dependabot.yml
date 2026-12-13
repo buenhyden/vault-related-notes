@@ -19,8 +19,7 @@ updates:
   # Updates GitHub Actions dependencies.
   - package-ecosystem: 'github-actions'
     directory: '/'
-    # Bumps land on dev, the source the release projects to main.
-    target-branch: 'dev'
+    target-branch: 'main'
     schedule:
       interval: 'weekly'
     cooldown:
@@ -33,22 +32,27 @@ updates:
         patterns:
           - '*'
 
-  # npm (Node.js/TypeScript)
-  # For Node.js projects. Enable only after package.json and a lockfile exist in the target directory.
-  # - package-ecosystem: "npm"
-  #   directory: "/"
-  #   schedule:
-  #     interval: "weekly"
-  #   open-pull-requests-limit: 10
-  #   labels:
-  #     - "dependencies"
-  #     - "javascript"
-  #   reviewers:
-  #     - "buenhyden"
-  #   groups:
-  #     npm-dependencies:
-  #       patterns:
-  #         - "*"
+  # npm (Node.js/TypeScript Obsidian plugin)
+  - package-ecosystem: 'npm'
+    directory: '/'
+    target-branch: 'main'
+    schedule:
+      interval: 'weekly'
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+      semver-minor-days: 7
+      semver-patch-days: 7
+    open-pull-requests-limit: 10
+    labels:
+      - 'dependencies'
+      - 'javascript'
+    reviewers:
+      - 'buenhyden'
+    groups:
+      npm-dependencies:
+        patterns:
+          - '*'
 
   # Docker
   # For Docker images. Enable only after a real Dockerfile is introduced for a shipped service.
