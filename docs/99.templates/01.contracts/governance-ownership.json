@@ -131,7 +131,16 @@
           "format": "markdown"
         }
       ],
-      "projections": []
+      "projections": [
+        {
+          "path": ".agents/hooks.json",
+          "format": "json",
+          "generated_from": {
+            "path": ".agents/governance/provider-support.md",
+            "format": "markdown"
+          }
+        }
+      ]
     },
     {
       "rule_id": "GOV-VOCABULARY",
