@@ -100,6 +100,9 @@ graphify-out/
 
 .agent-work/
 
+# Transient per-request workspace directory (Q12; never tracked, separate from .workspace-memory and .worktrees)
+/.workspace/
+
 # Shared memory store and session capture runtime (never tracked or exported)
 /.workspace-memory/
 /.workspace-capture/
