@@ -33,6 +33,7 @@ from readme_index import (
     readme_index_shape,
 )  # noqa: E402
 from workspace_constants import WORKSPACE_PREFIX  # noqa: E402
+from docs_a02b import contract_template_paths  # noqa: E402
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()
@@ -733,7 +734,8 @@ def validate_template_inventory() -> list[str]:
         for path in sorted(bindings.keys() - present)
     ]
     errors.extend(
-        f"orphan template asset: {path}" for path in sorted(present - bindings.keys())
+        f"orphan template asset: {path}"
+        for path in sorted(present - bindings.keys() - contract_template_paths(ROOT))
     )
     return errors
 

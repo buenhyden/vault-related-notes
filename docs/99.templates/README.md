@@ -1,10 +1,10 @@
 ---
 title: "Template Catalog"
-version: "7.1.1"
+version: "7.1.2"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
-updated: "2026-11-23"
+updated: "2026-12-13"
 scope: {"subject": "Project-Template document templates", "layer": "template"}
 ---
 # Template Catalog
@@ -381,7 +381,7 @@ TemplateDefinition, QA-STAGES-1)의 범위는 profile 대신 실제 저장소 �
 | TemplateDefinition | 18.0.0 | adopted | 2026-11-20 | 2 |
 | QA-STAGES-1 | 1.0.0 | approved | 2026-11-12 | 1 |
 | workspace-document-role-design | 4.0.0 | adopted | 2026-11-17 | 32 |
-| WORKSPACE-DOCUMENT-CORE | 1.1.0 | adopted | 2026-11-23 | 4 |
+| WORKSPACE-DOCUMENT-CORE | 1.1.1 | adopted | 2026-12-13 | 4 |
 
 공통 문서 양식을 따르는 역할들은 조건부 H2를 두지 않으며, 이전 조건부 절과 관련 문서 링크는 등록된 H3로 옮깁니다. 검사는 H2와
 H3의 누락, 순서, 중복, 미등록 제목, 빈 내용과 선언된 표의 열 순서를 확인하고,
