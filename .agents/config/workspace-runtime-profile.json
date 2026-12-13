@@ -9,7 +9,7 @@
     "temporary_root": ".workspace",
     "worktree_root": ".worktrees",
     "legacy_capture_root": ".workspace-capture",
-    "legacy_temporary_root": "_workspace"
+    "legacy_temporary_root": "_workspace/**"
   },
   "adapters": {
     "memory_store": "scripts/harness/memory-store.py",
