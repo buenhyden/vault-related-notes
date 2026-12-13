@@ -1,6 +1,6 @@
 ---
 title: "Template Document Lifecycle and Ownership"
-version: "11.1.0"
+version: "11.2.0"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -75,6 +75,8 @@ document's lifecycle states and transitions, and the
 | R13 | Common Stage 98 archive contract and `P17` cutover | `docs/98.archive/` retains only officially `deprecated` persistent documents needed for audit or security provenance (requiring `lifecycle: "deprecated"`, `archived_at`, `archive_reason`, and `superseded_by`); temporary `docs/02.architecture/`, `docs/03.specs/`, and one-off `.workspace/` or `_workspace/**` outputs whose durable facts are promoted are retired directly at `P17` rather than archived; archived files are read-only and persistent documents under `docs/00.workspace/`, `docs/05.operations/`, and `.agents/` must never cite existing `docs/02.architecture/` or `docs/98.archive/` payload files as normative authority; `P17-FINAL-CUTOVER` resets Stage 98 to `docs/98.archive/README.md` only [Requirements] | document contract and reference-boundary validation | `docs/98.archive/README.md` baseline at `P17` |
 | R14 | Stage 90 reference initialization contract | After `P17`, `docs/90.references/` retains only `docs/90.references/README.md`, `docs/90.references/01.research/README.md`, `docs/90.references/02.audits/README.md`, and `docs/90.references/03.data/README.md` (with their standing folder routers); any operational facts in Stage 90 are promoted to `docs/00.workspace/` or `docs/05.operations/` before cutover, while temporary cutover evidence is marked `DELETE_AT_P17` until `P17` removes it [Requirements] | strict distribution and readiness checks | initialized Stage 90 skeleton |
 | R15 | A standing Incident or Postmortem | It may remain when law, audit, or operations policy defines a current retention need; the owning Operations policy must name that need; no exception creates a redirect or SHA-based recovery contract [Exceptions] | none | the owning Operations policy naming the need |
+| R16 | Acceptance-record-only update or merge | Updating or merging an acceptance record alone never automatically spawns a new acceptance obligation, product full check, or repeated independent review unless the accepted target's behavior, scope, verdict, or evidence changed [Requirements] | selective gate and lifecycle validation | existing acceptance scope and exclusions preserved |
+| R17 | Provider native-asset projections under `.agents/` | Provider-native hook, agent, and rule files under `.agents/` (including Antigravity native assets) are owned per file as `native-asset` projections distinct from common `.agents/governance/` and `.agents/roles/` owners, and are not forced into the 4-H2/8-H3 common document envelope; presence of a provider file never proves native loading or enforcement [Requirements] | provider contract and readiness checks | per-file ownership binding and actual runtime observation |
 
 The rule text below is canonical; this table is its index.
 
@@ -133,6 +135,17 @@ The rule text below is canonical; this table is its index.
     remain under `docs/90.references/`. Durable operational content is relocated
     to `docs/00.workspace/` or `docs/05.operations/`, and any evidence still
     serving `A13`/`P17` is tagged `DELETE_AT_P17` until cutover deletion.
+12. Acceptance records do not create recursive acceptance obligations. Re-opening
+    acceptance or re-running full product verification requires a change in the
+    accepted target's behavior, scope, verdict, or evidence; an
+    acceptance-record-only change selects document structure, link, and state
+    checks without creating a new review chain.
+13. Provider native assets under `.agents/` (including Antigravity native
+    hook, agent, and trigger-rule files) are owned per file as native
+    projections separate from common `.agents/governance/` and `.agents/roles/`
+    policy owners. Their native loader format takes precedence over the
+    4-H2/8-H3 document envelope, and static file presence is never reported as
+    observed native loading or enforcement.
 
 Derived-project bootstrap creates only the smallest current seed required by
 intake. Template-maintenance Stage 90 bodies are omitted from the release
