@@ -54,6 +54,7 @@ OWNERLESS_WORKSPACE_TOKENS = GENERIC_BOUNDARIES | WORKSPACE_INDEX_PATHS
 STAGE00_ALLOWED_ENTRIES = frozenset(
     {
         "README.md",
+        "config",
         "evaluations",
         "governance",
         "knowledge",

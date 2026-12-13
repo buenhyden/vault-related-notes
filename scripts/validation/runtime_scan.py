@@ -145,6 +145,7 @@ def validate_common_authority(errors: list[str], *, root: Path | None = None) ->
     authority = repository / ".agents"
     required = {
         "README.md",
+        "config",
         "evaluations",
         "governance",
         "knowledge",

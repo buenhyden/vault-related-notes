@@ -1,6 +1,6 @@
 ---
 title: "Scripts & Utilities"
-version: "3.3.6"
+version: "3.3.7"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
@@ -193,6 +193,7 @@ bash scripts/ws.sh format
 | Status        | Script                              | Purpose                                                                                                                                                                                                                   |
 | :------------ | :---------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | active-ws | `lib/request_brief.py` | Basis: ws consumer. 현재 요청 판본, Task 범위와 입력 해시를 대조하는 인계 공용 모듈입니다. |
+| active-direct | `lib/question_budget.py` | Basis: documented direct governance use. `.agents/config/interaction-policy.json` (`2.0.0`) 기반의 Task 단위 질문 예산 원자 원장을 제공하는 import용 direct helper. 부모·자식·재개·공급자 전환 전반의 질문 항목 수와 예약·발화·unknown 상태를 관리합니다. |
 | active-ws | `lib/document_index_validation.py` | Basis: ws consumer. 등록된 역할별 H3 탐색 표의 경계와 열을 검증합니다. |
 | active-ws | `lib/document_scalar_validation.py` | Basis: ws consumer. 기존 frontmatter scalar 형식 검증을 공유합니다. |
 | active-ws | `lib/registry_role_graphs.py` | Basis: ws consumer. 선택한 세대의 역할별 상태와 직접 전이를 검증합니다. |
@@ -423,6 +424,7 @@ release 프로파일은 준비된 스켈레톤 위에서 현행 표면 리프들
 | `python3 scripts/harness/memory-store.py init --workspace-id <id>` / `put --memory-id <id> --tier <tier> --owner <role> --body-json <JSON> [--source <path>] --expected-revision <n> [--source-refs-json <JSON>]` / `read --task-ref <current-Task-ID> [--domain <id>] [--memory-id <id>]` / `read --history [--memory-id <id>]` / `backup` / `usage` | `init`만 공용 저장소를 생성합니다. 쓰기는 기대 개정·canonical 요청 digest·멱등성 결과·할당량을 원자적으로 검사하며 같은 key의 다른 의미는 거절합니다. 출처는 하나 이상 필요합니다. 일반 `--source`는 현재 파일을 해시하고, 선택적 `--source-refs-json` 전체 배열은 검토한 불변 출처 snapshot을 고정해 재시도하며 repo-file 경로와 `--source` 목록은 일치해야 합니다. 기본 조회는 실제 현재 Task ID를 요구하고 domain 기억은 명시적 domain도 요구하며, 이력 조회만 Task 인자를 면제합니다. 현재 출처 상태와 제외 이유를 보고하고 충돌·할당량 초과는 기존 본문을 보존합니다. `backup`은 검증한 고정 SQLite 백업 하나만 교체하며 restore CLI는 없습니다. journal·백업·임시 파일·인덱스를 포함한 4 GiB 예약은 동일 UID의 직접 쓰기나 OS quota가 아닙니다. |
 | `python3 scripts/lib/memory_store_support.py` | 기억 CLI가 import하는 helper의 로딩 가능성만 확인하며 데이터는 읽거나 쓰지 않습니다. 검색·이관·용량 관리 작업은 위의 `memory-store.py` 명령을 사용합니다. |
 | `python3 scripts/lib/memory_lifecycle.py` | 기존 기억 CLI가 import하는 수명 helper의 로딩만 확인합니다. 데이터 작업은 `memory-store.py`의 명시적 명령을 사용합니다. |
+| `python3 scripts/lib/question_budget.py` | Task 단위 질문 예산 원장 helper의 로딩 가능성만 확인하며 원장 파일을 수정하지 않습니다. 실제 예약·상태 전이는 해당 호출자가 import하여 사용합니다. |
 | `python3 scripts/lib/memory_retrieval.py` | 기억 CLI가 import하는 조회·검색 helper의 로딩 가능성만 확인하며 데이터는 읽거나 쓰지 않습니다. 조회와 검색은 `memory-store.py` 명령을 사용합니다. |
 | `python3 scripts/lib/validation_env_support.py` | 작업 공간 검증 환경 CLI가 import하는 helper의 로딩 가능성만 확인하며 데이터는 읽거나 쓰지 않습니다. 설치와 격리 실행은 `bash scripts/ws.sh env` 명령을 사용합니다. |
 | `python3 scripts/harness/session-capture.py collect` / `status` / `show --provider <p> --session <id>` / `withdraw --provider <p> --session <id> [--apply]` | 세션 수집 spool을 저장소에 한 번씩 반영하고, 세션별 완전성(`complete`·`partial`·`unavailable`)과 누락 구간을 보고하며, 한 세션의 정제된 기록을 `capture:<event_id>` 참조와 함께 보여 줍니다. `withdraw`는 기본이 미리보기이고 `--apply`에서만 그 세션 본문을 지우고 이후 수집을 거부합니다. 종료 hook 하나로 완전성을 판단하지 않습니다. |

@@ -1,10 +1,10 @@
 ---
 title: "Provider Support Matrix"
-version: "8.2.2"
+version: "8.3.0"
 type: "governance/provider"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-11-24"
+updated: "2026-12-13"
 scope: {"subject": "Project-Template provider support", "layer": "provider"}
 ---
 # Provider Support Matrix
@@ -340,6 +340,29 @@ labels its pending checks and compares actual inputs before its own Write.
 The observation's presentation-pending marker was temporary instrumentation;
 it is not a production user-approval or screenshot gate. Native context,
 readiness, actual display and human acceptance remain different facts.
+
+##### Antigravity Provider Surface and Task Question Budget
+
+Antigravity (`provider_id: "antigravity"`) is the third common provider target
+alongside Claude and Codex. It is distinct from Gemini CLI and from Gemini model
+identifiers: Gemini CLI configuration or observations are never treated as
+Antigravity readiness or acceptance.
+
+- **Discovery surface**: Root `AGENTS.md` and common `.agents/skills/` are
+  shared; provider-native hook, agent, and trigger-rule files under `.agents/`
+  are owned per file as `native-asset` projections separate from common
+  `.agents/governance/` and `.agents/roles/` policy owners. Native loading,
+  hook fail-closed timeout behavior, and sandbox isolation remain
+  `NOT_OBSERVED` until verified on an installed host runtime.
+- **Subscription and parallel boundary**: Parallel execution uses the parent
+  subscription session's native subagent mechanism; API keys, ADC/Vertex payg,
+  or external CLI worker pools do not satisfy native parallel requirements.
+- **Task-wide question budget**: Machine values live solely in
+  `.agents/config/interaction-policy.json` (`2.0.0`) and are enforced by
+  `scripts/lib/question_budget.py`. Budget is scoped per task across parent,
+  child, resume, provider changes, and worktree handoffs, counts individual
+  question items, marks lost receipts as `unknown` without automatic refund,
+  and fails closed without plain-text bypass on store or policy errors.
 
 #### Related Documents
 

@@ -1,0 +1,39 @@
+{
+  "contract_id": "WORKSPACE-INTERACTION-POLICY",
+  "schema_version": "2.0.0",
+  "scope": "task",
+  "max_questions_per_task": 5,
+  "count_question_items_not_calls": true,
+  "plain_text_bypass": false,
+  "on_store_failure": "block_affected_mutations_and_question_emission",
+  "inherits_across": [
+    "parent",
+    "child",
+    "resume",
+    "provider_change",
+    "worktree_handoff"
+  ],
+  "task_key": [
+    "workspace_id",
+    "generation",
+    "task_id"
+  ],
+  "emission_states": [
+    "reserved",
+    "emitted",
+    "answered",
+    "unknown",
+    "confirmed_not_emitted"
+  ],
+  "budget_occupying_states": [
+    "reserved",
+    "emitted",
+    "answered",
+    "unknown"
+  ],
+  "providers": [
+    "codex",
+    "claude",
+    "antigravity"
+  ]
+}
