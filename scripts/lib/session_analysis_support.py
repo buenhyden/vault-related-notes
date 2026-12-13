@@ -368,10 +368,10 @@ def parse_reply(out: bytes) -> tuple[dict, float | None]:
 
 
 def expire_candidates(db: sqlite3.Connection, moment: datetime) -> int:
-    """Drop candidates past their D10 lifetime; a pending promotion keeps its row.
+    """Drop candidates past their D04/D16 lifetime; pending outbox never extends TTL.
 
     Reviewed current memory follows its own evidence, not this session TTL, so
-    an applied outbox row goes with its candidate.
+    both pending and applied outbox rows expire with their candidate.
     """
     # The analysis store writes UTC times as %Y-%m-%dT%H:%M:%SZ; compare alike.
     opened, closed = (
@@ -381,10 +381,8 @@ def expire_candidates(db: sqlite3.Connection, moment: datetime) -> int:
     expired = [
         row[0]
         for row in db.execute(
-            "SELECT candidate_id FROM candidate c WHERE (created_at < ?"
-            " OR (decision != 'pending' AND decided_at < ?)) AND NOT EXISTS"
-            " (SELECT 1 FROM promotion_outbox o WHERE o.candidate_id=c.candidate_id"
-            " AND o.state='pending')",
+            "SELECT candidate_id FROM candidate c WHERE created_at < ?"
+            " OR (decision != 'pending' AND decided_at < ?)",
             (opened, closed),
         )
     ]

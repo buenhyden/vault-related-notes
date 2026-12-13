@@ -670,7 +670,7 @@ class AnalysisTests(unittest.TestCase):
         model = [c for c in sa.candidates(self.root, True) if c["origin"] == "model"]
         self.assertEqual(model[0]["frequency"], support.MAX_FREQUENCY)
 
-    def test_candidates_expire_unless_a_promotion_is_still_pending(self) -> None:
+    def test_candidates_expire_even_when_a_promotion_is_still_pending(self) -> None:
         self.seed()
         # Each run reports the backlog it started from (one call a day, Q-02).
         self.assertEqual(1, sa.run(self.root, "manual")[1]["backlog_batches"])
@@ -708,10 +708,10 @@ class AnalysisTests(unittest.TestCase):
         finally:
             db.close()
         remaining = {c["candidate_id"] for c in sa.candidates(self.root, True)}
-        self.assertEqual(2, removed)
+        self.assertEqual(3, removed)
         self.assertNotIn(stale, remaining)
         self.assertNotIn(closed, remaining)
-        self.assertIn(retrying, remaining)
+        self.assertNotIn(retrying, remaining)
 
     def test_backlog_whose_bodies_expired_is_a_reported_gap(self) -> None:
         self.seed()
