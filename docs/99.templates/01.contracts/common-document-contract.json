@@ -1,6 +1,6 @@
 {
   "contract_id": "WORKSPACE-DOCUMENT-CORE",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "state": "designed-for-local-adoption",
   "authority": "이번 사용자 요구와 D04 목표 설계. 기존 저장소 계약의 자동 승계가 아님.",
   "required_metadata_meanings": ["title", "version", "kind", "owner", "lifecycle", "scope"],
@@ -336,6 +336,160 @@
       ],
       "placement": "내용 계약 / 본문과 규칙",
       "rule": "해당 kind의 내용만 소유. 구체 표는 실제 소비자에 필요한 열로 구성하며 아래 공통 표 의미를 보존."
+    },
+    "workspace-project": {
+      "required_content": [
+        "프로젝트 정체성과 목적",
+        "지원 범위와 비대상",
+        "디렉터리 및 책임 경계"
+      ],
+      "required_h4": [
+        "프로젝트 정체성과 목적",
+        "지원 범위와 비대상",
+        "디렉터리 및 책임 경계"
+      ],
+      "placement": "내용 계약 / 본문과 규칙",
+      "rule": "해당 kind의 내용만 소유. 필수 H4 섹션을 순서대로 포함한다."
+    },
+    "workspace-glossary": {
+      "required_content": [
+        "용어 정의 규칙",
+        "로컬 용어 표 (용어 · 정의 · 사용 맥락 · 정본 소유자)",
+        "공통 용어집과의 경계"
+      ],
+      "required_h4": [
+        "용어 정의 규칙",
+        "로컬 용어 표 (용어 · 정의 · 사용 맥락 · 정본 소유자)",
+        "공통 용어집과의 경계"
+      ],
+      "placement": "내용 계약 / 본문과 규칙",
+      "rule": "해당 kind의 내용만 소유. 공통 용어집(.agents/knowledge/glossary.md) 정의 복제를 금지한다."
+    },
+    "workspace-architecture-description": {
+      "required_content": [
+        "이해관계자와 관심사",
+        "제어 평면 및 시스템 경계",
+        "구성 요소와 인터페이스",
+        "실행·수명주기 관점",
+        "품질 속성 및 제약"
+      ],
+      "required_h4": [
+        "이해관계자와 관심사",
+        "제어 평면 및 시스템 경계",
+        "구성 요소와 인터페이스",
+        "실행·수명주기 관점",
+        "품질 속성 및 제약"
+      ],
+      "placement": "내용 계약 / 본문과 규칙",
+      "rule": "해당 kind의 내용만 소유. 지속 워크스페이스 제어 평면(WS-AD) 구조를 소유한다."
+    },
+    "workspace-architecture-decision": {
+      "required_content": [
+        "현재 맥락과 결정 동인",
+        "검토한 대안",
+        "선택된 결정과 이유",
+        "긍정적·부정적 영향 및 후속 조치"
+      ],
+      "required_h4": [
+        "현재 맥락과 결정 동인",
+        "검토한 대안",
+        "선택된 결정과 이유",
+        "긍정적·부정적 영향 및 후속 조치"
+      ],
+      "placement": "내용 계약 / 본문과 규칙",
+      "rule": "해당 kind의 내용만 소유. 지속 워크스페이스 아키텍처 결정을 MADR 기준으로 기록한다."
+    },
+    "workspace-process-policy": {
+      "required_content": [
+        "규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)",
+        "상태 전이 및 승인 절차",
+        "예외 처리 및 만료 규칙"
+      ],
+      "required_h4": [
+        "규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)",
+        "상태 전이 및 승인 절차",
+        "예외 처리 및 만료 규칙"
+      ],
+      "placement": "내용 계약 / 본문과 규칙",
+      "rule": "해당 kind의 내용만 소유. 프로세스 규범과 상태 전이·승인·예외 규칙을 소유한다."
+    },
+    "workspace-quality-standard": {
+      "required_content": [
+        "품질 속성과 위험 등급",
+        "단계별 검증 매트릭스 (Commit · Push · PR · Merge)",
+        "실패 처리 및 예외 기준"
+      ],
+      "required_h4": [
+        "품질 속성과 위험 등급",
+        "단계별 검증 매트릭스 (Commit · Push · PR · Merge)",
+        "실패 처리 및 예외 기준"
+      ],
+      "placement": "내용 계약 / 본문과 규칙",
+      "rule": "해당 kind의 내용만 소유. ISO/IEC 25010 기반 품질 속성과 단계별 게이트를 소유한다."
+    },
+    "workspace-environment-spec": {
+      "required_content": [
+        "지원 OS 및 툴체인 매트릭스",
+        "AI Agent 샌드박스 및 권한 경계",
+        "러너(Runner) 및 시크릿 경계",
+        "미지원·미관측 경계"
+      ],
+      "required_h4": [
+        "지원 OS 및 툴체인 매트릭스",
+        "AI Agent 샌드박스 및 권한 경계",
+        "러너(Runner) 및 시크릿 경계",
+        "미지원·미관측 경계"
+      ],
+      "placement": "내용 계약 / 본문과 규칙",
+      "rule": "해당 kind의 내용만 소유. 실행 환경·샌드박스·러너·미관측 경계를 소유한다."
+    },
+    "workspace-maintenance-guide": {
+      "required_content": [
+        "대상 자산과 보존 기간(TTL)",
+        "정기 점검 및 분석 절차",
+        "장애 복구 및 롤백 절차",
+        "중단 조건(Stop Conditions)"
+      ],
+      "required_h4": [
+        "대상 자산과 보존 기간(TTL)",
+        "정기 점검 및 분석 절차",
+        "장애 복구 및 롤백 절차",
+        "중단 조건(Stop Conditions)"
+      ],
+      "placement": "내용 계약 / 본문과 규칙",
+      "rule": "해당 kind의 내용만 소유. SRE Runbook 기준 자산 TTL·점검·복구·중단 조건을 소유한다."
+    },
+    "product-architecture-description": {
+      "required_content": [
+        "설계 대상과 제품 경계",
+        "컴포넌트 및 데이터 흐름",
+        "배포·운영 토폴로지",
+        "지속 운영 문서 승격 계획"
+      ],
+      "required_h4": [
+        "설계 대상과 제품 경계",
+        "컴포넌트 및 데이터 흐름",
+        "배포·운영 토폴로지",
+        "지속 운영 문서 승격 계획"
+      ],
+      "placement": "내용 계약 / 본문과 규칙",
+      "rule": "해당 kind의 내용만 소유. 개발 단계 제품 아키텍처 기술서와 지속 문서 승격 계획을 소유한다."
+    },
+    "product-architecture-decision": {
+      "required_content": [
+        "개발 맥락과 제약",
+        "검토한 기술 대안",
+        "선택과 근거",
+        "운영 영향 및 이관 대상"
+      ],
+      "required_h4": [
+        "개발 맥락과 제약",
+        "검토한 기술 대안",
+        "선택과 근거",
+        "운영 영향 및 이관 대상"
+      ],
+      "placement": "내용 계약 / 본문과 규칙",
+      "rule": "해당 kind의 내용만 소유. 개발 단계 제품 아키텍처 결정과 이관 대상을 소유한다."
     }
   },
   "kind_mapping": {
@@ -409,5 +563,95 @@
     "확인 기준": "문서 목적에 필요한 확인만 제시한다. 설계·구현·검증·사용자 인수를 구별하고 모든 문서에 코드 시험을 강요하지 않는다.",
     "관련 문서": "정본 owner와 필요한 의존 관계의 목적을 적는다. 모든 문서의 양방향 링크나 과거 별칭을 강제하지 않는다.",
     "외부 근거": "외부 사실과 현재 설계의 적용·제외 이유를 구분한다. 출처가 실행 권한이나 성공 증거를 대신하지 않는다."
+  },
+  "a02b_architecture_archive_contract": {
+    "folder_prefix_rules": {
+      "docs/00.workspace/01.project/": "WS-PRJ-",
+      "docs/00.workspace/02.architecture/01.descriptions/": "WS-AD-",
+      "docs/00.workspace/02.architecture/02.decisions/": "WS-ADR-",
+      "docs/00.workspace/03.process/": "WS-PRC-",
+      "docs/00.workspace/04.quality/": "WS-QUA-",
+      "docs/00.workspace/05.environment/": "WS-ENV-",
+      "docs/00.workspace/06.maintenance/": "WS-MNT-",
+      "docs/02.architecture/01.descriptions/": "PROD-AD-",
+      "docs/02.architecture/02.decisions/": "PROD-ADR-"
+    },
+    "pre_p17_numbered_legacy_prefixes": {
+      "docs/02.architecture/01.descriptions/": "AD-",
+      "docs/02.architecture/02.decisions/": "ADR-"
+    },
+    "archive_contract": {
+      "root": "docs/98.archive/",
+      "excluded_files": ["docs/98.archive/README.md"],
+      "required_lifecycle": "deprecated",
+      "required_fields": ["lifecycle", "archived_at", "archive_reason", "superseded_by"]
+    },
+    "reference_boundary": {
+      "persistent_roots": ["docs/00.workspace/", "docs/05.operations/", ".agents/"],
+      "forbidden_existing_file_roots": ["docs/02.architecture/", "docs/98.archive/"],
+      "standing_router_filenames": ["README.md", "AGENTS.md", "CLAUDE.md"]
+    },
+    "templates": {
+      "docs/99.templates/02.templates/00.workspace/ws-project-doc.md": {
+        "kind": "workspace-project",
+        "artifact_id_prefix": "WS-PRJ-",
+        "scope_layer": "workspace",
+        "target_folder": "docs/00.workspace/01.project/"
+      },
+      "docs/99.templates/02.templates/00.workspace/ws-glossary.md": {
+        "kind": "workspace-glossary",
+        "artifact_id_prefix": "WS-PRJ-",
+        "scope_layer": "workspace",
+        "target_folder": "docs/00.workspace/01.project/"
+      },
+      "docs/99.templates/02.templates/00.workspace/ws-architecture-description.md": {
+        "kind": "workspace-architecture-description",
+        "artifact_id_prefix": "WS-AD-",
+        "scope_layer": "workspace",
+        "target_folder": "docs/00.workspace/02.architecture/01.descriptions/"
+      },
+      "docs/99.templates/02.templates/00.workspace/ws-architecture-decision.md": {
+        "kind": "workspace-architecture-decision",
+        "artifact_id_prefix": "WS-ADR-",
+        "scope_layer": "workspace",
+        "target_folder": "docs/00.workspace/02.architecture/02.decisions/"
+      },
+      "docs/99.templates/02.templates/00.workspace/ws-process-policy.md": {
+        "kind": "workspace-process-policy",
+        "artifact_id_prefix": "WS-PRC-",
+        "scope_layer": "workspace",
+        "target_folder": "docs/00.workspace/03.process/"
+      },
+      "docs/99.templates/02.templates/00.workspace/ws-quality-standard.md": {
+        "kind": "workspace-quality-standard",
+        "artifact_id_prefix": "WS-QUA-",
+        "scope_layer": "workspace",
+        "target_folder": "docs/00.workspace/04.quality/"
+      },
+      "docs/99.templates/02.templates/00.workspace/ws-environment-spec.md": {
+        "kind": "workspace-environment-spec",
+        "artifact_id_prefix": "WS-ENV-",
+        "scope_layer": "workspace",
+        "target_folder": "docs/00.workspace/05.environment/"
+      },
+      "docs/99.templates/02.templates/00.workspace/ws-maintenance-guide.md": {
+        "kind": "workspace-maintenance-guide",
+        "artifact_id_prefix": "WS-MNT-",
+        "scope_layer": "workspace",
+        "target_folder": "docs/00.workspace/06.maintenance/"
+      },
+      "docs/99.templates/02.templates/02.architecture/product-architecture-description.md": {
+        "kind": "product-architecture-description",
+        "artifact_id_prefix": "PROD-AD-",
+        "scope_layer": "product",
+        "target_folder": "docs/02.architecture/01.descriptions/"
+      },
+      "docs/99.templates/02.templates/02.architecture/product-architecture-decision.md": {
+        "kind": "product-architecture-decision",
+        "artifact_id_prefix": "PROD-ADR-",
+        "scope_layer": "product",
+        "target_folder": "docs/02.architecture/02.decisions/"
+      }
+    }
   }
 }

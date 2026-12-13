@@ -1,10 +1,10 @@
 ---
 title: "Scripts & Utilities"
-version: "3.3.4"
+version: "3.3.5"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
-updated: "2026-12-10"
+updated: "2026-12-13"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Scripts & Utilities
@@ -314,6 +314,7 @@ bash scripts/ws.sh format
 | active-ws     | `validation/readiness.py`              | Basis: ws consumer and documented direct governance use. 모듈들이 제공하는 준비도 검사를 세 개의 명시적 명령 뒤에 조합하고, DESIGN.md 초기화를 소유합니다. |
 | active-ws     | `validation/docs_scan.py`              | Basis: ws consumer. 준비도 검사가 기반으로 삼는 저장소 스캔 기본 요소를 공유합니다. |
 | active-ws     | `validation/docs_inventory.py`         | Basis: ws consumer. README 색인, Documents 표, 템플릿 인벤토리를 검증합니다. |
+| active-ws     | `validation/docs_a02b.py`              | Basis: ws consumer. 공통 계약 1.1.1의 A02B 절을 읽어 폴더별 `artifact_id` 접두사, `kind`별 필수 H4, Stage 98 아카이브 필드 4종, 지속 문서의 Stage 02·98 실존 파일 참조 금지를 읽기 전용으로 검사하고 등록된 A02B 템플릿 10종을 확인합니다. |
 | active-ws     | `validation/docs_topology.py`          | Basis: ws consumer. docs 디렉터리, 스테이지, 패키지 토폴로지를 검증합니다. |
 | active-ws     | `validation/docs_links.py`             | Basis: ws consumer. 문서 링크 대상, 경로 레이블, import 경로를 검증합니다. |
 | active-ws     | `validation/docs_relations.py`         | Basis: ws consumer. `fast`와 일반 문서 `changed`의 `document-relations` 리프는 Requirement와 Architecture의 담당 관계를 대조하고, 규범 관계에 쓰인 보관 문서나 대체된 권위를 거부합니다. 넓은 범위의 `doc-readiness`도 같은 관계 검사를 실행합니다. `--consumers <요구사항 ID>`는 Spec Criteria에서 파생한 Spec 소비자를, `--propagation <artifact ID>`는 변경이 닿는 현재 문서를 출력합니다. 선언되지 않은 ID나 필수 인자 누락은 오류로 종료합니다. |

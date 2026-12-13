@@ -1,10 +1,10 @@
 ---
 title: "Template Document Lifecycle and Ownership"
-version: "11.0.1"
+version: "11.1.0"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-09"
+updated: "2026-12-13"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Template Document Lifecycle and Ownership
@@ -72,7 +72,9 @@ document's lifecycle states and transitions, and the
 | R10 | Runtime caches, diagnostics, previews, auth material, personal notes, and provider memory | They are never document authority [Requirements] | none | none |
 | R11 | Derived-project bootstrap | It creates only the smallest current seed required by intake; template-maintenance Stage 90 bodies are omitted from the release projection and are not copied into a derived project [Requirements] | strict distribution checks | none |
 | R12 | Completed Stage 03 packages | They stay only for a reason a Task records and leave only by explicitly authorized removal to Git history [Verification] | none | the Task-recorded reason |
-| R13 | A standing Incident or Postmortem | It may remain when law, audit, or operations policy defines a current retention need; the owning Operations policy must name that need; no exception creates a redirect or SHA-based recovery contract [Exceptions] | none | the owning Operations policy naming the need |
+| R13 | Common Stage 98 archive contract and `P17` cutover | `docs/98.archive/` retains only officially `deprecated` persistent documents needed for audit or security provenance (requiring `lifecycle: "deprecated"`, `archived_at`, `archive_reason`, and `superseded_by`); temporary `docs/02.architecture/`, `docs/03.specs/`, and one-off `.workspace/` or `_workspace/**` outputs whose durable facts are promoted are retired directly at `P17` rather than archived; archived files are read-only and persistent documents under `docs/00.workspace/`, `docs/05.operations/`, and `.agents/` must never cite existing `docs/02.architecture/` or `docs/98.archive/` payload files as normative authority; `P17-FINAL-CUTOVER` resets Stage 98 to `docs/98.archive/README.md` only [Requirements] | document contract and reference-boundary validation | `docs/98.archive/README.md` baseline at `P17` |
+| R14 | Stage 90 reference initialization contract | After `P17`, `docs/90.references/` retains only `docs/90.references/README.md`, `docs/90.references/01.research/README.md`, `docs/90.references/02.audits/README.md`, and `docs/90.references/03.data/README.md` (with their standing folder routers); any operational facts in Stage 90 are promoted to `docs/00.workspace/` or `docs/05.operations/` before cutover, while temporary cutover evidence is marked `DELETE_AT_P17` until `P17` removes it [Requirements] | strict distribution and readiness checks | initialized Stage 90 skeleton |
+| R15 | A standing Incident or Postmortem | It may remain when law, audit, or operations policy defines a current retention need; the owning Operations policy must name that need; no exception creates a redirect or SHA-based recovery contract [Exceptions] | none | the owning Operations policy naming the need |
 
 The rule text below is canonical; this table is its index.
 
@@ -111,6 +113,26 @@ The rule text below is canonical; this table is its index.
 9. Runtime caches, diagnostics, previews, auth material, personal notes, and
    provider memory are never document authority. Hosted or live outcomes are
    not inferred from repository-static validation.
+10. Under the `A02B` common archive contract, `docs/98.archive/` stores only
+    officially `deprecated` persistent documents that require audit or security
+    retention (`lifecycle: "deprecated"`, `archived_at`, `archive_reason`, and
+    `superseded_by`). Ephemeral `docs/02.architecture/` design artifacts,
+    `docs/03.specs/` packages, and one-off `.workspace/` or `_workspace/**`
+    outputs whose durable knowledge has been promoted to persistent owners are
+    never archived as ROT data and are retired at `P17`. Archived bodies are
+    read-only; persistent documents under `docs/00.workspace/`,
+    `docs/05.operations/`, and `.agents/` must not reference existing payload
+    files in `docs/02.architecture/` or `docs/98.archive/`. Pre-`P17` numbered
+    legacy documents remain an explicit migration boundary until
+    `P17-FINAL-CUTOVER` resets Stage 98 to `docs/98.archive/README.md` alone.
+11. Under the Stage 90 initialization contract, after `P17` only
+    `docs/90.references/README.md`,
+    `docs/90.references/01.research/README.md`,
+    `docs/90.references/02.audits/README.md`, and
+    `docs/90.references/03.data/README.md` (plus standing folder routers)
+    remain under `docs/90.references/`. Durable operational content is relocated
+    to `docs/00.workspace/` or `docs/05.operations/`, and any evidence still
+    serving `A13`/`P17` is tagged `DELETE_AT_P17` until cutover deletion.
 
 Derived-project bootstrap creates only the smallest current seed required by
 intake. Template-maintenance Stage 90 bodies are omitted from the release
