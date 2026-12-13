@@ -57,6 +57,7 @@ STAGE00_ALLOWED_ENTRIES = frozenset(
         "config",
         "evaluations",
         "governance",
+        "hooks.json",
         "knowledge",
         "prompts",
         "roles",

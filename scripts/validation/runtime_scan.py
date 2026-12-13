@@ -148,6 +148,7 @@ def validate_common_authority(errors: list[str], *, root: Path | None = None) ->
         "config",
         "evaluations",
         "governance",
+        "hooks.json",
         "knowledge",
         "prompts",
         "roles",
@@ -185,7 +186,9 @@ def validate_common_authority(errors: list[str], *, root: Path | None = None) ->
                 for child in children:
                     child_mode = child.lstat().st_mode
                     expected = (
-                        stat.S_ISREG if child.name == "README.md" else stat.S_ISDIR
+                        stat.S_ISREG
+                        if child.name in {"README.md", "hooks.json"}
+                        else stat.S_ISDIR
                     )
                     if child.name in required and not expected(child_mode):
                         errors.append(

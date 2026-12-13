@@ -1,0 +1,59 @@
+"""Contract tests for Antigravity native hook projection (.agents/hooks.json)."""
+
+from __future__ import annotations
+
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "scripts/validation"))
+import docs_ownership
+
+ALLOWED_EVENTS = frozenset(
+    {
+        "SessionStart",
+        "PreToolUse",
+        "PostToolUse",
+        "PreInvocation",
+        "PostInvocation",
+        "Stop",
+    }
+)
+FORBIDDEN_TOKENS = (
+    "auto_approve",
+    "permissionOverrides",
+    "BeforeAgent",
+    "BeforeTool",
+    "SessionEnd",
+    "--provider gemini",
+)
+
+
+class AntigravityHooksTests(unittest.TestCase):
+    def test_antigravity_hooks_use_supported_events_and_existing_handlers(self) -> None:
+        raw = (ROOT / ".agents/hooks.json").read_text(encoding="utf-8")
+        for token in FORBIDDEN_TOKENS:
+            self.assertNotIn(token, raw)
+        payload = json.loads(raw)
+        hooks = payload["hooks"]
+        self.assertTrue(hooks)
+        for event_name, groups in hooks.items():
+            self.assertIn(event_name, ALLOWED_EVENTS)
+            for group in groups:
+                for entry in group["hooks"]:
+                    cmd = entry["command"]
+                    self.assertTrue(cmd.startswith("python3 scripts/harness/"))
+                    script_rel = cmd.split()[1]
+                    self.assertTrue(
+                        (ROOT / script_rel).is_file(),
+                        f"missing hook handler {script_rel}",
+                    )
+
+    def test_ownership_registers_antigravity_hooks_projection(self) -> None:
+        self.assertEqual(docs_ownership.findings(ROOT), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
