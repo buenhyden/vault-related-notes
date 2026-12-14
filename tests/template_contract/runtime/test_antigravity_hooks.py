@@ -54,6 +54,18 @@ class AntigravityHooksTests(unittest.TestCase):
     def test_ownership_registers_antigravity_hooks_projection(self) -> None:
         self.assertEqual(docs_ownership.findings(ROOT), [])
 
+    def test_antigravity_workspace_rule_and_agent_projection_exist(self) -> None:
+        rule_text = (ROOT / ".agents/rules/antigravity-workspace.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("trigger: always_on", rule_text)
+        self.assertIn("AGENTS.md", rule_text)
+        agent_text = (ROOT / ".agents/agents/code-reviewer.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("name: code-reviewer", agent_text)
+        self.assertIn("../roles/code-reviewer.md", agent_text)
+
 
 if __name__ == "__main__":
     unittest.main()
