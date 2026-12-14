@@ -210,6 +210,14 @@
         {
           "path": "scripts/lib/question_budget.py",
           "format": "native"
+        },
+        {
+          "path": "scripts/harness/runtime-guard.py",
+          "format": "native"
+        },
+        {
+          "path": "scripts/harness/native-request-brief.py",
+          "format": "native"
         }
       ],
       "projections": []
@@ -247,6 +255,10 @@
         },
         {
           "path": "scripts/lib/workspace_memory_layout.py",
+          "format": "native"
+        },
+        {
+          "path": "scripts/harness/runtime-guard.py",
           "format": "native"
         }
       ],

@@ -18,6 +18,11 @@
         "hooks": [
           {
             "type": "command",
+            "command": "python3 scripts/harness/runtime-guard.py pre-tool-use",
+            "timeout": 15
+          },
+          {
+            "type": "command",
             "command": "python3 scripts/harness/folder-router-context.py 2>/dev/null || true",
             "timeout": 15
           }
