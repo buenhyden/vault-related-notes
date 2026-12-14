@@ -189,7 +189,7 @@ class ArchitectureContractTests(unittest.TestCase):
         self.assertIn("integration Task holds the Promotion receipt", text)
         self.assertIn("deletes the package from Stage 03", text)
         self.assertIn("Consolidated Decisions", text)
-        self.assertIn("00.workspace/03.process/documentation-protocol.md", text)
+        self.assertIn("00.workspace/03.process/0002-documentation-protocol.md", text)
         self.assertNotIn("derived README co-removal", text)
 
 

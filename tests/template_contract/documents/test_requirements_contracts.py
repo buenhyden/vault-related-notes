@@ -92,7 +92,7 @@ class RequirementPackageContractTests(unittest.TestCase):
         for required in (
             "leave its stage under the retention its profile declares",
             "Stage 98 must expose four registered dispositions",
-            "../00.workspace/03.process/documentation-protocol.md",
+            "../00.workspace/03.process/0002-documentation-protocol.md",
         ):
             with self.subTest(required=required):
                 self.assertIn(required, text)

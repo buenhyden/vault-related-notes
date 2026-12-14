@@ -1,10 +1,10 @@
 ---
 title: "Prompt Contracts Index"
-version: "3.0.0"
+version: "3.0.1"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-11-20"
+updated: "2026-12-14"
 scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 ---
 # Prompt Contracts Index
@@ -88,14 +88,14 @@ Registry 프로필을 명명합니다.
 
 ###### Policy and Templates
 
-- [Approval Boundaries](../../docs/00.workspace/04.quality/approval-boundaries.md)
+- [Approval Boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md)
 - [Memory and Context](../governance/memory-and-context.md)
 
 ##### Checks
 
 ###### Create and Review
 
-[Role Activation](../governance/role-activation.md), [Approval Boundaries](../../docs/00.workspace/04.quality/approval-boundaries.md), [Agent Handoff](./agent-handoff.md)이 위임과 인계의 규칙을 소유합니다.
+[Role Activation](../governance/role-activation.md), [Approval Boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md), [Agent Handoff](./agent-handoff.md)이 위임과 인계의 규칙을 소유합니다.
 
 ###### Transition and Exit
 

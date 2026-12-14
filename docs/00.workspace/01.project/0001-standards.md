@@ -1,10 +1,11 @@
 ---
 title: "AI Agent Standards"
-version: "6.0.3"
+version: "6.0.4"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
 updated: "2026-12-14"
+artifact_id: "WS-PRJ-0001"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # AI Agent Standards
@@ -38,7 +39,7 @@ portability rules used by every human and AI agent in this workspace.
 
 Governance Architect owns this policy, as its front matter records. Amending it
 is a Stage 00 policy change under
-[Approval Boundaries](../04.quality/approval-boundaries.md), which this policy cites.
+[Approval Boundaries](../04.quality/0001-approval-boundaries.md), which this policy cites.
 
 ##### Applies To
 
@@ -50,7 +51,7 @@ roles and Skills, hooks, validators, and all governed SDLC artifacts.
 This policy does not own document profiles and forms, which belong to Stage 99,
 execution state, which belongs to the active Spec Package, or the approval
 classification, which belongs to
-[Approval Boundaries](../04.quality/approval-boundaries.md); section 1 records these owners.
+[Approval Boundaries](../04.quality/0001-approval-boundaries.md); section 1 records these owners.
 
 #### Rules
 
@@ -91,7 +92,7 @@ When two current sources conflict, use the current instruction's explicit
 corrective scope to amend the owning source and its affected consumers. If
 authority or corrective scope is unresolved, stop only the affected mutation.
 The approval classification belongs to
-[Approval Boundaries](../04.quality/approval-boundaries.md). Historical text, generated
+[Approval Boundaries](../04.quality/0001-approval-boundaries.md). Historical text, generated
 output, and provider memory never override current governed documents.
 
 Current requirements and confirmed user decisions outrank an existing
@@ -119,7 +120,7 @@ owning stage; for Task, Policy, Role and Skill it defers to that vocabulary.
 | Guide | Reader-oriented explanation or instruction for a defined purpose; the owning domain, including Stage 05 operational guidance |
 | Runbook | Repeatable operational steps, checks, failure response and recovery; Stage 05 |
 | Hook | Provider-native event handler for advisory context or a named check; provider wiring owns execution, not approval meaning |
-| SDLC Gates | Human authorization transitions defined by `sdlc-gates.md`; executable checks provide evidence, not approval |
+| SDLC Gates | Human authorization transitions defined by `0006-sdlc-gates.md`; executable checks provide evidence, not approval |
 | Fixture | Bounded test input that distinguishes a behavior; its direct test owns the expectation |
 | Role | Stage 00 provider-neutral roles; meaning in Repository Vocabulary (LOCAL-ROLE) |
 | Agent | A runtime execution of assigned responsibility; a native role adapter declares routing but does not prove invocation or permission enforcement |
@@ -292,8 +293,8 @@ authorization transitions section 2 names.
 ##### Owner
 
 Governance Architect writes this policy, as its front matter records. Under
-[Approval Boundaries](../04.quality/approval-boundaries.md), routine review follows
-[Quality Standards](../04.quality/quality-standards.md) and a protected Stage 00 policy
+[Approval Boundaries](../04.quality/0001-approval-boundaries.md), routine review follows
+[Quality Standards](../04.quality/0005-quality-standards.md) and a protected Stage 00 policy
 change needs human authorization before mutation. This policy names no other
 reviewer or approver.
 
@@ -307,11 +308,23 @@ recorded checks are those under Verification.
 ###### Related Documents
 
 - [Agent Governance](../../../.agents/README.md)
-- [SDLC](../03.process/sdlc.md)
-- [SDLC Gates](../03.process/sdlc-gates.md)
+- [SDLC](../03.process/0007-sdlc.md)
+- [SDLC Gates](../03.process/0006-sdlc-gates.md)
 - [Harness Governance](../../../.agents/governance/harness-library.md)
-- [Documentation Protocol](../03.process/documentation-protocol.md)
+- [Documentation Protocol](../03.process/0002-documentation-protocol.md)
 - [Memory and Context](../../../.agents/governance/memory-and-context.md)
+
+#### 프로젝트 정체성과 목적
+
+Canonical AI agent standards, instruction precedence, projection, and portability rules for the Vault Related Notes workspace ([Purpose and Scope](#purpose-and-scope)).
+
+#### 지원 범위와 비대상
+
+Applies to root routers, Stage 00 governance, provider adapters (`.claude/**`, `.codex/**`, Antigravity projections), canonical roles and Skills; excludes Stage 99 forms and Stage 03 execution state ([Applies To](#applies-to)).
+
+#### 디렉터리 및 책임 경계
+
+Workspace policies live in `docs/00.workspace/`, agent execution rules and machine contracts in `.agents/`, and document forms in `docs/99.templates/` ([Rules](#rules)).
 
 ## 적용과 확인
 

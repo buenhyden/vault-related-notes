@@ -54,7 +54,7 @@ One reviewable outcome for WU1.
 
 | Input | Required state | Source |
 | --- | --- | --- |
-| Change kind | documentation | [Quality Standards](../../../00.workspace/04.quality/quality-standards.md) |
+| Change kind | documentation | [Quality Standards](../../../00.workspace/04.quality/0005-quality-standards.md) |
 
 ## Work Log
 

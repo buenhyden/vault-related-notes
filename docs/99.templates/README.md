@@ -1,10 +1,10 @@
 ---
 title: "Template Catalog"
-version: "7.1.2"
+version: "7.1.3"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
-updated: "2026-12-13"
+updated: "2026-12-14"
 scope: {"subject": "Project-Template document templates", "layer": "template"}
 ---
 # Template Catalog
@@ -299,7 +299,7 @@ model policy가 소유합니다. 생성된 adapter 자체는 runtime discovery�
 
 - [Document Contract Registry](./registry.json)
 - [Registry schemas](01.contracts/)
-- [Documentation protocol](../00.workspace/03.process/documentation-protocol.md)
+- [Documentation protocol](../00.workspace/03.process/0002-documentation-protocol.md)
 
 ##### Checks
 

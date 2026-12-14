@@ -1,10 +1,11 @@
 ---
 title: "GitHub Repository Governance"
-version: "5.0.2"
+version: "5.0.3"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-10"
+updated: "2026-12-14"
+artifact_id: "WS-PRC-0004"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # GitHub Repository Governance
@@ -38,7 +39,7 @@ claiming that GitHub enforces them.
 
 Governance Architect owns this policy, as its front matter records. Amending it
 is a Stage 00 policy change under
-[Approval Boundaries](../04.quality/approval-boundaries.md), which this policy cites.
+[Approval Boundaries](../04.quality/0001-approval-boundaries.md), which this policy cites.
 
 ##### Applies To
 
@@ -50,7 +51,7 @@ GitHub-specific automation.
 
 This policy does not restate the branch roles, pull-request route, human
 approval requirement, or merge and synchronization rules that
-[Git Workflow](git-workflow.md) owns, and it holds no time-bound repository
+[Git Workflow](0003-git-workflow.md) owns, and it holds no time-bound repository
 observation; sections 1 and 6 record both boundaries.
 
 #### Rules
@@ -86,7 +87,7 @@ The rule text below is canonical; this table is its index.
 
 ###### 1. Branch and review intent
 
-[Git Workflow](git-workflow.md) owns branch roles, the pull-request route,
+[Git Workflow](0003-git-workflow.md) owns branch roles, the pull-request route,
 the human approval requirement, and the merge and synchronization rules. They
 are not restated here, so a change to them has one place to be made. This file
 records which GitHub controls the repository intends to rely on, and what
@@ -103,7 +104,7 @@ endpoint) returned "Upgrade to GitHub Pro or make this repository public to
 enable this feature" (HTTP 403): this private repository's plan offers no
 server-side branch or tag protection. Until that changes, no policy claims a
 server refusal; the local pre-push hook and the written rules in
-[Git Workflow](git-workflow.md) section 4 apply. Infra DevOps adopts the
+[Git Workflow](0003-git-workflow.md) section 4 apply. Infra DevOps adopts the
 protection, or records the compensating control, when the plan allows it.
 
 ###### 2. Ownership and metadata
@@ -152,7 +153,7 @@ current workflow declaration and its change evidence; do not copy a dated pin
 example from policy or replace an immutable pin with a mutable tag.
 
 Self-hosted PR jobs use the untrusted-code isolation boundary defined by
-[CI/CD Workflow](ci-cd-workflow.md). Runner labels or read-only tokens alone
+[CI/CD Workflow](0001-ci-cd-workflow.md). Runner labels or read-only tokens alone
 provide no proof of ephemeral isolation; retain configuration and execution
 evidence before claiming that boundary is enforced.
 
@@ -227,8 +228,8 @@ hosted availability (2. Ownership and metadata).
 ##### Owner
 
 Governance Architect writes this policy, as its front matter records. Under
-[Approval Boundaries](../04.quality/approval-boundaries.md), routine review follows
-[Quality Standards](../04.quality/quality-standards.md) and a protected Stage 00 policy
+[Approval Boundaries](../04.quality/0001-approval-boundaries.md), routine review follows
+[Quality Standards](../04.quality/0005-quality-standards.md) and a protected Stage 00 policy
 change needs human authorization before mutation. This policy names no other
 reviewer or approver.
 
@@ -241,12 +242,24 @@ recorded checks are those under Verification.
 
 ###### Related Documents
 
-- [Git Workflow](git-workflow.md)
-- [CI/CD Workflow](ci-cd-workflow.md)
-- [Approval Boundaries](../04.quality/approval-boundaries.md)
-- [Quality Standards](../04.quality/quality-standards.md)
+- [Git Workflow](0003-git-workflow.md)
+- [CI/CD Workflow](0001-ci-cd-workflow.md)
+- [Approval Boundaries](../04.quality/0001-approval-boundaries.md)
+- [Quality Standards](../04.quality/0005-quality-standards.md)
 - Operations procedures (`docs/05.operations/README.md`)
 - [GitHub Repository Surface](../../../.github/repository-surface.md)
+
+#### 규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)
+
+Normative GitHub repository governance rules are indexed in [Requirements](#requirements).
+
+#### 상태 전이 및 승인 절차
+
+Branch protection, label, issue, and PR governance approval rules follow [Rules](#rules).
+
+#### 예외 처리 및 만료 규칙
+
+Exception boundaries and hosted setting observation rules follow [Exceptions](#exceptions).
 
 ## 적용과 확인
 

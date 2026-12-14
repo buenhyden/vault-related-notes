@@ -149,6 +149,25 @@ class A02BContractTests(unittest.TestCase):
         )
         self.assertEqual([], self.repository.findings())
 
+    def test_all_stage00_body_documents_carry_unique_a02b_ids(self) -> None:
+        ids: dict[str, str] = {}
+        ws_root = ROOT / "docs/00.workspace"
+        for doc in sorted(ws_root.rglob("*.md")):
+            if doc.name in {"README.md", "AGENTS.md", "CLAUDE.md"}:
+                continue
+            rel = doc.relative_to(ROOT).as_posix()
+            fields = docs_a02b.parse_frontmatter(doc.read_text(encoding="utf-8"))
+            identity = fields.get("artifact_id")
+            self.assertIsInstance(identity, str, f"{rel} missing WS-*-#### artifact_id")
+            assert isinstance(identity, str)
+            self.assertTrue(
+                identity.startswith("WS-"), f"{rel} has non-WS artifact_id {identity}"
+            )
+            self.assertNotIn(identity, ids, f"duplicate artifact_id {identity}")
+            ids[identity] = rel
+        self.assertGreaterEqual(len(ids), 19)
+        self.assertEqual([], docs_a02b.findings(ROOT))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,10 +1,10 @@
 ---
 title: "Project Initialization Intake"
-version: "1.2.0"
+version: "1.2.1"
 type: "sdlc/requirement"
 status: "approved"
 owner: "Product Manager"
-updated: "2026-12-09"
+updated: "2026-12-14"
 layer: "requirements"
 artifact_id: "REQ-0001"
 scope: {"subject": "Vault Related Notes", "layer": "product"}
@@ -108,8 +108,8 @@ The Product Manager judges each condition against the bootstrap output and the r
 No separate intake file was supplied.
 
 - [Requirements Guide](README.md)
-- [Project Initialization Intake Policy](../00.workspace/03.process/project-initialization-intake.md)
-- [Template Document Lifecycle](../00.workspace/03.process/template-document-lifecycle.md)
+- [Project Initialization Intake Policy](../00.workspace/03.process/0005-project-initialization-intake.md)
+- [Template Document Lifecycle](../00.workspace/03.process/0008-template-document-lifecycle.md)
 - [Requirement Package Form](../99.templates/02.templates/01.requirements/requirement-package.template.md)
 
 ##### Verification Links

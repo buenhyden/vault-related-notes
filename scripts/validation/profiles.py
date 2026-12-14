@@ -950,7 +950,7 @@ def _report_unexecuted(members: tuple[str, ...], *, root: Path = ROOT) -> None:
         print(f"  {member}: {outcome} ({reason})")
     print(
         "A skipped, unavailable, or not-applicable check is not a pass "
-        "(quality-standards.md). Install the tool or record the outcome as such "
+        "(0005-quality-standards.md). Install the tool or record the outcome as such "
         "in the owning Spec Task."
     )
 

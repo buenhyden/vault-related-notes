@@ -31,7 +31,7 @@ class TransitionVocabularyTests(GovernanceRuntimeContractTestsBase):
                 "Scope Gate; Authorization Gate; Integration Gate.\n"
                 "SCOPE_GATE AUTHORIZATION_GATE INTEGRATION_GATE\n"
                 "Checks and hooks are not SDLC Gates.\n"
-                "See [SDLC Gates](./policies/sdlc-gates.md).\n"
+                "See [SDLC Gates](./policies/0006-sdlc-gates.md).\n"
             ),
             CANONICAL_GATE_OWNER: (
                 "# SDLC Gates\n"

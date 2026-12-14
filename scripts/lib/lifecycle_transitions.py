@@ -400,7 +400,7 @@ def _authorized_initial_evidence(
         return "approving instruction is blank or a placeholder"
     # W01: a check result or a role string is not a user instruction. This
     # rejects known non-consent shapes only; it cannot authenticate consent
-    # (approval-boundaries.md).
+    # (0001-approval-boundaries.md).
     if non_consent(instruction, root):
         return "approving instruction is a check result or role string, not a user instruction"
     if not names_approval_authority(authority):
