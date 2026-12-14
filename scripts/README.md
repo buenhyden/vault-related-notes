@@ -1,6 +1,6 @@
 ---
 title: "Scripts & Utilities"
-version: "3.3.10"
+version: "3.3.11"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
@@ -250,7 +250,7 @@ bash scripts/ws.sh format
 | active-direct | `lib/session_analysis_effects.py` | Basis: documented direct governance use. session-analysis.py `status --effects`가 import하는 읽기 전용 direct helper. 기존 run·candidate 기록과 Task 상태만으로 run 상태별 수, 모델 호출이 있었던 성공 run의 소요 시간 분포, CLI 보고 비용과 상태별 비용 미상 수, 후보의 source→가설→검토→Task→Task 상태→효과 체인을 보고합니다. 효과는 미검토·Task 아님·Task 미완료나 확인 불가·기존 기록으로 측정 불가 등 사유가 붙은 미관측이며 성공이나 실패 0으로 세지 않습니다. 새 저장소를 만들지 않습니다. |
 | active-direct | `lib/validation_env_support.py` | Basis: documented direct governance use. validation-env.py가 import하는 direct helper. Linux의 bubblewrap 명령, Windows의 사용자 전용 ACL 확인, 잠금 패키지 버전 검사, 비공개 디렉터리 잠금, 표식을 마지막에 지우는 소유자 한정 제거와 selftest 경계 판정을 제공합니다. |
 | active-ws | `lib/execution_resources.py` | Basis: ws consumer. validation-env.py와 parallel-dispatch.py가 공유하는 내부 모듈. 호스트 사용자 단위의 원자적 자원 예약, 시작 전 소유 의도와 gate, 필수 systemd CPU/메모리 한도, 유한 시간·소유 디스크 감시, 검증된 소유 자원 복구를 담당합니다. 별도 공개 실행기는 만들지 않습니다. |
-| active-ws | `lib/windows_job.py` | Basis: ws consumer. Windows 검증 명령을 Job Object에 묶는 내부 보조 모듈입니다. 보조 프로세스의 Job 연결 전 실행기 종료 경계는 SPEC-0044에서 미해결로 추적합니다. |
+| active-ws | `lib/windows_job.py` | Basis: ws consumer. Windows 검증 명령을 Job Object에 묶는 내부 보조 모듈입니다. |
 | active-ws | `lib/provider_workers.py` | Basis: ws consumer. parallel-dispatch.py의 provider 작업 단위가 쓰는 내부 모듈. 설치된 Claude Code `-p`와 Codex `exec`의 문서화된 옵션만으로 argv·stdin prompt·제한 도구/sandbox·session을 구성하고, 허용 목록 환경만 넘기며, 실행 직전 request_ref가 가리키는 canonical 현재 요청 record·branch·고정한 base commit과 HEAD의 freshness를 확인하고, event stream에서 결과·사용량·비용을 읽습니다. |
 | active-direct | `lib/memory_retrieval.py` | Basis: documented direct governance use. memory_store_support.py가 import하는 direct helper. 실제 Task 범위, 기준선·유효 기간·자격·출처 상태와 미해결 충돌에 따른 기본 조회·검색 제외, 재생성 가능한 검색 투영, 한글·혼합 문자 검색어, cursor와 응답 제한을 담당합니다. 출처 current/changed/unavailable/content_expired를 구분하며 기억 본문의 별도 정본을 만들지 않습니다. |
 | active-direct | `harness/folder-router-context.py`            | Basis: documented direct governance use and provider hook consumer. Codex `.codex/hooks.json`의 `PreToolUse`·`PostCompact` hook이 호출하는 direct command(직접 명령)로, 도구가 건드리는 경로의 가장 가까운 폴더 `AGENTS.md`를 같은 내용은 세션에서 중복을 억제하고 변경된 내용은 `additionalContext`로 다시 전달합니다. `PostCompact`에서는 그 세션의 전달 기록을 지웁니다. 도구를 막거나 추적 파일을 바꾸지 않고 전달 기록만 무시되는 `.workspace/diagnostics/hooks/folder-routers/`에 둡니다. |
