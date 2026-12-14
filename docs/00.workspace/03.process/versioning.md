@@ -1,10 +1,10 @@
 ---
 title: "Versioning"
-version: "5.0.2"
+version: "5.0.3"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-09"
+updated: "2026-12-14"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Versioning
@@ -196,14 +196,12 @@ Document identifiers live in the Baseline Namespace. The final cutover may start
 a new namespace and issue `SPEC-0001` again, but it resets no version of any
 object, and no version change reissues an identifier.
 
-The Q07 path and owner-ID conversions were integrated through PR270 and PR271;
-that partial conversion did not reset the Spec namespace. Allocation continues
-from the current Registry and verified issuance floor until the separately
-scoped final transition. The remaining Spec namespace reset and disposition of
-superseded trial material belong to the final transition, P17 in the current
-remediation sequence, after required work and acceptance are complete and durable
-meaning has current owners. This distinction changes neither an object's version
-nor the publication spelling of retained product releases.
+Partial path or owner-ID conversions do not reset the Spec namespace.
+Allocation continues from the current Registry and verified issuance floor
+(`issued_high_water`) unless a separately scoped final baseline transition
+resets the namespace after required work and acceptance are complete and
+durable meaning has current owners. This distinction changes neither an
+object's version nor the publication spelling of retained product releases.
 
 ##### Exceptions
 

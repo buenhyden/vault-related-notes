@@ -1,6 +1,6 @@
 ---
 title: "AI Agent Standards"
-version: "6.0.2"
+version: "6.0.3"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -63,7 +63,7 @@ classification, which belongs to
 | R3 | Before reusing an existing implementation | Judge its design fitness against the target design derived from current requirements and keep only the parts that fit; a past completion or a matching structure is not fitness, and the target is never lowered to match what exists (section 1) | manual review | none |
 | R4 | Active authoring surfaces | Superseded names, prefixes, lifecycle states, redirects, and compatibility aliases must not be reintroduced (section 2) | `python3 scripts/validation/runtime.py contracts`, `python3 scripts/validation/runtime.py harness-contract` and `bash scripts/ws.sh validate` | Confirmation that no retired term remains in an active surface (Verification) |
 | R5 | A folder `AGENTS.md` | Exists only where an assigned role authors or executes governed work under a folder-specific route, restating no policy; every other folder keeps `README.md` alone, a subfolder inherits its parent's `AGENTS.md`, and a folder that gains or loses an owning role adds or removes its `AGENTS.md` in the same change (section 3) | manual review | none |
-| R6 | `.claude/**`, `.codex/**` and runtime role files | Link to the common owners instead of copying role or common policy bodies; common selection intent stays in Stage 00; runtime role files derive their identity and intent from `.agents/roles/*.md` (section 3) | `python3 scripts/validation/runtime.py contracts`, `python3 scripts/validation/runtime.py harness-contract` and `bash scripts/ws.sh validate` | Confirmation that runtime projections resolve to the canonical roles and Skills (Verification) |
+| R6 | `.claude/**`, `.codex/**`, Antigravity native projections (`.agents/hooks.json`, `.agents/rules/**`, `.agents/agents/**`) and runtime role files | Link to the common owners instead of copying role or common policy bodies; common selection intent stays in Stage 00 and machine contracts in `.agents/config/**`; runtime role files derive their identity and intent from `.agents/roles/*.md` (section 3) | `python3 scripts/validation/runtime.py contracts`, `python3 scripts/validation/runtime.py harness-contract` and `bash scripts/ws.sh validate` | Confirmation that runtime projections resolve to the canonical roles and Skills (Verification) |
 | R7 | Adding a Skill | Add a Skill only when it owns a reusable procedure not already covered by a retained Skill or policy (section 3) | manual review | none |
 | R8 | Hooks and executable integrations | Hooks stay provider-local while authorization and evidence boundaries remain common; MCP and other executable integrations are explicit approved opt-ins, and no tracked default server establishes common authority (section 3) | manual review | none |
 | R9 | Loading context and recording progress | Load only the authority needed for the current role and task; durable progress, approvals, decisions, and verification evidence belong in the active Spec Package or applicable Stage 05 record; `.workspace/**` and provider memory are transient and non-authoritative (section 4) | manual review | The active Spec Package or applicable Stage 05 record |
@@ -159,8 +159,11 @@ must not be reintroduced into active authoring surfaces.
 - Governed Skills live in
   `.agents/skills/<name>/SKILL.md`. Add a Skill only when it
   owns a reusable procedure not already covered by a retained Skill or policy.
-- Native hooks and provider-specific metadata may differ by runtime. Hooks stay
-  provider-local, while authorization and evidence boundaries remain common.
+- Native hooks and provider-specific metadata (`.claude/**`, `.codex/**`, and
+  Antigravity projections under `.agents/hooks.json`, `.agents/rules/**`, and
+  `.agents/agents/**`) may differ by runtime. Hooks stay provider-local, while
+  authorization, shared machine contracts (`.agents/config/**`), and evidence
+  boundaries remain common.
 - MCP and other executable integrations are explicit approved opt-ins; no
   tracked default server establishes common authority.
 

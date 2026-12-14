@@ -1,6 +1,6 @@
 ---
 title: "Workspace Control Plane"
-version: "1.0.2"
+version: "1.0.3"
 type: "governance/workspace-architecture"
 status: "active"
 owner: "System Architect"
@@ -61,12 +61,12 @@ machine-specific paths, live-host measurements or Task progress.
 | Human and agent workspace policy | Project, process, quality and environment owners under Stage 00 | Governance Architect for its named policies; Security Engineer owns Data Handling; the SDLC map names each owner and layer |
 | Current workspace architecture | This binding model under workspace architecture | System Architect; product contracts stay in Stage 02 |
 | Current workspace maintenance | Workspace maintenance guidance and operating bindings | Ops Manager; the linked policy owner retains each rule |
-| Common agent execution and enforcement policies | `.agents/governance/`, roles, Skills and reusable prompt contracts | Canonical A/I owners; providers route here rather than copying meaning |
-| Native provider metadata | Independent Claude and Codex source manifests, settings and generated adapters | Provider Support and native source owners; configured output is not runtime observation |
+| Common agent execution, enforcement and machine contracts | `.agents/governance/`, `.agents/config/` (`interaction-policy.json`, `shared-memory-contract.json`, `workspace-runtime-profile.json`), roles, Skills and reusable prompt contracts | Canonical A/I owners; providers route here rather than copying meaning |
+| Native provider metadata | Independent Claude (`.claude/**`), Codex (`.codex/**`) and Antigravity (`.agents/hooks.json`, `.agents/rules/antigravity-workspace.md`, `.agents/agents/code-reviewer.md`) adapters | Provider Support and native source owners; configured output is not runtime observation |
 | Current product and execution records | Requirement, product architecture, Spec Tasks and operations documents | Their assigned stage roles; the owning Task alone records execution evidence |
 | Validation toolset | Hash lock in `scripts/setup/validation-env.lock`; workspace-owned `.workspace-env/venv` | Environment Readiness and the existing explicit environment manager |
-| Shared memory bodies and backup | Main-worktree `.workspace-memory/memory.sqlite3` and the memory CLI's owned files | Memory and Context; state remains outside product distribution |
-| Session archive and analysis | Main-worktree `.workspace-capture/` spool, capture database and `analysis.sqlite3` | Capture/analyzer consumers and the maintenance owner; no raw content is reproduced here |
+| Shared memory bodies, identity and write guard | Main-worktree `.workspace-memory/` (`identity.json` 5-state machine, `memory.sqlite3`, `sessions.sqlite3`, `analysis.sqlite3`), `scripts/lib/workspace_memory_layout.py`, `scripts/harness/runtime-guard.py` and `scripts/harness/memory-store.py` | Memory and Context; D16 write fencing blocks non-`active` mutations; state remains outside product distribution |
+| Legacy session archive and analysis | Main-worktree `.workspace-capture/` spool, capture database and `analysis.sqlite3` (non-destructively migratable via `workspace_memory_layout.py`) | Capture/analyzer consumers and the maintenance owner; no raw content is reproduced here |
 | Temporary candidate and diagnostic state | Invocation-owned temporary directories and ignored `.workspace/**` support | The creating operation; these paths are not durable authority |
 
 ##### Components and Flows
@@ -120,18 +120,21 @@ path. None of those stores owns approval or acceptance.
 
 [Workspace Maintenance](../../06.maintenance/workspace-maintenance.md) owns the
 current schedule, bounded provider-call binding and cleanup procedure. The
-policy owner retains the operating semantics. Status or inspection commands
-can initialize metadata; their names alone do not establish a non-mutating
-observation. P03 changes ownership and description, not the implemented capture
-scope, retention behavior, account or model path.
+policy owner retains the operating semantics. Status or inspection commands can initialize metadata; their names alone do not
+establish a non-mutating observation. This view describes ownership and current
+bindings without altering capture scope, retention behavior, account or model
+paths.
 
 ##### Provider and CI Binding
 
-Claude's native settings and Codex's native hooks carry their own event routes.
-Both resolve common owners, but they have independent trust, discovery and
-permission behavior. [Provider Support](../../../../.agents/governance/provider-support.md)
+Claude's native settings, Codex's native hooks and Antigravity's native
+projections (`.agents/hooks.json` wiring `PreToolUse` to
+`scripts/harness/runtime-guard.py`, `.agents/rules/antigravity-workspace.md`,
+and `.agents/agents/code-reviewer.md`) carry their own event routes. All three
+resolve common owners, while keeping independent trust, discovery and permission
+behavior. [Provider Support](../../../../.agents/governance/provider-support.md)
 distinguishes configured adoption from actual observation; this view claims no
-new native round trip or permission enforcement.
+new native round trip or live Antigravity runtime hook observation.
 
 In Template maintenance mode, the maintained dev PR workflow targets the
 disposable PR runner class, and its metadata consumers have their own trusted

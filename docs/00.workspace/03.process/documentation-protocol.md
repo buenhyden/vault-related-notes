@@ -1,6 +1,6 @@
 ---
 title: "Documentation Protocol"
-version: "20.1.3"
+version: "20.1.4"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -410,9 +410,9 @@ That is ordinary package removal, not a promise to preserve every trial record
 forever. A separately scoped final baseline transition may dispose of the
 historical material the current user has expressly selected, after required work
 and acceptance are complete and valid meaning and consumers have current owners.
-For the current remediation, this is P17 under the approved Q-01 scope; it is not an action of
-this reconciliation step. The existing hold, authority, acceptance, security and
-recovery conditions still apply at their relevant boundary. Current product
+Such a transition requires its own approved scope and is never bundled into an
+ordinary reconciliation change. The existing hold, authority, acceptance,
+security and recovery conditions still apply at their relevant boundary. Current product
 knowledge, retained sources and public provenance are not blanket deletion
 input. The transition's own Task is an execution record, not a permanent owner
 whose continued presence can make the transition depend on retaining itself.

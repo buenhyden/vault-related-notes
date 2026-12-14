@@ -1,6 +1,6 @@
 ---
 title: "Environment Readiness"
-version: "4.4.5"
+version: "4.4.6"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -82,11 +82,14 @@ The base template provides these reusable assets:
 
 - Root routers: `AGENTS.md`, `CLAUDE.md`, `README.md`, and `DESIGN.md`.
 - Canonical governance surface: workspace (W) policies under
-  `docs/00.workspace/**`; agent-execution and enforcement policies, roles,
-  providers, and governed Skills under `.agents/**`.
-- Provider runtime surfaces: `.codex/README.md` and `.codex/agents/*.toml`
-  for Codex/GPT; `.claude/settings.json`, `.claude/agents/*.md`, and
-  `.claude/hooks/**` for Claude. [Provider Support](../../../.agents/governance/provider-support.md)
+  `docs/00.workspace/**`; agent-execution and enforcement policies, machine
+  contracts (`.agents/config/**`), roles, providers, and governed Skills under
+  `.agents/**`.
+- Provider runtime surfaces: `.codex/README.md`, `.codex/hooks.json`, and
+  `.codex/agents/*.toml` for Codex/GPT; `.claude/settings.json`,
+  `.claude/agents/*.md`, and `.claude/hooks/**` for Claude; `.agents/hooks.json`,
+  `.agents/rules/antigravity-workspace.md`, and `.agents/agents/code-reviewer.md`
+  for Antigravity. [Provider Support](../../../.agents/governance/provider-support.md)
   owns repository adoption and its runtime evidence boundary. Local overrides,
   logs, auth state, and unapproved executable integrations are excluded from
   reusable runtime surfaces.
@@ -330,11 +333,12 @@ worktrees separate Git changes; arbitrary dispatcher commands gain no file or
 network sandbox merely from their role or worktree name.
 
 Native capability evidence may be reused only with matching binary version,
-permissions and execution boundary. P06 records actual Codex parent/child
-read-only enforcement and the approved Claude file-tool observation separately
-from shell isolation. P08 and P12 carry the selected existing account/model,
-at most600 seconds, up to6 turns where supported, at most2 concurrent contexts
-and the stricter account allowance into their representative native runs.
+permissions and execution boundary. [Provider Support](../../../.agents/governance/provider-support.md)
+records actual Codex parent/child read-only enforcement, approved Claude
+file-tool observations, and Antigravity runtime observation boundaries
+separately from shell isolation. Representative native runs enforce the
+selected existing account/model, at most 600 seconds, up to 6 turns where
+supported, at most 2 concurrent contexts and the stricter account allowance.
 No new subscription, billing change or repeated per-commit paid probe follows
 from an environment check. Provider hooks, MCP and file tools require their
 own applicable boundary; a worktree or shell-only sandbox proves none of them.
@@ -343,8 +347,8 @@ The configured development workspace and the distributable template are
 different inputs. Release preparation projects provider choices to the existing
 `intake` state. A temporary independent instance must pass report-only setup,
 bootstrap, representative common document creation and selected validation,
-then be removed. This proof neither publishes nor resets `main`; the final
-transition remains with P17 and human acceptance with P16.
+then be removed. This proof neither publishes nor resets `main`; any baseline
+transition and human acceptance remain separate authorized actions.
 
 The template profile has no container or cluster stack, so no service is
 started and the host's Docker daemon, which may run the user's own services,
