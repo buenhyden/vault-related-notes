@@ -1,10 +1,10 @@
 ---
 title: "Project Map"
-version: "2.0.2"
+version: "2.0.3"
 type: "governance/knowledge"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-10"
+updated: "2026-12-14"
 scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Project Map
@@ -78,7 +78,7 @@ regenerate; a rendered adapter is never the place to make a change.
 
 `scripts/validation/**` owns read-only checks and execution queries, including the read-only `sync-status` preview. `scripts/qa/**` may format and may write
 evidence. `scripts/harness/**` coordinates execution.
-`tests/template_contract/**` holds the executable contract tests. `_workspace/**`
+`tests/template_contract/**` holds the executable contract tests. `.workspace/**`
 is ignored transient support and is never authority.
 
 ##### Which route verifies what

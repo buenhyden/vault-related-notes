@@ -1,10 +1,10 @@
 ---
 title: "Vault Related Notes"
-version: "3.1.1"
+version: "3.1.2"
 type: "common/readme"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-12-10"
+updated: "2026-12-14"
 scope: {"subject": "Vault Related Notes", "layer": "product"}
 ---
 # Vault Related Notes
@@ -194,7 +194,7 @@ npm test        # 0.4.0 동작 시험과 빌드된 main.js 로딩 시험
 | `scripts/` | bootstrap, validation, security, maintenance automation |
 | `tests/` | 템플릿 contract test와 플러그인 시험(`tests/application/`) |
 | `.agents/evaluations/` | 템플릿과 파생 프로젝트의 평가 자료; 정책 권한 없음 |
-| `_workspace/README.md` | 분석과 dry-run 같은 repo-support 임시 산출물을 위한 격리된 작업 공간 |
+| `.workspace/**` | 분석과 dry-run 같은 repo-support 임시 산출물을 위한 격리된 작업 공간 |
 
 ###### Canonical Entry Points
 
