@@ -59,26 +59,8 @@ uploads/
 **/.claude/agent-memory-local/
 **/.claude/agent-memory/
 
-# The transient support tree. Stage 00 documents describe it as transient and
-# non-authoritative; these lines are what keeps its content out of a commit.
-# Its README indexes are the exception: a document stating a tree is transient
-# is not itself transient content. See documentation-protocol.md section 7. Every
-# file is ignored while directories stay visible, so Git can re-include the
-# indexes registered for `governance:readme-workspace` and nothing else.
-/_workspace/**
-!/_workspace/**/
-!/_workspace/README.md
-!/_workspace/diagnostics/README.md
-!/_workspace/diagnostics/ci/README.md
-!/_workspace/diagnostics/validation/README.md
-!/_workspace/repo-support/README.md
-!/_workspace/repo-support/analysis/README.md
-!/_workspace/repo-support/previews/README.md
-
-# A preview carries its own .gitignore. Do not descend into generated copies:
-# their nested exceptions must not expose copied workspace indexes to Git.
-# The registered README directly in previews/ remains tracked above.
-/_workspace/repo-support/previews/*/
+# Transient per-request workspace directory (Q12/D16; never tracked, no README tracking exceptions)
+/.workspace/**
 
 # Git worktrees
 .worktrees/
@@ -99,9 +81,6 @@ uploads/
 graphify-out/
 
 .agent-work/
-
-# Transient per-request workspace directory (Q12; never tracked, separate from .workspace-memory and .worktrees)
-/.workspace/
 
 # Shared memory store and session capture runtime (never tracked or exported)
 /.workspace-memory/

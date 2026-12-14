@@ -6,10 +6,9 @@
   "interaction_policy": ".agents/config/interaction-policy.json",
   "roots": {
     "memory_root": ".workspace-memory",
-    "temporary_root": ".workspace",
+    "temporary_root": ".workspace/**",
     "worktree_root": ".worktrees",
-    "legacy_capture_root": ".workspace-capture",
-    "legacy_temporary_root": "_workspace/**"
+    "legacy_capture_root": ".workspace-capture"
   },
   "adapters": {
     "memory_store": "scripts/harness/memory-store.py",
