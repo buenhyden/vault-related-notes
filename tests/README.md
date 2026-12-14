@@ -1,10 +1,10 @@
 ---
 title: "Project Test Surface"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "QA Inspector"
-updated: "2026-12-09"
+updated: "2026-12-14"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Project Test Surface
@@ -66,12 +66,12 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 | --- | --- |
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
-| [template_contract](./template_contract/) | active |
-| [application](./application/) | reserved |
+| [template_contract](./template_contract/) | active — 거버넌스·문서·런타임·딜리버리 계약 테스트 |
+| [application](./application/) | active — Vault Related Notes Obsidian 플러그인 애플리케이션 테스트 |
 
 ##### Classification
 
-이 표면은 `template_contract/`(활성)와 `application/`(예약)의 두 트리로 나뉘며, 각 트리의 정본 경계는 위 Inputs and Outputs와 아래 Authority Boundary가 기록합니다.
+이 표면은 `template_contract/`(거버넌스 계약 테스트)와 `application/`(Obsidian 플러그인 애플리케이션 테스트)의 두 활성 트리로 나뉘며, 각 트리의 정본 경계는 위 Inputs and Outputs와 아래 Authority Boundary가 기록합니다.
 
 #### Workflow
 

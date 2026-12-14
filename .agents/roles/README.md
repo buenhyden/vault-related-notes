@@ -1,10 +1,10 @@
 ---
 title: "Governance Roles"
-version: "4.0.0"
+version: "4.0.1"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-11-20"
+updated: "2026-12-14"
 scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 ---
 # Governance Roles
@@ -48,7 +48,7 @@ handoff를 소유합니다.
 
 ###### Classification
 
-`.claude/agents/*.md`와 `.codex/agents/*.toml`에 있는
+`.claude/agents/*.md`, `.codex/agents/*.toml`, `.agents/agents/*.md`에 있는
 provider-native projections(공급자 네이티브 프로젝션)는 정규 파일명을
 따르고, 자신의 네이티브 메타데이터를 보존하며, 역할 본문을 복사하지 않고 이
 파일들로 라우팅합니다.
@@ -93,7 +93,7 @@ provider-native projections(공급자 네이티브 프로젝션)는 정규 파�
 
 ###### Upstream and Downstream
 
-상위 색인은 [Agent Governance Hub](../README.md)입니다. 역할 파일의 provider-native projection은 [Claude](../../.claude/README.md)와 [Codex](../../.codex/README.md) surface가 보유합니다.
+상위 색인은 [Agent Governance Hub](../README.md)입니다. 역할 파일의 provider-native projection은 [Claude](../../.claude/README.md), [Codex](../../.codex/README.md), 그리고 Antigravity(`.agents/agents/*.md`) surface가 보유합니다.
 
 ###### Policy and Templates
 

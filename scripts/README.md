@@ -1,6 +1,6 @@
 ---
 title: "Scripts & Utilities"
-version: "3.3.11"
+version: "3.3.12"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
@@ -411,7 +411,7 @@ release 프로파일은 준비된 스켈레톤 위에서 현행 표면 리프들
 | `python3 scripts/validation/commit_message_exceptions.py <commit-msg-file>` | Commitizen의 commit-only 생성 메시지 예외를 동일한 `.cz.toml` 형태로 제한하는 commit-msg hook direct command입니다. |
 | `python3 scripts/validation/project_view.py --spec docs/03.specs/<package>/spec.md [--issue-metadata <file>]` | 현재 로컬 Spec·Task의 유효 상태와 선택적 Issue priority를 읽기 전용 Project 제안 JSON으로 출력합니다. |
 | `python3 scripts/harness/validate-handoff.py` | `prepare-brief`는 검토용 브리핑 초안을 만들고, `create`·`accept`·`check-brief`는 현재 요청·브리핑과 Task 상태를 확인합니다. 수신자의 현재 사람 승인 비교는 별도입니다. 세부 입력은 [인계 계약](../.agents/prompts/agent-handoff.md)을 따릅니다. |
-| `python3 scripts/harness/native-request-brief.py hook --provider codex` / `--provider claude` | 실제 UserPromptSubmit JSON을 stdin으로 받아 private 현재 요청과 공용 절차의 context를 반환합니다. 명시적 수동 intake는 기존 validate-handoff를 사용하며 context 반환을 사용자 표시로 간주하지 않습니다. |
+| `python3 scripts/harness/native-request-brief.py hook --provider codex` / `--provider claude` / `--provider antigravity` | 실제 UserPromptSubmit JSON을 stdin으로 받아 private 현재 요청, 질문 예산(`interaction-policy.json`)과 공용 절차의 context를 반환합니다. 명시적 수동 intake는 기존 validate-handoff를 사용하며 context 반환을 사용자 표시로 간주하지 않습니다. |
 | `bash scripts/harness/collect-context.sh` | 운영자가 명시적으로 저장소 코드를 실행하기로 선택한 뒤에만 편집(redact)된 로컬 진단 번들을 수집합니다. 호스팅된 실패 실행 진단은 대신 허용목록(allowlist)에 있는 이벤트 메타데이터를 게시합니다. |
 | `python3 scripts/harness/parallel-dispatch.py run <run.json>` | Task의 작업 단위(명령 또는 Claude Code·Codex native worker)를 각자의 worktree에서 병렬 실행하고 lease·fencing·취소를 적용한 뒤, 수락된 결과를 통합 worktree에서 한 번 검사합니다. 호출자 트리는 바꾸지 않고 통합 patch만 남깁니다. |
 | `python3 scripts/qa/redact-diagnostics.py < INPUT` | 표준 입력으로 명시적으로 선택된 로컬 진단 스트림을 편집(redact)하고, 안전한 출력을 만들 수 없으면 폐쇄 실패(fail closed)합니다. |

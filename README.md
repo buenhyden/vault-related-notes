@@ -1,6 +1,6 @@
 ---
 title: "Vault Related Notes"
-version: "3.1.2"
+version: "3.1.3"
 type: "common/readme"
 status: "active"
 owner: "Project Maintainers"
@@ -49,8 +49,8 @@ TypeScript로 관리하며 GitHub Release로 배포합니다.
   색인은 운영자가 검색 CLI의 `index`로 따로 실행합니다.
 - 네트워크는 설정한 Qdrant와, 플러그인이 실행하는 로컬 검색 CLI(그리고 그 CLI의 로컬
   Ollama)뿐입니다.
-- 후보는 Qdrant HTTPS 주소·계정·키를 Obsidian SecretStorage나 사용자 환경변수에서만 읽습니다.
-  공개 0.5.0은 설정에 입력한 주소를 `data.json`에 두므로, 그 버전에서 주소를 비공개로 유지하려면
+- 0.5.1부터 Qdrant HTTPS 주소·계정·키는 Obsidian SecretStorage나 사용자 환경변수에서만 읽습니다.
+  이전 0.5.0은 설정에 입력한 주소를 `data.json`에 두므로, 0.5.0에서 주소를 비공개로 유지하려면
   `VAULT_SEARCH_QDRANT_URL`을 사용하고 주소 필드를 비웁니다. 어느 버전에서든 주소에 자격 증명을 넣지 않습니다.
 - 데스크톱 전용입니다(`isDesktopOnly`).
 
@@ -91,7 +91,7 @@ Troubleshoot를 봅니다.
    `buenhyden/vault-related-notes`를 등록합니다. 플러그인 폴더와 `data.json`은 보존합니다.
 3. 설정이 사라졌으면 백업한 `data.json`을 복원하고, 플러그인을 활성화한 뒤 Obsidian을
    다시 불러옵니다. SecretStorage는 별도로 관리하며 비밀 값을 설정 파일로 옮기지 않습니다.
-   후보는 기존의 유효한 HTTPS 주소를 SecretStorage에 보존하거나 같은 환경변수 주소를 확인한
+   0.5.1 이상에서는 기존의 유효한 HTTPS 주소를 SecretStorage에 보존하거나 같은 환경변수 주소를 확인한
    뒤 설정 파일에서 지웁니다. 둘 다 안 되면 기존 파일을 보존하고 다른 설정 저장도 보류합니다.
    기존 HTTPS 주소를 환경변수에 설정하거나 유효한 주소를 SecretStorage에 저장한 뒤 다시 저장합니다.
 4. 설치된 `manifest.json`의 버전과 해당 GitHub Release의 태그가 같은지 확인합니다.
@@ -110,7 +110,7 @@ Troubleshoot를 봅니다.
 질의도 옵션이 아닌 검색어로 전달합니다. 종료 0이면 stdout은
 Qdrant에 저장된 `path`, `title`, `heading`, `score`, `file_sha256`, `text`에 `source`를 붙인 JSON
 배열입니다. CLI는 삭제·제외 노트를 숨기고 수정된 노트는 `source: changed`, `text: null`로
-반환합니다. 이 후보는 `current` 중 Vault 상대 Markdown 경로·유한 점수·SHA-256이 유효하고
+반환합니다. 0.5.1 이상에서는 `current` 중 Vault 상대 Markdown 경로·유한 점수·SHA-256이 유효하고
 표시 시점에 로컬 해시가 일치하는 결과만 보여 줍니다. 호환되지 않는 응답과 0이 아닌 종료는
 검색 실패입니다(CLI 종료 2: 인자·설정 오류, 1: 실행 실패). stderr의 경고는 결과가 일부
 빠졌을 수 있음을 나타냅니다. CLI `query --provided`는
@@ -123,7 +123,7 @@ Wiki용 제공 규칙과 커밋된 `dev` 원문을 별도로 대조하며, 패�
 패널은 열린 노트에서 선택한 임베딩 계약과 같은 계약의 벡터만 추천합니다. 패널의 새로
 고침은 캐시를 비울 뿐 색인을 갱신하지 않습니다. 인덱스 갱신과
 삭제된 자료 정리는 blog-data 운영자가 CLI `index`와 필요한 `--prune`으로 수행합니다.
-이 설명은 현재 소스의 후보 동작이며 0.5.0 릴리스에는 아직 반영되지 않았습니다.
+이 동작은 0.5.1 릴리스부터 반영되어 있습니다.
 
 CLI는 `VAULT_SEARCH_QDRANT_URL`, `VAULT_SEARCH_COLLECTION`, 선택적인 `VAULT_SEARCH_QDRANT_BASIC_AUTH`,
 로컬 `VAULT_SEARCH_OLLAMA_URL`, 선택적인 `VAULT_SEARCH_MODEL`을 사용합니다. 검색에는
@@ -178,15 +178,16 @@ npm test        # 0.4.0 동작 시험과 빌드된 main.js 로딩 시험
 | --- | --- |
 | `AGENTS.md`, `CLAUDE.md` | 지원 provider의 얇은 runtime adapter |
 | 폴더별 `AGENTS.md` | 역할이 있는 폴더에서 README.md(사람용) 옆에 두는 AI 에이전트용 라우트 |
-| `.claude/`, `.codex/` | Claude와 Codex의 provider-native runtime configuration |
+| `.claude/`, `.codex/`, `.agents/hooks.json` | Claude, Codex, Antigravity의 provider-native runtime 설정·투영 |
 | `.github/` | repository metadata, pull request 양식, CI workflow |
-| `.agents/` | governance, roles, skills, provider routes를 소유하는 공통 governance 권위 |
+| `.agents/` | governance, config, roles, skills, provider routes를 소유하는 공통 governance 권위 |
+| `docs/00.workspace/` | 워크스페이스(W) 계층 공통 정책, 제어 평면 아키텍처, 환경·유지보수 정본 |
 | `docs/01.requirements/` | 숫자 경로의 단일 Requirement Package |
 | `docs/02.architecture/` | 현재 architecture description과 지속적인 decision record |
 | `docs/03.specs/` | Spec Package와 그 안의 Spec, Plan, Task, 선택적 native contract 및 검증 증거 |
 | `docs/05.operations/` | 숫자 경로의 guide, policy, runbook과 incident/postmortem |
 | `docs/90.references/` | research, audit, data package의 비권위 증거 |
-| `docs/98.archive/` | disposition catalog와 대체된 결정 본문; 그 밖의 이전 본문은 Git 이력으로 복구 |
+| `docs/98.archive/` | 공식 `deprecated` 지속 문서 보관 및 disposition catalog; 그 밖의 이전 본문은 Git 이력으로 복구 |
 | `docs/99.templates/` | 문서 registry, contracts, template forms |
 | `src/` | 플러그인 TypeScript 원본(`core.ts` 로직, `main.ts` Obsidian 화면) |
 | `manifest.json`, `styles.css` | Obsidian 플러그인 manifest와 스타일(릴리스 자산) |

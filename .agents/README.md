@@ -1,6 +1,6 @@
 ---
 title: "Agent Governance Hub"
-version: "5.3.0"
+version: "5.3.1"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
@@ -48,8 +48,9 @@ provider-neutral(공급자 중립) 제어 평면입니다. Stage 00은 사람과
 이 표면은 에이전트 실행·강제 정책, 정규 역할, 공급자 경계, 거버넌스 대상
 Skill, 소유자 안내와 허용된 검토 사실, 재사용 가능한 위임 계약을 소유합니다.
 공통 업무 정책과 승인 경계는 [Workspace Policies](../docs/00.workspace/README.md)가
-소유합니다. Claude와 Codex는 네이티브 어댑터만 보유하며, 활성 범위, 태스크
-상태, 승인, 실행 증거는 현재의 단일 Spec Package에 속합니다.
+소유합니다. Claude(`.claude/**`), Codex(`.codex/**`), Antigravity(`.agents/hooks.json`,
+`.agents/rules/**`, `.agents/agents/**`)는 네이티브 어댑터·투영만 보유하며, 활성 범위,
+태스크 상태, 승인, 실행 증거는 현재의 단일 Spec Package에 속합니다.
 
 ##### Excluded Responsibilities
 
@@ -63,7 +64,6 @@ Skill, 소유자 안내와 허용된 검토 사실, 재사용 가능한 위임 �
 | 영역 | 기존 소유자, 또는 실패한 소비자 테스트 |
 | --- | --- |
 | providers | provider support matrix, common model intent와 native projection source가 이미 support, mapping, adoption을 소유합니다 |
-| rules | 현재 consumer가 없음. Claude Markdown 규칙과 Codex 실행 정책은 형식, 로딩, 권한 의미가 서로 다릅니다 |
 | workflows | 실행 consumer가 없음. 재사용 가능한 절차는 Skill이 소유합니다 |
 | commands | 유지하거나 이전(migrate)할 entrypoint가 존재하지 않음 |
 | output-styles | 저장소 consumer가 없음. 공급자 출력 선호도는 user-scope 상태입니다 |
