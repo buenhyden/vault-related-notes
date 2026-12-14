@@ -51,7 +51,7 @@ class OwnershipContractTests(unittest.TestCase):
 
     def test_accepts_unicode_space_and_dot_relative_paths(self) -> None:
         for good in [
-            "docs/00.workspace/03.process/documentation-protocol.md",
+            "docs/00.workspace/03.process/0002-documentation-protocol.md",
             "docs/00.workspace/한글 파일 v1.0.md",
             ".agents/governance/preflight.md",
         ]:

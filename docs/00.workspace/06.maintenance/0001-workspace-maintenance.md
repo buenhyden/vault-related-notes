@@ -1,10 +1,11 @@
 ---
 title: "Workspace Maintenance"
-version: "2.3.2"
+version: "2.3.3"
 type: "governance/workspace-maintenance"
 status: "active"
 owner: "Ops Manager"
 updated: "2026-12-14"
+artifact_id: "WS-MNT-0001"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Workspace Maintenance
@@ -33,7 +34,7 @@ This procedure operates the workspace governance toolset: its validation
 environment and temporary runs, shared memory, session capture and scheduled
 analysis. In the Template maintenance workspace these support template
 development. A derived workspace uses its own declared toolset and adopted
-runtime bindings. The [workspace control-plane view](../02.architecture/01.descriptions/workspace-control-plane.md)
+runtime bindings. The [workspace control-plane view](../02.architecture/01.descriptions/0001-workspace-control-plane.md)
 owns the structural relationships; the [product architecture hub](../../02.architecture/README.md)
 routes to delivered interfaces and decisions available in that workspace.
 
@@ -48,12 +49,12 @@ its actual target, result and remaining conditions.
 - Work from the intended Git worktree and identify its owning Task and common
   directory before a mutating operation. Linked worktrees share the main
   worktree's state; an independent clone does not acquire that state.
-- Use the existing approval scope under [Approval Boundaries](../04.quality/approval-boundaries.md).
+- Use the existing approval scope under [Approval Boundaries](../04.quality/0001-approval-boundaries.md).
   A command preview or passing diagnostic supplies no new authorization.
-- Classify required tools with [Environment Readiness](../05.environment/environment-readiness.md).
+- Classify required tools with [Environment Readiness](../05.environment/0001-environment-readiness.md).
   An absent optional application stack does not authorize installing one.
 - Access memory/capture metadata only within the approved data scope in
-  [Data Handling](../04.quality/data-handling.md). Keep source text and private
+  [Data Handling](../04.quality/0002-data-handling.md). Keep source text and private
   runtime files out of the maintenance receipt. Preserve active work, valid
   memory and input packages still required by later prompts.
 
@@ -214,7 +215,7 @@ its actual target, result and remaining conditions.
 #### Validation
 
 Check this document against its registered form with
-`python3 scripts/validation/documents.py contracts --mode paths --path docs/00.workspace/06.maintenance/workspace-maintenance.md`.
+`python3 scripts/validation/documents.py contracts --mode paths --path docs/00.workspace/06.maintenance/0001-workspace-maintenance.md`.
 Check its links and the affected owner/index consumers through the current
 changed route. No new validation wrapper is needed.
 
@@ -232,11 +233,11 @@ changes implemented behavior.
 
 #### References
 
-- [Environment Readiness](../05.environment/environment-readiness.md): toolset,
+- [Environment Readiness](../05.environment/0001-environment-readiness.md): toolset,
   isolation and preparation authority.
 - [Memory and Context](../../../.agents/governance/memory-and-context.md): shared
   memory, capture, analysis and approval meaning.
-- [Data Handling](../04.quality/data-handling.md): protected-data boundary.
+- [Data Handling](../04.quality/0002-data-handling.md): protected-data boundary.
 - [Script inventory](../../../scripts/README.md): current command owners.
 - [Validation environment](../../../scripts/setup/validation-env.py),
   [memory layout](../../../scripts/lib/workspace_memory_layout.py),
@@ -250,6 +251,22 @@ changes implemented behavior.
 - [Spec Packages hub](../../03.specs/README.md): navigation to the affected
   workspace's actual execution, checks and acceptance records.
 - [Registry hub](../../99.templates/README.md): current document-form owner.
+
+#### 대상 자산과 보존 기간(TTL)
+
+Validation environments (`.workspace-env/`), shared memory (`.workspace-memory/`), and session capture/analysis (`.workspace-capture/`, 30-day content, 90-day metadata, 30-day decided candidate TTL without pending-outbox extension) follow [Procedure](#procedure) step 8.
+
+#### 정기 점검 및 분석 절차
+
+`ws.sh setup`, `env doctor`, `memory-store.py usage`, `session-capture.py status`, and `session-analysis.py status --effects` inspection procedures follow [Procedure](#procedure) steps 1-5.
+
+#### 장애 복구 및 롤백 절차
+
+Environment recovery, schema cutover backup recovery, non-destructive D16 `workspace_memory_layout.py` migration, and `memory-store.py backup` follow [Procedure](#procedure) steps 6-7.
+
+#### 중단 조건(Stop Conditions)
+
+Stop immediately on `ENV_FOREIGN`, `ENV_BUSY`, D16 `WRITE_FENCED`/`STATE_DISALLOWED`, or unresolved ownership/lock errors and escalate to the owning role ([Prerequisites](#prerequisites)).
 
 ## 적용과 확인
 

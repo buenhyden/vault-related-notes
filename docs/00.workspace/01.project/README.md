@@ -1,6 +1,6 @@
 ---
 title: "Workspace Project Map"
-version: "2.0.3"
+version: "2.0.4"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
@@ -59,8 +59,8 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 | Path | Purpose |
 | --- | --- |
-| [standards.md](./standards.md) | AI Agent Standards |
-| [glossary.md](./glossary.md) | Vault Related Notes Workspace Glossary |
+| [0001-standards.md](./0001-standards.md) | AI Agent Standards |
+| [0002-glossary.md](./0002-glossary.md) | Vault Related Notes Workspace Glossary |
 
 ##### Owners
 

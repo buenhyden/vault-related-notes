@@ -1,6 +1,6 @@
 ---
 title: "Spec Packages"
-version: "8.0.11"
+version: "8.0.12"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
@@ -41,11 +41,11 @@ Stage 03은 현재 governed된 구현 단위인 Spec Package를 담습니다. �
 
 ###### Inputs and Outputs
 
-Stage 03은 현재 Spec Package를 담습니다. 각 package는 `spec.md`, `plan.md`, `tasks/`와 선택적 native contract를 포함합니다. Plan은 직접 Spec을, Task는 직접 Plan을 `parent_ids`로 명명합니다. 현재 상태와 완료 증거는 [SDLC](../00.workspace/03.process/sdlc.md)가 정의합니다.
+Stage 03은 현재 Spec Package를 담습니다. 각 package는 `spec.md`, `plan.md`, `tasks/`와 선택적 native contract를 포함합니다. Plan은 직접 Spec을, Task는 직접 Plan을 `parent_ids`로 명명합니다. 현재 상태와 완료 증거는 [SDLC](../00.workspace/03.process/0007-sdlc.md)가 정의합니다.
 
 ##### Excluded Responsibilities
 
-현재 상태와 완료 증거의 정의는 이 README가 아니라 [SDLC](../00.workspace/03.process/sdlc.md)가 소유합니다.
+현재 상태와 완료 증거의 정의는 이 README가 아니라 [SDLC](../00.workspace/03.process/0007-sdlc.md)가 소유합니다.
 
 #### Current Contents
 
@@ -81,15 +81,15 @@ Stage 03은 현재 Spec Package를 담습니다. 각 package는 `spec.md`, `plan
 
 ###### Policy and Templates
 
-- [SDLC](../00.workspace/03.process/sdlc.md)
-- [Documentation Protocol](../00.workspace/03.process/documentation-protocol.md)
+- [SDLC](../00.workspace/03.process/0007-sdlc.md)
+- [Documentation Protocol](../00.workspace/03.process/0002-documentation-protocol.md)
 - [Stage 99 Registry](../99.templates/registry.json)
 
 ##### Checks
 
 ###### Create and Review
 
-AI 에이전트의 작성 절차는 [AGENTS.md](./AGENTS.md)가, 규칙은 [Documentation Protocol](../00.workspace/03.process/documentation-protocol.md)이 안내합니다.
+AI 에이전트의 작성 절차는 [AGENTS.md](./AGENTS.md)가, 규칙은 [Documentation Protocol](../00.workspace/03.process/0002-documentation-protocol.md)이 안내합니다.
 
 ###### Transition and Exit
 

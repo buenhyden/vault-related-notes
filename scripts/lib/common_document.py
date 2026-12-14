@@ -636,3 +636,46 @@ def validate_common_document(registry, profile, *, text, path, root, add) -> Non
             fixable=False,
             message=issue,
         )
+
+
+def a02b_allowed_h4(
+    path: str, fields: dict, root: Path | None = None
+) -> frozenset[str]:
+    """Return registered A02B required H4 titles for a migrated WS-*-#### Stage 00 doc."""
+    if not path.startswith("docs/00.workspace/"):
+        return frozenset()
+    identity = fields.get("artifact_id")
+    value = identity.value if hasattr(identity, "value") else identity
+    if not (isinstance(value, str) and value.startswith("WS-")):
+        return frozenset()
+    kind: str | None = None
+    if path.endswith("/0002-glossary.md") or path.endswith("/glossary.md"):
+        kind = "workspace-glossary"
+    else:
+        for folder, mapped in (
+            (
+                "docs/00.workspace/02.architecture/01.descriptions/",
+                "workspace-architecture-description",
+            ),
+            (
+                "docs/00.workspace/02.architecture/02.decisions/",
+                "workspace-architecture-decision",
+            ),
+            ("docs/00.workspace/01.project/", "workspace-project"),
+            ("docs/00.workspace/03.process/", "workspace-process-policy"),
+            ("docs/00.workspace/04.quality/", "workspace-quality-standard"),
+            ("docs/00.workspace/05.environment/", "workspace-environment-spec"),
+            ("docs/00.workspace/06.maintenance/", "workspace-maintenance-guide"),
+        ):
+            if path.startswith(folder):
+                kind = mapped
+                break
+    if kind is None:
+        return frozenset()
+    try:
+        contract = _json(root or ROOT, CONTRACT)
+        return frozenset(
+            contract.get("payload_profiles", {}).get(kind, {}).get("required_h4", ())
+        )
+    except (OSError, ValueError, KeyError):
+        return frozenset()

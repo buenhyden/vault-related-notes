@@ -148,7 +148,7 @@ class SkillQualityBoundaryTests(unittest.TestCase):
             root.mkdir()
             skill = root / "SKILL.md"
             skill.write_text(
-                "#### Related Documents\n\n- Governance (`../governance/sdlc.md`)\n",
+                "#### Related Documents\n\n- Governance (`../governance/0007-sdlc.md`)\n",
                 encoding="utf-8",
             )
             findings = SKILL_QUALITY.governed_skill_reference_findings(
@@ -380,7 +380,7 @@ class GovernedSkillAuthorityTests(unittest.TestCase):
             skill = Path(temp_dir) / "bare/SKILL.md"
             skill.parent.mkdir(parents=True)
             skill.write_text(
-                "#### Related Documents\n\n- ../../policies/standards.md\n",
+                "#### Related Documents\n\n- ../../policies/0001-standards.md\n",
                 encoding="utf-8",
             )
 
@@ -396,13 +396,13 @@ class GovernedSkillAuthorityTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
             (root / "policies").mkdir(parents=True)
-            (root / "policies/standards.md").write_text("ok\n", encoding="utf-8")
+            (root / "policies/0001-standards.md").write_text("ok\n", encoding="utf-8")
             skill = root / "skills/broken/SKILL.md"
             skill.parent.mkdir(parents=True)
             skill.write_text(
                 "#### Related Documents\n\n"
-                "- [Standards](../../policies/standards.md)\n"
-                "- [Standards Again](../../policies/standards.md)\n"
+                "- [Standards](../../policies/0001-standards.md)\n"
+                "- [Standards Again](../../policies/0001-standards.md)\n"
                 "- [Missing](../../policies/absent.md)\n",
                 encoding="utf-8",
             )

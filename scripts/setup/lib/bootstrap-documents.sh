@@ -137,9 +137,9 @@ rebind_workspace_scopes() {
 }
 
 initialize_local_glossary() {
-  local glossary="$REPO_ROOT/docs/00.workspace/01.project/glossary.md"
+  local glossary="$REPO_ROOT/docs/00.workspace/01.project/0002-glossary.md"
   if [[ "$DRY_RUN" == "true" ]]; then
-    echo "  [DRY] docs/00.workspace/01.project/glossary.md: bind $PROJECT_NAME as a derived workspace"
+    echo "  [DRY] docs/00.workspace/01.project/0002-glossary.md: bind $PROJECT_NAME as a derived workspace"
     return 0
   fi
   python3 -B - "$REPO_ROOT" "$PROJECT_NAME" <<'PY' | bootstrap_write_stream "$glossary"
@@ -154,7 +154,7 @@ from common_document import is_enveloped, profile_binding, role_view, wrap_docum
 
 registry = json.loads((root / "docs/99.templates/registry.json").read_text())
 profile = next(row for row in registry["profiles"] if row["id"] == "governance:workspace-glossary")
-relative = "docs/00.workspace/01.project/glossary.md"
+relative = "docs/00.workspace/01.project/0002-glossary.md"
 form = (root / profile["template"]).read_text(encoding="utf-8")
 common_form = is_enveloped(form)
 logical_form = role_view(form)
@@ -177,7 +177,7 @@ def cell(value):
 header = "| Term ID | Term | Korean | Definition | Not to Confuse | Policy Owner | Contract Version |"
 if header not in logical_form:
     sys.exit("Error: registered local glossary table is unsupported by bootstrap")
-policy = "[Project Initialization Intake](../03.process/project-initialization-intake.md)"
+policy = "[Project Initialization Intake](../03.process/0005-project-initialization-intake.md)"
 sections = {
     "Purpose": "Record this derived workspace's identity bindings. The [Repository Vocabulary](../../../.agents/knowledge/glossary.md) owns common meaning; these local bindings do not redefine it.",
     "Scope": f"Applies to {cell(name)} and its [identity manifest](../../../.project-template.json). Bootstrap binds the reviewed project name and derived workspace mode; product requirements and application-stack decisions remain with their owners.",
@@ -186,8 +186,8 @@ sections = {
         f"| LOCAL-WORKSPACE-NAME | Workspace identity name | 작업환경 식별 이름 | Scope: this derived workspace. The identity manifest binds project_name to {cell(name)}. | A common product definition; a branch name | {policy} | None |\n"
         f"| LOCAL-ACTIVE-MODE | Active workspace binding mode | 현재 작업환경 바인딩 모드 | Scope: this workspace's identity manifest. `workspace_mode=derived` records personalization after bootstrap and intake. | Derived project (LOCAL-DERIVED-PROJECT); an adopted application stack | {policy} | None |"
     ),
-    "Maintenance": "Governance Architect owns these local bindings. Update them through their policy owner and the [Versioning policy](../03.process/versioning.md). Local rows use None for Contract Version; change common definitions at the Repository Vocabulary.",
-    "References": "- [Repository Vocabulary](../../../.agents/knowledge/glossary.md)\n- [Project Initialization Intake](../03.process/project-initialization-intake.md)\n- [Workspace Project Map](README.md)",
+    "Maintenance": "Governance Architect owns these local bindings. Update them through their policy owner and the [Versioning policy](../03.process/0009-versioning.md). Local rows use None for Contract Version; change common definitions at the Repository Vocabulary.",
+    "References": "- [Repository Vocabulary](../../../.agents/knowledge/glossary.md)\n- [Project Initialization Intake](../03.process/0005-project-initialization-intake.md)\n- [Workspace Project Map](README.md)",
 }
 if set(profile["required_sections"]) != set(sections) or re.findall(r"^## (.+)$", logical_form, re.M) != profile["required_sections"]:
     sys.exit("Error: registered local glossary sections are unsupported by bootstrap")
@@ -408,8 +408,8 @@ content_by_section = {
     ),
     "Related Documents": (
         "- [Requirements Guide](README.md)\n"
-        "- [Project Initialization Intake Policy](../00.workspace/03.process/project-initialization-intake.md)\n"
-        "- [Template Document Lifecycle](../00.workspace/03.process/template-document-lifecycle.md)\n"
+        "- [Project Initialization Intake Policy](../00.workspace/03.process/0005-project-initialization-intake.md)\n"
+        "- [Template Document Lifecycle](../00.workspace/03.process/0008-template-document-lifecycle.md)\n"
         "- [Requirement Package Form](../99.templates/02.templates/01.requirements/requirement-package.template.md)"
     ),
 }

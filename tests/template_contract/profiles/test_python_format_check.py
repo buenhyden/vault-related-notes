@@ -316,7 +316,7 @@ class PythonFormatCheckPinTests(unittest.TestCase):
     def test_a_split_version_is_reported_as_a_check_that_did_not_run(self) -> None:
         """Declining to answer is a skip, and a skip is not a pass.
 
-        `quality-standards.md` says a skipped or unavailable check is not a
+        `0005-quality-standards.md` says a skipped or unavailable check is not a
         pass, and the profile reporter names those. Returning 0 without
         appearing there would have hidden the skip inside a clean run.
         """

@@ -280,8 +280,8 @@ class BootstrapTransitionTests(unittest.TestCase):
             self.assertEqual(
                 [
                     "README.md",
-                    "../00.workspace/03.process/project-initialization-intake.md",
-                    "../00.workspace/03.process/template-document-lifecycle.md",
+                    "../00.workspace/03.process/0005-project-initialization-intake.md",
+                    "../00.workspace/03.process/0008-template-document-lifecycle.md",
                     "../99.templates/02.templates/01.requirements/requirement-package.template.md",
                 ],
                 related_targets,

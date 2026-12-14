@@ -20,7 +20,7 @@ SOURCE_TREES = ()
 
 ROOT = Path(__file__).resolve().parents[3]
 REGISTRY = ROOT / "docs/99.templates/registry.json"
-SDLC = ROOT / "docs/00.workspace/03.process/sdlc.md"
+SDLC = ROOT / "docs/00.workspace/03.process/0007-sdlc.md"
 WORKSPACE_ROOT = "docs/00.workspace/"
 AGENT_ROOT = ".agents/governance/"
 POLICY_PROFILES = frozenset(
@@ -138,8 +138,8 @@ class ResponsibilityLayerTests(unittest.TestCase):
         self.assertEqual(sorted(documents - claimed), [])
 
     def test_a_workspace_document_that_is_not_a_policy_needs_no_layer(self) -> None:
-        rows = [("sdlc.md", "W")]
-        paths = ["docs/00.workspace/03.process/sdlc.md"]
+        rows = [("0007-sdlc.md", "W")]
+        paths = ["docs/00.workspace/03.process/0007-sdlc.md"]
         guide = {
             "id": "operation:guide",
             "targets": ["docs/00.workspace/05.environment/x.md"],
@@ -174,7 +174,7 @@ class ResponsibilityLayerTests(unittest.TestCase):
         )
 
     def test_approval_meaning_belongs_to_the_workspace_layer(self) -> None:
-        self.assertIn(("approval-boundaries.md", "W"), self.rows)
+        self.assertIn(("0001-approval-boundaries.md", "W"), self.rows)
 
     def test_proportional_records_name_a_change_without_a_spec(self) -> None:
         text = SDLC.read_text(encoding="utf-8")

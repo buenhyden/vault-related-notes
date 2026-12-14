@@ -3,7 +3,7 @@
 
 # Install the pinned linters the canonical validation profile invokes.
 #
-# `ci-cd-workflow.md` §3 requires every job that invokes canonical validation
+# `0001-ci-cd-workflow.md` §3 requires every job that invokes canonical validation
 # to install that runtime in the same isolated job, so this is a helper each
 # job calls rather than a shared job the others depend on.
 #

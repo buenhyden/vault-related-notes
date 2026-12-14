@@ -2,7 +2,7 @@
 #
 # `scripts/**` is the workspace's own governance tooling, not a derived
 # project's application stack, so this file is not the stack manifest that
-# `environment-readiness.md` defers to intake. It configures the formatter and
+# `0001-environment-readiness.md` defers to intake. It configures the formatter and
 # nothing else: no lint rule set is selected, and `ruff check` stays dormant in
 # `.pre-commit-config.yaml` until an intake activates a Python profile.
 #

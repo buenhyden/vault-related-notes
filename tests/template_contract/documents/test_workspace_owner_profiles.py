@@ -14,9 +14,9 @@ ROOT = Path(__file__).resolve().parents[3]
 SOURCE_TREES = ("scripts/lib",)
 OWNERS = {
     ".agents/knowledge/glossary.md": "governance:knowledge",
-    "docs/00.workspace/01.project/glossary.md": "governance:workspace-glossary",
-    "docs/00.workspace/02.architecture/01.descriptions/workspace-control-plane.md": "governance:workspace-architecture",
-    "docs/00.workspace/06.maintenance/workspace-maintenance.md": "governance:workspace-maintenance",
+    "docs/00.workspace/01.project/0002-glossary.md": "governance:workspace-glossary",
+    "docs/00.workspace/02.architecture/01.descriptions/0001-workspace-control-plane.md": "governance:workspace-architecture",
+    "docs/00.workspace/06.maintenance/0001-workspace-maintenance.md": "governance:workspace-maintenance",
 }
 
 
@@ -122,15 +122,27 @@ class WorkspaceOwnerProfileTests(unittest.TestCase):
                         )
                     },
                 )
-                identified = text.replace(
-                    'status: "active"', 'status: "active"\nartifact_id: "AD-9999"', 1
+                # Under A02B, workspace models may carry workspace-prefixed WS-* IDs
+                # (never product AD-* IDs), and `layer` remains forbidden.
+                from scripts.validation import docs_a02b
+
+                _, a02b_section = docs_a02b.load_contract(ROOT)
+                prefix_errors = docs_a02b.prefix_findings(
+                    path, {"artifact_id": "AD-9999"}, a02b_section
+                )
+                self.assertTrue(
+                    any("A02B_PREFIX" in err for err in prefix_errors),
+                    prefix_errors,
+                )
+                layered = text.replace(
+                    'status: "active"', 'status: "active"\nlayer: "architecture"', 1
                 )
                 self.assertIn(
                     "DOC_FORBIDDEN_KEY",
                     {
                         d.code
                         for d in validate_document(
-                            self.registry, path=path, text=identified
+                            self.registry, path=path, text=layered
                         )
                     },
                 )

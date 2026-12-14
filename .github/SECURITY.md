@@ -47,4 +47,4 @@ Security fixes must arrive through reviewed pull requests. Direct pushes to
 4. **감사**: 노출 기간 동안 해당 자격증명이 무단 사용되었는지 감사 로그를 확인합니다.
 5. **문서화**: `docs/05.operations/04.incidents/` 에 인시던트 기록을 남깁니다.
 
-자세한 내용: `docs/00.workspace/03.process/github-repository-governance.md` §4
+자세한 내용: `docs/00.workspace/03.process/0004-github-repository-governance.md` §4

@@ -1,10 +1,11 @@
 ---
 title: "Documentation Protocol"
-version: "20.1.4"
+version: "20.1.5"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
 updated: "2026-12-14"
+artifact_id: "WS-PRC-0002"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Documentation Protocol
@@ -37,7 +38,7 @@ lives, how current content is retained, and how Stage 99 contracts are applied.
 ###### Authority
 
 Governance Architect owns this policy, as its front matter records. Amending it
-follows the Stage 00 policy control in [Approval Boundaries](../04.quality/approval-boundaries.md).
+follows the Stage 00 policy control in [Approval Boundaries](../04.quality/0001-approval-boundaries.md).
 
 ##### Applies To
 
@@ -135,7 +136,7 @@ follow section 5.
 | R73 | Spec execution state and reusable facts | Execution approvals, blockers, methodology decisions, progress and verification evidence belong in the owning Task; Stage 00 must not carry work-in-progress state; Memory and Context admits one current common-knowledge record only when no existing implementation or policy owner holds that fact; correction, expiry, source change and erasure invalidate dependent summaries before they can be used again (section 7). | none | none |
 | R74 | `.workspace/**`, `.agent-work/**`, and provider-native memory | They are transient and non-authoritative, except the registered `governance:readme-workspace` README indexes, which are tracked, governed and carry no output; everything beside them is ignored and the repository enforces that; generated previews, diagnostics, dispatch packets, and audit output cannot become final policy or replace source inspection; never place credentials, private keys, auth stores, shell history, unredacted logs, or unapproved personal data there (section 7). | repository ignore entries, including the `.agent-work/**` entry (section 7) | none |
 | R75 | Conflicting context | A lower tier that conflicts with a higher tier in the stated precedence (owning current authority > reviewed Stage 90 evidence > reviewed project fact > task-local context > transient runtime context) must be corrected, superseded, or explicitly dispositioned before it is used (section 7). | none | none |
-| R76 | Creation, destructive normalization, status promotion, and retirement | Read-only discovery does not authorize mutation; these require the approval declared by `approval-boundaries.md`, the applicable Scope Gate, Authorization Gate, or Integration Gate, and the owning Spec scope; approval is prospective and cannot retroactively legitimize an earlier protected action (section 8). | Scope Gate, Authorization Gate, or Integration Gate (section 8) | none |
+| R76 | Creation, destructive normalization, status promotion, and retirement | Read-only discovery does not authorize mutation; these require the approval declared by `0001-approval-boundaries.md`, the applicable Scope Gate, Authorization Gate, or Integration Gate, and the owning Spec scope; approval is prospective and cannot retroactively legitimize an earlier protected action (section 8). | Scope Gate, Authorization Gate, or Integration Gate (section 8) | none |
 | R77 | New output paths and families | Do not create ad hoc final-output buckets, compatibility routes, or parallel document families; if a new path class is genuinely needed, amend the Registry, form, validator, and owning policy in the same approved Spec (section 8). | none | none |
 | R78 | Governed Skill metadata | Only the Registry-selected common Skill profile serializes governed metadata inside the `metadata` namespace, under unprefixed keys and one shape without duplicate `governance.*` aliases; Registry and schema own the closed shapes; native permissions and model fields remain owned by the provider schema; metadata cannot authenticate approval (Native Skill Envelope). | Registry and schema (Native Skill Envelope) | none |
 | R79 | Document verification | Run `python3 scripts/validation/documents.py contracts --mode all`, `python3 scripts/validation/documents.py cross-links`, and `python3 scripts/validation/readiness.py doc-readiness`; confirm each governed path resolves once, active links target current authority, the Archive index, or a former Stage 98 body as a Git-history reference, no redirect, compatibility copy, or unregistered output surface remains, no replaced or withdrawn document remains current authority, Stage 03 holds only packages with unfinished work or completed ones whose retention reason a Task records, and every retained document follows its profile (Verification). | `scripts/validation/documents.py`; `scripts/validation/readiness.py` (Verification) | none |
@@ -158,7 +159,7 @@ a reviewed Stage 99 or Stage 00 change. Its approval history stays as the
 baseline. A directed common target form that is not yet adopted does not
 govern: each document role's current Registry profile governs until that
 role's migration lands, and the new edition's approval and adoption follow
-[AI Agent Standards](../01.project/standards.md) section 6.
+[AI Agent Standards](../01.project/0001-standards.md) section 6.
 
 Authored documents expose one classifier, `type`, as `family/kind`. The
 Registry may use `family:kind` internally only behind its tested bijection.
@@ -487,7 +488,7 @@ Use a patch for corrections and metadata alignment without a meaning change,
 a minor version for compatible additions, and a major version for incompatible
 responsibility or contract changes. Template revision history belongs to the
 Registry contract and Git, not the copied document's version field.
-[Versioning](versioning.md) owns the increment rules of every versioned
+[Versioning](0009-versioning.md) owns the increment rules of every versioned
 object, including NO_CHANGE and the 0.y.z range; this section applies them to a
 document's own revision.
 
@@ -739,7 +740,7 @@ comparison succeeds.
 The order is fixed, and a failed step stops the candidate there:
 
 1. Acceptance: every criterion of the package is accepted, or validly cancelled
-   with its reassignment, as the Complete event of [SDLC](sdlc.md#transition-events)
+   with its reassignment, as the Complete event of [SDLC](0007-sdlc.md#transition-events)
    requires. In this section the owning Task is the live Task that records the
    disposition, which may be the removing Task.
 2. Promotion check: each durable meaning the Plan maps is receipted in its
@@ -913,7 +914,7 @@ or explicitly dispositioned before it is used.
 
 Read-only discovery does not authorize mutation. Creation, destructive
 normalization, status promotion, and retirement require the approval declared
-by `approval-boundaries.md`, the applicable Scope Gate, Authorization Gate, or
+by `0001-approval-boundaries.md`, the applicable Scope Gate, Authorization Gate, or
 Integration Gate, and the owning Spec scope. Approval is prospective and
 cannot retroactively legitimize an earlier protected action.
 
@@ -996,7 +997,7 @@ The rules above restate these limits where they apply:
 ##### Owner
 
 Governance Architect writes this policy, as its front matter records.
-[Approval Boundaries](../04.quality/approval-boundaries.md) requires approval before a Stage 00
+[Approval Boundaries](../04.quality/0001-approval-boundaries.md) requires approval before a Stage 00
 policy changes authority, lifecycle, form, runtime route, permission, hook, or
 model selection. This policy records no separate reviewer.
 
@@ -1004,17 +1005,29 @@ model selection. This policy records no separate reviewer.
 
 The front matter `version` and `updated` fields identify this
 policy's current revision. An amendment updates its affected consumers under the same scope, as
-[Approval Boundaries](../04.quality/approval-boundaries.md) requires.
+[Approval Boundaries](../04.quality/0001-approval-boundaries.md) requires.
 
 ###### Related Documents
 
 - [Agent Governance](../../../.agents/README.md)
-- [SDLC](sdlc.md)
-- [Approval Boundaries](../04.quality/approval-boundaries.md)
-- [Template Document Lifecycle](template-document-lifecycle.md)
+- [SDLC](0007-sdlc.md)
+- [Approval Boundaries](../04.quality/0001-approval-boundaries.md)
+- [Template Document Lifecycle](0008-template-document-lifecycle.md)
 - Project Architecture (`docs/02.architecture/README.md`)
 - [Memory and Context](../../../.agents/governance/memory-and-context.md)
 - Stage 99 Templates (`docs/99.templates/README.md`)
+
+#### 규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)
+
+Normative documentation protocol rules are indexed in [Requirements](#requirements).
+
+#### 상태 전이 및 승인 절차
+
+Document creation, promotion, Stage 03 completed-package retirement, and Stage 98 disposition follow [Rules](#rules) and [Template Catalog](../../99.templates/README.md).
+
+#### 예외 처리 및 만료 규칙
+
+Exception criteria and expiry/review rules follow [Exceptions](#exceptions).
 
 ## 적용과 확인
 

@@ -117,6 +117,42 @@ def _a02b_kinds(section: dict) -> frozenset[str]:
     return frozenset(item["kind"] for item in section.get("templates", {}).values())
 
 
+def _effective_a02b_kind(rel: str, fields: dict, section: dict) -> str | None:
+    """Resolve the A02B kind from explicit `kind` or a migrated WS-*-#### `artifact_id`."""
+
+    explicit = fields.get("kind")
+    if explicit in _a02b_kinds(section):
+        return str(explicit)
+    identity = fields.get("artifact_id")
+    if not (
+        rel.startswith("docs/00.workspace/")
+        and isinstance(identity, str)
+        and identity.startswith("WS-")
+    ):
+        return None
+    if rel == "docs/00.workspace/01.project/0002-glossary.md":
+        return "workspace-glossary"
+    mapping = (
+        (
+            "docs/00.workspace/02.architecture/01.descriptions/",
+            "workspace-architecture-description",
+        ),
+        (
+            "docs/00.workspace/02.architecture/02.decisions/",
+            "workspace-architecture-decision",
+        ),
+        ("docs/00.workspace/01.project/", "workspace-project"),
+        ("docs/00.workspace/03.process/", "workspace-process-policy"),
+        ("docs/00.workspace/04.quality/", "workspace-quality-standard"),
+        ("docs/00.workspace/05.environment/", "workspace-environment-spec"),
+        ("docs/00.workspace/06.maintenance/", "workspace-maintenance-guide"),
+    )
+    for folder, kind in mapping:
+        if rel.startswith(folder):
+            return kind
+    return None
+
+
 def required_h4_findings(
     rel: str, text: str, kind: object, contract: dict
 ) -> list[str]:
@@ -384,6 +420,7 @@ def findings(root: Path = ROOT) -> list[str]:
     problems = template_findings(root, contract, section)
     templates = set(section.get("templates", {}))
     archive_root = section["archive_contract"]["root"]
+    seen_ws_ids: dict[str, str] = {}
     for rel in paths:
         if rel in templates:
             continue
@@ -407,8 +444,21 @@ def findings(root: Path = ROOT) -> list[str]:
             continue
         problems.extend(prefix_findings(rel, fields, section))
         problems.extend(archive_findings(rel, fields, section))
-        if fields.get("kind") in _a02b_kinds(section):
-            problems.extend(required_h4_findings(rel, text, fields["kind"], contract))
+        identity = fields.get("artifact_id")
+        if (
+            rel.startswith("docs/00.workspace/")
+            and isinstance(identity, str)
+            and identity.startswith("WS-")
+        ):
+            if identity in seen_ws_ids:
+                problems.append(
+                    f"{rel}: A02B_DUPLICATE_ID `artifact_id` `{identity}` is already owned by `{seen_ws_ids[identity]}`"
+                )
+            else:
+                seen_ws_ids[identity] = rel
+        effective_kind = _effective_a02b_kind(rel, fields, section)
+        if effective_kind is not None:
+            problems.extend(required_h4_findings(rel, text, effective_kind, contract))
     return problems
 
 
