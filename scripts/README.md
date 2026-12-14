@@ -1,6 +1,6 @@
 ---
 title: "Scripts & Utilities"
-version: "3.3.8"
+version: "3.3.9"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
@@ -239,6 +239,7 @@ bash scripts/ws.sh format
 | active-ws     | `harness/generate-repo-intelligence.py`     | Basis: ws consumer. 하드코딩된 템플릿 체크아웃 이름이 아니라 초기화된 `DESIGN.md` 아이덴티티나 저장소 루트 이름을 사용해 `ws intelligence`로 저장소 인텔리전스 아티팩트를 생성합니다. |
 | active-direct | `harness/render-provider-projections.py`     | Basis: documented direct governance use and release-prep consumer. 공통 역할 의도, 양쪽 provider 매니페스트와 등록된 Stage 99 폼으로부터 결정적인 역할·Skill 어댑터를 확인하거나 명시적으로 쓰는 direct command(직접 명령)입니다. 복사된 릴리스 미리보기 안에서만 `--derive-intake`가 provider 모델 선택을 비우고 어댑터를 다시 생성합니다. |
 | active-direct | `harness/correction-loop.py`                 | Basis: documented direct governance use. 자신이 실행하는 반복에 명시된 보정 루프(correction-loop) 중단 조건을 적용하는 direct command(직접 명령)를 제공합니다. 이름이 지정된 검사에 대해 계속 또는 중단을 결정하며, 스케줄링하거나 추적 파일을 변경하지 않고, 자신이 실행하지 않는 루프는 제한하지 않습니다. |
+| active-direct | `harness/runtime-guard.py`                   | Basis: documented direct governance use and provider hook consumer. `.agents/config/interaction-policy.json` (`2.0.0`)과 `.workspace-memory/identity.json` 상태 머신을 검사해 `PreToolUse` 시 `allow` 또는 `deny` JSON 결정을 반환하는 fail-closed direct command(직접 명령)입니다. |
 | active-direct | `harness/memory-store.py` | Basis: documented direct governance use. [Memory and Context](../.agents/governance/memory-and-context.md) Requirements item 10이 지정한 두 provider 공용 기억 저장소의 direct command(직접 명령)입니다. 의도한 linked worktree는 메인 worktree의 무시되는 `.workspace-memory/memory.sqlite3` 하나를 공유하고 독립 clone은 분리합니다. 원자적 개정·멱등성·할당량, 실제 Task 범위의 현재 조회와 명시적 삭제를 제공하며 Task 상태·승인을 만들지 않습니다. native 자동 기억은 비활성 상태를 유지합니다. |
 | active-direct | `lib/memory_store_support.py` | Basis: documented direct governance use. memory-store.py가 import하는 direct helper. 같은 SQLite DB의 재생성 가능한 검색 투영, cursor와 응답 제한, 명시적 schema 이관·재색인, 협력 잠금과 전체 저장 공간 예약을 지원합니다. 기억 본문이나 Task 상태의 별도 정본을 만들지 않습니다. |
 | active-direct | `lib/memory_lifecycle.py` | Basis: documented direct governance use. memory-store.py와 memory_store_support.py가 소비하는 import용 direct helper. canonical 요청·원자 결과, schema 3 이관, 내용 없는 tombstone과 명시 삭제 후 pending 승격/고정 백업 정리를 담당합니다. 별도 DB나 복원 명령을 만들지 않습니다. |
@@ -427,6 +428,7 @@ release 프로파일은 준비된 스켈레톤 위에서 현행 표면 리프들
 | `python3 scripts/lib/memory_lifecycle.py` | 기존 기억 CLI가 import하는 수명 helper의 로딩만 확인합니다. 데이터 작업은 `memory-store.py`의 명시적 명령을 사용합니다. |
 | `python3 scripts/lib/question_budget.py` | Task 단위 질문 예산 원장 helper의 로딩 가능성만 확인하며 원장 파일을 수정하지 않습니다. 실제 예약·상태 전이는 해당 호출자가 import하여 사용합니다. |
 | `python3 scripts/lib/workspace_memory_layout.py` | 공유 메모리 `identity.json` 상태 머신과 읽기 전용 `store_meta` 목적 검증 helper의 로딩 가능성만 확인하며 저장소 파일을 수정하지 않습니다. |
+| `python3 scripts/harness/runtime-guard.py pre-tool-use` | 질문 정책(`2.0.0`)과 `.workspace-memory/identity.json` 쓰기 가능 상태를 읽기 전용으로 검사하고 `allow`/`deny` JSON을 출력합니다. |
 | `python3 scripts/lib/memory_retrieval.py` | 기억 CLI가 import하는 조회·검색 helper의 로딩 가능성만 확인하며 데이터는 읽거나 쓰지 않습니다. 조회와 검색은 `memory-store.py` 명령을 사용합니다. |
 | `python3 scripts/lib/validation_env_support.py` | 작업 공간 검증 환경 CLI가 import하는 helper의 로딩 가능성만 확인하며 데이터는 읽거나 쓰지 않습니다. 설치와 격리 실행은 `bash scripts/ws.sh env` 명령을 사용합니다. |
 | `python3 scripts/harness/session-capture.py collect` / `status` / `show --provider <p> --session <id>` / `withdraw --provider <p> --session <id> [--apply]` | 세션 수집 spool을 저장소에 한 번씩 반영하고, 세션별 완전성(`complete`·`partial`·`unavailable`)과 누락 구간을 보고하며, 한 세션의 정제된 기록을 `capture:<event_id>` 참조와 함께 보여 줍니다. `withdraw`는 기본이 미리보기이고 `--apply`에서만 그 세션 본문을 지우고 이후 수집을 거부합니다. 종료 hook 하나로 완전성을 판단하지 않습니다. |

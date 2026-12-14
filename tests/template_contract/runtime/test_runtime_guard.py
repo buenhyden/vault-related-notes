@@ -1,0 +1,71 @@
+"""Unit and counterexample tests for harness runtime-guard and Antigravity wiring."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "scripts/lib"))
+import workspace_memory_layout as layout
+
+
+def _load_module(name: str, rel: str):
+    spec = importlib.util.spec_from_file_location(name, ROOT / rel)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class RuntimeGuardTests(unittest.TestCase):
+    def test_allows_when_policies_valid_and_no_fenced_identity(self) -> None:
+        guard = _load_module("runtime_guard", "scripts/harness/runtime-guard.py")
+        with tempfile.TemporaryDirectory() as raw:
+            res = guard.evaluate_admission(ROOT, memory_root=Path(raw) / "mem")
+            self.assertEqual(res, {"decision": "allow"})
+
+    def test_denies_when_memory_identity_is_fenced_or_maintenance(self) -> None:
+        guard = _load_module("runtime_guard", "scripts/harness/runtime-guard.py")
+        with tempfile.TemporaryDirectory() as raw:
+            mem = Path(raw) / ".workspace-memory"
+            store = layout.WorkspaceIdentityStore(ROOT, mem)
+            store.initialize(workspace_id="ws-1", generation="gen-1")
+            store.transition("maintenance")
+            res_maint = guard.evaluate_admission(ROOT, memory_root=mem)
+            self.assertEqual(res_maint["decision"], "deny")
+            self.assertIn("STATE_DISALLOWED", res_maint["reason"])
+
+            store.transition("fenced")
+            res_fenced = guard.evaluate_admission(ROOT, memory_root=mem)
+            self.assertEqual(res_fenced["decision"], "deny")
+            self.assertIn("WRITE_FENCED", res_fenced["reason"])
+
+            store.transition("verify_only")
+            store.transition("active")
+            res_active = guard.evaluate_admission(ROOT, memory_root=mem)
+            self.assertEqual(res_active, {"decision": "allow"})
+
+    def test_denies_fail_closed_when_interaction_policy_missing(self) -> None:
+        guard = _load_module("runtime_guard", "scripts/harness/runtime-guard.py")
+        with tempfile.TemporaryDirectory() as raw:
+            res = guard.evaluate_admission(Path(raw))
+            self.assertEqual(res["decision"], "deny")
+            self.assertIn("POLICY_MISSING", res["reason"])
+
+    def test_antigravity_hooks_register_runtime_guard_on_pre_tool_use(self) -> None:
+        hooks = json.loads((ROOT / ".agents/hooks.json").read_text(encoding="utf-8"))
+        cmds = [
+            entry["command"]
+            for group in hooks["hooks"]["PreToolUse"]
+            for entry in group["hooks"]
+        ]
+        self.assertIn("python3 scripts/harness/runtime-guard.py pre-tool-use", cmds)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -14,6 +14,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+from question_budget import QuestionBudgetError, load_interaction_policy
 from request_brief import _current_request, native_request
 
 SOURCE_TREES = ()
@@ -186,15 +187,24 @@ def hook(provider: str, data: bytes, cwd: Path) -> dict:
             raise ValueError("native working directory escapes its Git root")
     request = native_request(payload, provider=provider, workspace_id=str(root))
     path = _store_request(root, request)
+    try:
+        max_questions = load_interaction_policy(root)["max_questions_per_task"]
+    except QuestionBudgetError:
+        max_questions = None
+    budget_note = (
+        f" Task question budget limit: {max_questions} (from .agents/config/interaction-policy.json)."
+        if max_questions is not None
+        else ""
+    )
     message = (
         "assistant text message"
-        if provider == "codex"
+        if provider in {"codex", "antigravity"}
         else "user-visible message (use SendUserMessage in CLI --brief mode; otherwise assistant text)"
     )
     return _context(
         f"Current native request intake is discovered. Read {PROCEDURE}. "
         f"Current request file: {path.as_posix()}; request_ref: {request['request_ref']}; "
-        f"request_digest: {request['request_digest']}. Perform read-only discovery, then show "
+        f"request_digest: {request['request_digest']}.{budget_note} Perform read-only discovery, then show "
         "the user the understood goal, scope, preserved/changed behavior, material assumptions, "
         f"questions, selected checks and the current request_ref in a separate {message} before calling "
         "the first write or edit tool. Internal reasoning and tool arguments are not a "
@@ -209,7 +219,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     command = commands.add_parser("hook")
-    command.add_argument("--provider", choices=("codex", "claude"), required=True)
+    command.add_argument(
+        "--provider", choices=("codex", "claude", "antigravity"), required=True
+    )
     args = parser.parse_args(argv)
     try:
         response = hook(args.provider, sys.stdin.buffer.read(MAX_INPUT + 1), Path.cwd())
