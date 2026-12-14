@@ -1,10 +1,10 @@
 ---
 title: "Workspace Maintenance"
-version: "2.3.1"
+version: "2.3.2"
 type: "governance/workspace-maintenance"
 status: "active"
 owner: "Ops Manager"
-updated: "2026-12-09"
+updated: "2026-12-14"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Workspace Maintenance
@@ -118,7 +118,8 @@ its actual target, result and remaining conditions.
    checkout, whose branch decides its state. A candidate is a
    hypothesis: its review chooses memory, a Task or rejection, and the Task,
    not the analysis, owns any change, its checks and any effect observation.
-   Decided candidates expire at most 30 days after their decision.
+   Decided candidates expire at most 30 days after their decision; pending
+   `promotion_outbox` rows do not extend candidate expiry TTL.
 
    The copied implementation currently defaults to a daily 03:00 Asia/Seoul
    slot, a unit name derived from the workspace root, a 64 KiB input bound and
@@ -189,14 +190,20 @@ its actual target, result and remaining conditions.
    material, which its own owner disposes of. Never delete through a symlink
    or mount, outside the owned path, or by host-wide prune. Material kept to
    recover a failure names its owner, resume point and deletion condition in
-   the owning Task; no indefinite archive is the default. In the
-   Template maintenance package, retain required inputs through their final
-   P17 use; another workspace follows its own recorded input lifetime. The
-   capture and analysis code enforce the retention that
+   the owning Task; no indefinite archive is the default. Retain required
+   transition inputs only through their recorded lifetime in the owning Task.
+   When `.workspace-memory/identity.json` is initialized under
+   `.agents/config/shared-memory-contract.json`,
+   `scripts/harness/runtime-guard.py` and `scripts/harness/memory-store.py`
+   enforce D16 write fencing fail closed for non-`active` states, and
+   `scripts/lib/workspace_memory_layout.py` provides non-destructive legacy
+   `.workspace-capture/` migration with read-only `store_meta` verification.
+   The capture and analysis code enforce the retention that
    [Memory and Context](../../../.agents/governance/memory-and-context.md)
    states: at most 16 KiB of selected text per event, content kept 30 days and
    metadata 90 days, a 256 MiB body store, a 4 KiB redacted summary, and
-   candidates expired 90 days after creation or 30 days after their decision.
+   candidates expired 90 days after creation or 30 days after their decision
+   (without extension for pending outbox rows).
    Expiry runs inside collection and analysis; this step deletes nothing by
    hand. Scoped memory erasure stays with its approved owner; locate the
    actual records through the [Spec Packages hub](../../03.specs/README.md),
@@ -232,6 +239,8 @@ changes implemented behavior.
 - [Data Handling](../04.quality/data-handling.md): protected-data boundary.
 - [Script inventory](../../../scripts/README.md): current command owners.
 - [Validation environment](../../../scripts/setup/validation-env.py),
+  [memory layout](../../../scripts/lib/workspace_memory_layout.py),
+  [runtime guard](../../../scripts/harness/runtime-guard.py),
   [capture](../../../scripts/harness/session-capture.py),
   [analysis](../../../scripts/harness/session-analysis.py) and
   [analysis support](../../../scripts/lib/session_analysis_support.py): actual

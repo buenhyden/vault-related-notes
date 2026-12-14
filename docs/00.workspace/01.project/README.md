@@ -1,10 +1,10 @@
 ---
 title: "Workspace Project Map"
-version: "2.0.2"
+version: "2.0.3"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-10"
+updated: "2026-12-14"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Workspace Project Map
@@ -31,8 +31,9 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 ##### Purpose
 
-워크스페이스 작업 범위, 공통 기준의 적용 관계, 공통 어휘의 단일 정본을 담습니다.
-사람과 에이전트가 함께 지키는 워크스페이스(W) 계층 정책입니다.
+워크스페이스 작업 범위, 공통 기준의 적용 관계, 로컬 작업환경 용어 바인딩을
+담습니다(공통 어휘의 단일 정본은 [Repository Vocabulary](../../../.agents/knowledge/glossary.md)가
+소유합니다). 사람과 에이전트가 함께 지키는 워크스페이스(W) 계층 정책입니다.
 
 ###### Audience
 워크스페이스 정책을 찾거나 바꾸는 사람과 에이전트.
