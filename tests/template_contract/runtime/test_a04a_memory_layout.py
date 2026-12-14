@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import sqlite3
 import sys
@@ -9,6 +10,7 @@ import tempfile
 import unittest
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts/validation"))
@@ -144,6 +146,119 @@ class A04AMemoryLayoutTests(unittest.TestCase):
                     expected_generation="gen-2",
                 )
             self.assertEqual(err.exception.code, "PURPOSE_MISMATCH")
+
+    def test_memory_store_enforces_d16_write_fence_directly(self) -> None:
+        spec = importlib.util.spec_from_file_location(
+            "memory_store_d16_under_test", ROOT / "scripts/harness/memory-store.py"
+        )
+        assert spec and spec.loader
+        memory_store = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(memory_store)
+
+        with tempfile.TemporaryDirectory() as raw:
+            repo = Path(raw)
+            contract_dst = repo / ".agents/config/shared-memory-contract.json"
+            contract_dst.parent.mkdir(parents=True, exist_ok=True)
+            contract_dst.write_text(
+                (ROOT / ".agents/config/shared-memory-contract.json").read_text(
+                    encoding="utf-8"
+                ),
+                encoding="utf-8",
+            )
+            # Without identity.json, guard is a no-op (legacy compatible)
+            self.assertIsNone(layout.assert_memory_write_allowed_if_initialized(repo))
+
+            store = layout.WorkspaceIdentityStore(repo)
+            store.initialize(workspace_id="ws-guard", generation="gen-1")
+            store.transition("maintenance")
+            store.transition("fenced", new_generation="gen-2")
+
+            with mock.patch.object(memory_store, "main_root", return_value=repo):
+                with self.assertRaises(memory_store.StoreError) as put_err:
+                    memory_store.put(
+                        repo,
+                        memory_id="m-1",
+                        tier="short-term",
+                        owner="qa",
+                        body={"task_ref": "T-1", "context": "ctx"},
+                        sources=["README.md"],
+                        expected_revision=0,
+                    )
+                self.assertEqual(put_err.exception.code, "WRITE_FENCED")
+
+                with self.assertRaises(memory_store.StoreError) as backup_err:
+                    memory_store.backup(repo)
+                self.assertEqual(backup_err.exception.code, "WRITE_FENCED")
+
+                with self.assertRaises(memory_store.StoreError) as erase_err:
+                    memory_store.erase(repo, "m-1", expected_revision=1, apply=True)
+                self.assertEqual(erase_err.exception.code, "WRITE_FENCED")
+
+            store.transition("verify_only")
+            store.transition("active")
+            active = layout.assert_memory_write_allowed_if_initialized(repo)
+            self.assertIsNotNone(active)
+            assert active is not None
+            self.assertEqual(active["state"], "active")
+
+    def test_resolve_store_paths_and_migrate_legacy_capture_layout(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            repo = Path(raw)
+            contract_dst = repo / ".agents/config/shared-memory-contract.json"
+            contract_dst.parent.mkdir(parents=True, exist_ok=True)
+            contract_dst.write_text(
+                (ROOT / ".agents/config/shared-memory-contract.json").read_text(
+                    encoding="utf-8"
+                ),
+                encoding="utf-8",
+            )
+            paths = layout.resolve_store_paths(repo)
+            self.assertEqual(paths["memory"].name, "memory.sqlite3")
+            self.assertEqual(paths["sessions"].name, "sessions.sqlite3")
+            self.assertEqual(paths["analysis"].name, "analysis.sqlite3")
+
+            legacy_dir = repo / ".workspace-capture"
+            legacy_dir.mkdir(parents=True, exist_ok=True)
+            for name in ("capture.sqlite3", "analysis.sqlite3"):
+                conn = sqlite3.connect(legacy_dir / name)
+                conn.execute("CREATE TABLE sample(id INTEGER PRIMARY KEY)")
+                conn.execute("INSERT INTO sample VALUES(1)")
+                conn.commit()
+                conn.close()
+
+            result = layout.migrate_legacy_capture_layout(
+                repo, workspace_id="ws-mig", generation="gen-9"
+            )
+            self.assertEqual(
+                result["migrated"], ["sessions.sqlite3", "analysis.sqlite3"]
+            )
+            self.assertEqual(result["skipped"], [])
+            # Legacy files are preserved non-destructively
+            self.assertTrue((legacy_dir / "capture.sqlite3").is_file())
+            self.assertTrue((legacy_dir / "analysis.sqlite3").is_file())
+
+            # Target files pass strict read-only store_meta verification
+            sess_meta = layout.verify_store_meta_readonly(
+                paths["sessions"],
+                expected_purpose="session-capture",
+                expected_workspace_id="ws-mig",
+                expected_generation="gen-9",
+            )
+            self.assertEqual(sess_meta["contract_version"], "2.0.0")
+            ana_meta = layout.verify_store_meta_readonly(
+                paths["analysis"],
+                expected_purpose="session-analysis",
+                expected_workspace_id="ws-mig",
+                expected_generation="gen-9",
+            )
+            self.assertEqual(ana_meta["storage_revision"], "1")
+
+            # Re-running fails closed instead of overwriting existing targets
+            with self.assertRaises(layout.MemoryLayoutError) as dup_err:
+                layout.migrate_legacy_capture_layout(
+                    repo, workspace_id="ws-mig", generation="gen-9"
+                )
+            self.assertEqual(dup_err.exception.code, "TARGET_EXISTS")
 
 
 if __name__ == "__main__":

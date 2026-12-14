@@ -23,6 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 import memory_store_support as support
 import memory_lifecycle as lifecycle
+import workspace_memory_layout as memory_layout
 
 
 SCHEMA_VERSION = 3
@@ -87,6 +88,13 @@ def _require_secure() -> None:
         raise StoreError(
             "MEMORY_UNAVAILABLE", "secure local store primitives are unavailable"
         )
+
+
+def _require_identity_write_allowed(cwd: Path) -> None:
+    try:
+        memory_layout.assert_memory_write_allowed_if_initialized(main_root(cwd))
+    except memory_layout.MemoryLayoutError as error:
+        raise StoreError(error.code, str(error)) from error
 
 
 def _git(cwd: Path, *args: str) -> str:
@@ -259,6 +267,7 @@ def put(
     source_refs: list[dict] | None = None,
 ) -> dict:
     """Bind typed request meaning and record CAS, quota and result atomically."""
+    _require_identity_write_allowed(cwd)
     _require_secure()
     _validate(tier, body, eligibility, sensitivity)
     valid_until = support.parse_valid_until(valid_until, StoreError)
@@ -486,6 +495,8 @@ def erase(
     cwd: Path, memory_id: str, *, expected_revision: int, apply: bool = False
 ) -> dict:
     """Erase one identifier; a pending tombstone resumes interrupted cleanup."""
+    if apply:
+        _require_identity_write_allowed(cwd)
     _require_secure()
     if (
         not isinstance(memory_id, str)
@@ -564,6 +575,7 @@ def init_store(cwd: Path, workspace_id: str) -> dict:
 
 
 def backup(cwd: Path) -> dict:
+    _require_identity_write_allowed(cwd)
     _require_secure()
     with support.mutation_lock(store_path(cwd).parent, StoreError):
         return _backup_without_lock(cwd)
@@ -596,6 +608,8 @@ def query(
 
 def _maintain(cwd: Path, apply: bool, action) -> dict:
     """Run one locked store maintenance action and map storage errors."""
+    if apply:
+        _require_identity_write_allowed(cwd)
     _require_secure()
     with support.mutation_lock(store_path(cwd).parent, StoreError):
         db, workspace_id = _open(cwd)

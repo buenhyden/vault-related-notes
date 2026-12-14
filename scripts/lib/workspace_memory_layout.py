@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import sqlite3
 import subprocess
 import tempfile
@@ -299,3 +300,128 @@ class WorkspaceIdentityStore:
                 "VERIFY_TOKEN_INVALID", "verification token has expired"
             )
         return current
+
+
+def resolve_store_paths(
+    repo_root: Path, memory_root: Path | None = None
+) -> dict[str, Path]:
+    """Return canonical D16 paths for memory, sessions, and analysis SQLite stores."""
+    contract = load_shared_memory_contract(repo_root)
+    base = (
+        memory_root
+        if memory_root is not None
+        else repo_root / contract["canonical_root"]
+    )
+    by_purpose = {
+        entry["purpose"]: base / entry["file"] for entry in contract["stores"]
+    }
+    return {
+        "memory": by_purpose["workspace-memory"],
+        "sessions": by_purpose["session-capture"],
+        "analysis": by_purpose["session-analysis"],
+    }
+
+
+def assert_memory_write_allowed_if_initialized(
+    repo_root: Path, memory_root: Path | None = None
+) -> dict[str, Any] | None:
+    """Enforce D16 write guard when .workspace-memory/identity.json is present."""
+    if not (repo_root / CONTRACT_REL).is_file():
+        return None
+    store = WorkspaceIdentityStore(repo_root, memory_root=memory_root)
+    if not store.identity_path.is_file():
+        return None
+    current = store.read()
+    return store.assert_normal_write_allowed(
+        workspace_id=str(current["workspace_id"]),
+        generation=str(current["generation"]),
+    )
+
+
+def _stamp_store_meta(
+    db_path: Path, *, purpose: str, workspace_id: str, generation: str
+) -> None:
+    conn = sqlite3.connect(db_path)
+    try:
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS store_meta("
+            "key TEXT PRIMARY KEY, value TEXT NOT NULL)"
+        )
+        conn.executemany(
+            "INSERT INTO store_meta(key, value) VALUES(?, ?) "
+            "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+            [
+                ("purpose", purpose),
+                ("workspace_id", workspace_id),
+                ("generation", generation),
+                ("contract_version", "2.0.0"),
+                ("storage_revision", "1"),
+            ],
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def migrate_legacy_capture_layout(
+    repo_root: Path,
+    *,
+    workspace_id: str,
+    generation: str,
+    legacy_dir: Path | None = None,
+    memory_root: Path | None = None,
+) -> dict[str, Any]:
+    """Copy legacy .workspace-capture SQLite stores into D16 .workspace-memory layout.
+
+    Non-destructive: never deletes legacy files and fails closed if a target store
+    already exists. Stamps and read-only verifies store_meta on each migrated DB.
+    """
+    paths = resolve_store_paths(repo_root, memory_root=memory_root)
+    src_dir = legacy_dir if legacy_dir is not None else repo_root / ".workspace-capture"
+    mapping = (
+        ("capture.sqlite3", paths["sessions"], "session-capture"),
+        ("analysis.sqlite3", paths["analysis"], "session-analysis"),
+    )
+    migrated: list[str] = []
+    skipped: list[str] = []
+    for legacy_name, target_path, purpose in mapping:
+        source_path = src_dir / legacy_name
+        if not source_path.is_file():
+            skipped.append(legacy_name)
+            continue
+        if target_path.exists():
+            raise MemoryLayoutError(
+                "TARGET_EXISTS",
+                f"refusing to overwrite existing store: {target_path}",
+            )
+        target_path.parent.mkdir(parents=True, exist_ok=True)
+        fd, tmp_name = tempfile.mkstemp(
+            dir=target_path.parent, prefix=f".{target_path.name}-", suffix=".tmp"
+        )
+        os.close(fd)
+        tmp_path = Path(tmp_name)
+        try:
+            shutil.copy2(source_path, tmp_path)
+            _stamp_store_meta(
+                tmp_path,
+                purpose=purpose,
+                workspace_id=workspace_id,
+                generation=generation,
+            )
+            os.replace(tmp_path, target_path)
+        except BaseException:
+            if tmp_path.exists():
+                tmp_path.unlink()
+            raise
+        verify_store_meta_readonly(
+            target_path,
+            expected_purpose=purpose,
+            expected_workspace_id=workspace_id,
+            expected_generation=generation,
+        )
+        migrated.append(target_path.name)
+    return {
+        "migrated": migrated,
+        "skipped": skipped,
+        "target_dir": str(paths["memory"].parent),
+    }

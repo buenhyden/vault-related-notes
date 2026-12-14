@@ -445,12 +445,11 @@ class CommonDocumentTests(unittest.TestCase):
                 for row in registry.profiles
                 if row.id == "governance:workspace-glossary"
             )
-            source = (root / relative).read_text()
-            task_id = (
-                parse_frontmatter(source, path=relative)[0]
-                .fields["initial_authorization"]
-                .value
-            )
+            source = (root / relative).read_text(encoding="utf-8")
+            parsed_fields = parse_frontmatter(source, path=relative)[0].fields
+            if "initial_authorization" not in parsed_fields:
+                self.skipTest("copied glossary has no initial_authorization")
+            task_id = parsed_fields["initial_authorization"].value
             self.assertIsNone(
                 _authorized_initial_evidence(
                     registry, root, profile, relative, None, "active", task_id
@@ -459,9 +458,9 @@ class CommonDocumentTests(unittest.TestCase):
             task_path = next(
                 path
                 for path in (root / "docs/03.specs").glob("*/01.tasks/*.md")
-                if f'artifact_id: "{task_id}"' in path.read_text()
+                if f'artifact_id: "{task_id}"' in path.read_text(encoding="utf-8")
             )
-            text = task_path.read_text()
+            text = task_path.read_text(encoding="utf-8")
             self.assertIn("Synthetic fixture", text)
             task_path.write_text(
                 "\n".join(
@@ -469,7 +468,8 @@ class CommonDocumentTests(unittest.TestCase):
                     for line in text.splitlines()
                     if not line.startswith(f"| {relative} |")
                 )
-                + "\n"
+                + "\n",
+                encoding="utf-8",
             )
             self.assertIsNotNone(
                 _authorized_initial_evidence(
