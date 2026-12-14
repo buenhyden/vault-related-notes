@@ -1,10 +1,10 @@
 ---
 title: "Central Archive Index"
-version: "10.0.2"
+version: "10.0.3"
 type: "archive/catalog"
 status: "active"
 owner: "Docs Governance"
-updated: "2026-12-09"
+updated: "2026-12-14"
 layer: "archive"
 scope: {"subject": "Vault Related Notes reference evidence", "layer": "reference"}
 ---
@@ -45,10 +45,10 @@ Git 이력이 보관합니다. 각 디렉터리는 그것을 처음 사용하는
 | `03.resolved/` | 종료된 Incident 묶음과 게시된 Postmortem |
 | `04.tombstones/` | 본문 없이 철회된 외부 경로와 그 후속 경로나 사유 |
 
-검증은 Stage 98의 보관 본문, 이동의 바이트 동일성, 카탈로그 항목을 점검하지
-않습니다. 현재 문서에서 이 카탈로그 README로 향하는 링크는 일반 링크처럼
-검증합니다. 이전 보관 본문으로 향하는 링크는 Git 이력 참조로 취급하며, 검증에서
-대상을 해석하거나 분류하지 않습니다.
+`scripts/validation/docs_a02b.py`는 이 카탈로그 README를 제외한 Stage 98 보관 문서가
+`lifecycle: deprecated`, `archived_at`, `archive_reason`, `superseded_by` 필수 필드를
+갖추었는지와, 지속 문서가 실존 보관 본문을 현재 규범으로 참조하지 않는지를 검사합니다.
+이전 보관 본문으로 향하는 이력 참조는 Git 이력으로 복구합니다.
 
 ##### Audience
 - 보관 문서를 찾는 관리자와 리뷰어
@@ -61,8 +61,8 @@ Archive root는 이 카탈로그와 위 디렉터리만 담습니다. 보관을 
 ##### Members
 
 ###### Structure
-현재 보관된 본문은 `01.superseded/`의 대체된 Architecture Decision 본문입니다. 이전에 보관한 본문은 Git 이력에서 확인합니다. 디렉터리는
-위 표의 disposition을 처음 사용하는 변경이 만들고, 아래 Documents에 나열합니다.
+현재 Stage 98 아래에 활성 보관 본문은 없습니다(이전 보관 본문은 Git 이력에서 확인합니다).
+디렉터리는 위 표의 disposition을 처음 사용하는 변경이 만들고, 아래 Documents에 나열합니다.
 
 ###### Documents
 

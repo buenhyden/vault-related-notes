@@ -1,10 +1,10 @@
 ---
 title: "Application Test Surface"
-version: "1.0.1"
+version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "QA Inspector"
-updated: "2026-12-09"
+updated: "2026-12-14"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Application Test Surface
@@ -31,9 +31,9 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 ##### Purpose and Readers
 
-이 디렉터리는 파생 프로젝트가 선언한 애플리케이션 스택이 소유하는 테스트를 위해
-예약되어 있습니다. 베이스 템플릿은 스택과 그 테스트 프레임워크가 존재하기 전부터
-애플리케이션 경계를 명시하기 위해 이 색인을 갖추고 있습니다.
+이 디렉터리는 Vault Related Notes Obsidian 데스크톱 플러그인의 애플리케이션
+테스트(`npm test` / `npm run test:coverage`)와 고정된 합성 픽스처(fixture)를
+보유합니다.
 
 ###### Audience
 애플리케이션 동작을 추가하는 파생 프로젝트 관리자, 그리고 어떤 테스트가 재사용 가능한
@@ -59,7 +59,8 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 | Path | Purpose |
 | --- | --- |
-| — | 베이스 템플릿에 추적된 애플리케이션 시험이 없습니다 |
+| [vault-related-notes-plugin.test.mjs](./vault-related-notes-plugin.test.mjs) | Qdrant 읽기 전용 클라이언트, 임베딩 계약, 제외 규칙, 캐시 최신성, CLI 환경 격리 및 빌드된 `main.js` 로딩 검증(21건) |
+| [fixtures](./fixtures/) | 고정된 blog-data CLI 제외·소비 계약 합성 픽스처 |
 
 ##### Classification
 
@@ -83,13 +84,15 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 ##### Change and Retirement
 
-프로젝트 인테이크가 런타임과 테스트 프레임워크를 선택하고 스택 매니페스트가 갖추어지면, 이 예약 디렉터리에 첫 테스트가 추가됩니다. 그 전까지는 전이할 항목이 없습니다.
+플러그인 소스(`src/`)나 소비 계약이 바뀌면 `vault-related-notes-plugin.test.mjs`와
+`fixtures/`를 함께 갱신하고 `npm test` 및 `npm run test:coverage`로 검증합니다.
 
 #### Related Documents
 
 ##### Upstream and Downstream
 
-상위 색인은 [Project Test Surface](../README.md)이며, 이 디렉터리에는 아직 하위 문서가 없습니다.
+상위 색인은 [Project Test Surface](../README.md)이며, 실행과 빌드 설정은 루트
+[Vault Related Notes README](../../README.md)가 안내합니다.
 
 ##### Policy and Templates
 
