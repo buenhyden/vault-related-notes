@@ -145,6 +145,7 @@ def validate_common_authority(errors: list[str], *, root: Path | None = None) ->
     authority = repository / ".agents"
     required = {
         "README.md",
+        "agents",
         "config",
         "evaluations",
         "governance",
@@ -152,6 +153,7 @@ def validate_common_authority(errors: list[str], *, root: Path | None = None) ->
         "knowledge",
         "prompts",
         "roles",
+        "rules",
         "skills",
     }
     pending = [authority]

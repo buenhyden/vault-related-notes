@@ -139,6 +139,22 @@
             "path": ".agents/governance/provider-support.md",
             "format": "markdown"
           }
+        },
+        {
+          "path": ".agents/rules/antigravity-workspace.md",
+          "format": "native",
+          "generated_from": {
+            "path": ".agents/governance/provider-support.md",
+            "format": "markdown"
+          }
+        },
+        {
+          "path": ".agents/agents/code-reviewer.md",
+          "format": "native",
+          "generated_from": {
+            "path": ".agents/roles/code-reviewer.md",
+            "format": "markdown"
+          }
         }
       ]
     },

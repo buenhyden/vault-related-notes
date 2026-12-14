@@ -7408,7 +7408,9 @@
         "prefixes": {}
       },
       "targets": [
-        ".claude/agents/*.md"
+        ".claude/agents/*.md",
+        ".agents/agents/*.md",
+        ".agents/rules/*.md"
       ],
       "required_keys": [],
       "optional_keys": [],

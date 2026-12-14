@@ -1,6 +1,6 @@
 ---
 title: "Agent Governance Hub"
-version: "5.2.0"
+version: "5.3.0"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
@@ -87,6 +87,7 @@ Skill 출처 선택은 [공통 카탈로그](./skills/README.md), 모델 접근 
 
 | Path | Purpose |
 | --- | --- |
+| [agents](./agents/) | Antigravity native 에이전트 역할 투영 (`native-asset`, 정본은 `roles/`) |
 | [config](./config/) | 질문 예산·공유 메모리 등 기계가 읽는 공통 실행 설정 |
 | [evaluations](./evaluations/) | 평가 기준·데이터셋·실행 기록이며 지시 권위는 없습니다 |
 | [governance](./governance/) | 에이전트 실행·강제 정책과 provider 지원 |
@@ -94,6 +95,7 @@ Skill 출처 선택은 [공통 카탈로그](./skills/README.md), 모델 접근 
 | [knowledge](./knowledge/) | 현재 owner 탐색, 공통 용어 정의(Repository Vocabulary)와 검토 후 채택한 사실 |
 | [prompts](./prompts/) | 재사용 가능한 위임·인계 입력 계약 |
 | [roles](./roles/) | 정본 역할 계약과 native 투영 manifest |
+| [rules](./rules/) | Antigravity native 트리거 규칙 투영 (`native-asset`, 정본은 `docs/00.workspace/`·`governance/`) |
 | [skills](./skills/) | 명시 호출하는 native 절차 패키지 |
 
 ##### Owners
