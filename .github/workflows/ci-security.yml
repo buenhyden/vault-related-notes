@@ -116,12 +116,23 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: .github/checks/install-stack-toolchain.sh
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          cache: npm
 
       - name: Prepare active security toolchain
         run: bash .github/checks/install-stack-toolchain.sh security
 
       - name: Run full local security checks
         run: bash scripts/qa/validate-security.sh
+
+      - name: Run dependency security audit
+        run: python3 scripts/validation/security.py dependency-audit
 
   codeql-analyze:
     if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
@@ -161,11 +172,11 @@ jobs:
       - name: Initialize CodeQL
         uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
-          languages: actions
+          languages: actions, javascript-typescript
+          build-mode: none
 
       - name: Perform CodeQL Analysis
         id: codeql_analyze
         uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
-          category: '/language:actions'
           upload: ${{ vars.CODE_SCANNING_REQUIRED == 'true' && 'always' || 'never' }}
