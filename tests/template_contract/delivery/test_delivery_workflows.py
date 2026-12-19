@@ -468,6 +468,34 @@ class ReleaseTemplatePullRequestBodyTests(unittest.TestCase):
             )
             self.assertEqual({"main", "dev"}, workflow_shape.required_branches(root))
 
+    def test_security_branch_policy_follows_workspace_mode(self) -> None:
+        import repo_metadata
+
+        main_only = "| main | Production | Yes |\n"
+        both = "| main | Production | Yes |\n| dev | Integration | Yes |\n"
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            github = root / ".github"
+            github.mkdir()
+            with (
+                patch.object(repo_metadata, "ROOT", root),
+                patch.object(repo_metadata, "GITHUB_DIR", github),
+            ):
+                (root / ".project-template.json").write_text(
+                    '{"schema_version": 1, "workspace_mode": "derived", "project_name": "P"}\n',
+                    encoding="utf-8",
+                )
+                (github / "SECURITY.md").write_text(main_only, encoding="utf-8")
+                self.assertEqual([], repo_metadata.validate_security_branch_policy())
+                (root / ".project-template.json").write_text(
+                    '{"schema_version": 1, "workspace_mode": "template", "project_name": "T"}\n',
+                    encoding="utf-8",
+                )
+                errors = repo_metadata.validate_security_branch_policy()
+                self.assertTrue(any("`dev`" in err for err in errors), errors)
+                (github / "SECURITY.md").write_text(both, encoding="utf-8")
+                self.assertEqual([], repo_metadata.validate_security_branch_policy())
+
 
 if __name__ == "__main__":
     unittest.main()

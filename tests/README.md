@@ -1,6 +1,6 @@
 ---
 title: "Project Test Surface"
-version: "1.1.0"
+version: "1.1.1"
 type: "common/readme"
 status: "active"
 owner: "QA Inspector"
@@ -67,7 +67,7 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
 | [template_contract](./template_contract/) | active — 거버넌스·문서·런타임·딜리버리 계약 테스트 |
-| [application](./application/) | active — Vault Related Notes Obsidian 플러그인 단위(`core.unit.test.mjs`) 및 번들 통합(`plugin.integration.test.mjs`) 테스트 |
+| [application](./application/) | active — Vault Related Notes Obsidian 플러그인 단위(`core.unit.test.mjs`, `triage-pr-review.unit.test.mjs`) 및 번들 통합(`plugin.integration.test.mjs`) 테스트 |
 
 ##### Classification
 

@@ -627,15 +627,17 @@ def _select_impact(
                 target_branch=branch,
             )
     if mode == "derived":
-        application_required = _application_impacted(paths, content_root)
-        app_only = application_required and all(
-            _is_application_only_path(path) for path in paths
+        app_req = _application_impacted(paths, content_root)
+        app_only = app_req and all(_is_application_only_path(p) for p in paths)
+        manifests = {"package.json", "package-lock.json", "pnpm-lock.yaml", "yarn.lock"}
+        app_members = (
+            ("code-style", "version-drift") if paths & manifests else ("code-style",)
         )
         return _plan(
             base,
             resolved_base,
             paths,
-            ("code-style",) if app_only else _fallback_members("full", stage),
+            app_members if app_only else _fallback_members("full", stage),
             (
                 f"{stage} stage: derived application-only paths select style and active application verification"
                 if app_only
@@ -645,7 +647,7 @@ def _select_impact(
             mode,
             stage,
             candidate=candidate,
-            application_required=application_required,
+            application_required=app_req,
             content_root=content_root,
             target_branch=branch,
         )
@@ -792,6 +794,6 @@ def _application_impacted(paths: set[str], root: Path) -> bool:
     return _active_application(root) and any(
         _is_application_only_path(p)
         or p in APP_HARNESS_PATHS
-        or p.startswith(".github/checks/")
+        or p.startswith((".github/checks/", ".github/scripts/"))
         for p in paths
     )

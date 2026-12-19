@@ -19,6 +19,7 @@ from delivery_scan import (  # noqa: E402
 )
 from readme_index import nested_section_span, section_span  # noqa: E402
 from form_generations import READABLE_GENERATIONS  # noqa: E402
+from project_template_identity import load_identity  # noqa: E402
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()
@@ -295,10 +296,15 @@ def validate_security_branch_policy() -> list[str]:
     path = GITHUB_DIR / "SECURITY.md"
     text = path.read_text(encoding="utf-8")
     errors: list[str] = []
+    try:
+        mode = load_identity(ROOT).workspace_mode
+    except (OSError, ValueError, TypeError):
+        mode = "template"
     required_rows = {
         "main": "production security support",
-        "dev": "integration security validation",
     }
+    if mode != "derived":
+        required_rows["dev"] = "integration security validation"
     for branch, reason in required_rows.items():
         pattern = re.compile(rf"^\|\s*{branch}\s*\|.*\bYes\b", re.MULTILINE)
         if not pattern.search(text):

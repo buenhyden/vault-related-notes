@@ -1,6 +1,6 @@
 ---
 title: "GitHub Repository Surface"
-version: "1.5.0"
+version: "1.5.1"
 type: "common/readme"
 status: "active"
 owner: "Infra DevOps"
@@ -31,9 +31,9 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 ##### Purpose and Readers
 
-이 디렉터리는 최소 구성의 언어 중립 governance template을 위한 GitHub 전용
-metadata를 보관합니다. 기본 application stack을 전제하지 않고 저장소
-governance를 설명하고 검증합니다.
+이 디렉터리는 파생 Obsidian 플러그인 저장소(`workspace_mode: "derived"`)인 Vault Related Notes의
+GitHub 전용 metadata, PR 검증·보안·리뷰 트리아지 워크플로우, 그리고 BRAT 배포용 플러그인 릴리스
+자동화를 보관합니다.
 
 루트에 README가 없으면 GitHub가 `.github/`에서 저장소 README를 찾기 때문에 이
 파일의 이름은 `README.md`가 아니라 `repository-surface.md`입니다. 이곳에 README
@@ -113,10 +113,10 @@ evidence와 조건부 application coverage를 소유합니다. validation profil
 
 | Workflow | Classification | Purpose |
 | :--- | :--- | :--- |
-| `ci-global.yml` | CI/CD workflow | `main` 대상 PR의 base SHA와 실제 candidate에 묶인 canonical `changed --stage pr` 계획을 한 controller에서 한 번 선택하고 변경 경로에 맞는 도구와 leaf만 실행합니다. 앱 영향 PR에서는 `pre-commit`이 정적 검증(`lint`, `typecheck`)을, `test-coverage`가 단일 빌드·테스트·커버리지(`test:coverage` + 90% 임계값)를 `npm ci --ignore-scripts` 기반으로 담당하며 통합 push에서는 동일 QA를 반복하지 않습니다. |
+| `ci-global.yml` | CI/CD workflow | `main` 대상 PR의 base SHA와 실제 candidate에 묶인 canonical `changed --stage pr` 계획을 한 controller에서 한 번 선택하고 변경 경로에 맞는 도구와 leaf만 실행합니다. 앱·`.github/scripts/` 영향 PR에서는 `pre-commit`이 정적 검증(`lint`, `typecheck`)을, `test-coverage`가 단일 빌드·테스트·커버리지(`test:coverage`, 활성 단위+통합 테스트 및 90% 임계값)를 `npm ci --ignore-scripts` 기반으로 담당하며 통합 push에서는 동일 QA를 반복하지 않습니다. |
 | `ci-security.yml` | Security workflow | GitHub-hosted `ubuntu-latest` `main` 대상 PR 실행에서 독립 Gitleaks secret scan을 실행하고 redacted SARIF를 하루 동안 보존합니다. schedule/manual에서는 trusted main의 전체 보안 검증(`validate-security.sh`), 의존성 감사(`security.py dependency-audit`), 그리고 CodeQL(`actions, javascript-typescript`) 분석을 실행합니다. 통합 push의 중복 검사는 없습니다. |
 | `pr-lint.yml` | CI/CD workflow | GitHub-hosted `ubuntu-latest` `main` 대상 PR 실행에서 base revision의 `.cz.toml` commit schema로 Pull Request 제목 형식을 검증합니다. |
-| `plugin-release.yml` | Release automation | `manifest.json`·`package.json`의 버전과 같은 태그가 push되면 `main` 조상 확인, 버전 일치, `lint-format`, `npm run lint`, 빌드·시험 뒤 `main.js`, `manifest.json`, `styles.css`를 Draft GitHub Release에 올리고 바이트 대조 후 공개합니다. BRAT이 이 Release로 설치·업데이트합니다. |
+| `plugin-release.yml` | Release automation | `manifest.json`·`package.json`의 버전과 같은 태그가 push되면 `main` 조상 확인, 버전 일치, `lint-format`, `npm run lint`, `npm run typecheck`, 빌드·시험 뒤 `main.js`, `manifest.json`, `styles.css`를 Draft GitHub Release에 올리고 바이트 대조 후 공개합니다. BRAT이 이 Release로 설치·업데이트합니다. |
 | `ai-remediation.yml` | Diagnostics | 모든 head branch에서 실패한 지정 workflow run의 허용 목록 metadata를 격리 runner에서 보존합니다. 실패한 head의 내용을 checkout하거나 실행하지 않으며, 그 artifact를 내려받거나 수정 사항을 push하지 않습니다. |
 | `labeler.yml` | Repository automation | 저장소 metadata(`.github/labeler.yml`)와 trusted base의 `.github/scripts/triage-pr-review.mjs`를 사용해 `main` 대상 PR에 경로 라벨(`plugin`, `documentation`, `governance`, `cicd`, `scripts`, `tests`, `template`), 크기 라벨(`size/XS`~`size/XL`, lockfile 제외), 고위험 리뷰 라벨(`review/high-risk`) 및 Job Summary를 자동 부여합니다. PR head를 checkout하거나 실행하지 않습니다. |
 | `stale.yml` | Repository automation | 30일 동안 활동이 없는 issue와 PR에 `status: stale` 라벨만 붙입니다. 자동으로 닫지 않으며 상태 판단은 담당자와 소유 Task가 합니다. QA나 merge 요건이 아닙니다. |

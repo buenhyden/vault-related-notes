@@ -912,6 +912,23 @@ print(json.dumps([list(plan.changed_paths), contents, style]))
                     & set(commit_meta.members)
                 )
 
+                # 3. GitHub Node script change (.github/scripts/**) requires
+                # application verification so oxlint and triage unit tests run.
+                git(root, "reset", "--hard", "-q", "HEAD")
+                write(root, ".github/scripts/triage-pr-review.mjs", "export {};\n")
+                pr_script = impact.select_impact("HEAD", root=root, stage="pr")
+                self.assertTrue(pr_script.application_required)
+                self.assertEqual("full", pr_script.fallback_profile)
+
+                # 4. Derived manifest/lockfile change preserves version-drift
+                # alongside code-style without dropping manifest parity.
+                (root / ".github/scripts/triage-pr-review.mjs").unlink()
+                git(root, "reset", "--hard", "-q", "HEAD")
+                write(root, "package.json", '{"name":"plugin","version":"0.5.2"}\n')
+                pr_manifest = impact.select_impact("HEAD", root=root, stage="pr")
+                self.assertTrue(pr_manifest.application_required)
+                self.assertEqual(("code-style", "version-drift"), pr_manifest.members)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -403,3 +403,94 @@ test("the search CLI path defaults to the vault's script and accepts relative or
   const absolute = path.resolve("elsewhere", "search.mjs");
   assert.equal(core.cliScript(vault, absolute), absolute);
 });
+
+test("isVaultMarkdownPath accepts vault-relative markdown paths and rejects unsafe traversal", () => {
+  for (const valid of ["note.md", "20_ZK/a.md", "30_PARA/sub/my note.md"]) {
+    assert.equal(core.isVaultMarkdownPath(valid), true, valid);
+  }
+  for (const invalid of [
+    "",
+    "20_ZK/a.txt",
+    "../secret.md",
+    "20_ZK/../secret.md",
+    "./a.md",
+    "/etc/passwd.md",
+    "20_ZK//a.md",
+    "20_ZK\\a.md",
+    "C:/vault/a.md",
+    "20_ZK/a\0.md",
+    null,
+    123,
+  ]) {
+    assert.equal(core.isVaultMarkdownPath(invalid), false, String(invalid));
+  }
+});
+
+test("isSearchRow validates current and changed CLI rows and rejects incompatible payloads", () => {
+  const sha = "a".repeat(64);
+  assert.equal(
+    core.isSearchRow({
+      path: "20_ZK/a.md",
+      score: 0.85,
+      title: "A",
+      heading: "Intro",
+      source: "current",
+      file_sha256: sha,
+    }),
+    true,
+  );
+  assert.equal(
+    core.isSearchRow({ path: "20_ZK/b.md", score: 0.5, source: "changed" }),
+    true,
+  );
+  for (const bad of [
+    null,
+    "row",
+    { path: "../escape.md", score: 0.8, source: "changed" },
+    { path: "20_ZK/a.md", score: Number.NaN, source: "changed" },
+    { path: "20_ZK/a.md", score: Number.POSITIVE_INFINITY, source: "changed" },
+    { path: "20_ZK/a.md", score: 0.8, title: 42, source: "changed" },
+    { path: "20_ZK/a.md", score: 0.8, heading: 42, source: "changed" },
+    { path: "20_ZK/a.md", score: 0.8, source: "current" },
+    { path: "20_ZK/a.md", score: 0.8, source: "current", file_sha256: "not-a-sha" },
+    { path: "20_ZK/a.md", score: 0.8, source: "current", file_sha256: "A".repeat(64) },
+    { path: "20_ZK/a.md", score: 0.8, source: "legacy", file_sha256: sha },
+  ]) {
+    assert.equal(core.isSearchRow(bad), false, JSON.stringify(bad));
+  }
+});
+
+test("client returns null on HTTP 404 and related withholds candidates missing file_sha256", async () => {
+  const missingCollection = core.client(core.readConfig(env), async () => ({
+    status: 404,
+    headers: { "content-type": "application/json" },
+  }));
+  assert.equal(await missingCollection("/points/scroll", {}), null);
+
+  const own = point("a", "20_ZK/a.md", 1);
+  own.payload.file_sha256 = "sha-a";
+  const withoutSha = point("b", "20_ZK/b.md", 0.9);
+  const call = core.client(core.readConfig(env), fakeSend([own, withoutSha], []));
+  const result = await core.related(
+    call,
+    "20_ZK/a.md",
+    10,
+    [],
+    async (p, sha) => p === "20_ZK/a.md" && sha === "sha-a",
+  );
+  assert.deepEqual(result.items, []);
+  assert.equal(result.withheld, 1);
+});
+
+test("manifest.json and package.json stay version-synchronized for BRAT releases", () => {
+  const manifest = JSON.parse(readFileSync(path.join(repoRoot, "manifest.json"), "utf8"));
+  const pkg = JSON.parse(readFileSync(path.join(repoRoot, "package.json"), "utf8"));
+  assert.equal(manifest.id, "vault-related-notes");
+  assert.equal(manifest.isDesktopOnly, true);
+  assert.match(manifest.version, /^[0-9]+\.[0-9]+\.[0-9]+$/u);
+  assert.equal(
+    manifest.version,
+    pkg.version,
+    "manifest.json and package.json versions must match before release tagging",
+  );
+});

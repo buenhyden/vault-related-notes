@@ -1,6 +1,6 @@
 ---
 title: "GitHub Repository Governance"
-version: "5.1.0"
+version: "5.1.1"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -216,8 +216,9 @@ same head commit before integration.
 
 Repository files express intended controls; they do not prove branch
 protection, required checks, review dismissal, code-owner enforcement, or
-environment protection, and this private repository's plan offers no
-server-side branch or tag protection (1. Branch and review intent). A
+environment protection, and where a hosting plan offers no server-side branch
+or tag protection those server refusals remain unavailable until enabled and
+observed (1. Branch and review intent). A
 successful local or hosted check does not prove that GitHub requires it, and a
 settings capture does not prove the check passed for a change (5. Security
 features and required checks). Local revision identity does not establish

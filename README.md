@@ -1,6 +1,6 @@
 ---
 title: "Vault Related Notes"
-version: "3.5.0"
+version: "3.5.1"
 type: "common/readme"
 status: "active"
 owner: "Project Maintainers"
@@ -103,18 +103,20 @@ CLI는 `VAULT_SEARCH_QDRANT_URL`, `VAULT_SEARCH_COLLECTION`, 선택적인 `VAULT
 ```bash
 npm ci
 bash scripts/harness/install-push-guard.sh  # 최초 1회: pre-commit/commit-msg/pre-push 훅 활성화
+git config --local commit.template .gitmessage # 선택(권장): 로컬 커밋 메시지 템플릿 연결
 npm run dev              # esbuild 개발 번들 감시(watch) 모드
 npm run lint             # oxlint --deny-warnings (TS/JS 정적 린트, pre-commit 자동 실행)
 npm run typecheck        # tsc --noEmit (TypeScript 7 타입 검사, pre-push 자동 실행)
-npm run test:unit        # src/core.ts 순수 단위 시험 19건 (빌드 없음, pre-push 자동 실행)
+npm run test:unit        # 순수 단위 시험 27건 (코어 23 + PR 트리아지 4, 빌드 없음, pre-push 자동 실행)
 npm run test:integration # esbuild 번들 후 main.js 통합 시험 7건
 npm run build            # typecheck 후 esbuild로 프로덕션 main.js 번들
-npm test                 # 빌드 + tests/application/ 전체 26건(단위 19 + 통합 7)
+npm test                 # build:bundle + tests/application/ 전체 34건(단위 27 + 통합 7)
 npm run test:coverage    # build:bundle + LCOV 커버리지 측정 (src/core.ts 90% 이상)
+npm run check            # 단일 원샷 풀 검증 (lint + typecheck + test:coverage, 중복 실행 없음)
 ```
 
-- **거버넌스·CI/CD 검증**: 저장소 문서·계약·워크플로우 검사는 `bash scripts/ws.sh validate`(또는 변경 범위 기준 `bash scripts/ws.sh validate --profile changed --base HEAD --stage author`)로 실행합니다. PR CI(`main` 대상)에서는 앱 영향 변경에 한해 `pre-commit` job이 정적 검증(`lint`, `typecheck`)을, `test-coverage` job이 단일 빌드·테스트·90% 커버리지 검증을 담당합니다. 상세 절차는 Stage 05 운영 가이드(`docs/05.operations/01.guides/0003-qa-cicd-workflow.md`)와 [Workspace commands](./scripts/README.md)를 따릅니다.
-- **플러그인 릴리스**: `manifest.json`과 `package.json`의 `version`을 동일하게 올려 `main`에 병합한 뒤, `v` 접두사 없는 동일 버전 태그(예: `0.5.2`)를 push합니다. 이 저장소의 유일한 릴리스 워크플로우인 `.github/workflows/plugin-release.yml`이 `main` 조상 여부·버전 일치·`lint-format`·`npm run lint`·`npm test`를 무캐시 클린 환경에서 검증한 뒤 `main.js`, `manifest.json`, `styles.css` 세 자산을 Draft GitHub Release에 올려 바이트 대조 후 공개합니다.
+- **거버넌스·CI/CD 검증**: 저장소 문서·계약·워크플로우 검사는 `bash scripts/ws.sh validate`(또는 변경 범위 기준 `bash scripts/ws.sh validate --profile changed --base HEAD --stage author`)로 실행합니다. PR CI(`main` 대상)에서는 앱 및 `.github/scripts/` 영향 변경에 한해 `pre-commit` job이 정적 검증(`lint`, `typecheck`)을, `test-coverage` job이 단일 빌드·테스트·90% 커버리지 검증을 담당합니다. 상세 절차는 Stage 05 운영 가이드(`docs/05.operations/01.guides/0003-qa-cicd-workflow.md`)와 [Workspace commands](./scripts/README.md)를 따릅니다.
+- **플러그인 릴리스**: `manifest.json`과 `package.json`의 `version`을 동일하게 올려 `main`에 병합한 뒤, `v` 접두사 없는 동일 버전 태그(예: `0.5.2`)를 push합니다. 이 저장소의 유일한 릴리스 워크플로우인 `.github/workflows/plugin-release.yml`이 `main` 조상 여부·버전 일치·`lint-format`·`npm run lint`·`npm run typecheck`·`npm test`를 무캐시 클린 환경에서 검증한 뒤 `main.js`, `manifest.json`, `styles.css` 세 자산을 Draft GitHub Release에 올려 바이트 대조 후 공개합니다.
 
 ###### Troubleshoot
 
@@ -135,7 +137,7 @@ npm run test:coverage    # build:bundle + LCOV 커버리지 측정 (src/core.ts 
 | Path | Purpose |
 | --- | --- |
 | `src/` | 플러그인 TypeScript 원본(`core.ts` 순수 로직·Qdrant/CLI 계약, `main.ts` Obsidian UI·설정·패널) |
-| `tests/` | 플러그인 단위·통합 시험(`tests/application/`, 26건: 단위 19 + 통합 7)과 워크스페이스·워크플로우 계약 시험(`tests/template_contract/`) |
+| `tests/` | 플러그인 단위·통합 시험(`tests/application/`, 34건: 단위 27 + 통합 7)과 워크스페이스·워크플로우 계약 시험(`tests/template_contract/`) |
 | `manifest.json`, `styles.css` | Obsidian 플러그인 manifest(`0.5.1`)와 패널 스타일시트(릴리스 자산; `main.js`는 빌드 산출물로 gitignore) |
 | `package.json`, `package-lock.json`, `tsconfig.json`, `esbuild.config.mjs` | Node 26 npm 스크립트, 의존성 잠금(`esbuild`, `typescript`, `oxlint`, `obsidian`), 번들·타입 설정 |
 | `.pre-commit-config.yaml`, `.cz.toml`, `.yamllint`, `.markdownlint-cli2.yaml`, `.ruff.toml`, `.shellcheckrc`, `.gitleaks.toml`, `bandit.yaml` | 로컬·CI 린트, 포맷, 시크릿 스캔, 커밋 컨벤션 설정 |

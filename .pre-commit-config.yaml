@@ -152,7 +152,7 @@ repos:
         name: Plugin Typecheck and Unit Tests
         entry: bash -eu -o pipefail -c 'npm run typecheck && npm run test:unit'
         language: system
-        files: '^(src|tests/application)/.*\.(ts|mjs|js)$|^(package\.json|package-lock\.json|tsconfig\.json|esbuild\.config\.mjs)$'
+        files: '^(src|tests/application|\.github/scripts)/.*\.(ts|mjs|js|json)$|^(package\.json|package-lock\.json|tsconfig\.json|esbuild\.config\.mjs|manifest\.json)$'
         pass_filenames: false
         stages: [pre-push]
 
