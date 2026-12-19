@@ -1,6 +1,6 @@
 ---
 title: "GitHub Repository Surface"
-version: "1.4.0"
+version: "1.5.0"
 type: "common/readme"
 status: "active"
 owner: "Infra DevOps"
@@ -66,10 +66,10 @@ issue 및 PR form은 협업 입력을 제공합니다. 아래 Documents 표는 �
 | --- | --- |
 | `workflows/` | CI/CD·보안·릴리스 노트·진단·저장소 자동화 job |
 | `checks/` | coverage 준비와 활성 스택의 프로젝트 선언 기준을 검사하는 quality-check helper |
-| `scripts/` | 생성 내용을 YAML 밖에 두기 위한 workflow helper |
+| `scripts/` | 생성·트리아지 로직을 YAML 밖에 두기 위한 workflow helper(`triage-pr-review.mjs` 등) |
 | `ISSUE_TEMPLATE/` | 구조화된 bug 및 feature request form |
-| [PULL_REQUEST_TEMPLATE.md](./PULL_REQUEST_TEMPLATE.md) | PR 추적성, validation evidence, risk checklist |
-| [CODEOWNERS](./CODEOWNERS) | 저장소 경로별 코드 소유자(`@buenhyden`) 매핑; 서버 측 강제는 GitHub 브랜치 보호 설정 활성화 시 적용됩니다 |
+| [PULL_REQUEST_TEMPLATE.md](./PULL_REQUEST_TEMPLATE.md) | PR 추적성, Code Review Focus(위험 등급·보안 불변량), validation evidence, risk checklist |
+| [CODEOWNERS](./CODEOWNERS) | 플러그인 제품·거버넌스·인프라 경로별 코드 소유자(`@buenhyden`) 매핑; 팀 확장 시 `require_code_owner_reviews`와 함께 소유자를 분리합니다 |
 | [SECURITY.md](./SECURITY.md) | 취약점 보고 정책 |
 | `dependabot.yml` | dependency update 일정과 그룹 구성 |
 | `labeler.yml` | labeler workflow가 읽는 path-to-label map |
@@ -118,7 +118,7 @@ evidence와 조건부 application coverage를 소유합니다. validation profil
 | `pr-lint.yml` | CI/CD workflow | GitHub-hosted `ubuntu-latest` `main` 대상 PR 실행에서 base revision의 `.cz.toml` commit schema로 Pull Request 제목 형식을 검증합니다. |
 | `plugin-release.yml` | Release automation | `manifest.json`·`package.json`의 버전과 같은 태그가 push되면 `main` 조상 확인, 버전 일치, `lint-format`, `npm run lint`, 빌드·시험 뒤 `main.js`, `manifest.json`, `styles.css`를 Draft GitHub Release에 올리고 바이트 대조 후 공개합니다. BRAT이 이 Release로 설치·업데이트합니다. |
 | `ai-remediation.yml` | Diagnostics | 모든 head branch에서 실패한 지정 workflow run의 허용 목록 metadata를 격리 runner에서 보존합니다. 실패한 head의 내용을 checkout하거나 실행하지 않으며, 그 artifact를 내려받거나 수정 사항을 push하지 않습니다. |
-| `labeler.yml` | Repository automation | 저장소 metadata(`.github/labeler.yml`)를 사용해 `main` 대상 PR에 플러그인 소스(`plugin`), 문서, 거버넌스, CI/CD, 스크립트 경로 기준으로 label을 붙입니다. PR head를 checkout하거나 실행하지 않습니다. |
+| `labeler.yml` | Repository automation | 저장소 metadata(`.github/labeler.yml`)와 trusted base의 `.github/scripts/triage-pr-review.mjs`를 사용해 `main` 대상 PR에 경로 라벨(`plugin`, `documentation`, `governance`, `cicd`, `scripts`, `tests`, `template`), 크기 라벨(`size/XS`~`size/XL`, lockfile 제외), 고위험 리뷰 라벨(`review/high-risk`) 및 Job Summary를 자동 부여합니다. PR head를 checkout하거나 실행하지 않습니다. |
 | `stale.yml` | Repository automation | 30일 동안 활동이 없는 issue와 PR에 `status: stale` 라벨만 붙입니다. 자동으로 닫지 않으며 상태 판단은 담당자와 소유 Task가 합니다. QA나 merge 요건이 아닙니다. |
 
 ###### Evidence Boundary

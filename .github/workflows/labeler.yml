@@ -20,3 +20,31 @@ jobs:
         with:
           repo-token: '${{ secrets.GITHUB_TOKEN }}'
           sync-labels: true
+
+      - name: Checkout trusted review triage helper
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          sparse-checkout: .github/scripts/triage-pr-review.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          package-manager-cache: false
+
+      - name: Label PR size and high-risk review surface
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          : "${GH_TOKEN:?GitHub token is required}"
+          : "${PR_NUMBER:?Pull request number is required}"
+          if [ -f .github/scripts/triage-pr-review.mjs ]; then
+            node .github/scripts/triage-pr-review.mjs
+          else
+            echo "Trusted base does not yet contain .github/scripts/triage-pr-review.mjs; skipping PR size/risk triage."
+          fi

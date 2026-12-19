@@ -7,51 +7,12 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { core, DEFAULT_CLI, DEFAULTS, RevisionCache } from "../../src/core.ts";
+import { BASIC, DEFAULT_ENV as env, fakeSend, KEY, point } from "./helpers.mjs";
 
 const repoRoot = path.resolve(import.meta.dirname, "../..");
 const source = ["src/main.ts", "src/core.ts"]
   .map((file) => readFileSync(path.join(repoRoot, file), "utf8"))
   .join("\n");
-
-const KEY = "read-only-key-123";
-const BASIC = "vault-search:pass-456";
-const env = {
-  VAULT_SEARCH_QDRANT_URL: "https://qdrant.example/",
-  VAULT_SEARCH_QDRANT_BASIC_AUTH: BASIC,
-  VAULT_RELATED_QDRANT_API_KEY: KEY,
-  VAULT_SEARCH_QDRANT_API_KEY: "fake-write-key",
-};
-
-function fakeSend(points, calls) {
-  return async (request) => {
-    calls.push(request);
-    const body = JSON.parse(request.body);
-    if (request.url.endsWith("/points/scroll")) {
-      const own = points.filter((p) => p.payload.path === body.filter.must[0].match.value);
-      return {
-        status: 200,
-        headers: { "content-type": "application/json" },
-        json: { result: { points: own } },
-      };
-    }
-    // Only routes on the gateway's qdrant-api path list are used.
-    assert.ok(request.url.endsWith("/points/query"));
-    const skip = body.filter.must_not[0].match.value;
-    const scored = points.filter((p) => p.payload.path !== skip).slice(0, body.limit);
-    return {
-      status: 200,
-      headers: { "content-type": "application/json" },
-      json: { result: { points: scored } },
-    };
-  };
-}
-
-const point = (id, notePath, score, heading = "", vector = [1, 0]) => ({
-  id,
-  score,
-  vector,
-  payload: { path: notePath, title: notePath.split("/").pop(), heading, embed_contract: "c1" },
-});
 
 test("uses only the read-only key and the Basic credential", () => {
   const config = core.readConfig(env);

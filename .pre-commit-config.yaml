@@ -144,7 +144,7 @@ repos:
         name: Plugin TS/JS Lint (oxlint)
         entry: npm run lint
         language: system
-        files: '^(src|tests/application)/.*\.(ts|mjs|js)$|^esbuild\.config\.mjs$'
+        files: '^(src|tests/application|\.github/scripts)/.*\.(ts|mjs|js)$|^esbuild\.config\.mjs$'
         pass_filenames: false
         stages: [pre-commit]
 

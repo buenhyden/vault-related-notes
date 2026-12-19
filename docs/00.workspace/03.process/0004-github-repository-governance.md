@@ -1,10 +1,10 @@
 ---
 title: "GitHub Repository Governance"
-version: "5.0.3"
+version: "5.1.0"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
+updated: "2026-12-19"
 artifact_id: "WS-PRC-0004"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -98,14 +98,14 @@ protection, required checks, review dismissal, code-owner enforcement, or
 environment protection. Current server claims require settings or API evidence
 captured for the relevant repository and time.
 
-On 2026-11-14 the branch protection API for `main` and `dev`
-(`repos/<owner>/<repo>/branches/<branch>/protection` and the branch rules
-endpoint) returned "Upgrade to GitHub Pro or make this repository public to
-enable this feature" (HTTP 403): this private repository's plan offers no
-server-side branch or tag protection. Until that changes, no policy claims a
-server refusal; the local pre-push hook and the written rules in
-[Git Workflow](0003-git-workflow.md) section 4 apply. Infra DevOps adopts the
-protection, or records the compensating control, when the plan allows it.
+When the hosting plan or repository visibility does not offer server-side branch
+or tag protection (for example, an unpaid private repository returning HTTP 403),
+no policy claims a server refusal; the local pre-push hook and the written rules
+in [Git Workflow](0003-git-workflow.md) section 4 apply until Infra DevOps adopts
+server-side protection or records the compensating control. When server-side
+branch protection or rulesets are enabled (such as on a public repository or
+eligible plan), record the live API or settings readback in the owning work item
+or operations guide rather than freezing a dated snapshot in this policy.
 
 ###### 2. Ownership and metadata
 

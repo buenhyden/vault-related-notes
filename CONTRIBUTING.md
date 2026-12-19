@@ -47,10 +47,20 @@ main                ← product integration & release branch (PR-only merge)
 
 ## Pull Request Rules
 
-- `.github/PULL_REQUEST_TEMPLATE.md` 의 모든 섹션을 완성하세요.
+- `.github/PULL_REQUEST_TEMPLATE.md` 의 모든 섹션(특히 **Code Review Focus**, **Validation Evidence**, **Risk Assessment**)을 완성하세요.
 - 검증 명령어와 출력 결과를 **Validation Evidence** 섹션에 붙여넣으세요.
 - PR 제목도 Conventional Commits 형식을 따릅니다.
 - 비사소한 비-문서 변경은 먼저 owning `docs/03.specs/####-*/` package와 승인된 Plan을 준비하세요.
+
+## Code Review Guidelines
+
+- **자동화 vs 사람 리뷰 역할 분리**: 포맷팅(`ruff`, `editorconfig`), 린트(`oxlint`, `yamllint`, `markdownlint-cli2`, `shellcheck`, `actionlint`, `zizmor`), 타입 검사(`tsc`), 단위/통합 테스트·90% 커버리지, 시크릿 스캔(`gitleaks`), 커밋·PR 제목 규격(`cz`)은 로컬 훅과 CI가 자동 강제합니다. 리뷰어는 **설계·범위 정합성, 플러그인 보안 불변량(읽기 전용 Qdrant 키·`SecretStorage` 전용·`file_sha256` 검증·허용 외 네트워크 금지), 경계 조건·실패 테스트, 유지보수성**에 집중합니다.
+- **권장 PR 크기 및 자동 트리아지**: lockfile을 제외한 유효 변경 라인 **400줄 이하(`size/XS`~`size/M`)**를 권장합니다. PR 생성·갱신 시 `.github/workflows/labeler.yml`의 `triage` job이 경로 라벨, 크기 라벨(`size/XS`~`size/XL`), 고위험 표면 라벨(`review/high-risk`)과 Job Summary를 자동 부여합니다. `size/L`/`size/XL` PR은 분할을 검토하거나 단일 유지 사유를 PR 본문에 기재하세요.
+- **위험 등급별 리뷰 기준**([Quality Standards](docs/00.workspace/04.quality/0005-quality-standards.md) §4):
+  - `low`: 자동 체크 통과 + 작성자 셀프 디프 확인
+  - `medium`: 자동 체크 통과 + 기준 대조 리뷰
+  - `high` (`review/high-risk` 해당: `src/main.ts`, `manifest.json`, `.github/workflows/**`, `.github/checks/**`, `scripts/harness/**`, `scripts/validation/**`, 승인 경계 등): 자동 체크 통과 + 독립 read-only `code-reviewer` 리뷰 또는 1인 유지관리자 직접 리뷰(`sole_owner_review=direct; model_inference=none`)
+- **병합 조건**: GitHub `main` 브랜치 보호의 필수 상태 체크 3종(`CI Result / selected checks`, `Local security and secret checks`, `lint-pr`) PASS, 미해결 리뷰 대화 0건, 권한 있는 사람의 병합 승인(`--admin` 금지). 팀 확장 시 `CODEOWNERS`의 제품·거버넌스·인프라 섹션별 소유자를 분리하고 `require_code_owner_reviews: true`로 전환합니다.
 
 ## Documentation Standards
 

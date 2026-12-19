@@ -1,6 +1,6 @@
 ---
 title: "QA 및 CI/CD 운영 가이드"
-version: "0.2.0"
+version: "0.3.0"
 type: "operation/guide"
 status: "draft"
 owner: "Ops Manager"
@@ -64,8 +64,8 @@ scope: {"subject": "Vault Related Notes", "layer": "product"}
 | 2 | `main`에서 토픽 브랜치(`feat/`, `fix/`, `docs/`, `ci/` 등)를 생성하고 구현 중 `npm run lint` (`oxlint`), `npm run typecheck`, `npm run test:unit`(순수 단위 19건), 필요 시 `npm run test:integration`(번들 통합 7건) 또는 `npm test`(전체 26건)를 실행합니다. | `oxlint` 0 warnings/0 errors, `tsc --noEmit` 종료 코드 0, 단위 19건(빌드 없음)·통합 7건 전체 PASS가 출력됩니다. | 실패한 린트·타입·테스트 항목을 수정하고 다시 실행합니다. 빌드 산출물(`main.js`)은 추적하지 않습니다. |
 | 3 | 거버넌스·문서·워크플로우·스크립트를 수정한 경우 `bash scripts/ws.sh validate --profile changed --base HEAD --stage author`로 영향 범위를 검증합니다. | 선택된 정규 리프가 모두 종료 코드 0으로 통과합니다. | 실패한 리프의 개별 명령(`delivery.py`, `documents.py`, `transitions.py`, `runtime.py`)으로 원인을 재현하고 수정합니다. |
 | 4 | 논리 변경 단위로 스테이징하고 Conventional Commits 형식으로 `git commit`을 실행합니다. | `pre-commit`(위생·`gitleaks`·staged 린터·플러그인 `plugin-lint` `oxlint`·경량 `validate-docs-schema`)과 `commit-msg`(`commitizen` + 예외 가드)가 통과하며 커밋이 생성됩니다. | 훅이 거부하면 원인을 수정 후 재스테이징합니다. `--no-verify`나 `SKIP` 우회는 사용하지 않습니다. |
-| 5 | 토픽 브랜치를 `origin`에 푸시하고 `.github/PULL_REQUEST_TEMPLATE.md`를 채워 `main` 대상 PR을 생성합니다. | `pre-push` 가드, `bandit`(Python), `plugin-pre-push`(`typecheck` + `test:unit`) 통과 후, GitHub Actions(`main` 대상)에서 `pr-lint.yml`, `ci-security.yml`(Gitleaks), `labeler.yml`, `ci-global.yml`이 실행됩니다. | `ci-global.yml`에서 앱 영향 PR은 `pre-commit`(정적 `oxlint`/`tsc`)과 `test-coverage`(단일 `test:coverage` + 90% 임계값)를, 비-앱 PR은 거버넌스 검증만 확인해 실패 항목을 수정합니다. |
-| 6 | 모든 필수 PR 체크 PASS와 필요한 검토·승인을 확인한 뒤 일반 PR은 Squash Merge(라이프사이클 전이 포함 시 Merge Commit)로 병합하고 토픽 브랜치를 정리합니다. | `main`에 변경이 통합되고 병합된 원격/로컬 토픽 브랜치가 정리되며 `main`과 `origin/main`이 일치합니다. | 실패·보류 중인 체크나 충돌이 있으면 병합을 중단하고 원인을 해결합니다. `--admin` 강제 병합은 금지됩니다. |
+| 5 | 토픽 브랜치를 `origin`에 푸시하고 `.github/PULL_REQUEST_TEMPLATE.md`(Code Review Focus·Validation Evidence 포함)를 채워 `main` 대상 PR을 생성합니다. | `pre-push` 가드, `bandit`(Python), `plugin-pre-push`(`typecheck` + `test:unit`) 통과 후, GitHub Actions(`main` 대상)에서 `pr-lint.yml`, `ci-security.yml`(Gitleaks), `labeler.yml`(경로·`size/*`·`review/high-risk` 라벨 + Job Summary), `ci-global.yml`이 실행됩니다. | `ci-global.yml`에서 앱 영향 PR은 `pre-commit`(정적 `oxlint`/`tsc`)과 `test-coverage`(단일 `test:coverage` + 90% 임계값)를, 비-앱 PR은 거버넌스 검증만 확인해 실패 항목을 수정합니다. |
+| 6 | 모든 필수 PR 체크 PASS와 위험 등급(`low`/`medium`/`high`)에 맞는 코드 리뷰(설계·플러그인 보안 불변량·경계 조건, `review/high-risk` 시 독립 read-only 또는 1인 직접 리뷰)·승인을 확인한 뒤 일반 PR은 Squash Merge(라이프사이클 전이 포함 시 Merge Commit)로 병합하고 토픽 브랜치를 정리합니다. | `main`에 변경이 통합되고 병합된 원격/로컬 토픽 브랜치가 정리되며 `main`과 `origin/main`이 일치합니다. | 실패·보류 중인 체크, 미해결 리뷰 대화, 충돌이 있으면 병합을 중단하고 원인을 해결합니다. `--admin` 강제 병합은 금지됩니다. |
 | 7 | 플러그인 릴리스 시 `manifest.json`과 `package.json` 버전을 동일하게 올려 `main`에 병합한 뒤, `v` 접두사 없는 동일 버전 태그(예: `0.5.2`)를 푸시합니다. | `.github/workflows/plugin-release.yml`이 무캐시 클린 환경에서 `main` 조상·버전 일치·`lint-format`·`npm run lint`·`npm test`를 통과한 뒤 `main.js`, `manifest.json`, `styles.css` 3개 자산을 검증해 GitHub Release로 공개합니다. | 자산 검증 실패 시 Draft Release 상태로 중단됩니다. 원인 수정 후 새 버전 또는 정리 절차에 따라 복구하며, 공개된 태그·자산은 덮어쓰지 않습니다. |
 
 ##### Expected Results
@@ -74,9 +74,10 @@ scope: {"subject": "Vault Related Notes", "layer": "product"}
 - 커밋 시점: staged 파일 대상 린터 1회 실행(`yaml-lint`/`tracked-markdown-lint`/`shell-lint` 중복 없음), 플러그인 JS/TS 변경 시 `plugin-lint`(`oxlint`) + `final-index-style` 실행
 - 푸시 시점: `protected-branch-push` + `bandit`(Python) + `plugin-pre-push`(`tsc --noEmit` + `test:unit`, 앱 변경 시 ~1.2s)
 - PR 시점(`main` 단일 대상): 앱 영향 PR에서 `npm ci --ignore-scripts` 기반으로 `oxlint` 1회, `tsc --noEmit` 1회, `esbuild` 1회, `node --test` 26건 1회, 90% 커버리지 1회만 실행되며 `npm`/`pip` 캐시가 재사용됨; 비-앱 PR은 앱 검증 및 커버리지가 `N/A`로 스킵됨
-- 주간/수동 보안(`ci-security.yml`): `validate-security.sh`, `security.py dependency-audit`(`npm audit --audit-level=high`), CodeQL(`actions, javascript-typescript`)이 `main` 기준으로 실행됨
+- PR 리뷰 트리아지(`labeler.yml`): PR head를 체크아웃하지 않고 trusted base의 `.github/scripts/triage-pr-review.mjs`로 경로 라벨, `size/XS`~`size/XL`(lockfile 제외), `review/high-risk` 라벨 및 Job Summary 리뷰 포커스를 자동 생성함
+- 주간/수동 보안(`ci-security.yml`): `validate-security.sh`, `security.py dependency-audit`(`npm audit --audit-level=high`), CodeQL(`actions, javascript-typescript`, `CODE_SCANNING_REQUIRED=true` 시 Security 탭 업로드)이 `main` 기준으로 실행됨
 - 릴리스 시점: `plugin-release.yml`이 유일한 릴리스 생산자로 동작하며 `package-manager-cache: false` 무캐시 환경에서 `lint-format`, `npm run lint`, `npm test` 및 BRAT 3개 자산의 바이트 무결성을 검증함
-- GitHub 저장소 서버 설정 기준: `main` 브랜치 보호(PR 필수, 필수 상태 체크 `CI Result / selected checks`·`Local security and secret checks`·`lint-pr`, 강제 push/삭제 금지), `delete_branch_on_merge: true`, `allow_rebase_merge: false` 유지(실제 활성화 여부는 GitHub API/설정 화면으로 별도 확인)
+- GitHub 저장소 서버 설정 기준: `main` 브랜치 보호(PR 필수, 필수 상태 체크 `CI Result / selected checks`·`Local security and secret checks`·`lint-pr`, `enforce_admins: true`, 강제 push/삭제 금지, 대화 해결 필수), `delete_branch_on_merge: true`, `allow_rebase_merge: false`, 공개 저장소 Actions 변수 `CODE_SCANNING_REQUIRED=true` 유지(실제 활성화 여부는 GitHub API/설정 화면으로 별도 확인)
 
 #### Troubleshooting
 

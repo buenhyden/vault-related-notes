@@ -1,14 +1,28 @@
 # CODEOWNERS — Vault Related Notes
 #
-# Ownership is assigned to @buenhyden. Server-side "Require review from Code
-# Owners" enforcement takes effect only when branch protection rules are enabled
-# on the GitHub repository plan.
+# Ownership is assigned to @buenhyden (sole maintainer).
+# `main` branch protection is active on this public repository with PR-only
+# merge and required status checks (`required_approving_review_count: 0` for
+# sole-maintainer operation). When additional maintainers join, enable
+# `require_code_owner_reviews: true` and `required_approving_review_count: 1`
+# on `main` and map the product, governance, and infra sections below to their
+# respective owners/teams.
 # See docs/00.workspace/03.process/0004-github-repository-governance.md §2.
 #
 # Owners must have explicit write access to this repository.
 
 # Default: all files require maintainer review
 * @buenhyden
+
+# Plugin product & release boundary
+src/**                @buenhyden
+tests/application/**  @buenhyden
+manifest.json         @buenhyden
+styles.css            @buenhyden
+package.json          @buenhyden
+package-lock.json     @buenhyden
+tsconfig.json         @buenhyden
+esbuild.config.mjs    @buenhyden
 
 # Governance layer — requires architect/governance owner review
 .agents/** @buenhyden
