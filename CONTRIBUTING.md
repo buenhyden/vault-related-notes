@@ -5,26 +5,30 @@
 ## Quick Start
 
 1. **워크스페이스 규칙 숙지**: [`AGENTS.md`](./AGENTS.md) 와 [`.agents/governance/bootstrap.md`](.agents/governance/bootstrap.md) 를 먼저 읽으세요.
-2. **브랜치 생성**: `dev` 브랜치에서 [Git Workflow](docs/00.workspace/03.process/0003-git-workflow.md)가 정한 접두사(`feat/`, `fix/`, `docs/`, `chore/`, `ci/` 등)로 브랜치를 만듭니다.
-3. **변경 구현**: 비사소한 변경은 `docs/03.specs/####-*/` package에서 Spec, Plan, Task와 선택적 native contract를 함께 관리합니다.
-4. **검증**: `bash scripts/ws.sh validate --profile changed --base HEAD --stage author` 로 영향받는 검사를 실행하고 결과를 기록합니다. 영향 범위를 한정할 수 없을 때만 전체 `bash scripts/ws.sh validate` 를 실행합니다. 커밋 단계 검사는 설치된 pre-commit 훅이 실행합니다([Quality Standards](docs/00.workspace/04.quality/0005-quality-standards.md)).
-5. **PR 제출**: `.github/PULL_REQUEST_TEMPLATE.md` 의 모든 항목을 채워 PR을 엽니다.
+2. **로컬 Git 훅 활성화**: 클론 직후 `bash scripts/harness/install-push-guard.sh` 를 실행해 `pre-commit`, `commit-msg`, `pre-push`, `pre-push.legacy` 훅을 설치하세요. 설치 상태는 `bash scripts/ws.sh setup` 으로 확인합니다.
+3. **브랜치 생성**: `main` 브랜치에서 [Git Workflow](docs/00.workspace/03.process/0003-git-workflow.md)가 정한 작업 설명형 브랜치(`feat/`, `fix/`, `refactor/`, `docs/`, `chore/`, `ci/` 등)를 만듭니다.
+4. **변경 구현**: 비사소한 변경은 `docs/03.specs/####-*/` package에서 Spec, Plan, Task와 선택적 native contract를 함께 관리합니다.
+5. **로컬 검증**:
+   - 플러그인 코드 변경 시: `npm run lint` (`oxlint`), `npm run typecheck`, `npm test` (빌드+21건), 필요 시 `npm run test:coverage`
+   - 문서/거버넌스/CI 변경 시: `bash scripts/ws.sh validate --profile changed --base HEAD --stage author` (영향 범위를 한정할 수 없을 때만 `bash scripts/ws.sh validate`)
+   - 커밋·푸시 시점 검증은 설치된 Git 훅(`pre-commit`, `commit-msg`, `pre-push`)이 자동으로 수행합니다([Quality Standards](docs/00.workspace/04.quality/0005-quality-standards.md)).
+6. **PR 제출**: `.github/PULL_REQUEST_TEMPLATE.md` 의 모든 항목을 채워 `main` 대상으로 PR을 엽니다.
 
 ## Branch Strategy
 
 ```
-main          ← release-template skeleton
-  └─ dev      ← integration (PR-only merge)
-       ├─ feat/<slug>
-       ├─ fix/<slug>
-       ├─ docs/<slug>
-       ├─ chore/<slug>
-       └─ ci/<slug>
-
-hotfix/<slug> ← branches from main, PRs to both main and dev
+main                ← product integration & release branch (PR-only merge)
+  ├─ feat/<slug>
+  ├─ fix/<slug>
+  ├─ refactor/<slug>
+  ├─ docs/<slug>
+  ├─ chore/<slug>
+  ├─ ci/<slug>
+  └─ hotfix/<slug>
 ```
 
-- `main` 과 `dev` 에는 직접 push 금지 — PR-only.
+- `main` 에는 직접 push 금지 — PR-only (로컬 `pre-push` 가드가 직접 push·삭제를 차단합니다).
+- 릴리스는 `manifest.json` 및 `package.json` 버전을 갱신해 `main` 에 병합한 뒤, `v` 접두사 없는 동일 버전 태그(예: `0.5.1`)를 push하면 `.github/workflows/plugin-release.yml` 이 빌드·시험·에셋 검증 후 GitHub Release를 게시합니다.
 - 브랜치 상세 규칙: [`docs/00.workspace/03.process/0003-git-workflow.md`](docs/00.workspace/03.process/0003-git-workflow.md)
 
 ## Commit Convention

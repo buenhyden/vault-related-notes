@@ -1,10 +1,10 @@
 ---
 title: "Vault Related Notes"
-version: "3.1.3"
+version: "3.2.0"
 type: "common/readme"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-12-14"
+updated: "2026-12-19"
 scope: {"subject": "Vault Related Notes", "layer": "product"}
 ---
 # Vault Related Notes
@@ -145,8 +145,12 @@ network 아이콘)이 목록을 보여 주면 됩니다.
 
 ```bash
 npm ci
-npm run build   # tsc --noEmit 후 esbuild로 main.js
-npm test        # 0.4.0 동작 시험과 빌드된 main.js 로딩 시험
+bash scripts/harness/install-push-guard.sh  # 최초 1회: 로컬 pre-commit/commit-msg/pre-push 훅 활성화
+npm run lint          # oxlint --deny-warnings (TS/JS 정적 린트)
+npm run typecheck     # tsc --noEmit (타입 검사)
+npm run build         # typecheck 후 esbuild로 main.js 번들
+npm test              # 빌드 + 21건 동작 시험과 빌드된 main.js 로딩 시험
+npm run test:coverage # LCOV 커버리지 측정 (CI 기준 90% 이상)
 ```
 
 릴리스는 `manifest.json`과 `package.json`의 `version`을 올려 병합한 뒤, 같은 값의 태그
@@ -191,7 +195,7 @@ npm test        # 0.4.0 동작 시험과 빌드된 main.js 로딩 시험
 | `docs/99.templates/` | 문서 registry, contracts, template forms |
 | `src/` | 플러그인 TypeScript 원본(`core.ts` 로직, `main.ts` Obsidian 화면) |
 | `manifest.json`, `styles.css` | Obsidian 플러그인 manifest와 스타일(릴리스 자산) |
-| `package.json`, `tsconfig.json`, `esbuild.config.mjs` | npm 빌드와 시험 설정 |
+| `package.json`, `tsconfig.json`, `esbuild.config.mjs` | npm 빌드, 린트(`oxlint`)와 시험 설정 |
 | `scripts/` | bootstrap, validation, security, maintenance automation |
 | `tests/` | 템플릿 contract test와 플러그인 시험(`tests/application/`) |
 | `.agents/evaluations/` | 템플릿과 파생 프로젝트의 평가 자료; 정책 권한 없음 |

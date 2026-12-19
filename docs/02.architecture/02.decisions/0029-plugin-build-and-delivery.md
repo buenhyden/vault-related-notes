@@ -1,10 +1,10 @@
 ---
 title: "Plugin Build and Delivery"
-version: "1.0.0"
+version: "1.1.0"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "System Architect"
-updated: "2026-12-09"
+updated: "2026-12-19"
 layer: "architecture"
 artifact_id: "ADR-0029"
 scope: {"subject": "Vault Related Notes", "layer": "product"}
@@ -51,7 +51,7 @@ The plugin's source layout, build, external boundary and delivery. Consumers are
 
 ##### Trade-offs
 
-The build adds `esbuild`, `typescript`, `obsidian` and `@types/node` as exact devDependencies; none ships in the bundle except the plugin's own code.
+The build and static quality toolchain adds `esbuild`, `typescript`, `obsidian`, `@types/node` and `oxlint` as exact devDependencies; none ships in the bundle except the plugin's own code.
 
 #### Decision
 
@@ -60,6 +60,7 @@ The build adds `esbuild`, `typescript`, `obsidian` and `@types/node` as exact de
 - One component: `src/core.ts` holds logic with no Obsidian import, `src/main.ts` holds the Obsidian views; esbuild bundles them into `main.js`, keeping `obsidian`, `electron` and Node built-ins external.
 - The plugin reads Qdrant over HTTPS through Obsidian's `requestUrl` with the read-only key only, and starts the vault's search CLI as a child process with that key; it reaches nothing else and never indexes.
 - Secrets live in Obsidian SecretStorage or the user environment, never in `data.json` or the repository.
+- Local and CI verification separates static checks (`npm run lint` with `oxlint --deny-warnings`, `npm run typecheck` with `tsc --noEmit`) from the single bundle-and-test coverage producer (`npm run test:coverage` using `npm run build:bundle` and `node:test`, 90% line coverage threshold) so no PR repeats compilation or test execution.
 - A version tag publishes `main.js`, `manifest.json` and `styles.css` to a GitHub Release; BRAT installs from the repository.
 
 ##### Authority and Effect
@@ -84,7 +85,7 @@ Changes to the plugin keep this boundary; a change that crosses it amends this d
 
 ### 확인 기준
 
-The plugin tests and the release workflow show the decision applied.
+The plugin lint (`npm run lint`), typecheck (`npm run typecheck`), tests (`npm test`), coverage (`npm run test:coverage`) and the release workflow (`.github/workflows/plugin-release.yml`) show the decision applied.
 
 ## 관계와 출처
 

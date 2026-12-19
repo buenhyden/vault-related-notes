@@ -1,10 +1,10 @@
 ---
 title: "Operations Hub"
-version: "4.0.2"
+version: "4.1.0"
 type: "common/readme"
 status: "active"
 owner: "Ops Manager"
-updated: "2026-12-14"
+updated: "2026-12-19"
 scope: {"subject": "Vault Related Notes", "layer": "product"}
 ---
 # Operations Hub
@@ -51,6 +51,7 @@ Stage 05는 템플릿 워크스페이스 또는 파생 프로젝트의 실제 �
 
 | Path | Purpose |
 | --- | --- |
+| [01.guides](./01.guides/) | Operations Guides (QA and CI/CD) |
 | [04.incidents](./04.incidents/) | Operations Incidents Index |
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |

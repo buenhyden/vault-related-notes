@@ -1,10 +1,10 @@
 ---
 title: "Application Test Surface"
-version: "1.1.1"
+version: "1.2.0"
 type: "common/readme"
 status: "active"
 owner: "QA Inspector"
-updated: "2026-12-14"
+updated: "2026-12-19"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Application Test Surface
@@ -33,7 +33,9 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 이 디렉터리는 Vault Related Notes Obsidian 데스크톱 플러그인의 애플리케이션
 테스트(`npm test` / `npm run test:coverage`)와 고정된 합성 픽스처(fixture)를
-보유합니다.
+보유합니다. CI에서는 `pre-commit` 잡의 `verify-application`이 정적 검사(`npm run lint`,
+`npm run typecheck`)를 담당하고, `test-coverage` 잡이 `npm run test:coverage`와
+90% 커버리지 기준 검사를 단 한 번 실행해 중복 테스트를 방지합니다.
 
 ###### Audience
 애플리케이션 동작을 추가하는 파생 프로젝트 관리자, 그리고 어떤 테스트가 재사용 가능한
@@ -85,7 +87,8 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ##### Change and Retirement
 
 플러그인 소스(`src/`)나 소비 계약이 바뀌면 `vault-related-notes-plugin.test.mjs`와
-`fixtures/`를 함께 갱신하고 `npm test` 및 `npm run test:coverage`로 검증합니다.
+`fixtures/`를 함께 갱신하고 `npm run lint`, `npm run typecheck`, `npm test` 및
+`npm run test:coverage`로 검증합니다.
 
 #### Related Documents
 
