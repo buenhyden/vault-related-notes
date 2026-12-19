@@ -1,6 +1,6 @@
 ---
 title: "Vault Related Notes"
-version: "3.4.0"
+version: "3.5.0"
 type: "common/readme"
 status: "active"
 owner: "Project Maintainers"
@@ -139,7 +139,7 @@ npm run test:coverage    # build:bundle + LCOV 커버리지 측정 (src/core.ts 
 | `manifest.json`, `styles.css` | Obsidian 플러그인 manifest(`0.5.1`)와 패널 스타일시트(릴리스 자산; `main.js`는 빌드 산출물로 gitignore) |
 | `package.json`, `package-lock.json`, `tsconfig.json`, `esbuild.config.mjs` | Node 26 npm 스크립트, 의존성 잠금(`esbuild`, `typescript`, `oxlint`, `obsidian`), 번들·타입 설정 |
 | `.pre-commit-config.yaml`, `.cz.toml`, `.yamllint`, `.markdownlint-cli2.yaml`, `.ruff.toml`, `.shellcheckrc`, `.gitleaks.toml`, `bandit.yaml` | 로컬·CI 린트, 포맷, 시크릿 스캔, 커밋 컨벤션 설정 |
-| `.github/` | 활성 GitHub Actions 워크플로우 7종(`ci-global`, `ci-security`, `pr-lint`, `plugin-release`, `ai-remediation`, `labeler`, `stale`), `CODEOWNERS`, `labeler.yml`, PR/Issue 양식, `repository-surface.md` |
+| `.github/` | 활성 GitHub Actions 워크플로우 7종(`ci-global`, `ci-security`, `pr-lint`, `plugin-release`, `ai-remediation`, `labeler`, `stale`), PR 트리아지 헬퍼(`scripts/triage-pr-review.mjs`), `CODEOWNERS`, `labeler.yml`, PR/Issue 양식, `repository-surface.md` |
 | `scripts/` | `ws.sh` 통합 진입점과 `validation/`, `harness/`, `docs/`, `lib/` 자동화 스크립트 |
 | `AGENTS.md`, `CLAUDE.md`, 폴더별 `AGENTS.md` | 모든 AI provider용 루트 라우터 및 폴더별 역할 라우트 |
 | `.agents/`, `.claude/`, `.codex/` | 공통 agent governance·role·skill·rule·hook(`.agents/`)과 Claude·Codex provider-native 투영 |
@@ -207,7 +207,7 @@ npm run test:coverage    # build:bundle + LCOV 커버리지 측정 (src/core.ts 
 | cites | [Documentation hub](./docs/README.md) | Stage 00 정책, 요구사항, 아키텍처, Spec, Stage 05 운영 가이드(`0003-qa-cicd-workflow.md`) 진입점 |
 | cites | [GitHub Repository Surface](./.github/repository-surface.md) | 활성 GitHub Actions 워크플로우 7종과 저장소 메타데이터 안내 |
 | cites | [Workspace Commands](./scripts/README.md) | `scripts/ws.sh` 및 검증·유지보수 스크립트 인벤토리 |
-| cites | [Contributing Guide](./CONTRIBUTING.md) | `main` 단일 브랜치 전략, 커밋·PR·릴리스 절차 안내 |
+| cites | [Contributing Guide](./CONTRIBUTING.md) | `main` 단일 브랜치 전략, 코드 리뷰 가이드라인, 커밋·PR·릴리스 절차 안내 |
 
 ### 외부 근거
 

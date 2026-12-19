@@ -1,6 +1,6 @@
 ---
 title: "Application Test Surface"
-version: "1.3.0"
+version: "1.4.0"
 type: "common/readme"
 status: "active"
 owner: "QA Inspector"
@@ -66,6 +66,7 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 | --- | --- |
 | [core.unit.test.mjs](./core.unit.test.mjs) | 빌드 없이 `src/core.ts`를 직접 로드해 Qdrant 읽기 전용 클라이언트, 임베딩 계약, 제외 규칙, 레이아웃, 캐시 최신성, CLI 환경 격리를 검증하는 순수 단위 테스트(19건, `npm run test:unit`) |
 | [plugin.integration.test.mjs](./plugin.integration.test.mjs) | 빌드된 `main.js`와 Obsidian 스텁 환경에서 번들 로딩, `onload`/시크릿 마이그레이션, `runCli`, `isCurrent`, `SearchModal`, `RelatedView` 동작을 검증하는 격리 통합 테스트(7건, `npm run test:integration`) |
+| [helpers.mjs](./helpers.mjs) | 단위·통합 테스트 공용 Qdrant 스텁 및 픽스처 헬퍼 |
 | [fixtures](./fixtures/) | 고정된 blog-data CLI 제외·소비 계약 합성 픽스처 |
 
 ##### Classification

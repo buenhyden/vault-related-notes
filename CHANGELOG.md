@@ -6,7 +6,8 @@ Plugin releases are published as GitHub Releases via `.github/workflows/plugin-r
 ## [Unreleased]
 
 ### Changed
-- **tests:** Split `tests/application/` into fast zero-build unit tests (`core.unit.test.mjs`, 19 tests) and isolated bundle integration tests (`plugin.integration.test.mjs`, 7 tests) with `npm run test:unit` and `npm run test:integration`
+- **review:** Added automated PR size (`size/XS`–`size/XL`, excluding lockfiles) and `review/high-risk` triage to `.github/workflows/labeler.yml` via trusted-base `.github/scripts/triage-pr-review.mjs`, expanded `.github/CODEOWNERS` with plugin product paths, added Code Review Focus and plugin security invariants to `.github/PULL_REQUEST_TEMPLATE.md`, and documented Code Review Guidelines in `CONTRIBUTING.md`
+- **tests:** Split `tests/application/` into fast zero-build unit tests (`core.unit.test.mjs`, 19 tests), isolated bundle integration tests (`plugin.integration.test.mjs`, 7 tests), and shared `helpers.mjs` with `npm run test:unit` and `npm run test:integration`
 - **hooks:** Added `plugin-lint` (`oxlint`) at `pre-commit` and `plugin-pre-push` (`typecheck` + `test:unit`) at `pre-push` for instant local feedback on plugin changes
 - **ci:** Aligned PR workflow triggers to `main`-only for derived workspace mode, added `npm run lint` to `plugin-release.yml`, standardized `npm ci --ignore-scripts` in CI jobs, and retired unused root legacy configs (`.hadolint.yaml`, `.readthedocs.yaml`)
 - **docs:** Refreshed root `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `.env.example`, Stage 00/05 QA and CI/CD docs, and test surface indexes
