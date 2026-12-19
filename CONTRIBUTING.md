@@ -9,9 +9,9 @@
 3. **브랜치 생성**: `main` 브랜치에서 [Git Workflow](docs/00.workspace/03.process/0003-git-workflow.md)가 정한 작업 설명형 브랜치(`feat/`, `fix/`, `refactor/`, `docs/`, `chore/`, `ci/` 등)를 만듭니다.
 4. **변경 구현**: 비사소한 변경은 `docs/03.specs/####-*/` package에서 Spec, Plan, Task와 선택적 native contract를 함께 관리합니다.
 5. **로컬 검증**:
-   - 플러그인 코드 변경 시: `npm run lint` (`oxlint`), `npm run typecheck`, `npm test` (빌드+21건), 필요 시 `npm run test:coverage`
+   - 플러그인 코드 변경 시: `npm run lint` (`oxlint`), `npm run typecheck`, `npm run test:unit` (순수 단위 19건, 빌드 불필요), `npm run test:integration` (번들 통합 7건), `npm test` (전체 26건), 필요 시 `npm run test:coverage`
    - 문서/거버넌스/CI 변경 시: `bash scripts/ws.sh validate --profile changed --base HEAD --stage author` (영향 범위를 한정할 수 없을 때만 `bash scripts/ws.sh validate`)
-   - 커밋·푸시 시점 검증은 설치된 Git 훅(`pre-commit`, `commit-msg`, `pre-push`)이 자동으로 수행합니다([Quality Standards](docs/00.workspace/04.quality/0005-quality-standards.md)).
+   - 커밋(`pre-commit`: 위생·시크릿·문서 린트·`plugin-lint` `oxlint`·`validate-docs-schema`)·메시지(`commit-msg`)·푸시(`pre-push`: `main` 직접 push 차단·`bandit`·`plugin-pre-push` `typecheck`+`test:unit`) 검증은 설치된 Git 훅이 자동으로 수행합니다([Quality Standards](docs/00.workspace/04.quality/0005-quality-standards.md)).
 6. **PR 제출**: `.github/PULL_REQUEST_TEMPLATE.md` 의 모든 항목을 채워 `main` 대상으로 PR을 엽니다.
 
 ## Branch Strategy
@@ -28,7 +28,7 @@ main                ← product integration & release branch (PR-only merge)
 ```
 
 - `main` 에는 직접 push 금지 — PR-only (로컬 `pre-push` 가드가 직접 push·삭제를 차단합니다).
-- 릴리스는 `manifest.json` 및 `package.json` 버전을 갱신해 `main` 에 병합한 뒤, `v` 접두사 없는 동일 버전 태그(예: `0.5.1`)를 push하면 `.github/workflows/plugin-release.yml` 이 빌드·시험·에셋 검증 후 GitHub Release를 게시합니다.
+- 릴리스는 `manifest.json` 및 `package.json` 버전을 갱신해 `main` 에 병합한 뒤, `v` 접두사 없는 동일 버전 태그(예: `0.5.2`)를 push하면 `.github/workflows/plugin-release.yml` 이 `lint-format`, `npm run lint`, `npm test` 및 3개 자산 바이트 대조 검증 후 GitHub Release를 게시합니다.
 - 브랜치 상세 규칙: [`docs/00.workspace/03.process/0003-git-workflow.md`](docs/00.workspace/03.process/0003-git-workflow.md)
 
 ## Commit Convention
