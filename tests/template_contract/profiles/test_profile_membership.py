@@ -201,14 +201,15 @@ class ProfileMembershipTests(unittest.TestCase):
             "scripts/lib/stack-discovery.sh",
         }
         cases = {
-            roles.VERSIONED_RELEASE_HELPER: (
-                ".github/workflows/release.yml: missing helper "
-                "`scripts/setup/versioned-release.py`"
-            ),
             roles.COVERAGE_CHECK: (
                 ".github/checks/check-coverage.sh: coverage check script is missing"
             ),
         }
+        if (ROOT / ".github/workflows/release.yml").is_file():
+            cases[roles.VERSIONED_RELEASE_HELPER] = (
+                ".github/workflows/release.yml: missing helper "
+                "`scripts/setup/versioned-release.py`"
+            )
 
         for missing, diagnostic in cases.items():
             with self.subTest(missing=missing), tempfile.TemporaryDirectory() as temp:

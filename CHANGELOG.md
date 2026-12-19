@@ -1,15 +1,24 @@
 # Changelog
 
-## [v0.5.0] - 2026-10-15
-<!-- release-source: 476ebfde0d764ce1bab14a5c2ce0ad91c61c8ee9; previous-tag: v0.4.0 -->
+All notable changes to **Vault Related Notes** are documented in this file.
+Plugin releases are published as GitHub Releases via `.github/workflows/plugin-release.yml` when a numeric version tag matching `manifest.json` and `package.json` is pushed on `main`.
 
-### Breaking Changes
-- **release:** Promote phase-owned QA template skeleton (`6814d3c967d4`)
+## [Unreleased]
 
-### Documentation
-- **release:** Prepare main release skeleton (#55) (`0ea7ec59459c`)
-- **release:** Prepare main release skeleton (#59) (`9bd26dd2806e`)
-- **release:** Prepare main release skeleton (#72) (`c404a1b532eb`)
-- **release:** Apply isolated formatter cache producer (#95) (`6b1c7394f1e0`)
-- **release:** Prepare main release skeleton (#113) (`add30d1e9fd6`)
-- **release:** Prepare main release skeleton (#115) (`476ebfde0d76`)
+### Changed
+- **tests:** Split `tests/application/` into fast zero-build unit tests (`core.unit.test.mjs`, 19 tests) and isolated bundle integration tests (`plugin.integration.test.mjs`, 7 tests) with `npm run test:unit` and `npm run test:integration`
+- **hooks:** Added `plugin-lint` (`oxlint`) at `pre-commit` and `plugin-pre-push` (`typecheck` + `test:unit`) at `pre-push` for instant local feedback on plugin changes
+- **ci:** Aligned PR workflow triggers to `main`-only for derived workspace mode, added `npm run lint` to `plugin-release.yml`, standardized `npm ci --ignore-scripts` in CI jobs, and retired unused root legacy configs (`.hadolint.yaml`, `.readthedocs.yaml`)
+- **docs:** Refreshed root `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `.env.example`, Stage 00/05 QA and CI/CD docs, and test surface indexes
+
+## [0.5.1] - 2026-12-10
+
+### Security
+- Store Qdrant HTTPS URL, Basic credential, and read-only API key exclusively in Obsidian `SecretStorage` or user environment variables (`data.json` legacy URL migration included)
+- Enforce `file_sha256` current-file verification and cache invalidation across related-notes panel and semantic search modal
+
+## [0.5.0] - 2026-12-09
+
+### Added
+- Migrated `vault-related-notes` 0.4.0 behaviour into standalone TypeScript (`esbuild`) repository with configurable search CLI path (`검색 CLI 경로`)
+- Added tagged GitHub Release workflow (`.github/workflows/plugin-release.yml`) publishing `main.js`, `manifest.json`, and `styles.css` for Obsidian BRAT installation and updates

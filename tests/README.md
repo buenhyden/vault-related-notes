@@ -1,10 +1,10 @@
 ---
 title: "Project Test Surface"
-version: "1.0.3"
+version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "QA Inspector"
-updated: "2026-12-14"
+updated: "2026-12-19"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Project Test Surface
@@ -67,7 +67,7 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
 | [template_contract](./template_contract/) | active — 거버넌스·문서·런타임·딜리버리 계약 테스트 |
-| [application](./application/) | active — Vault Related Notes Obsidian 플러그인 애플리케이션 테스트 |
+| [application](./application/) | active — Vault Related Notes Obsidian 플러그인 단위(`core.unit.test.mjs`) 및 번들 통합(`plugin.integration.test.mjs`) 테스트 |
 
 ##### Classification
 
@@ -97,7 +97,7 @@ AI 에이전트의 검사 선택과 기록 절차는 [AGENTS.md](./AGENTS.md)가
 | `support/` | 공유 테스트 전용 헬퍼; 발견 가능한 테스트 클래스 없음 |
 | `fixtures/` | 계약 테스트가 읽는 공유 픽스처 데이터; 발견 가능한 테스트 클래스 없음 |
 
-전체 저장소 계약 스위트는 다음으로 실행합니다.
+전체 저장소 계약 스위트는 다음으로 실행합니다(파생 저장소에서는 은퇴한 템플릿 전용 릴리스·RTD 테스트가 자동으로 스킵됩니다).
 
 ```bash
 python3 -m unittest discover \

@@ -2,7 +2,7 @@ name: Security CI
 
 on:
   pull_request:
-    branches: [main, dev]
+    branches: [main]
     types: [opened, synchronize, reopened]
   schedule:
     - cron: '0 12 * * 1'

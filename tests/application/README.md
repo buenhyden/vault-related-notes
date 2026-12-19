@@ -1,6 +1,6 @@
 ---
 title: "Application Test Surface"
-version: "1.2.0"
+version: "1.3.0"
 type: "common/readme"
 status: "active"
 owner: "QA Inspector"
@@ -32,10 +32,13 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ##### Purpose and Readers
 
 이 디렉터리는 Vault Related Notes Obsidian 데스크톱 플러그인의 애플리케이션
-테스트(`npm test` / `npm run test:coverage`)와 고정된 합성 픽스처(fixture)를
-보유합니다. CI에서는 `pre-commit` 잡의 `verify-application`이 정적 검사(`npm run lint`,
-`npm run typecheck`)를 담당하고, `test-coverage` 잡이 `npm run test:coverage`와
-90% 커버리지 기준 검사를 단 한 번 실행해 중복 테스트를 방지합니다.
+테스트(`npm run test:unit`, `npm run test:integration`, `npm test`, `npm run test:coverage`)와
+고정된 합성 픽스처(fixture)를 보유합니다. 로컬에서는 `pre-commit`이 `oxlint`(`plugin-lint`)를,
+`pre-push`가 `tsc --noEmit` + 순수 단위 테스트(`test:unit`)를 실행하며, CI에서는 `pre-commit` 잡의
+`verify-application`이 정적 검사(`npm run lint`, `npm run typecheck`)를, `test-coverage` 잡이
+`npm run test:coverage`와 `src/core.ts` 90% 커버리지 기준 검사를 단 한 번 실행해 중복 테스트를
+방지합니다. (`src/main.ts`는 Obsidian 외부 모듈 스텁 환경에서 빌드된 `main.js` 번들 통합 테스트로
+검증하며 V8 라인 커버리지는 `src/core.ts` 기준으로 집계합니다.)
 
 ###### Audience
 애플리케이션 동작을 추가하는 파생 프로젝트 관리자, 그리고 어떤 테스트가 재사용 가능한
@@ -61,7 +64,8 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 | Path | Purpose |
 | --- | --- |
-| [vault-related-notes-plugin.test.mjs](./vault-related-notes-plugin.test.mjs) | Qdrant 읽기 전용 클라이언트, 임베딩 계약, 제외 규칙, 캐시 최신성, CLI 환경 격리 및 빌드된 `main.js` 로딩 검증(21건) |
+| [core.unit.test.mjs](./core.unit.test.mjs) | 빌드 없이 `src/core.ts`를 직접 로드해 Qdrant 읽기 전용 클라이언트, 임베딩 계약, 제외 규칙, 레이아웃, 캐시 최신성, CLI 환경 격리를 검증하는 순수 단위 테스트(19건, `npm run test:unit`) |
+| [plugin.integration.test.mjs](./plugin.integration.test.mjs) | 빌드된 `main.js`와 Obsidian 스텁 환경에서 번들 로딩, `onload`/시크릿 마이그레이션, `runCli`, `isCurrent`, `SearchModal`, `RelatedView` 동작을 검증하는 격리 통합 테스트(7건, `npm run test:integration`) |
 | [fixtures](./fixtures/) | 고정된 blog-data CLI 제외·소비 계약 합성 픽스처 |
 
 ##### Classification
@@ -86,8 +90,9 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 ##### Change and Retirement
 
-플러그인 소스(`src/`)나 소비 계약이 바뀌면 `vault-related-notes-plugin.test.mjs`와
-`fixtures/`를 함께 갱신하고 `npm run lint`, `npm run typecheck`, `npm test` 및
+플러그인 소스(`src/`)나 소비 계약이 바뀌면 `core.unit.test.mjs`,
+`plugin.integration.test.mjs`, `fixtures/`를 함께 갱신하고 `npm run lint`,
+`npm run typecheck`, `npm run test:unit`, `npm run test:integration`, `npm test` 및
 `npm run test:coverage`로 검증합니다.
 
 #### Related Documents
