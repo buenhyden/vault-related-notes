@@ -865,6 +865,53 @@ print(json.dumps([list(plan.changed_paths), contents, style]))
                 with self.assertRaises(impact.ImpactError):
                     impact.select_impact("HEAD", root=root)
 
+    def test_derived_workspace_path_filtering_and_commit_deduplication(self) -> None:
+        """Derived app-only changes stay narrow; non-app changes skip app CI."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            git(root, "init", "-q", "-b", "main")
+            git(root, "config", "user.name", "Fixture")
+            git(root, "config", "user.email", "fixture@example.invalid")
+            write(root, "package.json", '{"name":"plugin"}\n')
+            write(root, "package-lock.json", "{}\n")
+            write(root, "src/core.ts", "export const v = 1;\n")
+            write(root, ".github/labeler.yml", "plugin: []\n")
+            git(root, "add", ".")
+            git(root, "commit", "-qm", "initial")
+
+            with patch.object(
+                impact.profiles,
+                "load_identity",
+                return_value=SimpleNamespace(workspace_mode="derived"),
+            ):
+                # 1. Pure plugin code change: no 22 unrelated governance leaves
+                write(root, "src/core.ts", "export const v = 2;\n")
+                pr_app = impact.select_impact("HEAD", root=root, stage="pr")
+                self.assertTrue(pr_app.application_required)
+                self.assertFalse(pr_app.fallback)
+                self.assertEqual(("code-style",), pr_app.members)
+
+                git(root, "add", "src/core.ts")
+                commit_app = impact.select_impact("HEAD", root=root, stage="commit")
+                self.assertTrue(commit_app.application_required)
+                self.assertEqual(("final-index-style",), commit_app.members)
+
+                # 2. Non-app governance/metadata change: skips app CI and avoids
+                # duplicate yaml/markdown/shell linters at commit stage.
+                git(root, "reset", "--hard", "-q", "HEAD")
+                write(root, ".github/labeler.yml", "plugin: []\ndocs: []\n")
+                pr_meta = impact.select_impact("HEAD", root=root, stage="pr")
+                self.assertFalse(pr_meta.application_required)
+                self.assertEqual("full", pr_meta.fallback_profile)
+
+                git(root, "add", ".github/labeler.yml")
+                commit_meta = impact.select_impact("HEAD", root=root, stage="commit")
+                self.assertFalse(commit_meta.application_required)
+                self.assertFalse(
+                    {"yaml-lint", "tracked-markdown-lint", "shell-lint"}
+                    & set(commit_meta.members)
+                )
+
 
 if __name__ == "__main__":
     unittest.main()

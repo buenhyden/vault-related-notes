@@ -99,6 +99,12 @@ def shell_commands(run_text: Any) -> list[str]:
 
 def validate_workflow_roles(workflow_data: dict[Path, dict[str, Any]]) -> list[str]:
     errors: list[str] = []
+    try:
+        workspace_mode = profiles.load_identity(
+            repository_path(Path("."))
+        ).workspace_mode
+    except (OSError, ValueError, TypeError):
+        workspace_mode = "template"
     workflow_names = {
         name
         for data in workflow_data.values()
@@ -141,9 +147,10 @@ def validate_workflow_roles(workflow_data: dict[Path, dict[str, Any]]) -> list[s
     versioned_path = WORKFLOW_DIR / "release.yml"
     versioned = workflow_data.get(versioned_path)
     if versioned is None:
-        errors.append(
-            f"{versioned_path}: explicit versioned release workflow is missing"
-        )
+        if workspace_mode == "template":
+            errors.append(
+                f"{versioned_path}: explicit versioned release workflow is missing"
+            )
     else:
         events = workflow_on(versioned)
         dispatch = events.get("workflow_dispatch") if isinstance(events, dict) else None
@@ -351,7 +358,10 @@ def validate_workflow_roles(workflow_data: dict[Path, dict[str, Any]]) -> list[s
     release_path = WORKFLOW_DIR / "release-template-pr.yml"
     release_data = workflow_data.get(release_path)
     if release_data is None:
-        errors.append(f"{release_path}: retained strict release workflow is missing")
+        if workspace_mode == "template":
+            errors.append(
+                f"{release_path}: retained strict release workflow is missing"
+            )
     else:
         release_text = workflow_run_text(release_data)
         if RELEASE_PR_HELPER not in release_text:
