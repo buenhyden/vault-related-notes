@@ -5,7 +5,7 @@
 
 ## Related Spec Package / 관련 Spec 패키지
 
-- **Spec Package (Spec 패키지):** [Link to `docs/03.specs/####-*/spec.md`]
+- **Spec Package (Spec 패키지):** [Link to `docs/03.specs/####-*/spec.md` or N/A]
 - **Reduced-Package Rationale (if applicable / 해당 시):** N/A — governance/docs-only; evidence: [link to change evidence]
 - **Issue (optional when known/available / 이슈, 확인 가능한 경우):** Resolves #
 
@@ -18,20 +18,33 @@
 - [ ] Test (테스트)
 - [ ] CI/CD (CI/CD 및 workflow)
 - [ ] Chore (정리 및 유지보수)
-- [ ] Operations / Runbook (운영 및 런북)
+- [ ] Operations / Guide / Runbook (운영 및 가이드·런북)
 
 ## Description / 변경 상세
 
-[Describe the changes made in this pull request]
-[이번 PR에서 변경된 사항을 설명해 주세요]
+[Describe what changed and why. Keep PRs focused (recommended <= 400 effective diff lines; explain if larger).]
+[변경 내용과 이유를 설명해 주세요. 권장 PR 크기는 lockfile 제외 400줄 이하입니다.]
 
 ## Breaking Changes / 주요 변경 및 영향
 
 - [ ] No breaking changes (준거성 유지)
 - [ ] Breaking changes included (호환성 변경 포함)
 
-[If breaking, describe migration path and impact]
-[호환성 변경이 있는 경우, 마이그레이션 경로와 영향을 설명해 주세요]
+[If breaking, describe migration path and impact / 호환성 변경 시 마이그레이션 경로 기재]
+
+## Code Review Focus / 코드 리뷰 집중 항목
+
+> Formatting, lint (`oxlint`, `yamllint`, `markdownlint-cli2`, `shellcheck`, `ruff`, `actionlint`, `zizmor`), typecheck, unit/integration tests, 90% coverage, and secret scans are enforced automatically. Reviewers focus on design, security invariants, edge cases, and maintainability.
+
+- **Review Risk (`docs/00.workspace/04.quality/0005-quality-standards.md` §4):** `[low / medium / high]`
+- **Review Route & Verdict:** `[self-check | read-only code-reviewer | sole_owner_review=direct; model_inference=none]` → `[approve / request-changes / reject]`
+- **Plugin Security Invariants (check when `src/` or `tests/application/` changed; mark N/A otherwise):**
+  - [ ] Read-only Qdrant key only — no write/admin key read or forwarded to child processes
+  - [ ] Qdrant URL & credentials live only in Obsidian `SecretStorage` or user environment (never `data.json`)
+  - [ ] `file_sha256` current-file verification and cache invalidation preserved
+  - [ ] No network calls outside configured Qdrant HTTPS endpoint and local search CLI
+- **Design & Maintainability:**
+  - [ ] Diff stays within approved scope and adds/updates failure-boundary tests for changed behavior
 
 ## Validation Evidence / 검증 증거
 
@@ -40,9 +53,10 @@ Classify evidence as local command output, hosted workflow run, repository setti
 For an active implementation stack, state the declared coverage threshold, product risk and baseline used to choose it, measurement environment, artifact, and observed result. (활성 구현 스택은 선언한 커버리지 기준과 제품 위험·기준선·측정 환경·산출물·실측 결과를 기록하세요.)
 
 ```bash
-# Example:
-# bash scripts/ws.sh validate
-# COVERAGE_THRESHOLD=80 COVERAGE_FILE=coverage/coverage.xml bash .github/checks/check-coverage.sh
+# Plugin changes:
+# npm run lint && npm run typecheck && npm test && npm run test:coverage
+# Governance/docs/CI changes:
+# bash scripts/ws.sh validate --profile changed --base HEAD --stage author
 ```
 
 ## Harness Impact / 하네스 영향
@@ -68,7 +82,7 @@ affected evidence when source, index, history, configuration, or trust changes.
 ## Validations / 필수 체크리스트
 
 - [ ] I have followed `AGENTS.md` and `docs/00.workspace/03.process/0003-git-workflow.md`. (에이전트/PR 거버넌스를 읽고 준수함)
-- [ ] My code strictly follows the governing Spec Package. (코드가 적용되는 Spec 패키지를 엄격히 따름)
+- [ ] My code strictly follows the governing Spec Package (or recorded reduced-package rationale). (적용되는 Spec 패키지 또는 축약 사유를 따름)
 - [ ] Documentation has been added/updated utilizing the `docs/99.templates/` folder (if applicable). (템플릿을 사용하여 문서를 최신화함)
 - [ ] If this is an incomplete but valuable checkpoint, WIP state is recorded in the PR description or owning Spec Package Task. (미완료 체크포인트인 경우 WIP 상태를 PR 설명 또는 owning Spec Package Task에 기록함)
 - [ ] **Commit Standard**: My Pull Request title uses Conventional Commits format. (PR 제목 형식을 준수함)
@@ -77,4 +91,4 @@ affected evidence when source, index, history, configuration, or trust changes.
 - [ ] **Semantic Review:** Applicable automated checks and the review the Task's Review risk requires satisfy Quality Standards; `high` requires an independent read-only review or the documented sole-owner direct review. Record reviewed inputs, results, findings and verdict in the owning Task. (해당 자동 검사와 위험도에 맞는 검토를 완료하고 결과를 기록함. 고위험은 독립 검토 또는 문서화된 1인 소유자의 직접 검토가 필요함)
 - [ ] **Human Merge Authorization:** An authorized human must authorize the merge; the sole maintainer may authorize their own PR under Git Workflow. Agent or automated review output does not itself authorize integration. (권한 있는 사람이 머지를 승인함. 1인 유지관리자는 Git Workflow에 따라 자신의 PR을 승인할 수 있음)
 - [ ] No secrets or credentials are included in this PR. (명시적인 토큰이나 비밀번호가 포함되지 않음)
-- [ ] If operational behavior changed, runbook updates were added under `docs/05.operations/03.runbooks/`. (운영 변경 시 런북을 업데이트함)
+- [ ] If operational behavior changed, guide/runbook updates were added under `docs/05.operations/01.guides/` or `docs/05.operations/03.runbooks/`. (운영 변경 시 가이드·런북을 업데이트함)

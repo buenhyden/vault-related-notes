@@ -23,26 +23,28 @@ governance:
   - changed-files:
       - any-glob-to-any-file: '.agents/**'
       - any-glob-to-any-file: '.claude/**'
+      - any-glob-to-any-file: '.codex/**'
       - any-glob-to-any-file: 'AGENTS.md'
       - any-glob-to-any-file: 'CLAUDE.md'
 
-# CI/CD & GitHub metadata
+# CI/CD, Git hooks & GitHub metadata
 cicd:
   - changed-files:
       - any-glob-to-any-file: '.github/**'
+      - any-glob-to-any-file: '.pre-commit-config.yaml'
 
 # Script automation
 scripts:
   - changed-files:
       - any-glob-to-any-file: 'scripts/**'
 
+# Template contract tests
+tests:
+  - changed-files:
+      - any-glob-to-any-file: 'tests/template_contract/**'
+
 # Template content
 template:
   - changed-files:
       - any-glob-to-any-file: 'docs/99.templates/**'
       - any-glob-to-any-file: 'DESIGN.md'
-
-# Optional examples
-example:
-  - changed-files:
-      - any-glob-to-any-file: 'examples/**'
