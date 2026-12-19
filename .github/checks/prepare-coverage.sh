@@ -56,7 +56,7 @@ run_coverage_for_package() {
 
   case "$package_manager" in
     npm)
-      install_cmd=(npm ci)
+      install_cmd=(npm ci --ignore-scripts)
       coverage_cmd=(npm run test:coverage)
       ;;
     pnpm)

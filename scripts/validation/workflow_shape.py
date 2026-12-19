@@ -16,6 +16,7 @@ from delivery_scan import (  # noqa: E402
     iter_runs,
     repository_path,
 )
+from project_template_identity import load_identity  # noqa: E402
 
 FULL_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 
@@ -56,6 +57,16 @@ STACK_PATH_RE = re.compile(r"\b(web|server|app|desktop|monitoring|tests)/")
 
 
 REQUIRED_BRANCHES = {"main", "dev"}
+
+
+def required_branches(root: Path | None = None) -> set[str]:
+    try:
+        mode = load_identity(
+            root if root is not None else repository_path(Path("."))
+        ).workspace_mode
+    except (OSError, ValueError, TypeError):
+        mode = "template"
+    return {"main"} if mode == "derived" else set(REQUIRED_BRANCHES)
 
 
 PR_CONCURRENCY_GROUP = (
@@ -246,13 +257,14 @@ def normalize_branches(value: Any) -> set[str] | None:
 
 def validate_branch_filters(path: Path, data: dict[str, Any]) -> list[str]:
     errors: list[str] = []
+    required = required_branches()
     on_block = workflow_on(data)
     if not isinstance(on_block, dict):
         for event_name in sorted(
             workflow_event_names(on_block) & {"push", "pull_request"}
         ):
             errors.append(
-                f"{path}: `{event_name}` must use explicit branches {sorted(REQUIRED_BRANCHES)}"
+                f"{path}: `{event_name}` must use explicit branches {sorted(required)}"
             )
         return errors
     for event_name in ("push", "pull_request"):
@@ -261,13 +273,12 @@ def validate_branch_filters(path: Path, data: dict[str, Any]) -> list[str]:
         event = on_block.get(event_name)
         if not isinstance(event, dict):
             errors.append(
-                f"{path}: `{event_name}` must use explicit branches {sorted(REQUIRED_BRANCHES)}"
+                f"{path}: `{event_name}` must use explicit branches {sorted(required)}"
             )
             continue
         if event_name == "push" and "tags" in event and "branches" not in event:
             continue
         branches = normalize_branches(event.get("branches"))
-        required = REQUIRED_BRANCHES
         if branches != required:
             errors.append(
                 f"{path}: `{event_name}` branches must be {sorted(required)}, got {sorted(branches or [])}"

@@ -130,14 +130,16 @@ def validate_ci_skip_substitutes(
         )
     else:
         pr = ci_events.get("pull_request")
+        expected_branches = workflow_shape.required_branches(root)
         if (
             not isinstance(pr, dict)
-            or workflow_shape.normalize_branches(pr.get("branches")) != {"dev", "main"}
+            or workflow_shape.normalize_branches(pr.get("branches"))
+            != expected_branches
             or set(pr) - {"branches", "types"}
         ):
             fail(
                 ci_path,
-                "PR purpose validation must cover dev/main without path restriction",
+                f"PR purpose validation must cover {'/'.join(sorted(expected_branches))} without path restriction",
             )
     ci_jobs = ci.get("jobs", {})
     ci_job = ci_jobs.get("pre-commit", {}) if isinstance(ci_jobs, dict) else {}

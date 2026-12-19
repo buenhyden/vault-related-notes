@@ -452,6 +452,22 @@ class ReleaseTemplatePullRequestBodyTests(unittest.TestCase):
             self.assertIn("Current release-template proposal.", output.read_text())
             self.assertEqual(before, template.read_bytes())
 
+    def test_required_branches_follow_workspace_mode(self) -> None:
+        import workflow_shape
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / ".project-template.json").write_text(
+                '{"schema_version": 1, "workspace_mode": "derived", "project_name": "P"}\n',
+                encoding="utf-8",
+            )
+            self.assertEqual({"main"}, workflow_shape.required_branches(root))
+            (root / ".project-template.json").write_text(
+                '{"schema_version": 1, "workspace_mode": "template", "project_name": "T"}\n',
+                encoding="utf-8",
+            )
+            self.assertEqual({"main", "dev"}, workflow_shape.required_branches(root))
+
 
 if __name__ == "__main__":
     unittest.main()

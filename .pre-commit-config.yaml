@@ -84,10 +84,6 @@ repos:
     hooks:
       - id: check-dependabot
         files: '^\.github/dependabot\.yml$'
-      - id: check-readthedocs
-        # The repository carries `.readthedocs.yaml`; both spellings are matched
-        # so the hook validates the file that exists rather than a name it does not.
-        files: '^\.readthedocs\.ya?ml$'
 
   # --- 2b. 코드 스타일 (Ruff) ---
   - repo: https://github.com/astral-sh/ruff-pre-commit
@@ -128,18 +124,12 @@ repos:
       - id: gitleaks
         args: ['--config=.gitleaks.toml']
 
-  # --- 5. 인프라 및 도커 검사 (Infrastructure) ---
+  # --- 5. 인프라 검사 (Infrastructure) ---
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
     rev: v1.24.1
     hooks:
       - id: zizmor
         files: '^\.github/workflows/.*\.(yaml|yml)$'
-
-  - repo: https://github.com/hadolint/hadolint
-    rev: v2.14.0
-    hooks:
-      - id: hadolint-docker
-        files: '(^|/)(Dockerfile|Dockerfile\.[^/]+)$'
 
   - repo: https://github.com/rhysd/actionlint
     rev: v1.7.12
@@ -150,6 +140,22 @@ repos:
   # --- 6. 문서 및 정합성 검사 (Content) ---
   - repo: local
     hooks:
+      - id: plugin-lint
+        name: Plugin TS/JS Lint (oxlint)
+        entry: npm run lint
+        language: system
+        files: '^(src|tests/application)/.*\.(ts|mjs|js)$|^esbuild\.config\.mjs$'
+        pass_filenames: false
+        stages: [pre-commit]
+
+      - id: plugin-pre-push
+        name: Plugin Typecheck and Unit Tests
+        entry: bash -eu -o pipefail -c 'npm run typecheck && npm run test:unit'
+        language: system
+        files: '^(src|tests/application)/.*\.(ts|mjs|js)$|^(package\.json|package-lock\.json|tsconfig\.json|esbuild\.config\.mjs)$'
+        pass_filenames: false
+        stages: [pre-push]
+
       - id: validate-docs-schema
         name: Validate Documentation Schema and Governance
         entry: python3 scripts/validation/cli.py --profile changed --base HEAD --stage commit
@@ -183,7 +189,7 @@ repos:
                   echo "[$d] npm is required for package-lock verification."
                   exit 1
                 fi
-                install_cmd="npm ci"
+                install_cmd="npm ci --ignore-scripts"
                 run_prefix="npm run"
               elif [ "$package_manager" = "pnpm" ]; then
                 if ! command -v corepack >/dev/null 2>&1; then

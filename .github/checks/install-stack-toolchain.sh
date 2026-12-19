@@ -63,7 +63,7 @@ while IFS= read -r manifest; do
   (
     cd "$package_dir"
     case "$manager" in
-      npm) npm ci ;;
+      npm) npm ci --ignore-scripts ;;
       pnpm) corepack pnpm install --frozen-lockfile ;;
       yarn) corepack yarn install --immutable ;;
       *) echo "Active lint package requires a supported lockfile." >&2; exit 1 ;;

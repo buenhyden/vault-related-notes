@@ -241,7 +241,8 @@ class ApplicationVerificationBoundaryTests(unittest.TestCase):
             result = self._verify(root, stub_dir, calls)
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertEqual(
-                ["ci", "run lint", "run typecheck"], self._invocations(calls)
+                ["ci --ignore-scripts", "run lint", "run typecheck"],
+                self._invocations(calls),
             )
 
     def test_the_verifier_runs_tests_locally_even_when_coverage_is_declared(
@@ -304,7 +305,7 @@ class ApplicationVerificationBoundaryTests(unittest.TestCase):
             result = self._verify(root, stub_dir, calls)
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertEqual(
-                ["ci", "run lint", "run typecheck", "run test"],
+                ["ci --ignore-scripts", "run lint", "run typecheck", "run test"],
                 self._invocations(calls),
             )
 
