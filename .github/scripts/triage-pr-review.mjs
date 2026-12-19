@@ -14,15 +14,30 @@ const SIZE_IGNORED_FILES = new Set([
 ]);
 
 const HIGH_RISK_EXACT = new Set([
+  "src/core.ts",
   "src/main.ts",
   "manifest.json",
+  "styles.css",
+  "package.json",
+  "package-lock.json",
+  "esbuild.config.mjs",
   ".pre-commit-config.yaml",
+  ".gitleaks.toml",
+  "bandit.yaml",
+  ".agents/hooks.json",
+  ".github/SECURITY.md",
   ".github/zizmor.yml",
   ".github/CODEOWNERS",
-  "docs/00.workspace/04.quality/0001-approval-boundaries.md",
 ]);
 
 const HIGH_RISK_PREFIXES = [
+  ".agents/governance/",
+  ".agents/rules/",
+  ".agents/agents/",
+  ".agents/config/",
+  ".claude/",
+  ".codex/",
+  "docs/00.workspace/",
   ".github/workflows/",
   ".github/checks/",
   ".github/scripts/",
@@ -47,14 +62,16 @@ export function isHighRiskPath(filename) {
 export function analyzePullRequestFiles(files) {
   let effectiveLines = 0;
   let ignoredLines = 0;
-  const highRiskFiles = [];
+  const highRiskFiles = new Set();
 
   for (const file of files) {
     const filename = String(file.filename || "");
+    const previous = String(file.previous_filename || "");
     const changes = Number(file.additions || 0) + Number(file.deletions || 0);
     if (SIZE_IGNORED_FILES.has(filename)) ignoredLines += changes;
     else effectiveLines += changes;
-    if (isHighRiskPath(filename)) highRiskFiles.push(filename);
+    if (isHighRiskPath(filename)) highRiskFiles.add(filename);
+    if (previous && isHighRiskPath(previous)) highRiskFiles.add(previous);
   }
 
   return {
@@ -62,7 +79,7 @@ export function analyzePullRequestFiles(files) {
     effectiveLines,
     ignoredLines,
     sizeLabel: classifySize(effectiveLines),
-    highRiskFiles: highRiskFiles.sort(),
+    highRiskFiles: [...highRiskFiles].sort(),
   };
 }
 
@@ -90,7 +107,7 @@ export function renderSummary(analysis) {
     );
   } else {
     lines.push(
-      "- **Review risk**: No high-risk surface automatically triggered; apply `low` or `medium` review per Quality Standards §4.",
+      "- **Review risk**: No high-risk surface automatically triggered; confirm whether `low`, `medium`, or `high` applies per Quality Standards §4.",
     );
   }
   return `${lines.join("\n")}\n`;

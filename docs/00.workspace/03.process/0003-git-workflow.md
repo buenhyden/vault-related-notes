@@ -1,6 +1,6 @@
 ---
 title: "Git Workflow Governance"
-version: "8.3.0"
+version: "8.3.1"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -263,9 +263,9 @@ canonical profile registry owns exact leaf membership.
 | While authoring | Meaningful affected negative/boundary regressions for changed behavior; the explicit regression profile supplies broader acceptance only when that scope or unknown impact requires it |
 | Local ordinary Markdown authoring | Common read-only diff hygiene plus profile/shape, document relationships, links and lifecycle checks; no implementation regressions solely because prose changed |
 | Commit | Always-run changed-impact check with `python3 scripts/validation/cli.py --profile changed --base HEAD --stage commit`; final-index lint/format is read-only on staged bytes/configuration, staged-hook-owned `yaml-lint`/`tracked-markdown-lint`/`shell-lint` leaves are not duplicated inside `validate-docs-schema`, derived plugin JS/TS commits run fast `plugin-lint` (`oxlint`) plus `final-index-style`, and changes require explicit writer then restaging |
-| Commit message | Existing Commitizen hook using `.cz.toml`, then the separate exact generated-exception guard on the actual message file |
-| Push | Protected-branch guard (`main`/`dev` direct push refusal), `bandit` on Python changes, and `plugin-pre-push` (`npm run typecheck && npm run test:unit`) on plugin JS/TS or manifest changes; no unconditional heavy bundle or coverage suite on push |
-| Pull request to `dev` or `main` | Changed-impact verification, including selected read-only format/lint checks, using a validated PR-base-to-candidate comparison in an isolated ephemeral job, including repository-confined document links; in this derived plugin workspace, PR workflows target `main` only (`workspace_mode == "derived"`), plugin-only PRs select `code-style` plus single-execution static (`oxlint`, `tsc`) and coverage/test (`test:coverage`, 26 unit+integration tests, 90% threshold) checks while non-app PRs skip application checks, plus the semantic review its Review risk requires and human integration authorization |
+| Commit message | Existing Commitizen hook using `.cz.toml` (with `.gitmessage` available via `git config --local commit.template .gitmessage`), then the separate exact generated-exception guard on the actual message file |
+| Push | Protected-branch guard (`main`/`dev` direct push refusal), `bandit` on Python changes, and `plugin-pre-push` (`npm run typecheck && npm run test:unit`) on plugin JS/TS, `.github/scripts/`, or manifest changes; no unconditional heavy bundle or coverage suite on push |
+| Pull request to `dev` or `main` | Changed-impact verification, including selected read-only format/lint checks, using a validated PR-base-to-candidate comparison in an isolated ephemeral job, including repository-confined document links; in this derived plugin workspace, PR workflows target `main` only (`workspace_mode == "derived"`), plugin-only PRs select `code-style` (plus `version-drift` when package manifests or lockfiles change) and single-execution static (`oxlint`, `tsc`) and coverage/test (`test:coverage`, active unit+integration test suite, 90% threshold) checks while `.github/scripts/` PRs also activate application checks and non-app PRs skip them, plus the semantic review its Review risk requires and human integration authorization |
 | Integrated `dev` or `main` push | Operational metadata and authorized release/tag operations only; no repetition of authoring or PR QA |
 | Final handoff | Integrator reviews applicable final-input evidence and the review its Review risk requires, retains valid unchanged-input leaf results, and refreshes affected checks; unresolved impact selects the complete applicable `full` scope through `bash scripts/ws.sh validate` |
 | Release preparation and publication | Stage 05 procedure; strict generated-byte verification and the committed materialized candidate's `release` profile; publication runs the selected read-only `lint-format` profile on its exact candidate before publishing |

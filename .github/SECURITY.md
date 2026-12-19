@@ -1,18 +1,14 @@
 # Security Policy / 보안 정책
 
-> **주의**: 이 저장소를 공개하기 전에 자리표시자(placeholder) 연락처를 실제 채널로 교체하십시오.
-
 ## Supported Versions / 지원 버전
 
 보안 수정을 지원하는 현재 브랜치 정책을 정의합니다.
 
 | Branch / 브랜치 | Purpose / 목적 | Supported / 지원 여부 |
 | :--- | :--- | :--- |
-| main | Production release line / 프로덕션 릴리스 라인 | Yes (예) |
-| dev | Integration validation line / 통합 검증 라인 | Yes (예) |
+| main | Production integration & release line / 프로덕션 통합·릴리스 라인 | Yes (예) |
 
-Security fixes must arrive through reviewed pull requests. Direct pushes to
-`main` or `dev` are prohibited by repository governance.
+Security fixes must arrive through reviewed pull requests targeting `main`. Direct pushes to `main` are prohibited by repository governance.
 
 ## Reporting a Vulnerability / 취약점 보고 방법
 

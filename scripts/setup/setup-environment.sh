@@ -358,13 +358,20 @@ if [[ -d "$REPO_ROOT/docs/90.references/03.data/0001-workspace-facts" ]]; then
   echo "  [INFO]   See the recorded observation in docs/90.references/03.data/0001-workspace-facts/."
 fi
 
+commit_template="$(git -C "$REPO_ROOT" config --get commit.template || true)"
+if [[ -n "$commit_template" ]]; then
+  echo "  [OK] commit.template: $commit_template"
+elif [[ -f "$REPO_ROOT/.gitmessage" ]]; then
+  echo "  [INFO] commit.template: not configured; run 'git config --local commit.template .gitmessage' to load the Conventional Commit prompt in your editor."
+fi
+
 echo "[ Workspace validation environment ]"
 # Report-only: the toolset and isolated runs are managed by `ws env`.
 check_tool "bwrap" "optional" "isolated validation runs (ws env run, ws env selftest)"
 # The common Git directory is absolute here; its parent is the main worktree.
 # Parameter expansion keeps this section free of external commands.
 main_root="${git_common_dir%/*}"
-if [[ -x "$main_root/.workspace-env/venv/bin/python" ]]; then
+if [[ -x "$main_root/.workspace-env/venv/bin/python" || -x "$main_root/.workspace-env/venv/Scripts/python.exe" ]]; then
   echo "  [OK] workspace toolset: .workspace-env/venv present; 'bash scripts/ws.sh env doctor' checks it against the lock."
 else
   echo "  [INFO] workspace toolset: not installed; 'bash scripts/ws.sh env install --apply' installs it from the lock."

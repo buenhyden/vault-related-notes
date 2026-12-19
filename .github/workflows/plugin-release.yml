@@ -69,11 +69,12 @@ jobs:
           BASE_SHA="$(git rev-parse --verify 'HEAD^')"
           bash scripts/ws.sh validate --profile lint-format --base "$BASE_SHA"
 
-      - name: Install, lint, build and test
+      - name: Install, lint, typecheck, build and test
         run: |
           set -euo pipefail
           npm ci --ignore-scripts
           npm run lint
+          npm run typecheck
           npm test
 
       - name: Publish the release

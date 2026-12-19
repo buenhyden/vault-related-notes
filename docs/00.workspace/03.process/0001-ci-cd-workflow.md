@@ -1,6 +1,6 @@
 ---
 title: "CI/CD Workflow Governance"
-version: "5.3.0"
+version: "5.3.1"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -74,7 +74,7 @@ applies.
 | R15 | Third-party actions and checkout credentials | Actions are pinned to full immutable commit SHAs; checkout credentials use `persist-credentials: false` except in the narrowly approved generated-branch step that needs them (section 3). | `delivery.py workflows` (Verification) | none |
 | R16 | Cloud authentication and credentials | Prefer OIDC; do not place credentials in workflow files, fixtures, logs, or generated artifacts (section 3). | `validate-security.sh` (Verification) | none |
 | R17 | Each consuming job | Prepares the runtime, tools and dependencies its selected validation and security producers require; installs in another job do not establish availability; runtime required-tool and version failures remain blocking; actual security scanners and their failure propagation remain required; the CI stack installer verifies its CI trust boundary before mutation and refuses ordinary local execution (section 3). | CI stack installer; runtime required-tool checks | none |
-| R18 | Observations within a stage | One job owns each observation within its assigned stage; avoid repeating application lint, tests or measured coverage in a second job with identical purpose and inputs (in this plugin workspace, `pre-commit` runs static `oxlint` and `tsc --noEmit` via `verify-application`, while `test-coverage` is the sole CI producer running `build:bundle`, all 26 application tests—19 unit and 7 integration—LCOV generation and the 90% threshold check, both installing via `npm ci --ignore-scripts`); distinct scanner versions, trust boundaries and input scopes are not automatically equivalent; scheduled/manual security prepares its own dependencies and scanners (`validate-security.sh`, `security.py dependency-audit`, and CodeQL `actions, javascript-typescript`), and an application check from a different event cannot silently discharge that obligation (section 3). | manual review | none |
+| R18 | Observations within a stage | One job owns each observation within its assigned stage; avoid repeating application lint, tests or measured coverage in a second job with identical purpose and inputs (in this plugin workspace, `pre-commit` runs static `oxlint` and `tsc --noEmit` via `verify-application` when plugin, `.github/checks/`, or `.github/scripts/` paths change, while `test-coverage` is the sole CI producer running `build:bundle`, the active application unit and integration test suite, LCOV generation and the 90% threshold check, both installing via `npm ci --ignore-scripts`); distinct scanner versions, trust boundaries and input scopes are not automatically equivalent; scheduled/manual security prepares its own dependencies and scanners (`validate-security.sh`, `security.py dependency-audit`, and CodeQL `actions, javascript-typescript`), and an application check from a different event cannot silently discharge that obligation (section 3). | manual review | none |
 | R19 | A skipped hook | Names a replacement whose event, branch, path, prerequisite, job and step execution conditions preserve execution and failure propagation for the adopted validation inputs; hook existence or matching branches alone is insufficient (section 3). | production delivery validation; contract tests verify its detection | none |
 | R20 | `pull_request_target`, deployment writes, generated branches, and other elevated trust boundaries | Require explicit architecture and approval review (section 3). | manual review | none |
 | R21 | A `workflow_run` diagnostic | Consumes allowlisted run metadata only; does not check out or execute the completed run's head or download its artifacts (section 3). | `delivery.py workflows` (Verification) | none |
@@ -104,7 +104,7 @@ applies.
 | R45 | `.readthedocs.yaml` | When present (template workspaces), publishes documentation only: it cuts no release, approves nothing, and is neither an integration nor a deployment path; retired in this derived plugin workspace (section 6). | none | Settings or run capture (section 6) |
 | R46 | Workflow and metadata changes | Run `python3 scripts/validation/delivery.py workflows` and `metadata`; use `bash scripts/ws.sh validate` when the complete applicable scope is needed; for security-sensitive workflow changes also run `bash scripts/qa/validate-security.sh`; for hosted claims capture the actual run or settings evidence (Verification). | `delivery.py`; `ws.sh validate`; `validate-security.sh` | Actual run or settings capture (Verification) |
 | R47 | A conditionally absent check | Only when its owning policy declares the condition; workflow security, human approval, and protected-environment boundaries cannot be bypassed by a local tool limitation (Exceptions). | none | Owning policy's declared condition (Approval and Review) |
-| R48 | Plugin release | A version tag without a `v` prefix matches the plugin manifest and package versions, points to a commit on `main`, and triggers `.github/workflows/plugin-release.yml` (the sole active release workflow in this derived plugin repository, where template-only `release.yml` and `release-template-pr.yml` are retired); it runs cache-free `npm ci --ignore-scripts`, `lint-format`, `npm run lint`, and `npm test`, and its draft must contain the three verified plugin assets before publication (section 4). | `.github/workflows/plugin-release.yml` | Hosted workflow result and release assets |
+| R48 | Plugin release | A version tag without a `v` prefix matches the plugin manifest and package versions, points to a commit on `main`, and triggers `.github/workflows/plugin-release.yml` (the sole active release workflow in this derived plugin repository, where template-only `release.yml` and `release-template-pr.yml` are retired); it runs cache-free `npm ci --ignore-scripts`, `lint-format`, `npm run lint`, `npm run typecheck`, and `npm test`, and its draft must contain the three verified plugin assets before publication (section 4). | `.github/workflows/plugin-release.yml` | Hosted workflow result and release assets |
 
 The rule text below is canonical; this table is its index.
 
@@ -209,7 +209,8 @@ rewrite or extra commit-range grammar producer is introduced.
   purpose and inputs. In this derived plugin repository, `verify-application`
   runs static checks (`npm run lint` via `oxlint` and `npm run typecheck` via
   `tsc --noEmit`) in CI when `test:coverage` is declared, while `test-coverage`
-  owns the single CI build (`npm run build:bundle`), 21-case test suite, LCOV
+  owns the single CI build (`npm run build:bundle`), the active application unit
+  and integration test suite, LCOV
   report, and 90% threshold check. Workflow jobs use `npm` and `pip` dependency
   caching (`actions/setup-node`, `actions/setup-python`) to keep feedback fast.
   Distinct scanner versions, trust boundaries and input scopes are not
@@ -382,14 +383,15 @@ required-tool failures and distinct trust-boundary observations. A scanner of
 fixed historical vocabulary supplies no automatic proof of current authority.
 
 Automation that is not a workflow is named here, because `.github/workflows/**`
-cannot carry it. This repository tracks `.readthedocs.yaml`, which asks Read the
-Docs to run `bash scripts/ws.sh docs build` and publish the site that
-`mkdocs.yml` writes to the registered preview root. It publishes documentation
-only: it cuts no release, approves nothing, and is neither an integration nor a
-deployment path, so the release and environment rules above do not reach it.
-Like every other repository file it expresses intent and does not prove that a
-hosted project is connected or that a build ran; that remains a settings or run
-capture under the evidence boundaries above.
+cannot carry it. In template workspaces, `.readthedocs.yaml` asks Read the Docs
+to run `bash scripts/ws.sh docs build` and publish the site that `mkdocs.yml`
+writes to the registered preview root; it publishes documentation only (cutting
+no release, approving nothing, and acting as neither an integration nor a
+deployment path). In this derived plugin workspace, `.readthedocs.yaml` is
+retired and not tracked. When such a file is present in a workspace, it
+expresses intent only and does not prove that a hosted project is connected or
+that a build ran; that remains a settings or run capture under the evidence
+boundaries above.
 
 ##### Exceptions
 

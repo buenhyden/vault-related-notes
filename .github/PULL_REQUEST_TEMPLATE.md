@@ -34,7 +34,7 @@
 
 ## Code Review Focus / 코드 리뷰 집중 항목
 
-> Formatting, lint (`oxlint`, `yamllint`, `markdownlint-cli2`, `shellcheck`, `ruff`, `actionlint`, `zizmor`), typecheck, unit/integration tests, 90% coverage, and secret scans are enforced automatically. Reviewers focus on design, security invariants, edge cases, and maintainability.
+> Formatting (`final-index-style`, `ruff-format`), lint (`oxlint`, `yamllint`, `markdownlint-cli2`, `shellcheck`, `actionlint`, `zizmor`), typecheck, unit/integration tests, 90% coverage, and secret scans are enforced automatically. Reviewers focus on design, security invariants, edge cases, and maintainability.
 
 - **Review Risk (`docs/00.workspace/04.quality/0005-quality-standards.md` §4):** `[low / medium / high]`
 - **Review Route & Verdict:** `[self-check | read-only code-reviewer | sole_owner_review=direct; model_inference=none]` → `[approve / request-changes / reject]`
@@ -53,8 +53,9 @@ Classify evidence as local command output, hosted workflow run, repository setti
 For an active implementation stack, state the declared coverage threshold, product risk and baseline used to choose it, measurement environment, artifact, and observed result. (활성 구현 스택은 선언한 커버리지 기준과 제품 위험·기준선·측정 환경·산출물·실측 결과를 기록하세요.)
 
 ```bash
-# Plugin changes:
-# npm run lint && npm run typecheck && npm test && npm run test:coverage
+# Plugin changes (single-pass lint + typecheck + bundle + tests + LCOV; enforce 90% via check-coverage.sh):
+# npm run check
+# COVERAGE_THRESHOLD=90 bash .github/checks/check-coverage.sh coverage/lcov.info
 # Governance/docs/CI changes:
 # bash scripts/ws.sh validate --profile changed --base HEAD --stage author
 ```
@@ -63,6 +64,7 @@ For an active implementation stack, state the declared coverage threshold, produ
 
 - [ ] No agent runtime or harness surface changed
 - [ ] `.agents/governance/harness-library.md` changed
+- [ ] `.agents/rules/**` changed
 - [ ] `.claude/**` changed
 - [ ] `.codex/**` changed
 - [ ] `scripts/harness/**` changed
@@ -76,8 +78,7 @@ affected evidence when source, index, history, configuration, or trust changes.
 
 ## Risk Assessment / 리스크 평가
 
-- **Risk Level (위험 수준)**: [Low/Medium/High]
-- **Rollback Plan (롤백 계획)**: [Describe rollback or mitigation / 장애 시 복구 계획]
+- **Rollback Plan (롤백 계획)**: [Describe rollback or mitigation; Risk tier is recorded in **Review Risk** above / 장애 시 복구 계획 기재 (위험 등급은 상단 Review Risk 참조)]
 
 ## Validations / 필수 체크리스트
 
