@@ -246,7 +246,7 @@ class RelatedView extends ItemView {
     // Hover focus: the node, the centre and its peers stay; the rest fades.
     const focus = (i: number | null) => {
       svg.classList.toggle("vrn-focusing", i !== null);
-      for (const n of [...world.querySelectorAll(".vrn-hl")]) n.classList.remove("vrn-hl");
+      for (const n of world.querySelectorAll(".vrn-hl")) n.classList.remove("vrn-hl");
       if (i === null) return;
       groups[i].g.classList.add("vrn-hl");
       centre.classList.add("vrn-hl");
@@ -274,8 +274,14 @@ class RelatedView extends ItemView {
       spokes[i].setAttribute("x2", String(x));
       spokes[i].setAttribute("y2", String(y));
       edges.forEach(([a, b], k) => {
-        if (a === i) peers[k].setAttribute("x1", String(x)), peers[k].setAttribute("y1", String(y));
-        if (b === i) peers[k].setAttribute("x2", String(x)), peers[k].setAttribute("y2", String(y));
+        if (a === i) {
+          peers[k].setAttribute("x1", String(x));
+          peers[k].setAttribute("y1", String(y));
+        }
+        if (b === i) {
+          peers[k].setAttribute("x2", String(x));
+          peers[k].setAttribute("y2", String(y));
+        }
       });
     };
 
