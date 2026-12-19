@@ -44,6 +44,8 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: .github/checks/install-validation-toolchain.sh
 
       - name: Plan and run PR purpose checks
         id: impact_plan
@@ -64,6 +66,7 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '26'
+          cache: npm
 
       - name: Prepare active application toolchain
         id: application_tools
@@ -150,6 +153,7 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '26'
+          cache: npm
 
       - name: Prepare active coverage toolchain
         if: ${{ needs.pre-commit.outputs.application_required == 'true' }}

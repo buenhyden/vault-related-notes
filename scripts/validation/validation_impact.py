@@ -62,6 +62,38 @@ DEFERRED_MEMBERS = frozenset(
 )
 STAGES = frozenset({"author", "commit", "pr"})
 AFFECTED_REGRESSION = "affected-contract-tests"
+COMMIT_HOOK_OWNED_LEAVES = frozenset(
+    {
+        "code-style",
+        "python-format-check",
+        "yaml-lint",
+        "tracked-markdown-lint",
+        "shell-lint",
+    }
+)
+APP_EXACT_PATHS = frozenset(
+    {
+        "package.json",
+        "package-lock.json",
+        "pnpm-lock.yaml",
+        "yarn.lock",
+        "tsconfig.json",
+        "esbuild.config.mjs",
+        "manifest.json",
+        "styles.css",
+    }
+)
+APP_PREFIXES = ("src/", "tests/application/")
+APP_HARNESS_PATHS = frozenset(
+    {
+        ".github/workflows/ci-global.yml",
+        ".pre-commit-config.yaml",
+        "scripts/lib/stack-discovery.sh",
+        "scripts/lib/stack_discovery.py",
+        "scripts/validation/plan_contract.py",
+        "scripts/validation/validation_impact.py",
+    }
+)
 
 
 @dataclass(frozen=True)
@@ -320,10 +352,11 @@ def _plan(
             "pr stage: template main target requires strict distribution",
         )
     if stage == "commit" and paths:
-        # The staged candidate has one format/style owner. The final-index
-        # leaf checks the exact affected blobs and staged formatter config.
-        replaced = {"code-style", "python-format-check"}
-        members = tuple(member for member in members if member not in replaced)
+        # The staged candidate has one format/style owner, and dedicated
+        # pre-commit hooks already lint staged YAML/Markdown/Shell files.
+        members = tuple(
+            member for member in members if member not in COMMIT_HOOK_OWNED_LEAVES
+        )
         members = tuple(dict.fromkeys((*members, "final-index-style")))
     return ImpactPlan(
         base=base,
@@ -594,17 +627,25 @@ def _select_impact(
                 target_branch=branch,
             )
     if mode == "derived":
+        application_required = _application_impacted(paths, content_root)
+        app_only = application_required and all(
+            _is_application_only_path(path) for path in paths
+        )
         return _plan(
             base,
             resolved_base,
             paths,
-            _fallback_members("full", stage),
-            (f"{stage} stage: derived workspace requires conservative validation",),
-            "full",
+            ("code-style",) if app_only else _fallback_members("full", stage),
+            (
+                f"{stage} stage: derived application-only paths select style and active application verification"
+                if app_only
+                else f"{stage} stage: derived workspace requires conservative validation",
+            ),
+            None if app_only else "full",
             mode,
             stage,
             candidate=candidate,
-            application_required=_active_application(content_root),
+            application_required=application_required,
             content_root=content_root,
             target_branch=branch,
         )
@@ -739,3 +780,18 @@ def _select_impact(
 def _active_application(root: Path) -> bool:
     """Use the active stack manifest contract, excluding template examples."""
     return bool(active_application_manifests(root))
+
+
+def _is_application_only_path(path: str) -> bool:
+    return path in APP_EXACT_PATHS or (
+        not path.endswith((".md", ".mdx")) and path.startswith(APP_PREFIXES)
+    )
+
+
+def _application_impacted(paths: set[str], root: Path) -> bool:
+    return _active_application(root) and any(
+        _is_application_only_path(p)
+        or p in APP_HARNESS_PATHS
+        or p.startswith(".github/checks/")
+        for p in paths
+    )

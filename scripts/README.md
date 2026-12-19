@@ -1,10 +1,10 @@
 ---
 title: "Scripts & Utilities"
-version: "3.3.13"
+version: "3.4.0"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
-updated: "2026-12-14"
+updated: "2026-12-19"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Scripts & Utilities
@@ -225,7 +225,7 @@ bash scripts/ws.sh format
 | active-ws     | `setup/project-template-identity.py`      | Basis: ws consumer. 워크스페이스 아이덴티티 조회, 이름 검증, 원자적 전환을 위해 setup이 소유하는 공개 인자 파서입니다. |
 | active-ws     | `setup/prepare-release-template.sh`       | Basis: ws consumer. 분류된 `dev` 유지 보수 이력을 삭제하지 않고 Stage 98 Archive 콘텐츠를 릴리스 서페이스에서 제외하면서, `ws release-prep`으로 `.workspace/repo-support/previews/` 아래에 유효한 템플릿 아이덴티티를 갖춘 엄격한 릴리스 템플릿 미리보기를 빌드합니다. 복사된 provider 매니페스트와 네이티브 어댑터를 intake 상태로 투영하고, dev 평가 기록은 빼고 그 README만 남깁니다. 남는 경로 식별 문서는 소스 Task의 최초 발행 승인을 검증한 뒤, preview에서 실제 제외한 그 Task의 `initial_authorization`만 초기화합니다. |
 | active-ci     | `setup/render-release-pr-body.py`         | Basis: CI consumer. 저장소 템플릿과 명시적 릴리스 컨텍스트로부터 현재 릴리스 풀 리퀘스트 본문을 호출자가 선택한 임시 저장소 아래에 씁니다. |
-| active-ci     | `setup/versioned-release.py`              | Basis: ci consumer. 명시적 `release.yml` dispatch에서 고정된 main 커밋으로 버전별 `CHANGELOG.md`를 준비하고, 검토 후 병합된 동일 커밋의 릴리스 태그·아카이브·노트를 불변으로 발행합니다. |
+| active-ci     | `setup/versioned-release.py`              | Basis: ci consumer (템플릿 모드 전용). 템플릿 저장소의 명시적 `release.yml` dispatch에서 버전별 `CHANGELOG.md`와 릴리스 태그·아카이브·노트를 발행합니다. 파생 플러그인 저장소는 `plugin-release.yml`을 사용합니다. |
 | active-ws     | `docs/build-docs.sh`                     | Basis: ws consumer; derived-project conditional value. `ws docs`로 저장소 서페이스 전반의 Registry 선택 Markdown과 범위가 한정된 추적 네이티브 문서, GitHub 구성을 빌드하거나 서빙합니다. 숨김 소스 포함 여부는 선택된 경로에서 도출하고, 명시적인 파생 `docs_dir`은 보존합니다. 보유된 Archive 본문은 사이트 소스가 아니며, Archive 루트는 카탈로그를 선언하는 Registry 프로파일에서 읽고, 카탈로그와 경로 처분은 선택된 상태로 유지됩니다. 구성이 없으면 N/A이고, 구성된 사이트에 MkDocs가 없으면 NOT_RUN(종료 코드 2, 차단)입니다. 기본 출력은 `.workspace/repo-support/previews/docs-site/`이며, 임시 소스는 종료 후 제거됩니다. 보유된 출력은 워크스페이스 QA와 공존합니다. 빌드된 사이트가 있어도 `ws validate`와 `pre-commit run --all-files`는 모두 0으로 종료합니다. |
 | active-direct | `harness/collect-context.sh`                | Basis: documented direct governance use. 운영자가 명시적으로 요청할 때 편집(redact)된 로컬 진단 번들을 수집하는 direct command(직접 명령)입니다. Incident Response Runbook이 로컬 조사용으로 이 명령을 지정하며, 호스팅된 실패 진단은 저장소 코드를 실행하지 않습니다. |
 | active-direct | `qa/redact-diagnostics.py`             | Basis: documented direct governance use. 명시적으로 전달된 진단 스트림을 폐쇄 실패(fail-closed) 방식으로 편집하는 direct helper(직접 헬퍼)입니다. 로컬 호출자는 편집된 출력만 게시합니다. |
@@ -357,14 +357,14 @@ bash scripts/ws.sh format
 | active-ws     | `validation/delivery.py`                       | Basis: ws consumer. 모듈들이 제공하는 워크플로 및 메타데이터 검사를 두 개의 명시적 명령 뒤에 조합합니다. |
 | active-ws     | `validation/delivery_scan.py`                  | Basis: ws consumer. 배포(delivery) 검사가 기반으로 삼는 워크플로 파일과 경로 기본 요소를 공유합니다. |
 | active-ws     | `validation/workflow_shape.py`                 | Basis: ws consumer. 워크플로 파일 하나의 이벤트, 브랜치, 권한, 단계를 검증합니다. |
-| active-ws     | `validation/workflow_roles.py`                 | Basis: ws consumer. 고정된 워크플로 인벤토리 없이 워크플로 아이덴티티를 도출하고, 안정적인 필수 증거 레인 이름을 보존하며, 중복된 의미적 목적을 거부합니다. |
+| active-ws     | `validation/workflow_roles.py`                 | Basis: ws consumer. 고정된 워크플로 인벤토리 없이 워크플로 아이덴티티를 도출하고, 안정적인 필수 증거 레인 이름을 보존하며, 템플릿 전용 릴리스 워크플로(`release.yml`, `release-template-pr.yml`) 필수 검사를 `workspace_mode == "template"`으로 한정합니다. |
 | active-ws     | `validation/workflow_phase.py`                 | Basis: ws consumer. PR 품질, 수동 애플리케이션 검증, Gitleaks 및 예약/수동 보안 실행의 도달 가능성과 실패 전파를 검증합니다. |
 | active-ws     | `validation/repo_metadata.py`                  | Basis: ws consumer. PR 템플릿 커버리지 문구, 인간 승인 문구, 보호된 브랜치 안전성, 파생 플레이스홀더를 포함해 워크플로가 아닌 GitHub 메타데이터 서페이스를 검증합니다. |
 | active-ws     | `validation/cli.py`                            | Basis: ws consumer. validate 인자 파싱, 안정적인 프로파일 헤더와 진단, 프로세스 종료 상태의 유일한 소유자입니다. |
 | active-ws     | `validation/profiles.py`                       | Basis: ws consumer. 불변 검증 리프, `fast`, `task`, `full`, `release`, `regression`, `lint-format` 멤버십, 선택된 프로파일 도구 확인, 정규화된 리프 아이덴티티, 루트 고정 실행, `/dev/null` 표준 입력, 조기 실패/집계 의미론을 소유합니다. |
 | active-ci     | `validation/plan_contract.py`                  | Basis: ci consumer. 하나의 PR plan에 base, stage, candidate HEAD와 선택된 리프·도구·애플리케이션 적용 여부를 묶어 소비자 입력을 검증합니다. `gate-timing` 로그는 계획, 설치, 검증 시간과 반환된 리프 종료 코드를 관측합니다. |
 | active-ws     | `validation/index_snapshot.py`                 | Basis: ws consumer through validation_impact.py. 최종 index의 regular blob·mode·refs와 공개 GitHub 저장소 identity를 격리된 snapshot에 보존하고 검증 중 원본 index의 staged tree 변경(`git status`의 stat cache 갱신만은 허용) 및 snapshot 외부 읽기를 거부합니다. 원격 설정이나 자격증명은 복사하지 않습니다. |
-| active-ws     | `validation/validation_impact.py`              | Basis: ws consumer and documented direct validation use. Author의 worktree, commit의 staged index tree, PR의 checkout 후보를 각 단계의 입력으로 삼아 변경 경로·부모 관계·삭제·이름 변경의 영향을 정규 리프에 매핑합니다. 알 수 없는 영향은 적용 가능한 범위로 확대하거나 명시적으로 실패합니다. |
+| active-ws     | `validation/validation_impact.py`              | Basis: ws consumer and documented direct validation use. Author의 worktree, commit의 staged index tree, PR의 checkout 후보를 각 단계의 입력으로 삼아 변경 경로·부모 관계·삭제·이름 변경의 영향을 정규 리프에 매핑합니다. `commit` 단계에서는 개별 pre-commit 훅이 담당하는 `yaml-lint`/`tracked-markdown-lint`/`shell-lint` 중복 실행을 제외하고, `derived` 모드에서는 실제 플러그인/CI 경로 영향에 따라 `application_required`와 경량 앱 검증을 선택합니다. |
 | active-ws     | `validation/affected_tests.py`                 | Basis: ws consumer through profiles.py. Author 단계 변경 계획을 같은 `--base`로 다시 계산해 `affected-contract-tests` 구성원으로 그 계획의 테스트 모듈만 실행합니다. 모듈이 없는 계획은 빈 통과가 아니라 오류입니다. |
 | active-ws     | `validation/runtime.py`                        | Basis: ws consumer; documented direct governance use. 모듈들이 제공하는 런타임 검사를 네 개의 명시적 명령 뒤에 조합합니다. |
 | active-ws     | `validation/runtime_scan.py`                   | Basis: ws consumer. 검사들이 기반으로 삼는 런타임 경로, 설정, 프로바이더 기본 요소를 공유합니다. |

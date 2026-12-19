@@ -1,13 +1,9 @@
-# CODEOWNERS — Project-Template
+# CODEOWNERS — Vault Related Notes
 #
-# ⚠️  PLACEHOLDER STATE: Replace @buenhyden/* with real GitHub users or teams before
-#     enabling "Require review from Code Owners" in branch protection settings.
-#     Enforcement with placeholder owners silently skips reviews.
-#     See docs/00.workspace/03.process/0004-github-repository-governance.md §2.
-#
-# Bootstrap step (derived projects): Run `bash scripts/ws.sh bootstrap` and replace
-# every @buenhyden/<team> entry below with real GitHub team slugs or @username handles.
-# Example: @buenhyden → @acme-corp/platform-team or @alice @bob
+# Ownership is assigned to @buenhyden. Server-side "Require review from Code
+# Owners" enforcement takes effect only when branch protection rules are enabled
+# on the GitHub repository plan.
+# See docs/00.workspace/03.process/0004-github-repository-governance.md §2.
 #
 # Owners must have explicit write access to this repository.
 

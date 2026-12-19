@@ -1,10 +1,10 @@
 ---
 title: "CI/CD Workflow Governance"
-version: "5.1.2"
+version: "5.2.0"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
+updated: "2026-12-19"
 artifact_id: "WS-PRC-0001"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -61,7 +61,7 @@ applies.
 | R2 | Workflow stage allocation | Workflows consume the Git Workflow stage allocation without a second phase table (section 2). | manual review | none |
 | R3 | PR titles and commit messages | The PR-title producer reads the trusted base `.cz.toml` and applies its authored Unicode grammar without commit-only generated exceptions; local Commitizen and its separate exact exception guard inspect the actual commit message file; these inputs are not interchangeable proof; no historical-range rewrite or extra commit-range grammar producer is introduced (section 2). | PR-title producer; Commitizen; exception guard | none |
 | R4 | Document-link validation | Applies to local and isolated Actions candidates; source and target paths are checked before reads; network destinations are not fetched; Actions presence alone supplies no N/A (section 2). | repository-confined document-link validation | none |
-| R5 | PR verification | Selects changed-impact checks from a validated comparison between the PR base and candidate, including applicable read-only formatting and linting; changed-impact readiness applies per-package Spec rules only to Spec packages the change touches, including on a global-impact fallback; the integrator's final full run and the release profile still check every package (section 2). | PR verification; final full run; `release` profile | none |
+| R5 | PR verification | Selects changed-impact checks from a validated comparison between the PR base and candidate, including applicable read-only formatting and linting; in this derived plugin workspace, `application_required` follows actual plugin or CI-wiring paths (plugin-only changes stay narrow with `code-style` plus active application verification, and non-app changes skip application checks and coverage); changed-impact readiness applies per-package Spec rules only to Spec packages the change touches, including on a global-impact fallback; the integrator's final full run and the release profile still check every package (section 2). | PR verification; final full run; `release` profile | none |
 | R6 | The repository's self-hosted execution boundary | Must use an isolated ephemeral worker with no persistent credentials, trusted workspace, host sockets or production connectivity exposed to untrusted PR code; if isolation is unavailable, report the hosted check unavailable and retain the blocker; PR code jobs target a dedicated self-hosted ephemeral worker label; runner-group restrictions, actual ephemeral teardown, host/network/credential separation and event trust require operator readback before activation (section 2). | operator readback | Operator readback (section 2) |
 | R7 | Ordinary PR jobs | Have read-only repository permissions and prepare the pinned validation runtime within the isolated job; the CI installer consumes the validated selected-tool plan; unrelated application tools are not a prerequisite for ordinary documents; selected checks fail when their required tool is unavailable or its required version is wrong; PR jobs do not publish releases, mutate branches or acquire deployment secrets (section 2). | CI installer; selected checks | none |
 | R8 | Stage ownership of QA | Implementation regression acceptance belongs to the authoring stage; PR verification checks its declared changed contracts; integrated `dev` and `main` push jobs perform operational metadata or authorized release work and do not repeat PR or application QA (section 2). | none | none |
@@ -74,7 +74,7 @@ applies.
 | R15 | Third-party actions and checkout credentials | Actions are pinned to full immutable commit SHAs; checkout credentials use `persist-credentials: false` except in the narrowly approved generated-branch step that needs them (section 3). | `delivery.py workflows` (Verification) | none |
 | R16 | Cloud authentication and credentials | Prefer OIDC; do not place credentials in workflow files, fixtures, logs, or generated artifacts (section 3). | `validate-security.sh` (Verification) | none |
 | R17 | Each consuming job | Prepares the runtime, tools and dependencies its selected validation and security producers require; installs in another job do not establish availability; runtime required-tool and version failures remain blocking; actual security scanners and their failure propagation remain required; the CI stack installer verifies its CI trust boundary before mutation and refuses ordinary local execution (section 3). | CI stack installer; runtime required-tool checks | none |
-| R18 | Observations within a stage | One job owns each observation within its assigned stage; avoid repeating application lint, tests or measured coverage in a second job with identical purpose and inputs; distinct scanner versions, trust boundaries and input scopes are not automatically equivalent; scheduled/manual security prepares its own dependencies and scanners, and an application check from a different event cannot silently discharge that obligation (section 3). | manual review | none |
+| R18 | Observations within a stage | One job owns each observation within its assigned stage; avoid repeating application lint, tests or measured coverage in a second job with identical purpose and inputs (in this plugin workspace, `pre-commit` runs static `oxlint` and `tsc --noEmit` via `verify-application`, while `test-coverage` is the sole CI producer running `build:bundle`, all 21 application tests, LCOV generation and the 90% threshold check); distinct scanner versions, trust boundaries and input scopes are not automatically equivalent; scheduled/manual security prepares its own dependencies and scanners (`validate-security.sh`, `security.py dependency-audit`, and CodeQL `actions, javascript-typescript`), and an application check from a different event cannot silently discharge that obligation (section 3). | manual review | none |
 | R19 | A skipped hook | Names a replacement whose event, branch, path, prerequisite, job and step execution conditions preserve execution and failure propagation for the adopted validation inputs; hook existence or matching branches alone is insufficient (section 3). | production delivery validation; contract tests verify its detection | none |
 | R20 | `pull_request_target`, deployment writes, generated branches, and other elevated trust boundaries | Require explicit architecture and approval review (section 3). | manual review | none |
 | R21 | A `workflow_run` diagnostic | Consumes allowlisted run metadata only; does not check out or execute the completed run's head or download its artifacts (section 3). | `delivery.py workflows` (Verification) | none |
@@ -104,7 +104,7 @@ applies.
 | R45 | `.readthedocs.yaml` | Publishes documentation only: it cuts no release, approves nothing, and is neither an integration nor a deployment path (section 6). | none | Settings or run capture (section 6) |
 | R46 | Workflow and metadata changes | Run `python3 scripts/validation/delivery.py workflows` and `metadata`; use `bash scripts/ws.sh validate` when the complete applicable scope is needed; for security-sensitive workflow changes also run `bash scripts/qa/validate-security.sh`; for hosted claims capture the actual run or settings evidence (Verification). | `delivery.py`; `ws.sh validate`; `validate-security.sh` | Actual run or settings capture (Verification) |
 | R47 | A conditionally absent check | Only when its owning policy declares the condition; workflow security, human approval, and protected-environment boundaries cannot be bypassed by a local tool limitation (Exceptions). | none | Owning policy's declared condition (Approval and Review) |
-| R48 | Plugin release | A version tag without a `v` prefix matches the plugin manifest and package versions, points to a commit on `main`, and triggers the plugin release workflow; its draft must contain the three plugin assets before publication (section 4). | `.github/workflows/plugin-release.yml` | Hosted workflow result and release assets |
+| R48 | Plugin release | A version tag without a `v` prefix matches the plugin manifest and package versions, points to a commit on `main`, and triggers `.github/workflows/plugin-release.yml` (the sole active release workflow in this derived plugin repository, where template-only `release.yml` and `release-template-pr.yml` are retired); its draft must contain the three plugin assets before publication (section 4). | `.github/workflows/plugin-release.yml` | Hosted workflow result and release assets |
 
 The rule text below is canonical; this table is its index.
 
@@ -206,10 +206,18 @@ rewrite or extra commit-range grammar producer is introduced.
   execution.
 - One job owns each observation within its assigned stage. Avoid repeating
   application lint, tests or measured coverage in a second job with identical
-  purpose and inputs. Distinct scanner versions, trust boundaries and input
-  scopes are not automatically equivalent. Scheduled/manual security prepares
-  its own applicable dependencies and scanners; an application check from a
-  different event cannot silently discharge that obligation.
+  purpose and inputs. In this derived plugin repository, `verify-application`
+  runs static checks (`npm run lint` via `oxlint` and `npm run typecheck` via
+  `tsc --noEmit`) in CI when `test:coverage` is declared, while `test-coverage`
+  owns the single CI build (`npm run build:bundle`), 21-case test suite, LCOV
+  report, and 90% threshold check. Workflow jobs use `npm` and `pip` dependency
+  caching (`actions/setup-node`, `actions/setup-python`) to keep feedback fast.
+  Distinct scanner versions, trust boundaries and input scopes are not
+  automatically equivalent. Scheduled/manual security (`ci-security.yml`) prepares
+  its own applicable dependencies and scanners (`validate-security.sh`,
+  `scripts/validation/security.py dependency-audit`, and CodeQL for
+  `actions, javascript-typescript`); an application check from a different event
+  cannot silently discharge that obligation.
 - A skipped hook names a replacement whose event, branch, path, prerequisite,
   job and step execution conditions preserve execution and failure propagation
   for the adopted validation inputs. Hook existence or matching branches alone is
@@ -253,11 +261,15 @@ rewrite or extra commit-range grammar producer is introduced.
 - Workflows may create or update a PR but may not approve or merge their own PR.
 - For the Obsidian plugin, a version tag without a `v` prefix matches
   `manifest.json` and `package.json`,
-  points to a commit on `main`, and triggers the plugin release workflow. The
-  workflow builds and tests the plugin, creates a draft release, verifies that
+  points to a commit on `main`, and triggers `.github/workflows/plugin-release.yml`.
+  The workflow builds and tests the plugin, creates a draft release, verifies that
   it contains `main.js`, `manifest.json` and `styles.css`, then publishes it.
-  A failed asset check leaves the draft for recovery. The template-specific
-  producer and `v<SemVer>` rules below do not govern this plugin release.
+  A failed asset check leaves the draft for recovery. In this derived plugin
+  repository, `.github/workflows/plugin-release.yml` is the sole active release
+  workflow; the template-only `release.yml` and `release-template-pr.yml`
+  workflows are retired (and `workflow_roles.py` requires them only when
+  `workspace_mode == "template"`). The template-specific producer and `v<SemVer>`
+  rules below do not govern this plugin release.
 - For template releases, dispatching the release producer, whose local entry is
   `scripts/setup/versioned-release.py`, and workflows, and observing their
   runs, fall under the standing delegation whose scope

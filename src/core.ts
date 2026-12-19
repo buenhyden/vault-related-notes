@@ -186,7 +186,7 @@ export const core = {
   },
 
   isVaultMarkdownPath(value: unknown): value is string {
-    return typeof value === "string" && value.endsWith(".md") && !/[:\\\u0000]/u.test(value) &&
+    return typeof value === "string" && value.endsWith(".md") && !value.includes("\0") && !/[:\\]/u.test(value) &&
       value.split("/").every((part) => part && part !== "." && part !== "..");
   },
 

@@ -127,6 +127,10 @@ class PullRequestTitleWorkflowTests(unittest.TestCase):
         self.assertNotIn("allow-abort", check["run"])
         self.assertTrue(check["run"].endswith("--allowed-prefixes"))
 
+    @unittest.skipUnless(
+        VERSIONED_RELEASE_WORKFLOW.is_file(),
+        "template-only release.yml retired in derived workspace",
+    )
     def test_generated_changelog_messages_match_the_schema(self) -> None:
         source = VERSIONED_RELEASE_WORKFLOW.read_text(encoding="utf-8")
         self.assertIn(
@@ -383,6 +387,10 @@ class ReleaseTemplatePullRequestBodyTests(unittest.TestCase):
                         with self.subTest(workflow=str(path), job=name):
                             self.assertTrue(managed, step.get("name"))
 
+    @unittest.skipUnless(
+        (ROOT / ".github/workflows/release-template-pr.yml").is_file(),
+        "template-only release-template-pr.yml retired in derived workspace",
+    )
     def test_release_workflow_uses_current_context_renderer(self) -> None:
         workflow = (ROOT / ".github/workflows/release-template-pr.yml").read_text(
             encoding="utf-8"

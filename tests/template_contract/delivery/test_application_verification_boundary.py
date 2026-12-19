@@ -221,14 +221,10 @@ class ApplicationVerificationBoundaryTests(unittest.TestCase):
     def _invocations(self, calls: Path) -> list[str]:
         return [line for line in calls.read_text("utf-8").splitlines() if line.strip()]
 
-    def test_the_verifier_runs_the_tests_without_measuring_them(self) -> None:
-        """The measurement the coverage job enforces was produced twice.
-
-        The verifier ran `test:coverage` for every package declaring it, and
-        the `test-coverage` job installed and ran the same script again on the
-        same commit. Only the second report is enforced, so the first full test
-        run was discarded.
-        """
+    def test_the_verifier_runs_static_checks_in_ci_when_coverage_owns_tests(
+        self,
+    ) -> None:
+        """In CI, defer test execution to `test-coverage` when `test:coverage` exists."""
 
         with tempfile.TemporaryDirectory() as directory:
             root, stub_dir, calls = self._workspace(directory)
@@ -236,14 +232,54 @@ class ApplicationVerificationBoundaryTests(unittest.TestCase):
                 root,
                 "app",
                 {
-                    "lint": "eslint .",
-                    "test": "vitest run",
-                    COVERAGE_SCRIPT: "vitest --coverage",
+                    "lint": "oxlint src",
+                    "typecheck": "tsc --noEmit",
+                    "test": "node --test",
+                    COVERAGE_SCRIPT: "node --test --experimental-test-coverage",
                 },
             )
             result = self._verify(root, stub_dir, calls)
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
-            self.assertEqual(["ci", "run lint", "run test"], self._invocations(calls))
+            self.assertEqual(
+                ["ci", "run lint", "run typecheck"], self._invocations(calls)
+            )
+
+    def test_the_verifier_runs_tests_locally_even_when_coverage_is_declared(
+        self,
+    ) -> None:
+        """Local manual verification still executes lint, typecheck, and test."""
+
+        with tempfile.TemporaryDirectory() as directory:
+            root, stub_dir, calls = self._workspace(directory)
+            self._package(
+                root,
+                "app",
+                {
+                    "lint": "oxlint src",
+                    "typecheck": "tsc --noEmit",
+                    "test": "node --test",
+                    COVERAGE_SCRIPT: "node --test --experimental-test-coverage",
+                },
+            )
+            (root / "app/node_modules").mkdir()
+            environment = {
+                **os.environ,
+                "PATH": f"{stub_dir}{os.pathsep}{os.environ['PATH']}",
+                "APPLICATION_TEST_CALLS": str(calls),
+                "CI": "false",
+            }
+            result = subprocess.run(
+                [BASH, "-c", _hook_entry()],
+                cwd=root,
+                capture_output=True,
+                text=True,
+                env=environment,
+                check=False,
+            )
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertEqual(
+                ["run lint", "run typecheck", "run test"], self._invocations(calls)
+            )
 
     def test_a_package_measured_elsewhere_needs_no_verification_here(self) -> None:
         """Nothing this hook owns is declared, so it installs nothing."""
@@ -273,17 +309,16 @@ class ApplicationVerificationBoundaryTests(unittest.TestCase):
             )
 
     def test_the_coverage_step_remains_the_producer(self) -> None:
-        """The measurement is moved to one owner, not removed from both."""
+        """The measurement is owned by `prepare-coverage.sh`, never invoked by the verifier."""
 
         self.assertIn(COVERAGE_SCRIPT, PREPARE_COVERAGE.read_text("utf-8"))
-        # The contract is that the verifier does not run the script, not that
-        # it never names it: the entry documents the owner it defers to.
         executable = "\n".join(
             line
             for line in _hook_entry().splitlines()
             if not line.lstrip().startswith("#")
         )
-        self.assertNotIn(COVERAGE_SCRIPT, executable)
+        self.assertNotIn(f"run {COVERAGE_SCRIPT}", executable)
+        self.assertNotIn(f"run_prefix {COVERAGE_SCRIPT}", executable)
 
     def test_both_owners_are_reached_by_the_same_events(self) -> None:
         """A single owner is only sufficient while that owner still runs."""

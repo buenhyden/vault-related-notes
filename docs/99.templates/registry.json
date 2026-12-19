@@ -24241,7 +24241,8 @@
     "issued_high_water": {
       "REQ": 1,
       "SPEC": 44,
-      "ADR": 29
+      "ADR": 29,
+      "GDE": 3
     },
     "numbering_generations": [
       {

@@ -221,12 +221,24 @@ repos:
               has_lint=0
               has_typecheck=0
               has_test=0
+              has_coverage=0
               declares lint && has_lint=1 || true
               declares typecheck && has_typecheck=1 || true
               declares test && has_test=1 || true
+              declares test:coverage && has_coverage=1 || true
 
-              if [ "$has_lint" -eq 0 ] && [ "$has_typecheck" -eq 0 ] && [ "$has_test" -eq 0 ]; then
-                echo "[$d] no lint/typecheck/test scripts declared; skipping."
+              run_test="$has_test"
+              # One site measures and runs the suite in CI: when `test:coverage`
+              # is declared, the dedicated `test-coverage` job runs the full test
+              # suite with coverage on the same commit. Keep `verify-application`
+              # focused on static checks (lint, typecheck) in CI so tests and
+              # builds do not run twice, while local runs still execute `test`.
+              if [ "${CI:-false}" = "true" ] && [ "$has_coverage" -eq 1 ]; then
+                run_test=0
+              fi
+
+              if [ "$has_lint" -eq 0 ] && [ "$has_typecheck" -eq 0 ] && [ "$run_test" -eq 0 ]; then
+                echo "[$d] no lint/typecheck/test scripts to run at this stage; skipping."
                 continue
               fi
 
@@ -248,14 +260,7 @@ repos:
                   eval "$run_prefix typecheck"
                 fi
 
-                # One site measures a run. The `test-coverage` job installs
-                # and runs `test:coverage`, and `check-coverage.sh` enforces
-                # the report it writes. Running that script here produced the
-                # same measurement on the same commit a second time and threw
-                # the result away, because only the coverage job report is
-                # read. A package that declares `test:coverage` and no `test`
-                # is measured there, once, rather than tested twice here.
-                if [ "$has_test" -eq 1 ]; then
+                if [ "$run_test" -eq 1 ]; then
                   eval "$run_prefix test"
                 fi
               )

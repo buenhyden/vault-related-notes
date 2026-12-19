@@ -1,5 +1,17 @@
 # Configuration for .github/workflows/labeler.yml
 
+# Plugin source, build, and application tests
+plugin:
+  - changed-files:
+      - any-glob-to-any-file: 'src/**'
+      - any-glob-to-any-file: 'tests/application/**'
+      - any-glob-to-any-file: 'manifest.json'
+      - any-glob-to-any-file: 'styles.css'
+      - any-glob-to-any-file: 'package.json'
+      - any-glob-to-any-file: 'package-lock.json'
+      - any-glob-to-any-file: 'tsconfig.json'
+      - any-glob-to-any-file: 'esbuild.config.mjs'
+
 # Documentation
 documentation:
   - changed-files:

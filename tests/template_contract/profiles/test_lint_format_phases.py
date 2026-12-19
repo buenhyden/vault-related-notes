@@ -235,6 +235,10 @@ class LintFormatPhaseTests(unittest.TestCase):
         self.assertEqual(LINT_FORMAT, set(profiles.PROFILES["lint-format"]))
         self.assertNotIn("prettier-format-check", profiles.LEAVES)
 
+    @unittest.skipUnless(
+        (ROOT / ".github/workflows/release.yml").is_file(),
+        "template-only release.yml retired in derived workspace",
+    )
     def test_release_publish_requires_lint_profile_before_helper(self) -> None:
         directory = ROOT / ".github/workflows"
         workflows = {
@@ -289,6 +293,10 @@ class LintFormatPhaseTests(unittest.TestCase):
                 errors = workflow_roles.validate_workflow_roles(changed)
                 self.assertTrue(any("lint-format" in error for error in errors), errors)
 
+    @unittest.skipUnless(
+        (ROOT / ".github/workflows/release.yml").is_file(),
+        "template-only release.yml retired in derived workspace",
+    )
     def test_publication_checks_reject_inherited_repository_overrides(self) -> None:
         directory = ROOT / ".github/workflows"
         workflows = {
