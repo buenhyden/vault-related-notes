@@ -116,7 +116,10 @@ def report(label: str, code: int, err: str, seconds: float) -> int:
         for line in err.splitlines():
             if line.startswith(("FAIL: ", "ERROR: ")):
                 print(f"  {line}")
-        for line in err.splitlines()[-40:]:
+        # Every traceback, because the first failure can cause the later ones.
+        lines = err.splitlines()
+        start = lines.index("=" * 70) if "=" * 70 in lines else -40
+        for line in lines[start:]:
             print(f"  | {line}")
     return ran
 

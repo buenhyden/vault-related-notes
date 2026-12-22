@@ -104,6 +104,7 @@ class ShardTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         for i in range(12):
             self.assertIn(f"FAIL: test_bad{i} ", result.stdout)
+        self.assertEqual(12, result.stdout.count("| AssertionError: synthetic"))
 
     def test_an_unimportable_module_fails_the_run(self) -> None:
         self.write("test_ok", PASSING)
