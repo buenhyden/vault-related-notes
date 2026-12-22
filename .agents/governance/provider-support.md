@@ -1,6 +1,6 @@
 ---
 title: "Provider Support Matrix"
-version: "8.3.3"
+version: "8.3.4"
 type: "governance/provider"
 status: "active"
 owner: "Governance Architect"
@@ -319,11 +319,20 @@ Each surface proves its own brief route. A local CLI observation does not
 transfer to Desktop, SSH or Cloud; use explicit current-request intake there
 until the owning Task records an observation for that surface.
 
-The Claude CLI route passes the current common
-[Native Request Intake](../prompts/agent-handoff.md) procedure through supported
-`--append-system-prompt`, then supplies genuinely verified current Task/source
-facts to the initial response; a brief left to a later message or a brief tool
-is not an established route. The receiver labels its pending checks and compares
+Local CLI routes were observed only on Linux in derived checkouts, with Claude
+2.1.328 and Codex 0.169.0; Git history keeps those readings. They are not
+current evidence for another version or host.
+
+- Claude: pass the current common
+  [Native Request Intake](../prompts/agent-handoff.md#native-request-intake)
+  procedure through supported `--append-system-prompt`, then supply genuinely
+  verified current Task/source facts to the initial response. The
+  `SendUserMessage` route is unproven here; use it only under the conditions
+  that procedure states.
+- Codex: the trusted project hooks deliver the intake, and the brief is the
+  assistant text that precedes the first change.
+
+The receiver labels its pending checks and compares
 actual inputs before its own Write. Native context, readiness, actual display
 and human acceptance remain different facts.
 

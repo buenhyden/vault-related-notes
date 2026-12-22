@@ -1,6 +1,6 @@
 ---
 name: technical-writer
-description: Stage 05 specialist for guides, usage documentation, and stable user- or operator-facing technical writing within approved scope.
+description: Stage 90 reference writer for accurate, audience-focused technical prose, and prose reviewer of operating documents within approved scope.
 tools: Read, Grep, Glob, Bash, Write, Edit
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Environment Readiness"
-version: "4.4.8"
+version: "4.4.9"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -335,9 +335,10 @@ network sandbox merely from their role or worktree name.
 
 Native capability evidence may be reused only with matching binary version,
 permissions and execution boundary. [Provider Support](../../../.agents/governance/provider-support.md)
-records actual Codex parent/child read-only enforcement, approved Claude
-file-tool observations, and Antigravity runtime observation boundaries
-separately from shell isolation. Representative native runs enforce the
+owns that evidence boundary and the Antigravity runtime observation boundary,
+separately from shell isolation; it holds no Codex or Claude enforcement
+reading. Read an actual observation from its owning Task or Git history, and
+treat enforcement as unobserved where neither has one. Representative native runs enforce the
 selected existing account/model, at most 600 seconds, up to 6 turns where
 supported, at most 2 concurrent contexts and the stricter account allowance.
 No new subscription, billing change or repeated per-commit paid probe follows

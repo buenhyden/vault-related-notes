@@ -3,7 +3,7 @@ name: "agent-instruction-surface"
 description: "Audit and change the common Stage 00 instruction authority and the two native provider adapter sets without creating another policy or inventory owner. Use this Skill when adding, removing, or renaming a canonical role or its native adapter, when adding or reviewing a governed Skill, or when auditing root routers, provider claims, hooks, MCP, or other executable integrations for authority drift."
 metadata:
   title: "Agent Instruction Surface"
-  version: "4.0.6"
+  version: "4.1.0"
   type: "governance/skill"
   status: "active"
   owner: "Governance Architect"

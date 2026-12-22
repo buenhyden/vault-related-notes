@@ -3,7 +3,7 @@ name: "ci-quality-check"
 description: "Diagnose workspace quality failures and specify the owning check change without creating a second workflow or hook inventory. Use when a CI failure must be traced to its contract or a proposed check needs reproducible evidence; executable changes go to Platform Engineer and workflow changes to Infra DevOps."
 metadata:
   title: "CI Quality Check"
-  version: "6.0.5"
+  version: "6.0.6"
   type: "governance/skill"
   status: "active"
   owner: "QA Inspector"
@@ -184,8 +184,9 @@ profile name does not establish the required phase scope.
 Whether a language check applies is often handed to judgement when a command
 already answers it. This repository has an active Node.js/TypeScript stack, so a
 failing plugin check is a real failure. For a language with no active manifest,
-read the plan's own applicability result; a new check for such a language that
-fails here has not skipped cleanly.
+read that check's own output, which reports it as not required; the plan only
+shows which members were selected. A new check for such a language that fails
+here has not skipped cleanly.
 
 ### Limits
 

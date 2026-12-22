@@ -1,6 +1,6 @@
 ---
 title: "Formatting and Linting Ownership"
-version: "3.1.2"
+version: "3.1.3"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -131,8 +131,8 @@ own hook, where the reason is visible next to the tool it constrains.
 Each provider path still needs an owner for the observation a staged hook cannot
 make, because a hook only ever reads the files one commit touches. Secrets are
 covered at the commit by the staged Gitleaks hook and repository-wide by the
-hosted Gitleaks job, which is not a `pre-commit` hook and so was never
-affected by the exclusion. Provider TOML is parsed by the
+hosted Gitleaks job, which is not a `pre-commit` hook and so does not depend on
+the global exclusion. Provider TOML is parsed by the
 runtime contract check for the adopted `.codex/agents/*.toml` role adapters.
 [Provider Support](./provider-support.md) owns that adoption boundary. Shell
 files are owned by `shell-lint`.
@@ -152,9 +152,8 @@ list, and `bash scripts/ws.sh setup` states a disposition for each of those
 types rather than for the first one.
 
 A member that owns a path only while a hand-kept list names it will drift from
-the paths that exist. `.codex/` was absent from the `shell-lint` roots while the
-exclusion also kept it from the hook, so a script stored there would have been
-checked by nothing. The roots stay explicit, because a whole-tree walk would
+the paths that exist, and a script outside the list is checked by nothing. The
+`shell-lint` roots stay explicit, because a whole-tree walk would
 also reach vendored and generated scripts this
 repository does not own, and the list is bound to the shell files the
 repository tracks so a script added outside it is reported instead of silently
