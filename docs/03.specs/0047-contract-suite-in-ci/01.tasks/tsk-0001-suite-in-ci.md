@@ -1,8 +1,8 @@
 ---
 title: "Contract Suite in CI and Open Policy Conflicts"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
-status: "ready"
+status: "in-progress"
 owner: "Platform Engineer"
 updated: "2026-12-22"
 layer: "specs"
@@ -91,6 +91,8 @@ The whole suite with the CI command then took 463 seconds on a shared computer a
 The runner also prints every traceback, because the first failure had been cut from the log. The next run passed in 380 seconds, within the limit of about 10 minutes that Quality Standards names (EVD-0007).
 
 2026-12-22, WU3: the decision table of the [Spec](../spec.md) is applied. The Antigravity condition needed no change.
+
+2026-12-22, status record: the work ran while this Task still read `draft`. The `ready` and `in-progress` states are recorded now, in their own commits, so that completion follows the declared order; they do not date the work.
 
 ##### Blockers and Decisions
 

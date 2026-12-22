@@ -1,8 +1,8 @@
 ---
 title: "Agent Surface Refresh"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
-status: "ready"
+status: "in-progress"
 owner: "Governance Architect"
 updated: "2026-12-22"
 layer: "specs"
@@ -72,6 +72,8 @@ Governance Architect owns the work; the project owner accepts it.
 2026-12-22, model policy: the owner's request to name the newest Antigravity model needed an exception, because the policy kept concrete models in the Codex and Claude sources only. The policy now makes Provider Support the one place that states it, and a derived project replaces or removes it at intake.
 
 2026-12-22, combined run: 20 of 215 modules failed. 19 are the open failures that the SPEC-0045 Task lists. The other, `test_contract_convergence`, still expected the archive folder names without their numbers, which `.pre-commit-config.yaml` no longer uses. The Registry and the style check use the numbered names, so the test now does too (EVD-0022, EVD-0023).
+
+2026-12-22, status record: the work ran while this Task still read `draft`. The `ready` and `in-progress` states are recorded now, in their own commits, so that completion follows the declared order; they do not date the work.
 
 ##### Blockers and Decisions
 

@@ -1,8 +1,8 @@
 ---
 title: "Derived Contract Suite Cleanup"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
-status: "ready"
+status: "in-progress"
 owner: "QA Inspector"
 updated: "2026-12-22"
 layer: "specs"
@@ -66,6 +66,8 @@ QA Inspector owns the work; the project owner accepts it.
 2026-12-22, WU2: 90 `template_only` markers name what a test needs. The shared release-fixture helper and the diagnostic seed loader skip for the same reason.
 
 2026-12-22, WU3: each module ran in its own process in a Linux clone. 19 of 215 modules still fail; [Remaining Conditions](#remaining-conditions) names each. In that run `test_native_push_guard` failed only because the shell had no `pre-commit` on its path, and `test_parallel_dispatch` failed because interrupted runs had left execution reservations and the computer was busy. The first passed in a login shell. The five failing cases of the second passed when repeated after the reservations were released with the repository's own recovery function (EVD-0002, EVD-0003).
+
+2026-12-22, status record: the work ran while this Task still read `draft`. The `ready` and `in-progress` states are recorded now, in their own commits, so that completion follows the declared order; they do not date the work.
 
 ##### Blockers and Decisions
 
