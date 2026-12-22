@@ -1,10 +1,10 @@
 ---
 title: "Technical Writer"
-version: "3.0.0"
+version: "3.0.1"
 type: "governance/role"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-11-20"
+updated: "2026-12-22"
 scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 ---
 # Technical Writer
@@ -29,7 +29,7 @@ Inputs and assumptions: [Inputs](#inputs).
 
 #### Mission
 
-Produce accurate, audience-focused reference prose in `docs/90.references/**` from verified behavior and approved contracts. Guides and policies belong to Ops Manager and runbooks to SRE Ops, as their Allowed Changes state; this role reviews their prose on request without becoming their writer.
+Produce accurate, audience-focused reference prose in `docs/90.references/**` from verified behavior and approved contracts. Guides and runbooks belong to Ops Manager and policies to SRE Ops, as their Allowed Changes state; this role reviews their prose on request without becoming their writer.
 
 #### Inputs
 

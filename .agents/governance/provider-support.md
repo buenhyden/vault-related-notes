@@ -1,10 +1,10 @@
 ---
 title: "Provider Support Matrix"
-version: "8.3.2"
+version: "8.3.4"
 type: "governance/provider"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
+updated: "2026-12-22"
 scope: {"subject": "Project-Template provider support", "layer": "provider"}
 ---
 # Provider Support Matrix
@@ -313,33 +313,28 @@ Product format references: [Codex Skills](https://learn.chatgpt.com/docs/build-s
 [Claude Hooks](https://code.claude.com/docs/en/hooks). Product documentation is
 not repository activation or execution evidence.
 
-##### Native Brief Observation
+##### Native Brief Route
 
-The selected representative routes below were observed on 2026-11-20 in fresh
-derived public instances with independent Git directories. The owning
-[SPEC0130 Task listed in the Stage 03 index](../../docs/03.specs/README.md)
-retains actual inputs, failures, source hashes, message/order evidence and
-acceptance. These capability observations are not repeated on each CI event.
+Each surface proves its own brief route. A local CLI observation does not
+transfer to Desktop, SSH or Cloud; use explicit current-request intake there
+until the owning Task records an observation for that surface.
 
-| Provider / surface / host / installed version / worktree form | Configuration and trust | Event, intake and context | User display and mutation | Permission boundary and failure disposition |
-| --- | --- | --- | --- | --- |
-| Codex / local CLI exec / Linux / 0.169.0 / fresh derived independent checkout | observed: project hooks and exact two prompt definitions trusted through normal review; sessionFlags selects restricted public writer profile | observed: actual active request digest/session binding and current ref consumed by assistant; persisted hook-run detail unobserved | observed: complete assistant text at81.9546s before selected note mutation84.3739s; other files preserved | profile selection observed; previous P06 scoped capability retained; new writer-profile denied-read/network probes unobserved; startup option conflicts repaired |
-| Claude / local CLI print, initial text brief / Linux / 2.1.328 / fresh derived independent checkout | observed: explicitly reviewed project settings, restricted Read/Write, empty MCP configuration; CLI print's separate trust-dialog step not-applicable | observed: exactly two prompt hook calls, current request and actual hook ref in the initial response; sonnet/medium resolved claude-sonnet-5-5 | observed: complete provenance-qualified brief9.9405s, existing strict admission10.5225s, native note mutation14.8638s; other files preserved | restricted capability retained from P06; no new denied-operation probe; common current facts and pending receiver checks remain distinct |
-| Claude / local CLI print, implicit post-discovery text or candidate brief-tool mode / Linux / 2.1.328 / isolated derived checkout | settings discovered; help does not establish account entitlement to SendUserMessage | prompt intake observed | failed: missing complete preceding brief or absent note change; superseded by the selected initial-text route above | failed attempts remain evidence; no feature-cache, trust or entitlement bypass; tool invocation alone is not display |
-| Codex / Desktop / host-version-worktree unobserved | unobserved | unobserved | unobserved | explicit current-request intake; local CLI success does not transfer |
-| Claude / Desktop / host-version-worktree unobserved | unobserved | unobserved | unobserved | explicit current-request intake; local CLI success does not transfer |
-| Codex / SSH / host-version-worktree unobserved | unobserved | unobserved | unobserved | explicit current-request intake; local CLI success does not transfer |
-| Claude / SSH / host-version-worktree unobserved | unobserved | unobserved | unobserved | explicit current-request intake; local CLI success does not transfer |
-| Codex / Cloud / host-version-worktree unobserved | unobserved | unobserved | unobserved | explicit current-request intake; local CLI success does not transfer |
-| Claude / Cloud / host-version-worktree unobserved | unobserved | unobserved | unobserved | explicit current-request intake; local CLI success does not transfer |
+Local CLI routes were observed only on Linux in derived checkouts, with Claude
+2.1.328 and Codex 0.169.0; Git history keeps those readings. They are not
+current evidence for another version or host.
 
-The Claude selected route passes the current common Native Request Intake
-procedure through supported `--append-system-prompt`, then supplies genuinely
-verified current Task/source facts to the initial response. The receiver
-labels its pending checks and compares actual inputs before its own Write.
-The observation's presentation-pending marker was temporary instrumentation;
-it is not a production user-approval or screenshot gate. Native context,
-readiness, actual display and human acceptance remain different facts.
+- Claude: pass the current common
+  [Native Request Intake](../prompts/agent-handoff.md#native-request-intake)
+  procedure through supported `--append-system-prompt`, then supply genuinely
+  verified current Task/source facts to the initial response. The
+  `SendUserMessage` route is unproven here; use it only under the conditions
+  that procedure states.
+- Codex: the trusted project hooks deliver the intake, and the brief is the
+  assistant text that precedes the first change.
+
+The receiver labels its pending checks and compares
+actual inputs before its own Write. Native context, readiness, actual display
+and human acceptance remain different facts.
 
 ##### Antigravity Provider Surface and Task Question Budget
 

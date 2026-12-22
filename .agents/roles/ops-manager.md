@@ -1,10 +1,10 @@
 ---
 title: "Ops Manager"
-version: "3.0.0"
+version: "3.0.1"
 type: "governance/role"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-11-20"
+updated: "2026-12-22"
 scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 ---
 # Ops Manager
@@ -38,7 +38,7 @@ Own repeatable operating procedures, first-response protocols, and operator-read
 
 #### Outputs
 
-- Clear, executable operating guides, policies, and runbooks with prerequisites and rollback steps.
+- Clear, executable operating guides and runbooks with prerequisites and rollback steps.
 - The observable expected result of each step, and unresolved operator risks.
 
 #### Allowed Changes

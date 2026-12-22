@@ -1,10 +1,10 @@
 ---
 title: "Research Index"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
-updated: "2026-12-09"
+updated: "2026-12-22"
 scope: {"subject": "Vault Related Notes reference evidence", "layer": "reference"}
 ---
 # Research Index
@@ -92,7 +92,7 @@ Research 패키지는 질문, 출처 기록, 주장, 한계, 권고를 등록된
 
 패키지 README는 `reference/research-pack` 양식(Overview, Scope, Findings, Verification, Related Documents)을 따르고, 모든 멤버는 공통 역할 core `research` 역할의 Question and Scope, Sources, Analysis, Application and Limits를 기록합니다.
 
-구성원 추가·수정과 참조 점검은 Technical Writer가 맡고, 색인 유지는 Docs Governance가 맡습니다. 색인 표는 `bash scripts/docs/update-doc-readme-index.sh 90.references/research`로 갱신합니다.
+구성원 추가·수정과 참조 점검은 Technical Writer가 맡고, 색인 유지는 Docs Governance가 맡습니다. 색인 표는 `bash scripts/docs/update-doc-readme-index.sh 90.references/01.research`로 갱신합니다.
 
 ###### Transition and Exit
 

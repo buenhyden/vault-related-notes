@@ -1,10 +1,10 @@
 ---
 title: "Data Index"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
-updated: "2026-12-09"
+updated: "2026-12-22"
 scope: {"subject": "Vault Related Notes reference evidence", "layer": "reference"}
 ---
 # Data Index
@@ -90,7 +90,7 @@ scope: {"subject": "Vault Related Notes reference evidence", "layer": "reference
 
 각 Data 패키지의 멤버는 스키마, 출처, 생성 및 갱신 명령, 저장소 사실, 신선도 경계를 기록합니다.
 
-구성원 추가·수정과 참조 점검은 Technical Writer가 맡고, 색인 유지는 Docs Governance가 맡습니다. 색인 표는 `bash scripts/docs/update-doc-readme-index.sh 90.references/data`로 갱신합니다.
+구성원 추가·수정과 참조 점검은 Technical Writer가 맡고, 색인 유지는 Docs Governance가 맡습니다. 색인 표는 `bash scripts/docs/update-doc-readme-index.sh 90.references/03.data`로 갱신합니다.
 
 ###### Transition and Exit
 

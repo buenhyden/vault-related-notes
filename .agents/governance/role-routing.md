@@ -1,10 +1,10 @@
 ---
 title: "Role Routing"
-version: "5.0.1"
+version: "5.1.0"
 type: "governance/control"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
+updated: "2026-12-22"
 scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 ---
 # Role Routing
@@ -67,7 +67,7 @@ ownership scope of the actual executor.
 | R8 | Intake | It keeps model mappings empty without dropping permission restrictions (Mechanisms). | intake | none |
 | R9 | The role inventory | No TSV, count-only fixture, or document table owns it (Mechanisms). | none | none |
 | R10 | Verifying a role or adapter change | Run `python3 scripts/validation/runtime.py contracts` and `python3 scripts/validation/runtime.py skill-quality`, then inspect the changed role and adapter diff (Verification). | `scripts/validation/runtime.py` | Focused runtime validation records (Evidence). |
-| R11 | A role alias, addition, removal, or rename | There are no aliases; a role addition, removal, or rename changes the canonical role file, both provider adapters, indexes, and runtime tests in one approved logical change (Exceptions). | none | none |
+| R11 | A role alias, addition, removal, or rename | There are no aliases; a role addition, removal, or rename changes the canonical role file, its Claude and Codex adapters, its Antigravity projection where one exists, indexes, and runtime tests in one approved logical change (Exceptions). | none | none |
 
 The rule text below is canonical; this table is its index.
 
@@ -95,8 +95,9 @@ Task. Activation and its intake prerequisites belong to
 ##### Exceptions
 
 There are no aliases. A role addition, removal, or rename changes the canonical
-role file, both provider adapters, indexes, and runtime tests in one approved
-logical change.
+role file, its Claude and Codex adapters, its Antigravity projection
+(`.agents/agents/<id>.md`) where one exists, indexes, and runtime tests in one
+approved logical change.
 
 ###### Approval and Review
 
