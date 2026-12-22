@@ -42,7 +42,7 @@ Requirement wording returns to the Product Manager; this stage cites it.
 One current decision per architectural concern; a new decision amends or
 supersedes an earlier one through `superseded_by` rather than rewriting it,
 and the superseded body moves to
-`docs/98.archive/01.superseded/02.architecture/02.decisions/` (ADR-0014).
+`docs/98.archive/01.superseded/02.architecture/02.decisions/`.
 
 ## Boundaries
 

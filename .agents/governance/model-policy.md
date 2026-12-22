@@ -1,10 +1,10 @@
 ---
 title: "Model Policy & Reasoning Effort"
-version: "5.0.1"
+version: "5.1.0"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
+updated: "2026-12-22"
 scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 ---
 # Model Policy & Reasoning Effort
@@ -53,6 +53,9 @@ Native mappings live in the
 [Claude source](../../.claude/role-projections.json) and
 [Codex source](../../.codex/role-projections.json). Those files are the single
 native authors; generated adapters and native notes do not own another catalog.
+Antigravity has no repository field for a model name, so
+[Provider Support](./provider-support.md) states its session model and is the
+only place that names it for current use.
 
 #### Rules
 
@@ -116,6 +119,9 @@ runtime support for its exact fields, then record dated evidence in the Task.
 Preserve configured choices until a scoped change approves a replacement.
 
 ###### Derived-project intake
+
+The Antigravity session model that Provider Support names is this repository's
+choice; a derived project replaces or removes it at intake.
 
 Maintenance-source choices are not destination account access or project
 approval. Generated release and derived intake preserve canonical roles, native

@@ -27,10 +27,8 @@ REGISTERED_SUPPORT = {
     "previews",
 }
 REGISTERED_DIAGNOSTICS = {"ci", "hooks", "validation"}
-# The two branch roots the transient tree may carry, plus the one tracked
-# file admitted at its root. `0002-documentation-protocol.md` section 7 (Runtime
-# output and context) states why a document declaring the tree transient is not
-# itself transient content.
+# The two branch roots the transient tree may carry; `0002-documentation-protocol.md`
+# section 7 (Runtime output and context) owns the rule.
 REGISTERED_BRANCH_ROOTS = {"repo-support", "diagnostics"}
 WORKSPACE_INDEX_NAME = "README.md"
 GENERIC_BOUNDARIES = {

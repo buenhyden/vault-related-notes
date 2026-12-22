@@ -1,10 +1,10 @@
 ---
 title: "Template Document Lifecycle and Ownership"
-version: "11.2.2"
+version: "11.2.3"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
+updated: "2026-12-22"
 artifact_id: "WS-PRC-0008"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -67,7 +67,7 @@ document's lifecycle states and transitions, and the
 | R4 | Spec Package identity and execution | A Spec declares `SPEC-####` in `artifact_id`; its Plan and Tasks reference the direct owner through one-element `parent_ids`, Plan to Spec and Task to Plan; Tasks own execution input; under the authority-only contract, Spec and Plan retain authority status and the shared read-only view derives execution and completion [Requirements] | Registry/document validation | none |
 | R5 | Package completion | Completion requires Task evidence, full acceptance coverage, review and the sole Promotion receipt carrying durable meaning to its current Stage 00, 01, 02 or 05 owner [Requirements] | none | Task evidence and the Promotion receipt |
 | R6 | Lifecycle state and disposition | They are separate contracts; the Documentation Protocol owns disposition meaning, movement, citation, and current-authority boundaries [Requirements] | none | none |
-| R7 | Retention | Every profile selects one registered retention mode; Git history owns provenance for a former Stage 98 body under ADR-0014 [Requirements] | none | none |
+| R7 | Retention | Every profile selects one registered retention mode; Git history owns provenance for a former Stage 98 body [Requirements] | none | none |
 | R8 | Historical-evidence citation and current-link repair | They follow the Documentation Protocol; no lifecycle state creates a redirect, compatibility copy, or current authority dependency by itself [Requirements] | current-link validation | compatibility copies and redirects are absent |
 | R9 | Maintenance surface, release projection and generated evidence | The maintenance surface retains its selected current Stage 90 evidence; the release-template projection keeps the registered empty routing structure; generated evidence remains transient under `.workspace/**` unless a registered profile and approved owner explicitly promote it [Requirements] | strict distribution checks | the release output retains only the skeleton admitted by the distribution validator |
 | R10 | Runtime caches, diagnostics, previews, auth material, personal notes, and provider memory | They are never document authority [Requirements] | none | none |
@@ -105,7 +105,7 @@ The rule text below is canonical; this table is its index.
    [Documentation Protocol](0002-documentation-protocol.md) owns disposition
    meaning, movement, citation, and current-authority boundaries.
 6. Every profile selects one registered retention mode. Git history owns
-   provenance for a former Stage 98 body under ADR-0014.
+   provenance for a former Stage 98 body.
 7. Historical-evidence citation and current-link repair follow the Documentation
    Protocol. No lifecycle state creates a redirect, compatibility copy, or
    current authority dependency by itself.

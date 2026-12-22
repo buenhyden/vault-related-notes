@@ -1,10 +1,10 @@
 ---
 title: "Requirements Hub"
-version: "5.0.2"
+version: "5.0.3"
 type: "common/readme"
 status: "active"
 owner: "Product Manager"
-updated: "2026-12-14"
+updated: "2026-12-22"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Requirements Hub
@@ -61,7 +61,7 @@ Architecture 선택, Spec 범위의 설계와 Task, 운영 절차와 과거 이�
 
 ##### Owners
 
-0001-agentic-sdlc-template-governance.md의 소유 역할은 [Product Manager](../../.agents/roles/product-manager.md)입니다.
+0001-project-intake.md의 소유 역할은 [Product Manager](../../.agents/roles/product-manager.md)입니다.
 
 #### Usage
 

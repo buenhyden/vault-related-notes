@@ -1,10 +1,10 @@
 ---
 title: "Codex Runtime Surface"
-version: "3.2.2"
+version: "3.3.0"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
+updated: "2026-12-22"
 scope: {"subject": "Vault Related Notes provider support", "layer": "provider"}
 ---
 # Codex Runtime Surface
@@ -82,7 +82,8 @@ native 기억만 끄는 [config.toml](./config.toml), 폴더 router·세션 수�
 있습니다. 역할의 동작, 승인, 모델 정책, SDLC는 이 어댑터에서 비롯되지 않습니다.
 provider가 생성한 컨텍스트는 일시적(transient)으로 남으며, 소유하는 Spec
 Package가 현재 범위, 승인, 실패, 실행 증거를 보유합니다.
-이 surface에 의해 활성화되는 provider 메모리, MCP 서버, 새 모델 매핑은 없습니다.
+이 surface는 provider 메모리나 MCP 서버를 활성화하지 않습니다. 역할별 모델 매핑은
+[role-projections.json](./role-projections.json)만 소유합니다.
 
 #### Workflow
 
@@ -120,12 +121,14 @@ invocation, 권한 시행은 정적 파싱과는 다른 런타임 증거를 필�
 
 ##### Change and Retirement
 
-원본의 `configured` 상태는 유지보수용 선택입니다. 생성 release와 파생 intake는
+이 저장소의 원본은 `configured` 상태입니다. 생성 release와 새 파생 프로젝트의 intake는
 class 모델·effort와 eligibility를 비우고 `intake`로 표시합니다. 역할은 부모
 세션의 샌드박스와 승인 설정을 상속합니다. 파일 쓰기 차단이 필요한 검토는
 위임하기 전에 승인된 읽기 전용 부모 세션에서 실제 권한을 확인합니다.
 민감 파일 읽기 거부가 필요한 경우 해당 경로도 확인합니다. 실제 모델 상속과
 계정 접근은 별도 관측합니다.
+class는 구독 여부가 아니라 OpenAI가 실제로 출시한 최신 모델을 기준으로 정합니다. 계정에서
+쓸 수 없는 모델이면 해당 역할 호출이 실패하며 자동 대체는 없습니다.
 목적지 선택은 [Model Policy](../.agents/governance/model-policy.md)를 따릅니다.
 adapter나 hook을 제거할 때는 그 소비자인 `runtime.py contracts` 검사와 Provider
 Support의 Codex 행을 같은 변경에서 고치고, 제거 승인은 Approval Boundaries를 따릅니다.

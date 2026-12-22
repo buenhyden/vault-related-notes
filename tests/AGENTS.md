@@ -7,7 +7,8 @@
 ### Allowed Scope
 
 `tests/` holds the template contract tests that verify scripts and governed
-documents, grouped by area under `tests/template_contract/`. Agents add and
+documents, grouped by area under `tests/template_contract/`, and the plugin
+unit and integration tests under `tests/application/`. Agents add and
 maintain them. The owning role is named under Instruction Precedence.
 
 #### Non-goals
@@ -41,7 +42,9 @@ Work outside this folder routes to its own folder router or the root router.
 
 ### Execution
 
-Put a test beside its area as `tests/template_contract/<area>/test_*.py`.
+Put a contract test beside its area as
+`tests/template_contract/<area>/test_*.py`, and a plugin test under
+`tests/application/`.
 
 ## Boundaries
 

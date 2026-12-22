@@ -122,7 +122,7 @@
           {
             "type": "command",
             "command": "python3 \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/scripts/harness/session-capture.py\" hook --provider codex || true",
-            "timeout": 15
+            "timeout": 3
           }
         ]
       }

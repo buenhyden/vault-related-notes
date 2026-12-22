@@ -1,10 +1,10 @@
 ---
 title: "Docs Governance"
-version: "4.0.0"
+version: "4.0.1"
 type: "governance/role"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-11-20"
+updated: "2026-12-22"
 scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 ---
 # Docs Governance
@@ -44,9 +44,8 @@ Keep the document topology, registry, forms, indexes, lifecycle, and cross-links
 #### Allowed Changes
 
 - `docs/99.templates/**`, `docs/98.archive/**`, `docs/README.md`,
-  documentation-owned Spec Package files, `mkdocs.yml`, `.readthedocs.yaml`,
-  and the transient-tree README indexes registered for the
-  `governance:readme-workspace` profile.
+  documentation-owned Spec Package files, and
+  `mkdocs.yml`.
 
 #### Prohibited Changes
 

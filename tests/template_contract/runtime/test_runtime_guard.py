@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -50,6 +51,30 @@ class RuntimeGuardTests(unittest.TestCase):
             res_active = guard.evaluate_admission(ROOT, memory_root=mem)
             self.assertEqual(res_active, {"decision": "allow"})
 
+    def test_a_denial_exits_zero_so_the_provider_reads_the_decision(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            memory = Path(raw) / "mem"
+            memory.mkdir()
+            (memory / "identity.json").write_bytes(b"\xff")
+            for name, args in {
+                "missing policy": ("--root", raw),
+                "unreadable identity": ("--memory-root", str(memory)),
+            }.items():
+                with self.subTest(name):
+                    result = subprocess.run(
+                        [
+                            sys.executable,
+                            str(ROOT / "scripts/harness/runtime-guard.py"),
+                            "pre-tool-use",
+                            *args,
+                        ],
+                        capture_output=True,
+                        text=True,
+                        timeout=30,
+                    )
+                    self.assertEqual(0, result.returncode)
+                    self.assertEqual("deny", json.loads(result.stdout)["decision"])
+
     def test_denies_fail_closed_when_interaction_policy_missing(self) -> None:
         guard = _load_module("runtime_guard", "scripts/harness/runtime-guard.py")
         with tempfile.TemporaryDirectory() as raw:
@@ -61,7 +86,7 @@ class RuntimeGuardTests(unittest.TestCase):
         hooks = json.loads((ROOT / ".agents/hooks.json").read_text(encoding="utf-8"))
         cmds = [
             entry["command"]
-            for group in hooks["hooks"]["PreToolUse"]
+            for group in hooks["runtime-guard"]["PreToolUse"]
             for entry in group["hooks"]
         ]
         self.assertIn("python3 scripts/harness/runtime-guard.py pre-tool-use", cmds)

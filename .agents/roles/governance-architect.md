@@ -1,10 +1,10 @@
 ---
 title: "Governance Architect"
-version: "4.0.1"
+version: "4.0.2"
 type: "governance/role"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-12-14"
+updated: "2026-12-22"
 scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 ---
 # Governance Architect
@@ -50,7 +50,7 @@ Own the provider-neutral instruction hierarchy, role and control model, harness 
   This workspace-policy writing scope does not grant authority over provider-native
   configuration, trust settings, or credentials.
 - `.agents/**` except the evaluation evidence subtree owned by Agent Evaluator,
-  root routers except the design file owned by Frontend Engineer, folder `AGENTS.md` routers (ADR-0015), provider adapters,
+  root routers except the design file owned by Frontend Engineer, folder `AGENTS.md` routers, provider adapters,
   the Stage 03 hub index `docs/03.specs/README.md`, `.project-template.json`,
   `CONTRIBUTING.md`, and the commit-message toolchain `.cz.toml` and `.gitmessage`.
 - Harness configuration only within an approved change and provider-native capability boundary.

@@ -1,10 +1,10 @@
 ---
 title: "Git Workflow Governance"
-version: "8.3.1"
+version: "8.3.2"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-19"
+updated: "2026-12-22"
 artifact_id: "WS-PRC-0003"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -71,7 +71,7 @@ applies.
 | R13 | Semantic verification of a PR | Follows Quality Standards; its review, matched to the Task's Review risk, satisfies that review obligation with the applicable checks and is not the human authorization to merge (section 3). | manual review | none |
 | R14 | Before merge | At least one authorized human integration authorization is required: a per-PR instruction or the standing delegation in Approval Boundaries while it is in force; record which one applied, separately from the semantic-review verdict; an agent's approving review is neither that authorization nor the independent verdict on work it authored; self-approval through any account is prohibited (section 3). | manual review | Record of which authorization applied (section 3) |
 | R15 | Local checks, hosted observations and hosted-success exceptions | Remain distinct; an authenticated scoped exception may permit integration without hosted success; preserve actual failures and do not claim server-side enforcement or bypass protection (section 3). | none | none |
-| R16 | Merge method | Use squash merge for ordinary feature, fix, refactor, and documentation PRs and for a template release promotion PR; a PR whose commits carry a lifecycle-transition sequence or generation-9 Task evidence naming the branch's own commits merges with a merge commit; preserve hotfix identity with the repository-approved merge strategy and, in the template, open a focused PR carrying the reusable fix from `main` to `dev` (section 4). | none for the choice of merge method; for a merge-commit PR, the merge-commit check replays the branch's non-merge commits through `transitions.py` | none |
+| R16 | Merge method | Use squash merge for ordinary feature, fix, refactor, and documentation PRs and for a template release promotion PR; a PR whose commits carry a lifecycle-transition sequence or Task evidence naming the branch's own commits merges with a merge commit; preserve hotfix identity with the repository-approved merge strategy and, in the template, open a focused PR carrying the reusable fix from `main` to `dev` (section 4). | none for the choice of merge method; for a merge-commit PR, the merge-commit check replays the branch's non-merge commits through `transitions.py` | none |
 | R17 | An agent merging a PR | Only after the Pull request row checks of section 6 pass for the candidate head and the disposition of the review its Review risk requires is recorded (section 4). | none | Review disposition in the owning Task or the PR body (section 4) |
 | R18 | A forced merge (`gh pr merge --admin`) | Prohibited (section 4). | PreToolUse guard; Claude deny rules | none |
 | R19 | Merging with a failed, pending, cancelled or unavailable section 6 Pull request row check for the candidate head, or an open merge conflict or changes-requested review | Prohibited as an agent conduct rule; integration without hosted success under the section 3 exception needs its own per-action approval (section 4). | none (no tool enforces it where server-side protection is absent) | Per-action approval (section 4) |
@@ -179,8 +179,8 @@ Spec progress.
 
 - Use squash merge for ordinary feature, fix, refactor, and documentation PRs.
   A PR whose commits carry a lifecycle-transition sequence, such as a new
-  governed document's `draft → in-review → active`, or carry generation-9
-  Task evidence whose Candidate (generation 11: Input) cells name the branch's own commits, merges
+  governed document's `draft → in-review → active`, or carry
+  Task evidence whose Input cells (Candidate in generation 9) name the branch's own commits, merges
   with a merge commit instead, so those commits stay reachable from the target branch. Its check replays the branch's non-merge commits, each against its
   own parent, because `transitions.py` compares the working tree with HEAD
   only; the merge commit against its first parent, like a squash, shows the
@@ -231,8 +231,8 @@ Spec progress.
   `main`, and the deletion is recorded in the owning Task or PR with the
   branch, its tip SHA, the ancestry check and the restore command
   (`gh api -X POST repos/<owner>/<repo>/git/refs -f ref=refs/heads/<b> -f
-  sha=<sha>`). GitHub's `delete_branch_on_merge` repository setting is on, by the
-  user's approval of 2026-11-15: GitHub deletes a PR's head branch when the PR
+  sha=<sha>`). When GitHub's `delete_branch_on_merge` repository setting is on,
+  GitHub deletes a PR's head branch when the PR
   merges, and the merged PR page can restore it. A branch deleted by hand
   still follows this rule.
 - Do not blanket-merge `main` back into `dev` when doing so would restore
@@ -326,7 +326,7 @@ original Task and grant no standing exception to future work.
 
 ###### Generated release transition proof
 
-A main-based generated release is admitted by the normal transition hook only when explicit PROJECT_TEMPLATE_RELEASE_SOURCE identifies the current fetched origin/dev commit, HEAD matches current fetched origin/main, full history is readable and the entire candidate index exactly matches a regenerated strict release preview, including paths, bytes, modes and symlinks. The read-only check may use disposable temporary files, but must not change original documents, index, refs or worktree registrations. Its provenance result authenticates neither human consent nor source QA. The operator and separate reviewer bind the exact source/main/candidate to their actual approval and check evidence in the owning delivery Task. Without the explicit proof, ordinary type/status rules apply; malformed, stale or altered proof fails closed. No historical authoring admission or hook skip is restored. RUN-0002 owns producer invocation and the separate source, preview and committed-release validation phases.
+A main-based generated release is admitted by the normal transition hook only when explicit PROJECT_TEMPLATE_RELEASE_SOURCE identifies the current fetched origin/dev commit, HEAD matches current fetched origin/main, full history is readable and the entire candidate index exactly matches a regenerated strict release preview, including paths, bytes, modes and symlinks. The read-only check may use disposable temporary files, but must not change original documents, index, refs or worktree registrations. Its provenance result authenticates neither human consent nor source QA. The operator and separate reviewer bind the exact source/main/candidate to their actual approval and check evidence in the owning delivery Task. Without the explicit proof, ordinary type/status rules apply; malformed, stale or altered proof fails closed. No historical authoring admission or hook skip is restored. In the template, the Stage 05 release runbook owns producer invocation and the separate source, preview and committed-release validation phases.
 
 ##### Exceptions
 

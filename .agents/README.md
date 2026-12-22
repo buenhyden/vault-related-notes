@@ -1,10 +1,10 @@
 ---
 title: "Agent Governance Hub"
-version: "5.3.2"
+version: "5.3.3"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
+updated: "2026-12-22"
 scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Agent Governance Hub
@@ -123,8 +123,7 @@ Skill 출처 선택은 [공통 카탈로그](./skills/README.md), 모델 접근 
 context collection, commit-message 경로입니다. 각 문서는 소비자를 명시하고,
 소비자가 사라지면 사용되지 않는 형식으로 남기는 대신 철회합니다.
 
-`evaluations`는 architecture decision collection의 부분 개정으로 채택되었습니다. 기존 루브릭·데이터셋·
-실행 기록의 위치만 통합하며, Agent Evaluator가 단독으로 소유합니다. 이 자료는
+`evaluations`는 루브릭·데이터셋·실행 기록을 보관하며, Agent Evaluator가 단독으로 소유합니다. 이 자료는
 지시문·정책이 아니며 Stage 03의 승인·상태나 Stage 90의 검토된 증거를 대체하지
 않습니다. 실행 가능한 계약 검사는 계속 `tests/`가 소유합니다.
 
@@ -152,7 +151,7 @@ context collection, commit-message 경로입니다. 각 문서는 소비자를 �
 해결합니다. 최종 입력의 검증과 인계는 [Postflight](../docs/00.workspace/04.quality/0004-postflight.md)를
 따릅니다. 인계만으로 새 aggregate 실행을 요구하지 않습니다.
 
-공통 점검은 위에서 이름 붙인 aggregate 검증 경로를 사용해
+공통 점검은 `bash scripts/ws.sh validate`를 사용해
 `scripts/validation/**`를 통해 실행합니다. Provider-native 훅은 해당 공급자에만
 국한되며 런타임 간에 재생(replay)되지 않습니다. MCP 통합은 명시적이고 승인된
 opt-in이며, 기본으로 추적되는 서버는 없습니다.
@@ -160,8 +159,10 @@ opt-in이며, 기본으로 추적되는 서버는 없습니다.
 ###### Native Projection Maintenance
 
 [Claude](../.claude/README.md)와 [Codex](../.codex/README.md)는 각자의 네이티브
-형식을 소유합니다. [공통 manifest](./roles/role-projections.json)는 간결한 역할 설명과 추상 모델
-class 배정을 소유합니다. 구체 모델·effort·권한·Skill 메타데이터는 각 provider의
+형식을 소유합니다. Antigravity 투영(`.agents/hooks.json`, `.agents/rules/**`,
+`.agents/agents/**`)은 renderer가 생성하지 않으므로 정본을 바꾸는 변경에서 직접
+갱신합니다. [공통 manifest](./roles/role-projections.json)는 간결한 역할 설명과 추상 모델
+class 배정을 소유합니다. 구체 모델·effort·권한·Skill 메타데이터는 Claude와 Codex 각각의
 `role-projections.json`이 소유하며, 역할 동작과 공통 선택 의미는 각각의
 정규 문서(canonical document)에 남습니다. 역할 멤버십(membership)은 역할 파일에서
 오고, Skill 멤버십은 등록된 공통 Skill 패키지에서 옵니다.

@@ -60,9 +60,14 @@ def main(argv: list[str] | None = None) -> int:
     cmd.add_argument("--memory-root", type=Path, default=None)
     args = parser.parse_args(argv)
 
-    result = evaluate_admission(args.root, memory_root=args.memory_root)
-    print(json.dumps(result, ensure_ascii=False))
-    return 0 if result["decision"] == "allow" else 1
+    try:
+        result = evaluate_admission(args.root, memory_root=args.memory_root)
+    except Exception as exc:  # a crash would let the tool call through
+        result = {"decision": "deny", "reason": f"GUARD_FAILED: {type(exc).__name__}"}
+    print(json.dumps(result))
+    # Antigravity reads the decision from stdout only when the hook exits 0;
+    # any other exit is an execution failure and lets the tool call through.
+    return 0
 
 
 if __name__ == "__main__":

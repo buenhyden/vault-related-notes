@@ -1,10 +1,10 @@
 ---
 title: "Harness Governance"
-version: "6.1.2"
+version: "6.1.3"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
+updated: "2026-12-22"
 scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 ---
 # Harness Governance
@@ -42,7 +42,8 @@ is a Stage 00 policy change under
 
 ##### Applies To
 
-Applies to `.claude/**`, `.codex/**`, governed Skills, `scripts/harness/**`,
+Applies to `.claude/**`, `.codex/**`, the Antigravity projections
+(`.agents/hooks.json`, `.agents/rules/**`, `.agents/agents/**`), governed Skills, `scripts/harness/**`,
 runtime validation, provider hooks, runtime fixtures, and derived-project
 activation.
 
@@ -61,7 +62,7 @@ Skill source rule states.
 | R1 | Placing common policy, role semantics and provider-native material | Provider-neutral agent execution and enforcement policy and role semantics live in the real repository-owned `.agents/` directory; workspace policy shared by people and agents remains at `docs/00.workspace/`; provider-owned sources hold native metadata, permissions and model eligibility; generated role adapters carry one route to their canonical authority; native event wiring stays at its provider; common selection intent and native expression are separate owners, not duplicate model catalogs [Requirements] | `scripts/validation/runtime.py` (owner of adapter conformance) | inspection of the final tracked and untracked tree confirms the single common root |
 | R2 | Deriving the adapter inventory | Canonical role filenames derive the adapter inventory; do not maintain a separate role TSV, frozen hash list, count-only fixture, or copied role body [Requirements] | `scripts/validation/runtime.py` (owner of adapter conformance) | none |
 | R3 | Contents of `.agents/` | Its governance, roles and Skills must be ordinary repository-owned files and directories; external links, duplicate common bodies and legacy consumers fail validation [Requirements] | validation (`scripts/validation/runtime.py`) | inspection of the final tracked and untracked tree confirms the single common root |
-| R4 | Retired roots | The former physical governance hub and unrelated retired namespace roots must be absent from both Git and the filesystem, including empty directories and symlinks; `RETIRED_ROOTS` in `scripts/validation/runtime_scan.py` is the one list of retired roots [Requirements] | `RETIRED_ROOTS` in `scripts/validation/runtime_scan.py`; `scripts/validation/runtime.py` (owner of retired-surface conformance) | inspection of the final tracked and untracked tree confirms no retired namespace |
+| R4 | Retired roots | Every root in `RETIRED_ROOTS` must be absent from both Git and the filesystem, including empty directories and symlinks; `RETIRED_ROOTS` in `scripts/validation/runtime_scan.py` is the one list of retired roots [Requirements] | `RETIRED_ROOTS` in `scripts/validation/runtime_scan.py`; `scripts/validation/runtime.py` (owner of retired-surface conformance) | inspection of the final tracked and untracked tree confirms no retired namespace |
 | R5 | A host-created read-only mount blocks retirement | It is a required blocker; never bypass it or report it as successful retirement [Requirements] | none | none |
 | R6 | Assessing prose meaning | The semantic review that Quality Standards section 4 requires assesses prose meaning; retired-name word bans and fixed Skill counts do not supply that review; a check that another owner already supplies is not repeated here [Requirements] | manual review | none |
 | R7 | Authoring a Skill | Skills are narrow reusable procedures; they may sequence work but cannot define a new lifecycle, approval boundary, role, status, or policy [Requirements] | `scripts/validation/runtime.py` (owner of Skill conformance) | Skill quality verification |
@@ -98,9 +99,7 @@ The rule text below is canonical; this table is its index.
 3. `.agents/` is the common authority, not a compatibility namespace. Its
    governance, roles and Skills must be ordinary repository-owned files and
    directories; external links, duplicate common bodies and legacy consumers
-   fail validation. The former physical governance hub and unrelated retired
-   namespace roots must be absent
-   from both Git and the filesystem, including empty directories and symlinks.
+   fail validation. Every root in `RETIRED_ROOTS` must be absent from both Git and the filesystem, including empty directories and symlinks.
    A host-created read-only mount is a required blocker; never bypass it or
    report it as successful retirement. `RETIRED_ROOTS` in
    `scripts/validation/runtime_scan.py` is the one list of retired roots.
@@ -167,7 +166,7 @@ The rule text below is canonical; this table is its index.
     Agents preserve the same failure, cancellation and authorization guards
     when using another mechanism.
 
-    The prohibition that survives is on a second authority, not on a mechanism.
+    The prohibition is on a second authority, not on a mechanism.
     The loop adds no scheduler, no daemon, no public workspace command, and no
     tracked ledger; helper state is transient support and is a projection of the
     owning Task, never the record. A helper must not weaken a check to make a

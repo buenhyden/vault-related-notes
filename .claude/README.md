@@ -1,10 +1,10 @@
 ---
 title: "Claude Runtime Surface"
-version: "2.2.2"
+version: "2.3.0"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
+updated: "2026-12-22"
 scope: {"subject": "Vault Related Notes provider support", "layer": "provider"}
 ---
 # Claude Runtime Surface
@@ -81,7 +81,8 @@ projected(투영) 됩니다. Skill은 명시적인 사용자 invocation을 요�
 있습니다. 역할의 동작, 승인, 모델 정책, SDLC는 이 어댑터에서 비롯되지 않습니다.
 provider가 생성한 컨텍스트는 일시적(transient)으로 남으며, 소유하는 Spec
 Package가 현재 범위, 승인, 실패, 실행 증거를 보유합니다.
-이 surface에 의해 활성화되는 provider 메모리, MCP 서버, 새 모델 매핑은 없습니다.
+이 surface는 provider 메모리나 MCP 서버를 활성화하지 않습니다. 역할별 모델 매핑은
+[role-projections.json](./role-projections.json)만 소유합니다.
 
 #### Workflow
 
@@ -125,9 +126,11 @@ context·ready는 사용자 표시 증거가 아니며, 모델은 첫 변경 전
 
 ##### Change and Retirement
 
-원본의 `configured` 상태는 유지보수용 선택입니다. 생성 release와 파생 intake는
+이 저장소의 원본은 `configured` 상태입니다. 생성 release와 새 파생 프로젝트의 intake는
 class 모델·effort와 eligibility를 비우고 `intake`로 표시합니다. 역할 발견 경로와
 기존 도구 allowlist는 유지하며, 실제 모델 상속·계정 접근은 별도 관측합니다.
+class는 `opus`·`sonnet`·`haiku` 별칭을 사용하므로 구독에서 제공하는 각 계열의 최신 모델을
+따라갑니다. 특정 버전을 고정하려면 전체 모델 ID를 씁니다.
 목적지 선택은 [Model Policy](../.agents/governance/model-policy.md)를 따릅니다.
 
 ###### Restricted Native Review Invocation

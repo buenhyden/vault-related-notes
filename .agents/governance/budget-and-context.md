@@ -1,10 +1,10 @@
 ---
 title: "Budget and Context Control"
-version: "5.0.2"
+version: "5.0.3"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
+updated: "2026-12-22"
 scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 ---
 # Budget and Context Control
@@ -102,7 +102,7 @@ native runtime applied it. The existing mechanisms are:
 | --- | --- | --- |
 | Workflow job wall-clock | `timeout-minutes` required by `scripts/validation/workflow_shape.py` | Static declaration; hosted job enforcement requires a run receipt. |
 | Concurrent workflow runs | top-level `concurrency` with cancellation required for qualifying triggers by the workflow shape check | Static workflow/ref declaration; a hosted observation establishes cancellation. |
-| Provider hook wall-clock | hook `timeout` in `.claude/settings.json` | Configured per invocation; direct caller-deadline tests do not prove native timeout enforcement. |
+| Provider hook wall-clock | hook `timeout` in `.claude/settings.json`, `.codex/hooks.json` and `.agents/hooks.json` | Configured per invocation; direct caller-deadline tests do not prove native timeout enforcement. |
 | Correction-loop stopping conditions | `scripts/harness/correction-loop.py` and its local tests | Observed only for iterations executed through that helper; it is not a wall-clock timeout engine. |
 
 Adding a control requires an existing mechanism and scoped evidence. Name a

@@ -1,10 +1,10 @@
 ---
 title: "Project Map"
-version: "2.0.4"
+version: "2.0.5"
 type: "governance/knowledge"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
+updated: "2026-12-22"
 scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Project Map
@@ -69,7 +69,9 @@ tested with Node.js; Python and Bash maintain the workspace governance and check
 
 ##### How the surfaces connect
 
-Common authority under `.agents/` is provider-neutral. `.claude/**` and
+Common authority under `.agents/` is provider-neutral, except the Antigravity
+native projections `.agents/hooks.json`, `.agents/rules/**` and
+`.agents/agents/**`, which are maintained by hand. `.claude/**` and
 `.codex/**` hold provider-owned native sources and generated adapters. Adapters
 combine the common role/class manifest, each native source and registered
 Stage 99 forms through

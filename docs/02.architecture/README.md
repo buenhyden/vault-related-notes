@@ -1,6 +1,6 @@
 ---
 title: "Architecture Hub"
-version: "4.0.6"
+version: "4.0.7"
 type: "common/readme"
 status: "active"
 owner: "System Architect"
@@ -39,7 +39,7 @@ Stage 02는 배포되는 Vault Related Notes의 제공 기능·공개 인터페�
 
 ##### Excluded Responsibilities
 
-현재 dev의 설치·운영 binding은 [Workspace Architecture](../00.workspace/02.architecture/README.md)가, 유지 절차는 [Workspace Maintenance](../00.workspace/06.maintenance/README.md)가 소유합니다. 같은 하네스가 제품과 작업 도구로 사용돼도 각 설명은 자기 대상을 유지합니다.
+현재 작업환경의 설치·운영 binding은 [Workspace Architecture](../00.workspace/02.architecture/README.md)가, 유지 절차는 [Workspace Maintenance](../00.workspace/06.maintenance/README.md)가 소유합니다. 같은 하네스가 제품과 작업 도구로 사용돼도 각 설명은 자기 대상을 유지합니다.
 
 superseded된 ADR 본문은 active decision log에 남지 않으며, 그 이동은 Usage의 Checks에 있는 Transition and Exit가 기록합니다.
 
@@ -94,7 +94,7 @@ superseded된 ADR 본문은 active decision log에 남지 않으며, 그 이동�
 
 ###### Transition and Exit
 
-superseded된 ADR 본문은 `superseded_by`로 후속 decision을 가리키고 [Stage 98](../98.archive/README.md)의 `superseded/` 디렉터리로 이동하므로 active decision log에 남지 않습니다.
+superseded된 ADR 본문은 `superseded_by`로 후속 decision을 가리키고 [Stage 98](../98.archive/README.md)의 `01.superseded/` 디렉터리로 이동하므로 active decision log에 남지 않습니다.
 
 ## 적용과 확인
 

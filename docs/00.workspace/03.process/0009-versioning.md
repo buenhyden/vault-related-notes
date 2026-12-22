@@ -1,10 +1,10 @@
 ---
 title: "Versioning"
-version: "5.0.4"
+version: "5.0.5"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
+updated: "2026-12-22"
 artifact_id: "WS-PRC-0009"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -90,7 +90,7 @@ derived from it or refers to it.
 | --- | --- | --- | --- |
 | Template product release | Git tag `v<SemVer>` and its CHANGELOG entry | SemVer with the 0.y.z rule in section 3 | `scripts/setup/versioned-release.py`, the sole producer |
 | Registry data structure | `schema_version` in `docs/99.templates/registry.json` | Registry Schema Version: MAJOR when a reader of the earlier structure breaks | The Registry change under its Spec |
-| Common contract edition | `contract_adoptions[].version` | Contract Version is X.Y.Z (Q03). The contract ID and external package label have their own fields | The common contract snapshot |
+| Common contract edition | `contract_adoptions[].version` | Contract Version is X.Y.Z. The contract ID and external package label have their own fields | The common contract snapshot |
 | Per-profile form binding | `template_definition.contract_version` | The bound common edition, or the local template's own numeric edition when no shared form is bound | The Registry |
 | Adoption reader | `contract_adoptions[].consumer_version` | The `schema_version` the adoption was checked against | The Registry |
 | Governed document | front matter `version` and `updated` | Document Revision: the Registry template seed, `1.0.0` at first stable approval, then section 3 | The document's owner |
@@ -168,12 +168,8 @@ the same ID and version fails the Registry check. A local binding, such as an
 owner or path, is kept apart from the common projection and is not drift of
 the common body.
 
-`repository-vocabulary 3.0.1` is the current edition, adopted from the 3.0.1
-workspace governance package by the user-confirmed decisions Q09 (seven common
-columns, Korean included) and Q03 (a bare X.Y.Z version, the contract ID in its
-own field). Its adoption record carries the one-line derivation from the
-locally named `v14.7`; `v14.7` itself is never renamed, and its snapshot stays
-in Git until the final cutover removes past material.
+The current `repository-vocabulary` edition is the one its Registry
+`contract_adoptions` record names. An earlier edition is never renamed.
 
 Existing editions such as `v14.5`, `v14.6` and the integer schema versions are
 not mass-converted to `1.0.0`. A mapping that preserves their meaning comes

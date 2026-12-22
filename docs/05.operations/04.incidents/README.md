@@ -1,10 +1,10 @@
 ---
 title: "Operations Incidents Index"
-version: "4.0.1"
+version: "4.0.2"
 type: "common/readme"
 status: "active"
 owner: "SRE Ops"
-updated: "2026-12-09"
+updated: "2026-12-22"
 scope: {"subject": "Vault Related Notes", "layer": "product"}
 ---
 # Operations Incidents Index
@@ -86,7 +86,7 @@ SRE Ops가 이 index와 incident·postmortem 기록을 소유하고, 시정 구�
 
 incident가 감지되면 `incident.md`가 그 폴더를 엽니다. Incident는 `artifact_id`로 `inc-YYYY-####`를 사용하고 Postmortem은 `inc-YYYY-####-PM`을 사용하며, 각각의 `component` 값은 `incident`와 `postmortem`입니다. Incident는 미확인 원인을 단정하거나 비난하지 않고, Stage 99 incident 양식에 따라 사건 식별(Impact의 Observed Scope)과 현재 상태(Resolution의 Verified State), 영향과 severity(Impact), 시간이 기록된 사실과 결정(Response의 Timeline), 역할(Resolution의 Remaining Work)과 완화 조치(Response의 Actions)·복구 확인(Resolution의 Verified State), 증거 출처(Resolution의 Verified State)와 남은 시정 조치의 담당자(Resolution의 Remaining Work)를 기록합니다.
 
-안정화 이후 사건의 위험, 복구의 중요도, 반복 가능성, 실제 사후 분석 소비자를 평가하여 postmortem 작성 여부와 그 근거·담당자를 incident `Resolution`의 `Remaining Work`에 기록합니다. 판단 기준은 Template Operations SLO Policy가 소유합니다. 작성하기로 한 경우 `postmortem.md`를 같은 폴더에 둡니다. postmortem은 자신의 incident 없이는 존재하지 않으며, 영향, timeline, 원인, 탐지와 대응, 학습, 시정 조치에 blameless한 언어를 사용합니다. 모든 시정 조치는 소유자, 검토·재개 조건, tracking ID, 검증 방법을 명시하고 active owner에 연결합니다. 명시적으로 선택한 날짜가 있다면 실제 일정으로 기록하되 작업 허가의 전제 조건으로 취급하지 않습니다.
+안정화 이후 사건의 위험, 복구의 중요도, 반복 가능성, 실제 사후 분석 소비자를 평가하여 postmortem 작성 여부와 그 근거·담당자를 incident `Resolution`의 `Remaining Work`에 기록합니다. 작성하기로 한 경우 `postmortem.md`를 같은 폴더에 둡니다. postmortem은 자신의 incident 없이는 존재하지 않으며, 영향, timeline, 원인, 탐지와 대응, 학습, 시정 조치에 blameless한 언어를 사용합니다. 모든 시정 조치는 소유자, 검토·재개 조건, tracking ID, 검증 방법을 명시하고 active owner에 연결합니다. 명시적으로 선택한 날짜가 있다면 실제 일정으로 기록하되 작업 허가의 전제 조건으로 취급하지 않습니다.
 
 ###### Transition and Exit
 

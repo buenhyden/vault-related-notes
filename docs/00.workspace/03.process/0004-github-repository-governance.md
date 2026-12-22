@@ -1,10 +1,10 @@
 ---
 title: "GitHub Repository Governance"
-version: "5.1.1"
+version: "5.1.2"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-19"
+updated: "2026-12-22"
 artifact_id: "WS-PRC-0004"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -137,7 +137,8 @@ App permissions and sync behavior require separate actual readback; unavailable
 scope or HTTP errors remain unknown.
 
 Common agent governance lives in Stage 00 and provider-native adapters live in
-`.claude/**` and `.codex/**`. GitHub-native agent instruction copies are
+`.claude/**`, `.codex/**` and the Antigravity files
+`.agents/hooks.json`, `.agents/rules/**` and `.agents/agents/**`. GitHub-native agent instruction copies are
 prohibited unless a future approved architecture explicitly changes this
 boundary.
 

@@ -1,10 +1,10 @@
 ---
 title: "Vault Related Notes"
-version: "3.5.1"
+version: "3.5.2"
 type: "common/readme"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-12-19"
+updated: "2026-12-22"
 scope: {"subject": "Vault Related Notes", "layer": "product"}
 ---
 # Vault Related Notes
@@ -142,14 +142,14 @@ npm run check            # 단일 원샷 풀 검증 (lint + typecheck + test:cov
 | `package.json`, `package-lock.json`, `tsconfig.json`, `esbuild.config.mjs` | Node 26 npm 스크립트, 의존성 잠금(`esbuild`, `typescript`, `oxlint`, `obsidian`), 번들·타입 설정 |
 | `.pre-commit-config.yaml`, `.cz.toml`, `.yamllint`, `.markdownlint-cli2.yaml`, `.ruff.toml`, `.shellcheckrc`, `.gitleaks.toml`, `bandit.yaml` | 로컬·CI 린트, 포맷, 시크릿 스캔, 커밋 컨벤션 설정 |
 | `.github/` | 활성 GitHub Actions 워크플로우 7종(`ci-global`, `ci-security`, `pr-lint`, `plugin-release`, `ai-remediation`, `labeler`, `stale`), PR 트리아지 헬퍼(`scripts/triage-pr-review.mjs`), `CODEOWNERS`, `labeler.yml`, PR/Issue 양식, `repository-surface.md` |
-| `scripts/` | `ws.sh` 통합 진입점과 `validation/`, `harness/`, `docs/`, `lib/` 자동화 스크립트 |
+| `scripts/` | `ws.sh` 통합 진입점과 `validation/`, `qa/`, `setup/`, `docs/`, `harness/`, `lib/` 자동화 스크립트 |
 | `AGENTS.md`, `CLAUDE.md`, 폴더별 `AGENTS.md` | 모든 AI provider용 루트 라우터 및 폴더별 역할 라우트 |
 | `.agents/`, `.claude/`, `.codex/` | 공통 agent governance·role·skill·rule·hook(`.agents/`)과 Claude·Codex provider-native 투영 |
 | `docs/00.workspace/` | 워크스페이스(W) 계층 공통 정책(CI/CD, Git 워크플로우, 문서 프로토콜, 품질·승인 경계), 제어 평면 아키텍처, 환경 준비 정본 |
 | `docs/01.requirements/` | 제품 요구사항 패키지(`0001-project-intake.md`) |
-| `docs/02.architecture/` | 현재 아키텍처 설명과 아키텍처 결정 기록(ADR) |
+| `docs/02.architecture/` | 아키텍처 결정 기록(ADR) |
 | `docs/03.specs/` | Spec Package(`0042-vault-related-notes-plugin/` 등)와 Plan, Task, 검증 증거 |
-| `docs/05.operations/` | 운영 가이드(`01.guides/0003-qa-cicd-workflow.md`), 정책, 런북, 사건 기록(`04.incidents/`) |
+| `docs/05.operations/` | 운영 가이드(`01.guides/0003-qa-cicd-workflow.md`), 사건 기록 색인(`04.incidents/`) |
 | `docs/90.references/` | research, audit, data 패키지의 비권위 참고 증거 |
 | `docs/98.archive/` | 공식 `deprecated` 문서 보관 및 disposition catalog |
 | `docs/99.templates/` | 문서 계약 정본(`registry.json`)과 재사용 문서 템플릿 |

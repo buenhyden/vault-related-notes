@@ -1,10 +1,10 @@
 ---
 title: "Scripts & Utilities"
-version: "3.4.0"
+version: "3.4.1"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
-updated: "2026-12-19"
+updated: "2026-12-22"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Scripts & Utilities
@@ -104,8 +104,8 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 있어야 합니다. 일반적인 인덱스 갱신은 수작업으로 유지되는 카탈로그를 보호된 상태로
 유지합니다. 부트스트랩은 자신의 Stage 01 인테이크를 생성하기 전에 항상 유지 보수
 이력을 지웁니다. `tests/template_contract/support/`는 공유 픽스처와 기반 클래스를
-보관하지만 테스트 클래스는 결코 보관하지 않습니다. 예약된 형제 디렉터리인
-`tests/application/`은 파생 프로젝트가 선언한 스택에 속합니다.
+보관하지만 테스트 클래스는 결코 보관하지 않습니다. 형제 디렉터리인
+`tests/application/`은 이 저장소의 활성 플러그인 테스트를 소유합니다.
 
 `scripts/**` 아래의 파이썬 파일은 800줄 미만을 유지합니다.
 `python3 scripts/validation/workspace.py script-inventory`가 이 한도를
@@ -158,6 +158,7 @@ bash scripts/ws.sh format
 | Command            | Purpose                                                                        |
 | :----------------- | :----------------------------------------------------------------------------- |
 | `setup`            | 도구를 설치하거나 파일을 쓰지 않고, 핵심·선택된 프로파일 검증·명시적 워크플로·선택적·스택 프로파일 조건부 로컬 전제 조건과 `.env`에서 누락된 `.env.example` 키를 보고합니다. |
+| `env`              | 작업 공간 검증 환경을 관리합니다(`doctor`, `install`, `update`, `remove`, `run`, `selftest`, `cleanup`). |
 | `validate`         | 선택된 프로파일에 등록된 전제 조건만 확인한 뒤, 기본으로 `full`을 실행하거나 요청된 `--profile`을 실행합니다. |
 | `format`           | 선택적 포매터 도구가 있을 때 저장소를 변경하는 포맷/수정 훅을 실행합니다. |
 | `validate-derived` | 부트스트랩 이후의 엄격한 파생 프로젝트 활성화 검사를 실행합니다. |
@@ -224,14 +225,14 @@ bash scripts/ws.sh format
 | active-ws     | `setup/lib/bootstrap-rollback.sh`         | Basis: ws consumer. source 전용 부트스트랩 잠금, 트랜잭션 스냅숏, 롤백, 정리 라이프사이클을 담당합니다. 직접 실행은 거부됩니다. |
 | active-ws     | `setup/project-template-identity.py`      | Basis: ws consumer. 워크스페이스 아이덴티티 조회, 이름 검증, 원자적 전환을 위해 setup이 소유하는 공개 인자 파서입니다. |
 | active-ws     | `setup/prepare-release-template.sh`       | Basis: ws consumer. 분류된 `dev` 유지 보수 이력을 삭제하지 않고 Stage 98 Archive 콘텐츠를 릴리스 서페이스에서 제외하면서, `ws release-prep`으로 `.workspace/repo-support/previews/` 아래에 유효한 템플릿 아이덴티티를 갖춘 엄격한 릴리스 템플릿 미리보기를 빌드합니다. 복사된 provider 매니페스트와 네이티브 어댑터를 intake 상태로 투영하고, dev 평가 기록은 빼고 그 README만 남깁니다. 남는 경로 식별 문서는 소스 Task의 최초 발행 승인을 검증한 뒤, preview에서 실제 제외한 그 Task의 `initial_authorization`만 초기화합니다. |
-| active-ci     | `setup/render-release-pr-body.py`         | Basis: CI consumer. 저장소 템플릿과 명시적 릴리스 컨텍스트로부터 현재 릴리스 풀 리퀘스트 본문을 호출자가 선택한 임시 저장소 아래에 씁니다. |
+| active-ci     | `setup/render-release-pr-body.py`         | Basis: CI consumer (템플릿 모드 전용). 저장소 템플릿과 명시적 릴리스 컨텍스트로부터 현재 릴리스 풀 리퀘스트 본문을 호출자가 선택한 임시 저장소 아래에 씁니다. 이 파생 저장소에는 이를 호출하는 워크플로가 없습니다. |
 | active-ci     | `setup/versioned-release.py`              | Basis: ci consumer (템플릿 모드 전용). 템플릿 저장소의 명시적 `release.yml` dispatch에서 버전별 `CHANGELOG.md`와 릴리스 태그·아카이브·노트를 발행합니다. 파생 플러그인 저장소는 `plugin-release.yml`을 사용합니다. |
 | active-ws     | `docs/build-docs.sh`                     | Basis: ws consumer; derived-project conditional value. `ws docs`로 저장소 서페이스 전반의 Registry 선택 Markdown과 범위가 한정된 추적 네이티브 문서, GitHub 구성을 빌드하거나 서빙합니다. 숨김 소스 포함 여부는 선택된 경로에서 도출하고, 명시적인 파생 `docs_dir`은 보존합니다. 보유된 Archive 본문은 사이트 소스가 아니며, Archive 루트는 카탈로그를 선언하는 Registry 프로파일에서 읽고, 카탈로그와 경로 처분은 선택된 상태로 유지됩니다. 구성이 없으면 N/A이고, 구성된 사이트에 MkDocs가 없으면 NOT_RUN(종료 코드 2, 차단)입니다. 기본 출력은 `.workspace/repo-support/previews/docs-site/`이며, 임시 소스는 종료 후 제거됩니다. 보유된 출력은 워크스페이스 QA와 공존합니다. 빌드된 사이트가 있어도 `ws validate`와 `pre-commit run --all-files`는 모두 0으로 종료합니다. |
-| active-direct | `harness/collect-context.sh`                | Basis: documented direct governance use. 운영자가 명시적으로 요청할 때 편집(redact)된 로컬 진단 번들을 수집하는 direct command(직접 명령)입니다. Incident Response Runbook이 로컬 조사용으로 이 명령을 지정하며, 호스팅된 실패 진단은 저장소 코드를 실행하지 않습니다. |
+| active-direct | `harness/collect-context.sh`                | Basis: documented direct governance use. 운영자가 명시적으로 요청할 때 편집(redact)된 로컬 진단 번들을 수집하는 direct command(직접 명령)입니다. 호스팅된 실패 진단은 저장소 코드를 실행하지 않습니다. |
 | active-direct | `qa/redact-diagnostics.py`             | Basis: documented direct governance use. 명시적으로 전달된 진단 스트림을 폐쇄 실패(fail-closed) 방식으로 편집하는 direct helper(직접 헬퍼)입니다. 로컬 호출자는 편집된 출력만 게시합니다. |
 | active-direct | `qa/contract-shards.py`                | Basis: documented direct governance use. [Environment Readiness](../docs/00.workspace/05.environment/0001-environment-readiness.md) Readiness Checks의 병렬 계약 사전 점검 direct command(직접 명령)입니다. `regression` 프로필 `contract-tests`와 같은 테스트 집합(`test_*.py`)을 서로 겹치지 않는 모듈 묶음으로 병렬 실행하고, `MUTATES_LIVE_TREE = True`를 선언한 모듈은 마지막에 단독으로 실행합니다. 묶음 실패·강제 종료, 가져오기 실패, 빈 발견, 발견 수와 실행 수의 불일치는 실패로 처리하며 아무것도 바꾸지 않습니다. 묶음은 한 인터프리터를 공유하지 않으므로 권위 있는 판정은 프로필의 leaf입니다. |
 | active-ws     | `lib/diagnostic_secrets.py`             | Basis: ws consumer. 워크스페이스 검증과 로컬 진단 편집이 공유하는 정규 자격 증명 패턴 레지스트리입니다. |
-| active-ci     | `lib/release_pr_body.py`                | Basis: CI consumer. 파일을 쓰거나 호스팅 결과를 주장하지 않고, 현재 템플릿과 불변의 명시적 컨텍스트로부터 현재 릴리스 풀 리퀘스트 내용을 순수하게 렌더링합니다. |
+| active-ci     | `lib/release_pr_body.py`                | Basis: CI consumer (템플릿 모드 전용). 파일을 쓰거나 호스팅 결과를 주장하지 않고, 현재 템플릿과 불변의 명시적 컨텍스트로부터 현재 릴리스 풀 리퀘스트 내용을 순수하게 렌더링합니다. 이 파생 저장소에는 이를 호출하는 워크플로가 없습니다. |
 | active-direct | `harness/validate-handoff.py` | Basis: documented direct governance use. direct command(직접 명령)로 현재 Spec Task의 명시적 assignment 및 승인 영수증과 Git·파일 해시를 비교하여 일시적 handoff 생성·수락을 검사합니다. 수신자의 현재 인간 승인 비교는 별도 확인입니다. |
 | active-direct | `harness/native-request-brief.py` | Basis: documented direct governance use and provider hook consumer. UserPromptSubmit이 호출하는 direct command(직접 명령)로 두 공급자 입력을 기존 4필드 현재 요청에 매핑하고 private 파일과 공용 브리핑 절차를 context로 전달합니다. 원문 저장·표시 완료·승인 판정은 하지 않습니다. |
 | active-ws     | `harness/dispatch-subagent.sh`              | Basis: ws consumer. `ws dispatch`로 무시되는 일시적 서브에이전트 디스패치 패킷을 만듭니다. |
@@ -407,7 +408,7 @@ release 프로파일은 준비된 스켈레톤 위에서 현행 표면 리프들
 | `bash scripts/ws.sh validate --profile lint-format --base <40-hex-commit>` | 배포 직전의 고정된 기준 커밋부터 현재 HEAD까지 공백 diff를 검사하고, 추적 Markdown lint·YAML lint·ShellCheck·Python 형식을 읽기 전용으로 실행합니다. 선택된 도구나 정확한 포매터 버전이 없으면 실패합니다. |
 | `python3 scripts/validation/final_index_style.py` | staged candidate와 설정을 읽기 전용으로 검사하는 pre-commit hook의 direct command입니다. 실패하면 명시적 `bash scripts/ws.sh format`으로 수정하고 변경을 검토한 뒤 다시 staging합니다. |
 | `python3 scripts/harness/protected-branch-push.py` | pre-push 훅이 호출하는 direct command로, `main`·`dev`로 향하는 직접 push와 그 두 브랜치의 삭제를 거부합니다. 실패하면 작업 브랜치로 push하고 PR을 통해 병합합니다. |
-| `bash scripts/harness/install-push-guard.sh` | 추적되는 `scripts/harness/git-hooks/pre-push`를 pre-commit의 `pre-push.legacy`로 연결한 뒤 `pre-commit install`을 실행하는 direct command입니다. 모든 push ref를 검사합니다. |
+| `bash scripts/harness/install-push-guard.sh` | `pre-commit install`을 실행한 뒤 추적되는 `scripts/harness/git-hooks/pre-push`를 pre-commit의 `pre-push.legacy`로 연결하는 direct command입니다. 모든 push ref를 검사합니다. |
 | `python3 scripts/validation/commit_message_exceptions.py <commit-msg-file>` | Commitizen의 commit-only 생성 메시지 예외를 동일한 `.cz.toml` 형태로 제한하는 commit-msg hook direct command입니다. |
 | `python3 scripts/validation/project_view.py --spec docs/03.specs/<package>/spec.md [--issue-metadata <file>]` | 현재 로컬 Spec·Task의 유효 상태와 선택적 Issue priority를 읽기 전용 Project 제안 JSON으로 출력합니다. |
 | `python3 scripts/harness/validate-handoff.py` | `prepare-brief`는 검토용 브리핑 초안을 만들고, `create`·`accept`·`check-brief`는 현재 요청·브리핑과 Task 상태를 확인합니다. 수신자의 현재 사람 승인 비교는 별도입니다. 세부 입력은 [인계 계약](../.agents/prompts/agent-handoff.md)을 따릅니다. |
@@ -417,7 +418,7 @@ release 프로파일은 준비된 스켈레톤 위에서 현행 표면 리프들
 | `python3 scripts/qa/redact-diagnostics.py < INPUT` | 표준 입력으로 명시적으로 선택된 로컬 진단 스트림을 편집(redact)하고, 안전한 출력을 만들 수 없으면 폐쇄 실패(fail closed)합니다. |
 | `python3 scripts/qa/contract-shards.py [--jobs <n>]` | `regression` 프로필과 같은 계약 테스트 집합을 병렬로 빠르게 사전 점검합니다. 묶음별 결과·최종 상태·가져오기 실패·합계를 보고하며, 권위 있는 판정은 프로필의 leaf입니다. |
 | `python3 scripts/validation/readiness.py tdd-coverage [--fail-on-missing] [--tasks-dir PATH]` | Stage 03의 현재 Task를 변경 종류와 상태별로 요약합니다. `--fail-on-missing`은 잘못된 분류, 현재 승인된 Spec·Plan이 없는 완료, 필수 증거 누락을 거부합니다. 유효한 초안은 대기로 표시합니다. 완료된 동작(behavior) Task에는 RED·GREEN·REFACTOR, 문서·기계적 변경 Task에는 자동 검사 PASS를 요구합니다. |
-| `bash scripts/docs/update-doc-readme-index.sh <docs-relative-dir>` | 선택된 docs-상대 경로 README의 기존 `## Documents` 절만 결정적으로 교체합니다. 다른 모든 바이트, 등록된 소유권/상태 행, 두 번째 실행이 무동작(no-op)이 되는 성질을 보존합니다. 숨김 및 복구 아티팩트는 제외됩니다. |
+| `bash scripts/docs/update-doc-readme-index.sh <docs-relative-dir>` | 선택된 docs-상대 경로 README에서 Registry가 지정한 `Documents` 색인 표만 결정적으로 교체합니다. 다른 모든 바이트, 등록된 소유권/상태 행, 두 번째 실행이 무동작(no-op)이 되는 성질을 보존합니다. 숨김 및 복구 아티팩트는 제외됩니다. |
 | `python3 scripts/docs/derive-requirement-owners.py` | Architecture Description의 Requirement Disposition 표에서 Requirement의 Verification Links 담당 열만 다시 쓰고, 남은 어긋남을 보고합니다. 다른 열과 행은 바꾸지 않습니다. |
 | `python3 scripts/docs/project-template-definitions.py` | 모든 Registry 프로파일을 TemplateDefinition 스키마로 투영해 검사하고, 다른 저장소와 비교할 계약 판본별 의미 투영 digest와 채택된 공통 문서 계약의 정규화 digest를 출력합니다. Python `jsonschema==4.10.3`이 필요합니다. |
 | `python3 scripts/docs/derive-adoption-view.py` | Registry의 `contract_adoptions`에서 Stage 99 README의 채택 표만 다시 쓰고, 남은 어긋남을 보고합니다. |
@@ -428,7 +429,7 @@ release 프로파일은 준비된 스켈레톤 위에서 현행 표면 리프들
 | `python3 scripts/lib/memory_lifecycle.py` | 기존 기억 CLI가 import하는 수명 helper의 로딩만 확인합니다. 데이터 작업은 `memory-store.py`의 명시적 명령을 사용합니다. |
 | `python3 scripts/lib/question_budget.py` | Task 단위 질문 예산 원장 helper의 로딩 가능성만 확인하며 원장 파일을 수정하지 않습니다. 실제 예약·상태 전이는 해당 호출자가 import하여 사용합니다. |
 | `python3 scripts/lib/workspace_memory_layout.py` | 공유 메모리 `identity.json` 상태 머신과 읽기 전용 `store_meta` 목적 검증 helper의 로딩 가능성만 확인하며 저장소 파일을 수정하지 않습니다. |
-| `python3 scripts/harness/runtime-guard.py pre-tool-use` | 질문 정책(`2.0.0`)과 `.workspace-memory/identity.json` 쓰기 가능 상태를 읽기 전용으로 검사하고 `allow`/`deny` JSON을 출력합니다. |
+| `python3 scripts/harness/runtime-guard.py pre-tool-use` | 질문 정책(`2.0.0`)과 `.workspace-memory/identity.json` 쓰기 가능 상태를 읽기 전용으로 검사하고 `allow`/`deny` JSON을 출력합니다. provider가 결정을 읽도록 거부할 때도 종료 코드는 0입니다. |
 | `python3 scripts/lib/memory_retrieval.py` | 기억 CLI가 import하는 조회·검색 helper의 로딩 가능성만 확인하며 데이터는 읽거나 쓰지 않습니다. 조회와 검색은 `memory-store.py` 명령을 사용합니다. |
 | `python3 scripts/lib/validation_env_support.py` | 작업 공간 검증 환경 CLI가 import하는 helper의 로딩 가능성만 확인하며 데이터는 읽거나 쓰지 않습니다. 설치와 격리 실행은 `bash scripts/ws.sh env` 명령을 사용합니다. |
 | `python3 scripts/harness/session-capture.py collect` / `status` / `show --provider <p> --session <id>` / `withdraw --provider <p> --session <id> [--apply]` | 세션 수집 spool을 저장소에 한 번씩 반영하고, 세션별 완전성(`complete`·`partial`·`unavailable`)과 누락 구간을 보고하며, 한 세션의 정제된 기록을 `capture:<event_id>` 참조와 함께 보여 줍니다. `withdraw`는 기본이 미리보기이고 `--apply`에서만 그 세션 본문을 지우고 이후 수집을 거부합니다. 종료 hook 하나로 완전성을 판단하지 않습니다. |

@@ -37,12 +37,14 @@ class AntigravityHooksTests(unittest.TestCase):
         for token in FORBIDDEN_TOKENS:
             self.assertNotIn(token, raw)
         payload = json.loads(raw)
-        hooks = payload["hooks"]
-        self.assertTrue(hooks)
-        for event_name, groups in hooks.items():
-            self.assertIn(event_name, ALLOWED_EVENTS)
-            for group in groups:
-                for entry in group["hooks"]:
+        self.assertTrue(payload)
+        for definition in payload.values():
+            for event_name, handlers in definition.items():
+                self.assertIn(event_name, ALLOWED_EVENTS)
+                # Only tool events nest their handlers under a matcher.
+                if event_name in {"PreToolUse", "PostToolUse"}:
+                    handlers = [e for group in handlers for e in group["hooks"]]
+                for entry in handlers:
                     cmd = entry["command"]
                     self.assertTrue(cmd.startswith("python3 scripts/harness/"))
                     script_rel = cmd.split()[1]

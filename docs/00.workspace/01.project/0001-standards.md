@@ -1,10 +1,10 @@
 ---
 title: "AI Agent Standards"
-version: "6.0.4"
+version: "6.0.5"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
+updated: "2026-12-22"
 artifact_id: "WS-PRJ-0001"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -150,7 +150,7 @@ must not be reintroduced into active authoring surfaces.
   and the checks to run, restating no policy. Every other folder
   keeps `README.md` alone, and a subfolder, such as each Spec Package, inherits
   its parent's `AGENTS.md` instead of carrying its own. A folder that gains or loses an owning role adds or
-  removes its `AGENTS.md` in the same change (ADR-0015).
+  removes its `AGENTS.md` in the same change.
 - `.claude/**` and `.codex/**` contain authored native metadata and generated
   adapters. Each native source owns its concrete model/effort/permission/Skill
   choices; common selection intent stays in Stage 00. They link to the common

@@ -1,6 +1,8 @@
 ---
 name: governance-architect
 description: Stage 00 specialist for root routers, runtime inventory, rules, controls, roles, and instruction hierarchy integrity.
+model: opus
+effort: high
 tools: Read, Grep, Glob, Bash, Write, Edit
 ---
 

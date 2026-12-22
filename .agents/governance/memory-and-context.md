@@ -1,10 +1,10 @@
 ---
 title: "Memory and Context"
-version: "7.2.4"
+version: "7.2.5"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
+updated: "2026-12-22"
 scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 ---
 # Memory and Context
@@ -79,7 +79,7 @@ status, blockers, approvals, and verification evidence in the owning Task under
 | R18 | Exceptions | There is no exception to authority precedence or sensitive-data protection; bounded task context may be retained only in the owning Spec Task or the shared memory store under Requirements item 10, and captured session text stays in the session capture archive under Requirements item 11 (Exceptions) | manual review | none |
 | R19 | A baseline, an expiry or a provider sandbox mount | A default read and query return only records of the current baseline that have not passed `valid_until`; `rebaseline` defaults to a dry run, invalidates earlier cursors and deletes nothing; the expiry is part of the idempotent request; an empty directory in the store directory is skipped while any other non-file entry is refused (Requirements item 10) | `scripts/harness/memory-store.py`; shared memory store tests | none |
 | R20 | A Hangul or mixed-script query, or a memory with an unanswered conflict | Existing Hangul normalization, particle and mixed-script indexing rules remain. An unanswered conflict excludes current evidence until a new reviewed CAS revision answers it; explicit history preserves retained conflicts (Requirements item 10) | `scripts/harness/memory-store.py`; shared memory retrieval tests | none |
-| R21 | A provider session in this workspace | Its hooks append the redacted visible prompt and final assistant message to the owner-only, Git-ignored `.workspace-capture/` spool with a bounded lock wait and a command that always exits 0, so they never block the session; `collect` stores each event once, records partial or unreadable lines, and reports per-session completeness from paired turns, with a missing stop, prompt or answer, a degraded marker or a running last turn making it partial, rather than from a session end hook; transcripts are checked by metadata only; nothing is transmitted or deleted automatically; `withdraw --apply` deletes one session at the user's request and collection refuses its later events; captured text is never instruction, memory, Task evidence or approval (Requirements item 11) | `scripts/harness/session-capture.py`; the runtime hook contract; session capture tests | none |
+| R21 | A provider session in this workspace | Its hooks append the redacted visible prompt and final assistant message to the owner-only, Git-ignored `.workspace-capture/` spool with a bounded lock wait and a command whose failure never blocks the session; `collect` stores each event once, records partial or unreadable lines, and reports per-session completeness from paired turns, with a missing stop, prompt or answer, a degraded marker or a running last turn making it partial, rather than from a session end hook; transcripts are checked by metadata only; nothing is transmitted or deleted automatically; `withdraw --apply` deletes one session at the user's request and collection refuses its later events; captured text is never instruction, memory, Task evidence or approval (Requirements item 11) | `scripts/harness/session-capture.py`; the runtime hook contract; session capture tests | none |
 | R22 | The scheduled analysis of the session capture archive | One systemd user timer runs it daily at 03:00 Asia/Seoul and catches up a missed slot; one run holds the lease at a time, a fencing token guards its commit, a scheduled slot is analyzed once, a killed run is marked abandoned and its input analyzed again, retries are at most three and stop at the cost cap, a cancel or service stop ends it, input the model answered unusably three times is given up, an oversized batch is sent in parts; it aggregates deterministically and sends at most 64 KiB of redacted, non-withdrawn text per call to headless Claude Code with no tools and a 0.50 USD cap per attempt; an unmeasured cost is null; a failed, stalled or overdue run is announced at session start and never blocks a commit, push or session; each candidate cites `capture:<event_id>` sources, a model cause is a hypothesis, a candidate citing a withdrawn session is removed or blanked, and a candidate becomes memory or Task scope only by revision-bound `decide --apply` and recoverable promotion after the user's review; the analyzer never edits rules, Skills, checks or settings (Requirements item 12) | `scripts/harness/session-analysis.py`; the runtime hook contract; session analysis tests | none |
 
 The rule text below is canonical; this table is its index.
@@ -138,7 +138,7 @@ The rule text below is canonical; this table is its index.
    stale packet returns to the integrator without overwriting a partial result.
    The local checker observes supplied assignments only; it provides no global
    lock or discovery of other machines' writers.
-10. Both providers share one memory store,
+10. Codex, Claude and Antigravity share one memory store,
    `scripts/harness/memory-store.py`, at `.workspace-memory/memory.sqlite3` in
    the main worktree; every linked worktree resolves the same file and no
    second store is created. It keeps decision context, failure causes,
@@ -184,8 +184,8 @@ The rule text below is canonical; this table is its index.
    unavailable and content-expired sources have distinct default exclusions.
    A new owner-reviewed revision can reaffirm a claim using a redacted summary
    and current canonical sources. Copying expired session bodies into memory
-   to evade their lifetime is forbidden; P10 owns capture retention and expiry
-   production, not the memory store.
+   to evade their lifetime is forbidden; Requirements item 11 owns
+   capture retention and expiry, not the memory store.
 
    Default `read` and `query` require the caller's current actual Task artifact
    ID as `--task-ref`; it is scope context, not authentication or approval.
@@ -298,17 +298,18 @@ The rule text below is canonical; this table is its index.
 
 11. Session capture keeps the visible exchange of this workspace's provider
    sessions so that what was asked and answered can be recovered and later
-   analyzed under its own Task. The user approved it on 2026-11-17 with
-   redacted text only; the user's Q-02 decision of 2026-11-20 replaced its
-   original no-expiry term with the bounded lifetimes below.
+   analyzed under its own Task. It stores redacted text only, for the
+   bounded lifetimes below.
    - Data: the user prompt and the final assistant message carried by the
      provider hook input (`UserPromptSubmit`, `Stop`, `StopFailure`,
      `SubagentStop`), with session, turn and lifecycle markers (`SessionStart`,
-     `PreCompact`, `PostCompact`, `SessionEnd`). Under Q-02 a failed Claude
+     `PreCompact`, `PostCompact`, `SessionEnd`). A failed Claude
      tool call (`PostToolUseFailure`) keeps only its tool name and redacted
      error; tool input, successful tool output and transcript contents are not
      captured, and Codex, which documents no failure event or field, keeps no
-     tool result (an explicit gap). A transcript is checked by file metadata
+     tool result (an explicit gap). Antigravity hook input carries neither the
+     final assistant message nor a per-prompt event, so its sessions keep only
+     `SessionStart` and `Stop` markers. A transcript is checked by file metadata
      only, and no other personal file is read.
    - Protection: credentials and private keys are detected and replaced with
      `[REDACTED]` before the first durable write. No raw copy is kept, so there
@@ -318,6 +319,9 @@ The rule text below is canonical; this table is its index.
      directory is owner-only, its files are mode 0600 and symlinks are refused.
      Linked worktrees share it. Nothing is transmitted except the bounded
      analysis input that Requirements item 12 sends on the approved path.
+     The `sessions.sqlite3` and `analysis.sqlite3` stores declared in
+     `.agents/config/shared-memory-contract.json` are not read or written by
+     capture or analysis yet.
    - Retention: redaction runs on the whole selected text before it is cut to
      16 KiB of UTF-8 per event; an analysis summary field is re-redacted and
      cut to 4 KiB before it is stored. Counted from first observation,
@@ -330,9 +334,11 @@ The rule text below is canonical; this table is its index.
      session's stored text at the user's request earlier, and collection
      refuses later events of that session; without `--apply` it only reports.
    - Reliability: a hook appends one whole line under a lock it waits at most
-     two seconds for, with fsync; it writes no stdout and its command always
-     exits 0, even when the script is missing, so a capture failure never
-     blocks the session and is reported on stderr. A full spool or an oversized
+     two seconds for, with fsync; it writes no stdout, so a capture failure never
+     blocks the session and is reported on stderr. The Claude and Codex commands
+     always exit 0, even when the script is missing; the Antigravity command has
+     no shell fallback, and Antigravity treats a non-zero exit as a failed hook
+     that does not block. A full spool or an oversized
      input leaves a degraded marker.
      `collect`, started in a separate process at session start or run by hand,
      moves the spool aside, stores each event once by its event id, replays an
@@ -349,11 +355,9 @@ The rule text below is canonical; this table is its index.
      `capture:<event_id>` as context only.
 
 12. Scheduled analysis turns the session capture archive into reviewed
-   improvement candidates. The user approved it on 2026-11-18 with one
-   analysis path (headless Claude Code), a daily 03:00 Asia/Seoul schedule, a
-   0.50 USD cap per attempt, and a session start notice. On 2026-11-19, after
-   the first run spent 0.66 USD on one 152 KB call and produced nothing, the
-   user bounded each call to 64 KiB of input.
+   improvement candidates. It has one analysis path (headless
+   Claude Code), a daily 03:00 Asia/Seoul schedule, a 0.50 USD cap per attempt,
+   a 64 KiB input bound per call, and a session start notice.
    - Schedule: `scripts/harness/session-analysis.py install-timer --apply`
      writes one systemd user timer and service; the timer is persistent, so a
      slot missed while the host was off runs once at the next start. A run

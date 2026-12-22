@@ -1,10 +1,10 @@
 ---
 title: "Repository Vocabulary"
-version: "6.0.2"
+version: "6.0.3"
 type: "governance/knowledge"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
+updated: "2026-12-22"
 scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Repository Vocabulary
@@ -35,11 +35,10 @@ A definition does not grant approval or become another policy body.
 
 #### Scope
 
-Covers common meaning for this repository and both providers. Concrete
+Covers common meaning for this repository and every adopted provider. Concrete
 workspace branch and mode bindings belong to the
 [Workspace Glossary](../../docs/00.workspace/01.project/0002-glossary.md).
-Existing TERM- and LOCAL- identifiers remain stable search identifiers until
-the final cutover; the source table and scope, not an identifier prefix,
+TERM- and LOCAL- identifiers are stable search identifiers; the source table and scope, not an identifier prefix,
 determine whether a definition is common. No definition is copied into both
 active glossaries.
 
