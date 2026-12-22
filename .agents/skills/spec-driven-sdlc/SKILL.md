@@ -3,11 +3,11 @@ name: "spec-driven-sdlc"
 description: "Create, execute, verify, and close one Spec Package through the canonical SDLC without introducing a second planning or completion workflow. Use this Skill when opening or resuming a Spec Package, when a Task needs the completion evidence its change kind requires, or when checking Task-derived package completion against current Spec and Plan authority."
 metadata:
   title: "Spec-Driven SDLC"
-  version: "9.0.6"
+  version: "9.0.7"
   type: "governance/skill"
   status: "active"
   owner: "Governance Architect"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # Spec-Driven SDLC
@@ -160,7 +160,7 @@ Apply the review required by [Quality Standards](../../../docs/00.workspace/04.q
 
 ### Limits
 
-The remaining three require semantic judgement under
+Three questions require semantic judgement under
 [Quality Standards](../../../docs/00.workspace/04.quality/0005-quality-standards.md): that only approved
 scope was executed, that the review matched the Task's Review risk, and that residual risk was
 recorded rather than absorbed.

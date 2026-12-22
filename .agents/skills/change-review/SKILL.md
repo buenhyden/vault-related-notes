@@ -3,11 +3,11 @@ name: "change-review"
 description: "Classify the findings of a proposed change by severity and issue a verdict from a fixed set, so that two reviews of the same change produce comparable output. Use this Skill when a diff is reviewed against its approved scope, its acceptance criteria, and its validation evidence."
 metadata:
   title: "Change Review"
-  version: "4.2.1"
+  version: "4.3.0"
   type: "governance/skill"
   status: "active"
   owner: "Code Reviewer"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # Change Review
@@ -155,11 +155,14 @@ verdict off the set, is what makes two runs comparable.
   Requirement it serves, the accepted Architecture Decisions it touches, the
   acceptance criteria of its Spec Package, and the Stage 00 policy that binds
   its paths. A finding with no contract behind it is a preference.
-- Confirm the reviewer is a separate agent from the author under
-  [Role Activation](../../governance/role-activation.md), with read-only scope.
-  Apply [Quality Standards](../../../docs/00.workspace/04.quality/0005-quality-standards.md) to determine
-  the semantic-review obligation and its evidence; a role-label change is not
-  an independent assignment.
+- Take the reviewer from the Task's `Review risk` under
+  [Quality Standards](../../../docs/00.workspace/04.quality/0005-quality-standards.md)
+  section 4: the writer may review `low` and `medium` work, while `high` work, and
+  a Task without the row, needs an independent read-only review or the one-person
+  owner's direct review that section describes. Confirm that an independent
+  reviewer is a separate agent from the author under
+  [Role Activation](../../governance/role-activation.md), with read-only scope; a
+  role-label change is not an independent assignment.
 - This procedure reads and reports. It edits nothing it reviews, and it grants
   its caller no permission the caller does not already hold; a finding is
   recorded for its owner rather than repaired here.
@@ -221,7 +224,7 @@ Final-input evidence follows [Git Workflow](../../../docs/00.workspace/03.proces
 and Quality Standards: retain valid unchanged-input observations, refresh
 affected checks, and select broader verification when impact cannot be bounded.
 Final handoff alone does not require another aggregate. Actual output is
-reviewed by the independent agent. An unresolved failure on applicable current
+reviewed by the reviewer that class requires. An unresolved failure on applicable current
 inputs is a blocking finding under step 4, whatever the change claims about
 its own checks. Resolve findings using current, sufficient evidence under
 [Quality Standards](../../../docs/00.workspace/04.quality/0005-quality-standards.md); retain a failed
@@ -242,10 +245,9 @@ establish that the reviewer is independent.
 
 ### Limits
 
-What a command settles here is narrow, and saying so keeps a review from being
-reported as verified when only a section was present.
-
-The rest is reading, and these are the questions no command asks:
+No command settles a review verdict, and saying so keeps a review from being
+reported as verified when only a section was present. These questions stay with
+the reader:
 
 - Does every finding carry its location, its evidence, and the named current
   contract it violates?

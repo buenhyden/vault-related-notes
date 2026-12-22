@@ -1,6 +1,6 @@
 ---
 name: infra-devops
-description: Stage 05 infrastructure and delivery owner for CI/CD policy, deployment workflows, and operational readiness within approved scope.
+description: Infrastructure and delivery owner for .github/** workflows and checks, infra/**, .env.example and the Git ignore and attribute files within approved scope. Stage 05 documents go to ops-manager and sre-ops; scripts/** goes to platform-engineer.
 model: sonnet
 effort: high
 tools: Read, Grep, Glob, Bash, Write, Edit

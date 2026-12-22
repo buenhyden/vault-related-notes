@@ -23,7 +23,7 @@
     {
       "role_id": "docs-governance",
       "canonical_role": ".agents/roles/docs-governance.md",
-      "description": "Documentation and template governance specialist. Enforces docs/ folder structure, normalizes templates, and keeps governance documents clean and policy-compliant.",
+      "description": "Document form and lifecycle specialist for the Stage 99 templates and Registry, the Stage 98 archive, the docs hub and mkdocs.yml. Reviews form and links elsewhere; Stage 00 policy goes to governance-architect and domain documents to their owning role.",
       "model_class": "bounded"
     },
     {
@@ -35,7 +35,7 @@
     {
       "role_id": "git-commit",
       "canonical_role": ".agents/roles/git-commit.md",
-      "description": "Generates policy-compliant commit and PR messages from grouped changes. Uses Conventional Commits format, 1-commit-1-change discipline, and workspace Git policy.",
+      "description": "Drafts policy-compliant commit messages and PR titles and bodies from grouped changes. Message-only: it never stages, commits, pushes or opens a PR; the authorized executor does.",
       "model_class": "bounded"
     },
     {
@@ -47,7 +47,7 @@
     {
       "role_id": "infra-devops",
       "canonical_role": ".agents/roles/infra-devops.md",
-      "description": "Stage 05 infrastructure and delivery owner for CI/CD policy, deployment workflows, and operational readiness within approved scope.",
+      "description": "Infrastructure and delivery owner for .github/** workflows and checks, infra/**, .env.example and the Git ignore and attribute files within approved scope. Stage 05 documents go to ops-manager and sre-ops; scripts/** goes to platform-engineer.",
       "model_class": "operations"
     },
     {

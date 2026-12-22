@@ -3,7 +3,7 @@ name: "ci-quality-check"
 description: "Diagnose workspace quality failures and specify the owning check change without creating a second workflow or hook inventory. Use when a CI failure must be traced to its contract or a proposed check needs reproducible evidence; executable changes go to Platform Engineer and workflow changes to Infra DevOps."
 metadata:
   title: "CI Quality Check"
-  version: "6.0.7"
+  version: "6.0.8"
   type: "governance/skill"
   status: "active"
   owner: "QA Inspector"
@@ -36,8 +36,8 @@ to Infra DevOps, and independent regression tests to QA Inspector.
    validation profiles; thresholds are owned by Quality Standards.
 3. For a diagnosis, reproduce the failure with the narrowest local command the
    failing job runs, then widen only if the narrow command passes. Verification
-   below names how to obtain that command from the profile registry rather than
-   from memory.
+   below names how to obtain that command from the profile registry, or from
+   the job's `run` step when the job runs something else, rather than from memory.
 4. For a new or defective check, return the rule, failing fixture, expected
    result and affected profile to Platform Engineer. Hand workflow permission,
    timeout and branch-filter changes to Infra DevOps, and independent tests to
@@ -167,6 +167,12 @@ A member with `argv` prints a command you run directly, and that run is the
 narrow check. A member with an adapter has no standalone command, so the
 smallest honest run is the smallest profile containing it; say which, rather
 than reporting a narrow result you did not get.
+
+The registry covers profile members only. For a job that runs something else,
+read that job's `run` step in `.github/workflows/`. In this derived repository
+the `contract-tests` job runs `python3 scripts/qa/contract-shards.py`; reproduce
+it on Linux or WSL. The registry member of the same name is template-only, so
+`--profile regression` reports it not applicable here, which is not a pass.
 
 When the change added or moved a check, two more commands settle whether it is
 actually registered rather than merely written:

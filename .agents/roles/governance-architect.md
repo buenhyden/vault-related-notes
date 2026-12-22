@@ -1,6 +1,6 @@
 ---
 title: "Governance Architect"
-version: "4.0.2"
+version: "4.0.3"
 type: "governance/role"
 status: "active"
 owner: "Project Maintainers"
@@ -59,7 +59,6 @@ Own the provider-neutral instruction hierarchy, role and control model, harness 
 
 - `.agents/evaluations/**`: evaluation evidence belongs to Agent Evaluator.
 - `DESIGN.md`: the design file belongs to Frontend Engineer.
-
 - Product or implementation work, registered forms, operations content, and provider claims without verification.
 - Duplicating common policy in root routers or provider adapters.
 

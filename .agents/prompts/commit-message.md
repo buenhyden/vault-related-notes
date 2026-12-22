@@ -1,10 +1,10 @@
 ---
 title: "Commit Message Draft Contract"
-version: "2.0.1"
+version: "2.0.2"
 type: "governance/prompt"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
+updated: "2026-12-22"
 scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 ---
 # Commit Message Draft Contract
@@ -78,7 +78,8 @@ The one-commit-one-change rule is owned by the
 [Git workflow rule](../../docs/00.workspace/03.process/0003-git-workflow.md). Allowed types, executable
 grammar and summary shape are owned by `.cz.toml` and checked
 by Commitizen; this contract only guides the drafting step.
-Commit attribution is repository configuration and is not restated here.
+This contract sets no commit attribution; the executor's runtime adds any trailer
+it requires.
 
 #### Failure Behavior
 

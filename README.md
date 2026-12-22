@@ -1,6 +1,6 @@
 ---
 title: "Vault Related Notes"
-version: "3.5.4"
+version: "3.5.5"
 type: "common/readme"
 status: "active"
 owner: "Project Maintainers"
@@ -162,7 +162,7 @@ npm run check            # 단일 원샷 풀 검증 (lint + typecheck + test:cov
 
 ##### Owners
 
-각 디렉터리의 소유 역할은 해당 폴더의 `AGENTS.md` Instruction Precedence가 정하며, 위 Documents 표는 그 정본을 복제하지 않습니다. 이 README의 유지 책임은 front matter의 `owner`인 `Project Maintainers`에 있습니다.
+각 디렉터리의 소유 역할은 해당 폴더에 `AGENTS.md`가 있으면 그 Instruction Precedence가, 없으면 [정규 역할](./.agents/roles/README.md)의 Allowed Changes가 정하며, 위 Documents 표는 그 정본을 복제하지 않습니다. 이 README의 유지 책임은 front matter의 `owner`인 `Project Maintainers`에 있습니다.
 
 #### Support
 

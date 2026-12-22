@@ -1,10 +1,10 @@
 ---
 title: "Agent Handoff Contract"
-version: "7.1.2"
+version: "7.1.3"
 type: "governance/prompt"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
+updated: "2026-12-22"
 scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 ---
 # Agent Handoff Contract
@@ -50,14 +50,14 @@ second baseline ledger. Registry owns Task document shape.
 
 | Assignment field | Required meaning |
 | --- | --- |
-| `goal`, `non_goals`, `success_criteria` | One concrete outcome, explicit exclusions and an observable completion condition. |
+| `goal`, `non_goals`, `success_criteria` | One concrete outcome, at least one explicit exclusion and an observable completion condition. |
 | `role`, `writer` | Canonical responsibility and the one named writer for this assignment. |
-| `read_paths`, `write_paths`, `changed_paths` | Explicit repository-relative files; writes stay inside approval and changed files stay inside the write list. An empty write list is read-only. |
+| `read_paths`, `write_paths`, `changed_paths` | Explicit repository-relative files; writes stay inside approval and changed files stay inside the write list. An empty write list is read-only; the read list is never empty. |
 | `approval` | Current receipt with `reference`, ISO `date`, `action` and exact `scope`. A Task with execution items also requires the authorized in-progress `item_id`. The receipt does not authenticate the human instruction. |
-| `verification` | Each observed `command`, integer `exit_code` and `revision` selector `BASE` or `HEAD`. A `HEAD` entry also requires `attested_current: true` from the sender. |
+| `verification` | At least one entry, each with an observed `command`, integer `exit_code` and `revision` selector `BASE` or `HEAD`. A `HEAD` entry also requires `attested_current: true` from the sender. |
 | `redaction` | `attested: true` and a named `attestor`, after checking the selected content is secret-free. Unknown classification blocks persistence. |
 | `budget` | Optional historical compatibility metadata only. Remaining iterations and retry counts never gate currently authorized execution; no work deadline, reserve or attempt-budget reapproval is required. |
-| `blockers`, `not_run` | Explicit lists, including empty ones. Each not-run check names `check`, `owner` and `resume_condition`. |
+| `blockers`, `not_run` | Explicit lists, including empty ones. Each blocker names exactly `issue`, `owner` and `resume_condition`; each not-run check names exactly `check`, `owner` and `resume_condition`. |
 | `partial_result`, `next_action` | Work to preserve and the next authorized step, including what must not be replayed. |
 | `local_assignments` | Supplied writer/path assignments used to detect a local overlapping writer; this is not a global lock. |
 | `selected_facts` | Explicit list of admitted common-knowledge files, or an empty list making no fact claim. Their review and freshness follow Memory and Context. |
@@ -113,6 +113,11 @@ identity conflict. When a provider supplies no usable turn key, each delivery
 gets a fresh nonce and duplicate detection is unavailable. Opaque keys do not
 authenticate out-of-order replay; the caller must compare the actual current
 event/request independently. No history database is created to infer approval.
+
+On native Windows `prepare-brief` and `create` exit `2` without writing, because
+Python there lacks the POSIX no-follow flags. Run them from Linux or WSL;
+otherwise show the understanding brief, record the packet as not run in the
+owning Task, and do not claim a validated handoff.
 
 An unavailable or failed native intake directs the caller to the explicit
 current-request contract below; never reuse an old file merely because it

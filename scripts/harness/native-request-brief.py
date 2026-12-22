@@ -226,6 +226,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         response = hook(args.provider, sys.stdin.buffer.read(MAX_INPUT + 1), Path.cwd())
     except (
+        AttributeError,  # Windows Python lacks os.O_NOFOLLOW and os.O_DIRECTORY
         OSError,
         ValueError,
         UnicodeError,

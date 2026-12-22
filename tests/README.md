@@ -1,6 +1,6 @@
 ---
 title: "Project Test Surface"
-version: "1.1.3"
+version: "1.1.4"
 type: "common/readme"
 status: "active"
 owner: "QA Inspector"
@@ -100,10 +100,7 @@ AI 에이전트의 검사 선택과 기록 절차는 [AGENTS.md](./AGENTS.md)가
 전체 저장소 계약 스위트는 다음으로 실행합니다(파생 저장소에서는 템플릿 전용 릴리스·RTD 테스트를 건너뜁니다).
 
 ```bash
-python3 -m unittest discover \
-  --start-directory tests/template_contract \
-  --top-level-directory . \
-  --pattern 'test_*.py'
+python3 scripts/qa/contract-shards.py
 ```
 
 ###### Authority Boundary

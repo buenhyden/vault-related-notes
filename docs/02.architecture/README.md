@@ -1,6 +1,6 @@
 ---
 title: "Architecture Hub"
-version: "4.0.7"
+version: "4.0.8"
 type: "common/readme"
 status: "active"
 owner: "System Architect"
@@ -63,7 +63,7 @@ superseded된 ADR 본문은 active decision log에 남지 않으며, 그 이동�
 
 ###### Classification
 
-`01.descriptions/`는 현재 view와 requirement disposition을 소유하고, `02.decisions/`는 지속적인 선택을 소유합니다. `AGENTS.md`는 이 폴더에서 작업하는 agent에게 소유 role, 절차, 양식과 검증을 안내합니다.
+`01.descriptions/`는 현재 view와 requirement disposition을 소유하고, `02.decisions/`는 지속적인 선택을 소유합니다. 아직 Architecture Description이 없으므로 `01.descriptions/`는 그것이 필요한 첫 변경에서 만듭니다. `AGENTS.md`는 이 폴더에서 작업하는 agent에게 소유 role, 절차, 양식과 검증을 안내합니다.
 
 #### Usage
 

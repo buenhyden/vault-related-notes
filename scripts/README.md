@@ -1,9 +1,9 @@
 ---
 title: "Scripts & Utilities"
-version: "3.4.3"
+version: "3.4.4"
 type: "common/readme"
 status: "active"
-owner: "Docs Governance"
+owner: "Platform Engineer"
 updated: "2026-12-22"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -17,7 +17,7 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 ### 책임과 적용 범위
 
-소유자: Docs Governance. 대상: Vault Related Notes. 책임 계층: `workspace`.
+소유자: Platform Engineer. 대상: Vault Related Notes. 책임 계층: `workspace`.
 
 ## 내용 계약
 
