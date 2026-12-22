@@ -38,7 +38,9 @@ Work outside this folder routes to its own folder router or the root router.
   route can select it (`scripts/lib/test_impact.py`); omit it when unsure.
 - A module that writes, renames or deletes a tracked file while it runs
   declares `MUTATES_LIVE_TREE = True`, so the parallel contract runner
-  (`scripts/qa/contract-shards.py`) runs it alone.
+  (`scripts/qa/contract-shards.py`) runs it alone. A module that reserves the
+  host-wide execution pool declares `USES_HOST_CAPACITY = True` for the same
+  reason.
 
 ### Execution
 

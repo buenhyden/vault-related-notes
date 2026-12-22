@@ -126,8 +126,10 @@ class PrPlanContractTests(unittest.TestCase):
                         os.kill(pid, signal.SIGKILL)
 
     def _process_running(self, pid: int) -> bool:
-        stat = Path(f"/proc/{pid}/stat")
-        return stat.exists() and stat.read_text().split()[2] != "Z"
+        try:
+            return Path(f"/proc/{pid}/stat").read_text().split()[2] != "Z"
+        except (FileNotFoundError, ProcessLookupError):
+            return False
 
     def test_controller_sigterm_cleans_installer_descendants(self) -> None:
         """A cancellation signal leaves no background selected-tool process."""

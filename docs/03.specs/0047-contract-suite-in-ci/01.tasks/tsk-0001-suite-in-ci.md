@@ -1,6 +1,6 @@
 ---
 title: "Contract Suite in CI and Open Policy Conflicts"
-version: "0.1.1"
+version: "0.1.2"
 type: "sdlc/task"
 status: "draft"
 owner: "Platform Engineer"
@@ -80,6 +80,16 @@ Platform Engineer owns the work; the project owner accepts it.
 
 The whole suite with the CI command then took 463 seconds on a shared computer and failed three tests: the README row for `docs/98.archive/` did not name recovery from Git history, the aggregate had joined two result checks on one line, and `node` is not installed there. The first two are corrected; the third needs a computer with `node`, which the hosted job installs (EVD-0005).
 
+2026-12-22, WU2, hosted runs: the job failed three times and the required aggregate failed with it (EVD-0006). The causes and corrections:
+
+- systemd 258 and later expand `$` in the arguments of `systemd-run --scope`, so `execution_resources.py` started workers with a changed command. The arguments now carry no `$`. The new test fails on the earlier code.
+- Three modules reserve the two execution places that one user has. They declare `USES_HOST_CAPACITY = True` and run alone.
+- Tests read the `GITHUB_*` variables of the job as their own input. The runner no longer passes them on.
+- Fixture merges had no Git identity, so the job sets one.
+- One test called a killed process an orphan before it had exited. It now waits up to five seconds.
+
+The runner also prints every traceback, because the first failure had been cut from the log. The next run passed in 380 seconds, within the limit of about 10 minutes that Quality Standards names (EVD-0007).
+
 2026-12-22, WU3: the decision table of the [Spec](../spec.md) is applied. The Antigravity condition needed no change.
 
 ##### Blockers and Decisions
@@ -97,10 +107,13 @@ No blocker is open. The decisions on the eight conditions are in the scope secti
 | EVD-0002 | AC-0003 | WU3 | review | The diff against `a2ef401` | independent read-only reviewer | review | n/a | FAIL | [Resolution Links](#resolution-links) | true | none |
 | EVD-0003 | AC-0003 | WU3 | review | The corrections after EVD-0002 | independent read-only reviewer | review | n/a | FAIL | [Resolution Links](#resolution-links) | true | none |
 | EVD-0004 | AC-0003 | WU3 | review | The corrections after EVD-0003 | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | EVD-0002; EVD-0003 |
+| EVD-0006 | AC-0001 | WU2 | automated | The first three hosted runs, at `2db6211`, `e6607bf` and `8813af9` | GitHub-hosted Ubuntu 26.04, Python 3.12 | `python3 scripts/qa/contract-shards.py --jobs 4` | 1 | FAIL | https://github.com/buenhyden/vault-related-notes/actions/runs/51020866132 | true | none |
+| EVD-0007 | AC-0001 | WU2 | automated | The whole suite in the hosted job at `5def9bd`, 380 seconds for the job | GitHub-hosted Ubuntu 26.04, Python 3.12 | `python3 scripts/qa/contract-shards.py --jobs 4` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/51026787795 | true | EVD-0005; EVD-0006 |
+| EVD-0008 | AC-0001 | WU2 | review | The diff from `55ad92d` to `5def9bd` | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | EVD-0006 |
 
 ##### Resolution Links
 
-EVD-0002 found five blocking defects. Two were new in this change: a removed lock parameter that session analysis and memory erase still used, and a check order that refused memory previews. The other three were an archived heading check that contradicted the policy, a glossary entry that named a `dev` branch, and a guard that allowed the call when a worktree pointer did not resolve. EVD-0003 found them resolved and named two policy sentences that still said the opposite. EVD-0004 is the same reviewer's third review and finds nothing that blocks. The reviews read the files and ran nothing.
+EVD-0002 found five blocking defects. Two were new in this change: a removed lock parameter that session analysis and memory erase still used, and a check order that refused memory previews. The other three were an archived heading check that contradicted the policy, a glossary entry that named a `dev` branch, and a guard that allowed the call when a worktree pointer did not resolve. EVD-0003 found them resolved and named two policy sentences that still said the opposite. EVD-0004 is the same reviewer's third review and finds nothing that blocks. EVD-0008 is its review of the code changed after the hosted failures; it approves and asks for four corrections in documents and one test, which the following commit makes. The reviews read the files and ran nothing.
 
 #### Acceptance Decision
 
