@@ -1,6 +1,6 @@
 ---
 title: "Contract Suite in CI and Open Policy Conflicts"
-version: "0.1.0"
+version: "0.1.1"
 type: "sdlc/task"
 status: "draft"
 owner: "Platform Engineer"
@@ -78,6 +78,8 @@ Platform Engineer owns the work; the project owner accepts it.
 
 2026-12-22, WU2: `ci-global.yml` has a `contract-tests` job, and `ci-result` needs it. The workflow validator requires the three needs and refuses a contract job that is conditional, ignores a failure or does not run the suite.
 
+The whole suite with the CI command then took 463 seconds on a shared computer and failed three tests: the README row for `docs/98.archive/` did not name recovery from Git history, the aggregate had joined two result checks on one line, and `node` is not installed there. The first two are corrected; the third needs a computer with `node`, which the hosted job installs (EVD-0005).
+
 2026-12-22, WU3: the decision table of the [Spec](../spec.md) is applied. The Antigravity condition needed no change.
 
 ##### Blockers and Decisions
@@ -91,6 +93,7 @@ No blocker is open. The decisions on the eight conditions are in the scope secti
 | Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | EVD-0001 | AC-0002 | WU1 | automated | The guard and memory modules in a Linux clone | Python 3.12, WSL Ubuntu | `python3 -m unittest tests.template_contract.runtime.test_shared_memory_store tests.template_contract.runtime.test_a04a_memory_layout tests.template_contract.runtime.test_runtime_guard` | 0 | PASS | [Work Performed](#work-performed) | true | none |
+| EVD-0005 | AC-0001 | WU2 | automated | The whole suite in a Linux clone before the last two corrections, 215 modules and 2570 tests | Python 3.12, WSL Ubuntu | `python3 scripts/qa/contract-shards.py --jobs 4` | 1 | FAIL | [Work Performed](#work-performed) | false | none |
 | EVD-0002 | AC-0003 | WU3 | review | The diff against `a2ef401` | independent read-only reviewer | review | n/a | FAIL | [Resolution Links](#resolution-links) | true | none |
 | EVD-0003 | AC-0003 | WU3 | review | The corrections after EVD-0002 | independent read-only reviewer | review | n/a | FAIL | [Resolution Links](#resolution-links) | true | none |
 | EVD-0004 | AC-0003 | WU3 | review | The corrections after EVD-0003 | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | EVD-0002; EVD-0003 |

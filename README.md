@@ -1,6 +1,6 @@
 ---
 title: "Vault Related Notes"
-version: "3.5.3"
+version: "3.5.4"
 type: "common/readme"
 status: "active"
 owner: "Project Maintainers"
@@ -151,7 +151,7 @@ npm run check            # 단일 원샷 풀 검증 (lint + typecheck + test:cov
 | `docs/03.specs/` | Spec Package와 그 안의 Spec, Plan, Task, 검증 증거 (`0042-vault-related-notes-plugin/` 등) |
 | `docs/05.operations/` | 운영 가이드(`01.guides/0003-qa-cicd-workflow.md`), 사건 기록 색인(`04.incidents/`) |
 | `docs/90.references/` | research, audit, data 패키지의 비권위 참고 증거 |
-| `docs/98.archive/` | 공식 `deprecated` 문서 보관 및 disposition catalog |
+| `docs/98.archive/` | 공식 `deprecated` 문서 보관 및 disposition catalog; 이전 본문은 Git 이력으로 복구 |
 | `docs/99.templates/` | 문서 계약 정본(`registry.json`)과 재사용 문서 템플릿 |
 | `CONTRIBUTING.md`, `CHANGELOG.md`, `DESIGN.md`, `LICENSE`, `.env.example`, `.project-template.json` | 기여 안내, 릴리스 이력, 디자인 시스템, MIT 라이선스, 읽기 전용 환경변수 템플릿, 파생 저장소 모드 선언 |
 | `.workspace/**`, `.workspace-env/**` | repo-support 임시 작업 공간 및 로컬 고정 검증 도구 환경(gitignore) |

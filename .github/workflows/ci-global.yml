@@ -250,7 +250,8 @@ jobs:
         run: |
           set -euo pipefail
           printf 'Selected validation: %s\nContract tests: %s\nCoverage job: %s\n' "$PR_RESULT" "$CONTRACT_RESULT" "$COVERAGE_RESULT" >> "$GITHUB_STEP_SUMMARY"
-          [[ "$PR_RESULT" == success && "$CONTRACT_RESULT" == success ]] || exit 1
+          [[ "$PR_RESULT" == success ]] || exit 1
+          [[ "$CONTRACT_RESULT" == success ]] || exit 1
           case "$APPLICATION_REQUIRED" in
             true) [[ "$COVERAGE_RESULT" == success ]] || exit 1 ;;
             false)
