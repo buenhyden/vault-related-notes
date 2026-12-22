@@ -1,8 +1,8 @@
 ---
 title: "Agent Surface Refresh"
-version: "0.2.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "Governance Architect"
 updated: "2026-12-22"
 layer: "specs"
@@ -47,6 +47,7 @@ Governance Architect owns the work; the project owner accepts it.
 | --- | --- | --- |
 | Change kind | behavior | [Quality Standards](../../../00.workspace/04.quality/0005-quality-standards.md) |
 | Plan authority and execution scope | Actual approved parent, authorization and identified input | Parent Plan and authenticated instruction |
+| Final candidate | `7c33d0722517a1e6d83aa61e74ee9d274e303f9d` | `main` after the merge of PR #40 |
 
 ###### Lifecycle Authorizations
 
@@ -72,6 +73,10 @@ Governance Architect owns the work; the project owner accepts it.
 2026-12-22, model policy: the owner's request to name the newest Antigravity model needed an exception, because the policy kept concrete models in the Codex and Claude sources only. The policy now makes Provider Support the one place that states it, and a derived project replaces or removes it at intake.
 
 2026-12-22, combined run: 20 of 215 modules failed. 19 are the open failures that the SPEC-0045 Task lists. The other, `test_contract_convergence`, still expected the archive folder names without their numbers, which `.pre-commit-config.yaml` no longer uses. The Registry and the style check use the numbered names, so the test now does too (EVD-0022, EVD-0023).
+
+2026-12-22, status record: the work ran while this Task still read `draft`. The `ready` and `in-progress` states are recorded now, in their own commits, so that completion follows the declared order; they do not date the work.
+
+2026-12-22, acceptance: the project owner's instruction of 2026-12-22, "SPEC-0045, 0046, 0047의 최종 수락", accepts AC-0001 to AC-0003 on the recorded evidence.
 
 ##### Blockers and Decisions
 
@@ -119,13 +124,13 @@ EVD-0003 requested changes: two hook regressions, two contradicting passages and
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | none | Await the project owner's decision | none | Governance Architect | none |
-| AC-0002 | undecided | pending | none | Await the project owner's decision | none | Governance Architect | none |
-| AC-0003 | undecided | pending | none | Await the project owner's decision | none | Governance Architect | none |
+| AC-0001 | accept | accepted | EVD-0001 | Evidence passes; accepted by the project owner's instruction (2026-12-22) | project owner | Governance Architect | none |
+| AC-0002 | accept | accepted | EVD-0002; EVD-0005; EVD-0009; EVD-0012; EVD-0015; EVD-0016 | EVD-0005 resolves the expected RED EVD-0004 (independent review EVD-0009); EVD-0007 failed the same way before this change and SPEC-0047 settled it; accepted by the project owner's instruction (2026-12-22) | project owner | Governance Architect | none |
+| AC-0003 | accept | accepted | EVD-0011; EVD-0013; EVD-0014; EVD-0017; EVD-0018; EVD-0019; EVD-0020; EVD-0021; EVD-0023; EVD-0024; EVD-0025 | EVD-0011 resolves the review findings EVD-0003, EVD-0008 and EVD-0010, and EVD-0021 resolves EVD-0006; EVD-0022 failed on the 19 modules SPEC-0045 named and one test corrected in EVD-0023; accepted by the project owner's instruction (2026-12-22) | project owner | Governance Architect | none |
 
 ##### Remaining Conditions
 
-The project owner decides these; none was changed here.
+None was changed here. The list below is the state when this Task's work ended. SPEC-0047 settled seven of them. The Antigravity session model stays a provider limitation. Owner: Governance Architect.
 
 - The CI/CD policy requires a self-hosted worker for PR code, while every workflow runs on GitHub-hosted runners.
 - The Documentation Protocol says validation inspects no Stage 98 body, while the readiness check requires four archive fields there.
@@ -144,15 +149,19 @@ Not observed: hook delivery in a live Antigravity or Codex session, and a Codex 
 
 This Task promotes nothing.
 
+| Promotion ID | Durable contract | Promoted to | Where | Target Commit | Consumer Updated | Verification Result | Accepted By | Residual |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| none | none | none | none | none | not-needed | NOT_APPLICABLE | none | none |
+
 ##### Next Owner
 
-The project owner decides acceptance, delivery and the remaining conditions. The Task closes after that decision is recorded.
+None for this package. A later model or hook change opens a new Spec Package. The package stays in Stage 03 until the project owner authorizes its removal.
 
 ## 적용과 확인
 
 ### 적용 방법
 
-Read Results for the evidence and Remaining Conditions for the open decisions.
+Read Results for the evidence and Remaining Conditions for the conditions and their outcome.
 
 ### 확인 기준
 
