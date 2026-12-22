@@ -457,7 +457,7 @@ def findings(root: Path = ROOT) -> list[str]:
             else:
                 seen_ws_ids[identity] = rel
         effective_kind = _effective_a02b_kind(rel, fields, section)
-        if effective_kind is not None:
+        if effective_kind is not None and not archived:
             problems.extend(required_h4_findings(rel, text, effective_kind, contract))
     return problems
 

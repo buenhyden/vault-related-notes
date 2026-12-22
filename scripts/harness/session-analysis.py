@@ -5,7 +5,7 @@
 failed turns and broken lines deterministically, sends a bounded redacted
 input to the one approved model path (headless Claude Code with no tools and a
 per-attempt budget) and stores the resulting candidates with their
-`capture:<event_id>` sources. One run holds the lease at a time; a fencing
+`capture:<event_id>` sources. No operating-system lock is taken; a fencing
 token guards its commit; a scheduled slot is analyzed once; a run killed
 midway is marked abandoned by the next one; retries are bounded; a cancel
 stops the model call. A candidate is never policy, memory or acceptance until
@@ -340,7 +340,7 @@ def _leased(db, root: Path, directory: Path, trigger: str, moment: datetime):
     db.execute("BEGIN IMMEDIATE")
     fence = int(_meta(db, "fence") or 0) + 1
     _set_meta(db, "fence", str(fence))
-    # Holding the lease proves every older running row lost its process.
+    # No lock proves an older run ended; the fence stops it from committing.
     db.execute(
         "UPDATE run SET state='abandoned', finished_at=?,"
         " error='process ended without finishing' WHERE state='running'",

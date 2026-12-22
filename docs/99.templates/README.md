@@ -1,6 +1,6 @@
 ---
 title: "Template Catalog"
-version: "7.1.4"
+version: "7.1.5"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
@@ -223,8 +223,8 @@ Document Frontmatter schema는 공통 scalar envelope을 정의합니다. Docume
 schema는 Registry top-level object와 각 `$defs.profile` object를 모두 닫습니다.
 cross-field graph와 filesystem invariant는 여전히 fail-closed Registry loader의
 책임입니다. 현재 Registry에는 `archive_controls`가 없습니다. 과거 revision이 이 키를
-담고 있으면 loader는 읽되 무시하며, Stage 98 보존 본문과 catalog 항목은 검증하지
-않습니다.
+담고 있으면 loader는 읽되 무시합니다. Stage 98 보존 문서는 archive 필드 네 개만
+검증하고, 본문 형식과 catalog 항목은 검증하지 않습니다.
 
 ###### Artifact Identifier Grammar
 
@@ -340,8 +340,8 @@ Native profile은 `frontmatter.mode: absent`를 명시합니다. 이는 governed
 README는 공통 역할 core의 `root-readme`
 네 H2(`Purpose`, `Getting Started`, `Repository Map`, `Support`)를, 문서 stage와
 package의 navigation README는 같은 core `stage-readme`의 세 H2(`Responsibility`,
-`Current Contents`, `Usage`)를 사용합니다. `scripts/`, `tests/`, provider, evaluation,
-workspace와 `.github` 표면 README는 문서 stage가 아니므로 로컬 양식
+`Current Contents`, `Usage`)를 사용합니다. `scripts/`, `tests/`, provider, evaluation과
+`.github` 표면 README는 문서 stage가 아니므로 로컬 양식
 README-SURFACE-FORM-1의 네 H2(`Surface Responsibility`, `Contents`, `Workflow`,
 `Related Documents`)를 따르며, `Workflow` 아래 H3는 `Create and Review`와
 `Change and Retirement`입니다. Archive catalog는 자기
@@ -376,8 +376,8 @@ TemplateDefinition, QA-STAGES-1)의 범위는 profile 대신 실제 저장소 �
 
 | Contract | Edition | State | Approved | Scope |
 | --- | --- | --- | --- | --- |
-| README-SURFACE-FORM-1 | 1.0.0 | adopted | 2026-11-13 | 4 |
-| repository-vocabulary | 4.0.0 | adopted | 2026-11-20 | 1 |
+| README-SURFACE-FORM-1 | 1.0.0 | adopted | 2026-11-13 | 3 |
+| repository-vocabulary | 4.0.1 | adopted | 2026-12-22 | 1 |
 | TemplateDefinition | 18.0.0 | adopted | 2026-11-20 | 2 |
 | QA-STAGES-1 | 1.0.0 | approved | 2026-11-12 | 1 |
 | workspace-document-role-design | 4.0.0 | adopted | 2026-11-17 | 32 |

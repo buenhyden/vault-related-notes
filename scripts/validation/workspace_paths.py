@@ -510,9 +510,7 @@ def validate_actual_entry(
                 f"[ACTUAL_TOPOLOGY] {display}: the workspace index must be a file"
             )
     elif parts[0] == WORKSPACE_INDEX_NAME:
-        errors.append(
-            f"[ACTUAL_TOPOLOGY] {display}: the workspace index must be a file"
-        )
+        errors.append(f"[ACTUAL_TOPOLOGY] {display}: no workspace index is admitted")
     elif parts[0] not in REGISTERED_BRANCH_ROOTS:
         if parts[0] not in input_roots:
             errors.append(f"[ACTUAL_TOPOLOGY] {display}: unregistered root entry")

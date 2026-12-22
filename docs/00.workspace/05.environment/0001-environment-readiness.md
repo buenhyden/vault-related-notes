@@ -1,6 +1,6 @@
 ---
 title: "Environment Readiness"
-version: "4.4.10"
+version: "4.4.11"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -370,7 +370,7 @@ Use the smallest applicable check:
 | Explicit pre-commit validation | `pre-commit run --all-files` | Requires `pre-commit` on `PATH`; this workflow remains separate from profile prerequisite discovery. |
 | Local Git hook activation report | `bash scripts/ws.sh setup` | Reports where hooks resolve, whether a `pre-commit` hook is installed, and whether a repository hook references a missing script. Report-only; it never changes user-owned hook or Git configuration. |
 | Repository formatting | `bash scripts/ws.sh format` | Runs mutating formatter/fixer hooks only with explicit intent; review the resulting diff before handoff. |
-| Parallel contract pre-check | `python3 scripts/qa/contract-shards.py [--jobs <n>]` | Runs the test set of the `regression` profile's `contract-tests` leaf in disjoint module groups, and runs alone after them every module that declares `MUTATES_LIVE_TREE = True`. A failing or killed group, a module that cannot be imported, an empty discovery or a count different from discovery fails it. Groups do not share one interpreter, so the leaf stays the authoritative gate. |
+| Parallel contract pre-check | `python3 scripts/qa/contract-shards.py [--jobs <n>]` | Runs the test set of the `regression` profile's `contract-tests` leaf in disjoint module groups, and runs alone after them every module that declares `MUTATES_LIVE_TREE = True`. A failing or killed group, a module that cannot be imported, an empty discovery or a count different from discovery fails it. Groups do not share one interpreter, so in template mode the leaf stays the authoritative gate. In this derived repository the leaf does not apply, and the `contract-tests` CI job runs this command as the gate; run it locally on Linux or WSL. |
 | Scoped security evidence | `bash scripts/qa/validate-security.sh` | Runs separately when security-sensitive scope requires it; it is not silently inserted into `ws validate`. |
 | Derived project after bootstrap | `bash scripts/ws.sh validate-derived` | Adds strict derived-project placeholder and metadata validation. |
 | Release-template skeleton | `bash scripts/ws.sh validate-distribution` | Must pass on prepared `main` release skeleton; branch-aware raw `dev` may report maintenance history as dev-only exclusions; the empty catalog router remains required. |

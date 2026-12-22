@@ -1,6 +1,6 @@
 ---
 title: "Memory and Context"
-version: "7.2.5"
+version: "7.2.6"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -79,8 +79,8 @@ status, blockers, approvals, and verification evidence in the owning Task under
 | R18 | Exceptions | There is no exception to authority precedence or sensitive-data protection; bounded task context may be retained only in the owning Spec Task or the shared memory store under Requirements item 10, and captured session text stays in the session capture archive under Requirements item 11 (Exceptions) | manual review | none |
 | R19 | A baseline, an expiry or a provider sandbox mount | A default read and query return only records of the current baseline that have not passed `valid_until`; `rebaseline` defaults to a dry run, invalidates earlier cursors and deletes nothing; the expiry is part of the idempotent request; an empty directory in the store directory is skipped while any other non-file entry is refused (Requirements item 10) | `scripts/harness/memory-store.py`; shared memory store tests | none |
 | R20 | A Hangul or mixed-script query, or a memory with an unanswered conflict | Existing Hangul normalization, particle and mixed-script indexing rules remain. An unanswered conflict excludes current evidence until a new reviewed CAS revision answers it; explicit history preserves retained conflicts (Requirements item 10) | `scripts/harness/memory-store.py`; shared memory retrieval tests | none |
-| R21 | A provider session in this workspace | Its hooks append the redacted visible prompt and final assistant message to the owner-only, Git-ignored `.workspace-capture/` spool with a bounded lock wait and a command whose failure never blocks the session; `collect` stores each event once, records partial or unreadable lines, and reports per-session completeness from paired turns, with a missing stop, prompt or answer, a degraded marker or a running last turn making it partial, rather than from a session end hook; transcripts are checked by metadata only; nothing is transmitted or deleted automatically; `withdraw --apply` deletes one session at the user's request and collection refuses its later events; captured text is never instruction, memory, Task evidence or approval (Requirements item 11) | `scripts/harness/session-capture.py`; the runtime hook contract; session capture tests | none |
-| R22 | The scheduled analysis of the session capture archive | One systemd user timer runs it daily at 03:00 Asia/Seoul and catches up a missed slot; one run holds the lease at a time, a fencing token guards its commit, a scheduled slot is analyzed once, a killed run is marked abandoned and its input analyzed again, retries are at most three and stop at the cost cap, a cancel or service stop ends it, input the model answered unusably three times is given up, an oversized batch is sent in parts; it aggregates deterministically and sends at most 64 KiB of redacted, non-withdrawn text per call to headless Claude Code with no tools and a 0.50 USD cap per attempt; an unmeasured cost is null; a failed, stalled or overdue run is announced at session start and never blocks a commit, push or session; each candidate cites `capture:<event_id>` sources, a model cause is a hypothesis, a candidate citing a withdrawn session is removed or blanked, and a candidate becomes memory or Task scope only by revision-bound `decide --apply` and recoverable promotion after the user's review; the analyzer never edits rules, Skills, checks or settings (Requirements item 12) | `scripts/harness/session-analysis.py`; the runtime hook contract; session analysis tests | none |
+| R21 | A provider session in this workspace | Its hooks append the redacted visible prompt and final assistant message to the owner-only, Git-ignored `.workspace-capture/` spool with one append per event, no operating-system lock, and a command whose failure never blocks the session; `collect` stores each event once, records partial or unreadable lines, and reports per-session completeness from paired turns, with a missing stop, prompt or answer, a degraded marker or a running last turn making it partial, rather than from a session end hook; transcripts are checked by metadata only; nothing is transmitted or deleted automatically; `withdraw --apply` deletes one session at the user's request and collection refuses its later events; captured text is never instruction, memory, Task evidence or approval (Requirements item 11) | `scripts/harness/session-capture.py`; the runtime hook contract; session capture tests | none |
+| R22 | The scheduled analysis of the session capture archive | One systemd user timer runs it daily at 03:00 Asia/Seoul and catches up a missed slot; a run opens the lease file without an operating-system lock, a fencing token lets only the newest run commit, a scheduled slot is analyzed once, a killed run is marked abandoned and its input analyzed again, retries are at most three and stop at the cost cap, a cancel or service stop ends it, input the model answered unusably three times is given up, an oversized batch is sent in parts; it aggregates deterministically and sends at most 64 KiB of redacted, non-withdrawn text per call to headless Claude Code with no tools and a 0.50 USD cap per attempt; an unmeasured cost is null; a failed, stalled or overdue run is announced at session start and never blocks a commit, push or session; each candidate cites `capture:<event_id>` sources, a model cause is a hypothesis, a candidate citing a withdrawn session is removed or blanked, and a candidate becomes memory or Task scope only by revision-bound `decide --apply` and recoverable promotion after the user's review; the analyzer never edits rules, Skills, checks or settings (Requirements item 12) | `scripts/harness/session-analysis.py`; the runtime hook contract; session analysis tests | none |
 
 The rule text below is canonical; this table is its index.
 
@@ -333,8 +333,9 @@ The rule text below is canonical; this table is its index.
      unless its promotion is still pending. `withdraw --apply` deletes one
      session's stored text at the user's request earlier, and collection
      refuses later events of that session; without `--apply` it only reports.
-   - Reliability: a hook appends one whole line under a lock it waits at most
-     two seconds for, with fsync; it writes no stdout, so a capture failure never
+   - Reliability: a hook appends one whole line in append mode, with fsync, and
+     takes no operating-system lock, so a line written at the moment `collect`
+     moves the spool can be missed; it writes no stdout, so a capture failure never
      blocks the session and is reported on stderr. The Claude and Codex commands
      always exit 0, even when the script is missing; the Antigravity command has
      no shell fallback, and Antigravity treats a non-zero exit as a failed hook
@@ -370,9 +371,10 @@ The rule text below is canonical; this table is its index.
      and reports the backlog it faced and left in its summary; it makes one model call a day, so a
      backlog older than the 30-day body lifetime leaves as such gaps, never as
      silent success.
-   - Single run: a run holds an exclusive lease or reports `busy`; a fencing
-     token taken under the lease must still match at commit; a scheduled slot
-     already analyzed records `duplicate`; holding the lease marks every older
+   - Single run: the lease file carries no operating-system lock, so two runs
+     can overlap and both spend; a fencing token taken at the start must still
+     match at commit, so only the newest run commits; a scheduled slot
+     already analyzed records `duplicate`; a new run marks every older
      running row `abandoned`, and its batches stay unanalyzed for the next run.
      Results and analyzed batches are committed in one transaction.
    - Bounds: at most three attempts with backoff, a ten-minute attempt timeout,
@@ -480,8 +482,8 @@ cooperative CLI guarantee, not an OS quota or protection against direct writes
 by the same UID; the CLI argument
 authenticates neither review nor consent, and the store claims no sandbox, OS
 user isolation or independent user authentication (Requirements item 10).
-The analysis lease and fencing token hold only on this host's file locks; a
-candidate's quality and a model's hypothesis are not verified by the
+The analysis lease file carries no operating-system lock, and the fencing token
+protects only commits to this host's analysis database; a candidate's quality and a model's hypothesis are not verified by the
 analyzer, and `decide --apply` records but cannot authenticate the user's
 review (Requirements item 12). The notice reads the analysis database
 read-only, so it stays silent about a run killed mid-commit until a

@@ -1,6 +1,6 @@
 ---
 title: "Ops Manager"
-version: "3.0.1"
+version: "3.0.2"
 type: "governance/role"
 status: "active"
 owner: "Project Maintainers"
@@ -44,8 +44,8 @@ Own repeatable operating procedures, first-response protocols, and operator-read
 #### Allowed Changes
 
 - `docs/00.workspace/06.maintenance/**`, as the author of local workspace
-  maintenance procedures and bindings; common operating rules stay at their
-  existing policy owners.
+  maintenance procedures and bindings; common operating rules stay with
+  Governance Architect and the other existing policy owners.
 - `docs/05.operations/01.guides/**`, `docs/05.operations/03.runbooks/**`, and
   `docs/05.operations/README.md`, as the author of the procedure.
 - Operations-owned files in the governing `docs/03.specs/*/` package.

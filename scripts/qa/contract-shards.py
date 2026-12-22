@@ -15,8 +15,9 @@ running them and so reads as a count mismatch; skip a whole class with the
 `unittest.skip` decorator instead.
 
 Shards do not share one interpreter, so an order-dependent test can behave
-differently here; the profile's leaf stays the authoritative gate and this is
-a faster pre-check of the same test set.
+differently here. In template mode the profile's leaf stays the authoritative
+gate and this is a faster pre-check of the same test set; in a derived
+repository the `contract-tests` CI job runs this command as the gate.
 """
 
 from __future__ import annotations

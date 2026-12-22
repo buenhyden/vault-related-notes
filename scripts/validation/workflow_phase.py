@@ -291,13 +291,32 @@ def validate_ci_skip_substitutes(
     if (
         not isinstance(aggregate, dict)
         or aggregate.get("if") != "${{ always() }}"
-        or aggregate.get("needs")
-        not in (["pre-commit", "test-coverage"], ["test-coverage", "pre-commit"])
+        or not isinstance(aggregate.get("needs"), list)
+        or sorted(aggregate["needs"])
+        != ["contract-tests", "pre-commit", "test-coverage"]
         or aggregate.get("continue-on-error") not in (None, False, "false")
     ):
         fail(
             ci_path,
-            "selected-result aggregate must always account for validation and coverage",
+            "selected-result aggregate must always account for validation, contract tests and coverage",
+        )
+    contract = ci_jobs.get("contract-tests") if isinstance(ci_jobs, dict) else None
+    contract = contract if isinstance(contract, dict) else {}
+    contract_steps = [s for s in contract.get("steps") or [] if isinstance(s, dict)]
+    if (
+        any(key in contract for key in ("if", "needs", "continue-on-error"))
+        or any("continue-on-error" in step for step in contract_steps)
+        or [
+            "if" in step
+            for step in contract_steps
+            if str(step.get("run", "")).strip()
+            == "python3 scripts/qa/contract-shards.py --jobs 4"
+        ]
+        != [False]
+    ):
+        fail(
+            ci_path,
+            "contract-tests must run the whole contract suite and propagate its failure",
         )
     coverage_candidate = (
         ci_jobs.get("test-coverage") if isinstance(ci_jobs, dict) else None

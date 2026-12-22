@@ -1,6 +1,6 @@
 ---
 title: "GitHub Repository Surface"
-version: "1.5.2"
+version: "1.5.3"
 type: "common/readme"
 status: "active"
 owner: "Infra DevOps"
@@ -113,7 +113,7 @@ evidence와 조건부 application coverage를 소유합니다. validation profil
 
 | Workflow | Classification | Purpose |
 | :--- | :--- | :--- |
-| `ci-global.yml` | CI/CD workflow | `main` 대상 PR의 base SHA와 실제 candidate에 묶인 canonical `changed --stage pr` 계획을 한 controller에서 한 번 선택하고 변경 경로에 맞는 도구와 leaf만 실행합니다. 앱·`.github/scripts/` 영향 PR에서는 `pre-commit`이 정적 검증(`lint`, `typecheck`)을, `test-coverage`가 단일 빌드·테스트·커버리지(`test:coverage`, 활성 단위+통합 테스트 및 90% 임계값)를 `npm ci --ignore-scripts` 기반으로 담당하며 통합 push에서는 동일 QA를 반복하지 않습니다. |
+| `ci-global.yml` | CI/CD workflow | `main` 대상 PR의 base SHA와 실제 candidate에 묶인 canonical `changed --stage pr` 계획을 한 controller에서 한 번 선택하고 변경 경로에 맞는 도구와 leaf만 실행합니다. 앱·`.github/scripts/` 영향 PR에서는 `pre-commit`이 정적 검증(`lint`, `typecheck`)을, `test-coverage`가 단일 빌드·테스트·커버리지(`test:coverage`, 활성 단위+통합 테스트 및 90% 임계값)를 `npm ci --ignore-scripts` 기반으로 담당하며 `contract-tests`는 모든 PR에서 `scripts/qa/contract-shards.py`로 계약 테스트 전체를 실행하고, `ci-result`가 세 작업의 결과를 필수 검사 하나로 집계합니다. 통합 push에서는 동일 QA를 반복하지 않습니다. |
 | `ci-security.yml` | Security workflow | GitHub-hosted `ubuntu-latest` `main` 대상 PR 실행에서 독립 Gitleaks secret scan을 실행하고 redacted SARIF를 하루 동안 보존합니다. schedule/manual에서는 trusted main의 전체 보안 검증(`validate-security.sh`), 의존성 감사(`security.py dependency-audit`), 그리고 CodeQL(`actions, javascript-typescript`) 분석을 실행합니다. 통합 push의 중복 검사는 없습니다. |
 | `pr-lint.yml` | CI/CD workflow | GitHub-hosted `ubuntu-latest` `main` 대상 PR 실행에서 base revision의 `.cz.toml` commit schema로 Pull Request 제목 형식을 검증합니다. |
 | `plugin-release.yml` | Release automation | `manifest.json`·`package.json`의 버전과 같은 태그가 push되면 `main` 조상 확인, 버전 일치, `lint-format`, `npm run lint`, `npm run typecheck`, 빌드·시험 뒤 `main.js`, `manifest.json`, `styles.css`를 Draft GitHub Release에 올리고 바이트 대조 후 공개합니다. BRAT이 이 Release로 설치·업데이트합니다. |

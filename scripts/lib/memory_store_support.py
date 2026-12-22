@@ -375,7 +375,7 @@ def charge(db: sqlite3.Connection, tier: str, domain: str | None, size: int) -> 
 
 @contextmanager
 def mutation_lock(path: Path, error_type: type[Exception]):
-    """Serialize cooperative CLI mutations; fail after the existing five seconds."""
+    """Open the store's lock file for the block; no OS lock is taken, SQLite serializes."""
     directory = None
     lock = None
     try:

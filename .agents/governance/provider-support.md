@@ -1,6 +1,6 @@
 ---
 title: "Provider Support Matrix"
-version: "8.4.0"
+version: "8.4.1"
 type: "governance/provider"
 status: "active"
 owner: "Governance Architect"
@@ -362,9 +362,9 @@ Antigravity readiness or acceptance.
   other exit lets the tool call through. The guard therefore turns its own
   exceptions into a denial, but a missing interpreter or a timeout still lets the
   call through. Its matcher covers every tool, so while the shared memory
-  identity is not `active` it denies reads too; recover from outside Antigravity. That
-  holds in the main worktree; from a linked worktree the guard does not see the
-  shared identity. `PreToolUse` has no context output, so folder routers reach
+  identity is not `active` it denies reads too; recover from outside Antigravity. A
+  linked worktree reads the main worktree's identity, and one whose `gitdir`
+  pointer does not resolve on the current system is denied. `PreToolUse` has no context output, so folder routers reach
   Antigravity only through `.agents/rules/antigravity-workspace.md`. Hook input
   carries no final assistant message, so capture keeps lifecycle markers only.
 - **Models**: the session model is Gemini 4 Neon at high effort,

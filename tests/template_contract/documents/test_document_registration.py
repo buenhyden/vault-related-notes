@@ -15,6 +15,7 @@ SOURCE_TREES = ()
 ROOT = Path(__file__).resolve().parents[3]
 
 REGISTRY = ROOT / "docs/99.templates/registry.json"
+COMMON_CONTRACT = ROOT / "docs/99.templates/01.contracts/common-document-contract.json"
 COMMON_AUTHORITY = ROOT / ".agents"
 
 # Each Stage 00 directory whose README carries the index of its members, and how
@@ -88,6 +89,10 @@ def _bound_paths() -> tuple[frozenset[str], tuple[str, ...]]:
         profile["template"]
         for profile in registry["profiles"]
         if profile.get("template")
+    ) | frozenset(
+        json.loads(COMMON_CONTRACT.read_text("utf-8"))[
+            "a02b_architecture_archive_contract"
+        ]["templates"]
     )
     globs = tuple(
         target

@@ -430,6 +430,18 @@ class SharedMemoryStoreTests(unittest.TestCase):
                 lambda: ms.read(self.root, task_ref=SHORT["task_ref"]),
                 lambda: ms.backup(self.root),
                 lambda: ms.usage(self.root),
+                *(
+                    lambda call=call, apply=apply: call(apply)
+                    for apply in (False, True)
+                    for call in (
+                        lambda apply: ms.erase(
+                            self.root, "m", expected_revision=1, apply=apply
+                        ),
+                        lambda apply: ms.migrate(self.root, apply=apply),
+                        lambda apply: ms.reindex(self.root, apply=apply),
+                        lambda apply: ms.rebaseline(self.root, "b", apply=apply),
+                    )
+                ),
             ):
                 with (
                     self.subTest(action=action),

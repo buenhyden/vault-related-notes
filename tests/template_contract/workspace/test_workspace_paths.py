@@ -68,18 +68,14 @@ class ProducerPathTests(WorkspacePathTestCase):
                     f"[UNSAFE_ENTRY] .workspace/arbitrary-input/{name}", output
                 )
 
-    def test_index_paths_match_registry_profile_targets(self) -> None:
+    def test_no_profile_registers_a_document_in_the_transient_tree(self) -> None:
         registry = json.loads(
             (ROOT / "docs/99.templates/registry.json").read_text(encoding="utf-8")
         )
-        (profile,) = [
-            item
-            for item in registry["profiles"]
-            if item["id"] == "governance:readme-workspace"
-        ]
-        self.assertEqual(
-            workspace_constants.WORKSPACE_INDEX_PATHS, frozenset(profile["targets"])
-        )
+        targets = [t for item in registry["profiles"] for t in item["targets"]]
+        self.assertTrue(targets)
+        self.assertEqual([], [t for t in targets if t.startswith(".workspace/")])
+        self.assertEqual(frozenset(), workspace_constants.WORKSPACE_INDEX_PATHS)
 
     def test_task_evidence_exemption_requires_typed_well_formed_table(self) -> None:
         preview = ".workspace/repo-support/previews/release-template"
@@ -845,9 +841,8 @@ class ProducerPathTests(WorkspacePathTestCase):
             self.assertFalse((root / ".workspace/audit").exists())
 
     def test_bootstrap_dry_run_is_console_only(self) -> None:
-        # The tree carries its tracked README indexes, so a fresh fixture is
-        # not empty of `.workspace`. What a dry run must not do is add anything
-        # beside those indexes, which is what both assertions now read.
+        # A dry run must add nothing under `.workspace`, which is what both
+        # assertions read.
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory) / "fixture"
             copy_release_workspace(root)

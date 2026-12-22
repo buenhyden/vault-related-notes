@@ -1,6 +1,6 @@
 ---
 title: "Project Test Surface"
-version: "1.1.2"
+version: "1.1.3"
 type: "common/readme"
 status: "active"
 owner: "QA Inspector"
@@ -78,8 +78,9 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 애플리케이션 테스트를 실행 가능하게 만드는 스택 매니페스트와 함께 `application/`
 아래에 추가하고, `.github/checks/prepare-coverage.sh`가 커버리지 검사가 읽는
-아티팩트를 산출하도록 둡니다. 저장소 계약 테스트는 `contract-tests` 리프(leaf)를 통해
-실행하거나, `tests/template_contract/`를 기준으로 unittest discovery를 실행합니다.
+아티팩트를 산출하도록 둡니다. 이 파생 저장소의 계약 테스트는 Linux나 WSL에서
+`python3 scripts/qa/contract-shards.py`로 실행하며, CI의 `contract-tests` 작업도 같은
+명령을 씁니다. 템플릿 모드에서는 `contract-tests` 리프(leaf)가 실행합니다.
 AI 에이전트의 검사 선택과 기록 절차는 [AGENTS.md](./AGENTS.md)가 안내합니다.
 
 | Family | Ownership |

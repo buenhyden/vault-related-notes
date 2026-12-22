@@ -1,10 +1,10 @@
 ---
 title: "Project Initialization Intake"
-version: "1.2.1"
+version: "1.2.2"
 type: "sdlc/requirement"
 status: "approved"
 owner: "Product Manager"
-updated: "2026-12-14"
+updated: "2026-12-22"
 layer: "requirements"
 artifact_id: "REQ-0001"
 scope: {"subject": "Vault Related Notes", "layer": "product"}
@@ -108,6 +108,7 @@ The Product Manager judges each condition against the bootstrap output and the r
 No separate intake file was supplied.
 
 - [Requirements Guide](README.md)
+- [ADR-0029](../02.architecture/02.decisions/0029-plugin-build-and-delivery.md): the accepted build and delivery decision behind the Stack and Delivery constraints
 - [Project Initialization Intake Policy](../00.workspace/03.process/0005-project-initialization-intake.md)
 - [Template Document Lifecycle](../00.workspace/03.process/0008-template-document-lifecycle.md)
 - [Requirement Package Form](../99.templates/02.templates/01.requirements/requirement-package.template.md)

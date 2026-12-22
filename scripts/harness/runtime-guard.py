@@ -19,6 +19,21 @@ from workspace_memory_layout import (
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def main_worktree(root: Path) -> Path:
+    """Return the main worktree, whose memory identity linked worktrees share."""
+    marker = root / ".git"
+    if not marker.is_file():
+        return root
+    gitdir = root / marker.read_text(encoding="utf-8").removeprefix("gitdir:").strip()
+    if not gitdir.is_dir():  # an unresolved pointer must deny, not skip the identity
+        raise FileNotFoundError(gitdir)
+    pointer = gitdir / "commondir"
+    if not pointer.is_file():  # a submodule has its own Git directory
+        return root
+    common = (gitdir / pointer.read_text(encoding="utf-8").strip()).resolve()
+    return common.parent if common.name == ".git" else root
+
+
 def evaluate_admission(
     root: Path,
     *,
@@ -37,7 +52,9 @@ def evaluate_admission(
 
     store = WorkspaceIdentityStore(
         root,
-        memory_root if memory_root is not None else root / contract["canonical_root"],
+        memory_root
+        if memory_root is not None
+        else main_worktree(root) / contract["canonical_root"],
     )
     if store.identity_path.exists():
         try:

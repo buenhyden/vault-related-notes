@@ -1,6 +1,6 @@
 ---
 title: "Scripts & Utilities"
-version: "3.4.1"
+version: "3.4.2"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
@@ -96,7 +96,8 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 스위트에 도달하며, 이 구성원은 각 의미(semantic) 계열 디렉터리 아래의 모든
 `test_*.py`를 발견합니다. `contract-tests`와 그에 초점을 맞춘
 `document-lifecycle-tests` 구성원은 템플릿 유지 보수에만 적용됩니다. 유효한 파생
-아이덴티티는 이들을 적용 불가로 보고합니다. 유효하지 않거나 누락된 아이덴티티는
+아이덴티티는 이들을 적용 불가로 보고합니다. 이 파생 저장소에서는 대신 `ci-global.yml`의
+`contract-tests` 작업이 `qa/contract-shards.py`로 모든 PR에서 전체 스위트를 실행합니다. 유효하지 않거나 누락된 아이덴티티는
 실패합니다. 실제 문서, 라이프사이클, 런타임, 하니스(harness), 보안 등 공유
 검증기들은 파생 검증에서도 계속 활성 상태입니다. 배포(distribution) 검증기는
 릴리스 준비와 부트스트랩이 소비하는 허용된 스켈레톤 README 목록도 소유합니다.
@@ -416,7 +417,7 @@ release 프로파일은 준비된 스켈레톤 위에서 현행 표면 리프들
 | `bash scripts/harness/collect-context.sh` | 운영자가 명시적으로 저장소 코드를 실행하기로 선택한 뒤에만 편집(redact)된 로컬 진단 번들을 수집합니다. 호스팅된 실패 실행 진단은 대신 허용목록(allowlist)에 있는 이벤트 메타데이터를 게시합니다. |
 | `python3 scripts/harness/parallel-dispatch.py run <run.json>` | Task의 작업 단위(명령 또는 Claude Code·Codex native worker)를 각자의 worktree에서 병렬 실행하고 lease·fencing·취소를 적용한 뒤, 수락된 결과를 통합 worktree에서 한 번 검사합니다. 호출자 트리는 바꾸지 않고 통합 patch만 남깁니다. |
 | `python3 scripts/qa/redact-diagnostics.py < INPUT` | 표준 입력으로 명시적으로 선택된 로컬 진단 스트림을 편집(redact)하고, 안전한 출력을 만들 수 없으면 폐쇄 실패(fail closed)합니다. |
-| `python3 scripts/qa/contract-shards.py [--jobs <n>]` | `regression` 프로필과 같은 계약 테스트 집합을 병렬로 빠르게 사전 점검합니다. 묶음별 결과·최종 상태·가져오기 실패·합계를 보고하며, 권위 있는 판정은 프로필의 leaf입니다. |
+| `python3 scripts/qa/contract-shards.py [--jobs <n>]` | `regression` 프로필과 같은 계약 테스트 집합을 병렬로 빠르게 사전 점검합니다. 묶음별 결과·최종 상태·가져오기 실패·합계를 보고합니다. 이 파생 저장소에서는 CI의 `contract-tests` 작업이 이 명령으로 최종 판정하고, 템플릿 모드에서는 프로필의 leaf가 판정합니다. |
 | `python3 scripts/validation/readiness.py tdd-coverage [--fail-on-missing] [--tasks-dir PATH]` | Stage 03의 현재 Task를 변경 종류와 상태별로 요약합니다. `--fail-on-missing`은 잘못된 분류, 현재 승인된 Spec·Plan이 없는 완료, 필수 증거 누락을 거부합니다. 유효한 초안은 대기로 표시합니다. 완료된 동작(behavior) Task에는 RED·GREEN·REFACTOR, 문서·기계적 변경 Task에는 자동 검사 PASS를 요구합니다. |
 | `bash scripts/docs/update-doc-readme-index.sh <docs-relative-dir>` | 선택된 docs-상대 경로 README에서 Registry가 지정한 `Documents` 색인 표만 결정적으로 교체합니다. 다른 모든 바이트, 등록된 소유권/상태 행, 두 번째 실행이 무동작(no-op)이 되는 성질을 보존합니다. 숨김 및 복구 아티팩트는 제외됩니다. |
 | `python3 scripts/docs/derive-requirement-owners.py` | Architecture Description의 Requirement Disposition 표에서 Requirement의 Verification Links 담당 열만 다시 쓰고, 남은 어긋남을 보고합니다. 다른 열과 행은 바꾸지 않습니다. |

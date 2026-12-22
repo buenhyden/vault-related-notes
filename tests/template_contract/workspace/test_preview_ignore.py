@@ -42,7 +42,7 @@ class PreviewIgnoreTests(unittest.TestCase):
                 guide = root / relative
                 guide.parent.mkdir(parents=True, exist_ok=True)
                 guide.write_text("registered guide\n", encoding="utf-8")
-            self.assertEqual(0, self.git(root, "add", ".gitignore", *GUIDES).returncode)
+            self.assertEqual(0, self.git(root, "add", ".gitignore").returncode)
             self.assertEqual(
                 0,
                 self.git(
@@ -71,7 +71,7 @@ class PreviewIgnoreTests(unittest.TestCase):
             for relative in GUIDES:
                 with self.subTest(root_guide=relative):
                     self.assertEqual(
-                        1,
+                        0,
                         self.git(
                             root, "check-ignore", "-q", "--no-index", relative
                         ).returncode,
