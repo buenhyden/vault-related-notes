@@ -1,6 +1,6 @@
 ---
 title: "Agent Surface Refresh"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
 status: "draft"
 owner: "Governance Architect"
@@ -59,7 +59,7 @@ Governance Architect owns the work; the project owner accepts it.
 
 ##### Work Performed
 
-2026-12-22, before-state: `main` at `ace342f`, work branch `docs/agent-surface-refresh`. A revert commit restores it; the issued Spec number stays used.
+2026-12-22, before-state: `main` at `ace342f`; after the move, `main` at `3eaca51`. Work branch `docs/agent-surface-refresh`. A revert commit restores `3eaca51`; the issued Spec number stays used.
 
 2026-12-22, WU1: set both role manifests to `configured` with the models the Spec names, and regenerated the Codex and Claude adapters. Installed runtimes: Claude Code 2.1.354, codex-cli 0.179.0, Antigravity CLI 1.6.1. `codex debug models` on the owner's account did not list `gpt-6.3-astra` or `gpt-6.2-sol`. `agy models` first timed out; a second run listed `gemini-4-neon-low` to `gemini-4-neon-xhigh` on the owner's account. The owner then directed the newest Antigravity model by name. The [subagent reference](https://antigravity.google/docs/subagents) accepts only `inherit`, `flash` and `pro` in an agent file, so the name is stated as the session model in Provider Support and the projection inherits it.
 
@@ -70,6 +70,8 @@ Governance Architect owns the work; the project owner accepts it.
 2026-12-22, tests: the new hook tests were written with the fix, so the failing run was observed afterwards by running them against the code of `ace342f` (EVD-0004). `test_workspace_paths` fails with the same 45 findings at `ace342f` and here (EVD-0007); SPEC-0045 owns those tests.
 
 2026-12-22, model policy: the owner's request to name the newest Antigravity model needed an exception, because the policy kept concrete models in the Codex and Claude sources only. The policy now makes Provider Support the one place that states it, and a derived project replaces or removes it at intake.
+
+2026-12-22, combined run: 20 of 215 modules failed. 19 are the open failures that the SPEC-0045 Task lists. The other, `test_contract_convergence`, still expected the archive folder names without their numbers, which `.pre-commit-config.yaml` no longer uses. The Registry and the style check use the numbered names, so the test now does too (EVD-0022, EVD-0023).
 
 ##### Blockers and Decisions
 
@@ -102,10 +104,14 @@ None. SPEC-0045 merged as `3eaca51`, and this change was moved onto it, so the R
 | EVD-0019 | AC-0003 | WU3 | automated | The working tree on `ace342f` after the fourth review's fixes | Python 3.12 validation venv, Windows | `python3 scripts/validation/documents.py lifecycle` | 0 | PASS | [Work Performed](#work-performed) | true | none |
 | EVD-0020 | AC-0003 | WU3 | automated | The working tree on `ace342f` after the fourth review's fixes | Python 3.12 validation venv, Windows | `python3 scripts/validation/readiness.py doc-readiness` | 0 | PASS | [Work Performed](#work-performed) | true | none |
 | EVD-0021 | AC-0003 | WU3 | automated | The working tree on `3eaca51` | Python 3.12 validation venv, Windows | `python3 scripts/validation/documents.py contracts --mode all` | 0 | PASS | [Work Performed](#work-performed) | true | EVD-0006 |
+| EVD-0022 | AC-0003 | WU3 | automated | SPEC-0045 and this change together in a Linux clone, each of 215 modules in its own process | Python 3.12, WSL Ubuntu | `python3 -m unittest -v tests.template_contract.<area>.<module>` | 1 | FAIL | [Work Performed](#work-performed) | false | none |
+| EVD-0023 | AC-0003 | WU3 | automated | The corrected test in the same clone | Python 3.12, WSL Ubuntu | `python3 -m unittest tests.template_contract.documents.test_contract_convergence` | 0 | PASS | [Work Performed](#work-performed) | true | none |
+| EVD-0024 | AC-0003 | WU3 | review | The archive-name test, the Task record and the Spec index on `3eaca51` | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
+| EVD-0025 | AC-0003 | WU3 | automated | The staged change on `3eaca51`, run by the commit hook | Python 3.12 validation venv, Windows | `python3 scripts/validation/cli.py --profile changed --base HEAD --stage commit` | 0 | PASS | [Work Performed](#work-performed) | true | none |
 
 ##### Resolution Links
 
-EVD-0003 requested changes: two hook regressions, two contradicting passages and this missing record. EVD-0008 found the hook regressions and contradicting passages fixed and the record partly fixed; it asked for corrections to this package and to one Provider Support sentence. EVD-0009 is the same reviewer's third, independent review: it confirms that EVD-0005 resolves EVD-0004, because both ran the same tests and only the code under test differs. EVD-0010, the fourth review, found that naming the Antigravity model in Provider Support contradicted the model policy, and three inaccurate or missing statements. EVD-0011, the fifth, found them corrected and confirms that the contradictions behind EVD-0003, EVD-0008 and EVD-0010 are fixed or listed under Remaining Conditions. EVD-0021 resolves EVD-0006: the same command passes once SPEC-0045 supplies the missing number.
+EVD-0003 requested changes: two hook regressions, two contradicting passages and this missing record. EVD-0008 found the hook regressions and contradicting passages fixed and the record partly fixed; it asked for corrections to this package and to one Provider Support sentence. EVD-0009 is the same reviewer's third, independent review: it confirms that EVD-0005 resolves EVD-0004, because both ran the same tests and only the code under test differs. EVD-0010, the fourth review, found that naming the Antigravity model in Provider Support contradicted the model policy, and three inaccurate or missing statements. EVD-0011, the fifth, found them corrected and confirms that the contradictions behind EVD-0003, EVD-0008 and EVD-0010 are fixed or listed under Remaining Conditions. EVD-0021 resolves EVD-0006: the same command passes once SPEC-0045 supplies the missing number. EVD-0024, the sixth independent review, confirms that EVD-0021 resolves EVD-0006. The reviews read files and ran nothing.
 
 #### Acceptance Decision
 
