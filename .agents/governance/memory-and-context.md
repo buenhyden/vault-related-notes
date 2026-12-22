@@ -1,6 +1,6 @@
 ---
 title: "Memory and Context"
-version: "7.2.7"
+version: "7.2.8"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -11,19 +11,11 @@ scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 
 ## 문서 개요
 
-### 목적과 독자
-
-Document: Memory and Context. Content: [본문과 규칙](#본문과-규칙).
-
 ### 책임과 적용 범위
 
 Owner: Governance Architect. Subject: Project-Template agent execution. Responsibility layer: `agent`.
 
 ## 내용 계약
-
-### 입력과 전제
-
-Content: [본문과 규칙](#본문과-규칙).
 
 ### 본문과 규칙
 
@@ -514,23 +506,3 @@ recorded checks are those under Verification.
 - [Data Handling](../../docs/00.workspace/04.quality/0002-data-handling.md)
 - Spec Packages (`docs/03.specs/README.md`)
 - Stage 90 References (`docs/90.references/README.md`)
-
-## 적용과 확인
-
-### 적용 방법
-
-Application: [Rules](#rules).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Related documents: [Related Documents](#related-documents).
-
-### 외부 근거
-
-Content: [본문과 규칙](#본문과-규칙).

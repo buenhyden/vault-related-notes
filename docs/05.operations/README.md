@@ -1,6 +1,6 @@
 ---
 title: "Operations Hub"
-version: "4.1.2"
+version: "4.1.3"
 type: "common/readme"
 status: "active"
 owner: "Ops Manager"
@@ -11,19 +11,11 @@ scope: {"subject": "Vault Related Notes", "layer": "product"}
 
 ## 문서 개요
 
-### 목적과 독자
-
-문서: Operations Hub. 목적과 독자: [Purpose](#purpose).
-
 ### 책임과 적용 범위
 
 소유자: Ops Manager. 대상: Vault Related Notes. 책임 계층: `product`.
 
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제: [Inputs and Outputs](#inputs-and-outputs).
 
 ### 본문과 규칙
 
@@ -104,23 +96,3 @@ Documents 표는 index generator(`scripts/docs/update-doc-readme-index.sh`)가 �
 ###### Transition and Exit
 
 release template과 bootstrap 초기화는 하위 폴더의 프로젝트 문서를 비우고 이 README, incidents README, 폴더 라우터 `AGENTS.md`와 Claude import `CLAUDE.md`를 남깁니다.
-
-## 적용과 확인
-
-### 적용 방법
-
-적용 방법: [Usage](#usage).
-
-### 확인 기준
-
-확인 기준: [Checks](#checks).
-
-## 관계와 출처
-
-### 관련 문서
-
-내용: [본문과 규칙](#본문과-규칙).
-
-### 외부 근거
-
-내용: [본문과 규칙](#본문과-규칙).

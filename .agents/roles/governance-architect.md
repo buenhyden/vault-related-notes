@@ -1,6 +1,6 @@
 ---
 title: "Governance Architect"
-version: "4.0.3"
+version: "4.0.4"
 type: "governance/role"
 status: "active"
 owner: "Project Maintainers"
@@ -11,19 +11,11 @@ scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 
 ## 문서 개요
 
-### 목적과 독자
-
-Document: Governance Architect. Content: [본문과 규칙](#본문과-규칙).
-
 ### 책임과 적용 범위
 
 Owner: Project Maintainers. Subject: Project-Template agent execution. Responsibility layer: `agent`.
 
 ## 내용 계약
-
-### 입력과 전제
-
-Inputs and assumptions: [Inputs](#inputs).
 
 ### 본문과 규칙
 
@@ -72,23 +64,3 @@ Own the provider-neutral instruction hierarchy, role and control model, harness 
 
 - Delegate registered forms and document-shape execution to Docs Governance and runtime verification to QA Inspector.
 - Escalate architecture and security consequences to System Architect and Security Engineer.
-
-## 적용과 확인
-
-### 적용 방법
-
-Content: [본문과 규칙](#본문과-규칙).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Content: [본문과 규칙](#본문과-규칙).
-
-### 외부 근거
-
-Content: [본문과 규칙](#본문과-규칙).

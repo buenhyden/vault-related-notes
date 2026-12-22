@@ -1,6 +1,6 @@
 ---
 title: "Platform Engineer"
-version: "2.1.1"
+version: "2.1.2"
 type: "governance/role"
 status: "active"
 owner: "Project Maintainers"
@@ -11,19 +11,11 @@ scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 
 ## 문서 개요
 
-### 목적과 독자
-
-Document: Platform Engineer. Content: [본문과 규칙](#본문과-규칙).
-
 ### 책임과 적용 범위
 
 Owner: Project Maintainers. Subject: Project-Template agent execution. Responsibility layer: `agent`.
 
 ## 내용 계약
-
-### 입력과 전제
-
-Inputs and assumptions: [Inputs](#inputs).
 
 ### 본문과 규칙
 
@@ -72,23 +64,3 @@ enforced by an executable check rather than by reading.
 - Return a rule that cannot be enforced as written to Governance Architect.
 - Route workflow and deployment execution to Infra DevOps, and test-suite
   ownership to QA Inspector.
-
-## 적용과 확인
-
-### 적용 방법
-
-Content: [본문과 규칙](#본문과-규칙).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Content: [본문과 규칙](#본문과-규칙).
-
-### 외부 근거
-
-Content: [본문과 규칙](#본문과-규칙).

@@ -102,6 +102,56 @@ class A02BContractTests(unittest.TestCase):
         )
         self.assertRejected("A02B_MISSING_H4")
 
+    def test_an_outer_section_that_adds_nothing_is_rejected(self) -> None:
+        contract = json.loads(CONTRACT.read_text(encoding="utf-8"))
+        outer = "## 문서 개요\n\n### 목적과 독자\n\n{}\n\n## 내용 계약\n\n### 본문과 규칙\n\nRules.\n"
+        for body in (
+            "",
+            "<!-- 독자를 적음 -->",
+            "Document: A guide. Content: [본문과 규칙](#본문과-규칙).",
+            "Related documents: [Links](#links), [More](#more).",
+            "[본문과 규칙](#본문과-규칙)",
+            "- [A](#a)\n- [B](#b)",
+            "[A](#a),[B](#b)",
+        ):
+            with self.subTest(body=body):
+                found = docs_a02b.pointer_findings(
+                    "docs/a.md", outer.format(body), contract
+                )
+                self.assertEqual(1, len(found), found)
+        for body in (
+            "Maintainers read this before a release.",
+            "Read [the policy](other.md).",
+            "Do not run this on Windows: [Limits](#limits).",
+            "Document: A guide. Read it before every release. [Rules](#rules).",
+            "Read [Results](#results) for the evidence and act on each failure.",
+            "```text\n### 확인 기준\n```",
+        ):
+            with self.subTest(body=body):
+                self.assertEqual(
+                    [],
+                    docs_a02b.pointer_findings(
+                        "docs/a.md", outer.format(body), contract
+                    ),
+                )
+
+    def test_only_a_completed_spec_package_keeps_a_pointer_section(self) -> None:
+        text = (
+            '---\nstatus: "{}"\n---\n## 문서 개요\n### 목적과 독자\n'
+            "Content: [본문과 규칙](#본문과-규칙).\n## 내용 계약\n### 본문과 규칙\nA.\n"
+        )
+        package = "docs/03.specs/0001-example/"
+        self.repository.write(package + "spec.md", text.format("approved"))
+        task = package + "01.tasks/tsk-0001-example.md"
+        self.repository.write(task, text.format("completed"))
+        self.assertEqual([], self.repository.findings())
+        self.repository.write(
+            package + "01.tasks/tsk-0002-example.md", text.format("draft")
+        )
+        found = self.repository.findings()
+        self.assertEqual(3, len(found), found)
+        self.assertRejected("A02B_POINTER_SECTION")
+
     def test_archive_metadata_without_archived_at_is_rejected(self) -> None:
         self.repository.write(
             "docs/98.archive/01.superseded/old-policy.md",

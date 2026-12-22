@@ -53,10 +53,13 @@ class CommonDocumentBindingsTests(unittest.TestCase):
         )
         self.assertTrue(core_path.is_file())
         core = json.loads(core_path.read_text())
-        expected_h2 = list(core["headings"])
-        expected_h3 = [
-            child for children in core["headings"].values() for child in children
-        ]
+        # A form offers only the required H3s; an author adds an optional one.
+        required = {
+            parent: [c for c in children if c not in core["optional_headings"]]
+            for parent, children in core["headings"].items()
+        }
+        expected_h2 = [parent for parent, children in required.items() if children]
+        expected_h3 = [child for children in required.values() for child in children]
         for relative in sorted(
             {
                 p["template"]

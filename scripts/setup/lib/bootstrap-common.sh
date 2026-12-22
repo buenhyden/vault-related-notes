@@ -206,8 +206,8 @@ def replace_line(content: bytes, pattern: str, replacement: str) -> bytes:
     return "".join(lines).encode("utf-8")
 
 
-def refresh_workspace_responsibility(text, lines, scope, replacement) -> str:
-    from common_document import _HEADING, outer_descriptions
+def refresh_workspace_responsibility(text, lines, owner, scope, replacement) -> str:
+    from common_document import _HEADING, responsibility_text
     from commonmark_blocks import _project_commonmark_blocks
 
     visible = _project_commonmark_blocks(text, for_sections=True).splitlines()
@@ -226,13 +226,9 @@ def refresh_workspace_responsibility(text, lines, scope, replacement) -> str:
     )
     responsibility = "".join(lines[section:boundary])
     for language in ("en-first", "ko-first"):
-        previous = outer_descriptions(
-            text, scope=scope, prose_language=language,
-        )["책임과 적용 범위"]
+        previous = responsibility_text(owner, scope, language)
         if responsibility.strip() == previous:
-            current = outer_descriptions(
-                text, scope=replacement, prose_language=language,
-            )["책임과 적용 범위"]
+            current = responsibility_text(owner, replacement, language)
             return "".join([
                 *lines[:section], responsibility.replace(previous, current, 1),
                 *lines[boundary:],
@@ -273,7 +269,7 @@ def rebind_workspace_scope(content: bytes, subject: str) -> bytes:
     else:
         fail(f"workspace scope header is unavailable: {relative}")
     return refresh_workspace_responsibility(
-        text, lines, scope, replacement,
+        text, lines, parsed.fields["owner"].value, scope, replacement,
     ).encode("utf-8")
 
 

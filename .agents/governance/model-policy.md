@@ -1,6 +1,6 @@
 ---
 title: "Model Policy & Reasoning Effort"
-version: "5.1.1"
+version: "5.1.2"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -11,19 +11,11 @@ scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 
 ## 문서 개요
 
-### 목적과 독자
-
-Document: Model Policy & Reasoning Effort. Content: [본문과 규칙](#본문과-규칙).
-
 ### 책임과 적용 범위
 
 Owner: Governance Architect. Subject: Project-Template agent execution. Responsibility layer: `agent`.
 
 ## 내용 계약
-
-### 입력과 전제
-
-Content: [본문과 규칙](#본문과-규칙).
 
 ### 본문과 규칙
 
@@ -223,23 +215,3 @@ recorded checks are those under Verification.
 - [Approval Boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md)
 - [Budget and Context](./budget-and-context.md)
 - [Standards](../../docs/00.workspace/01.project/0001-standards.md)
-
-## 적용과 확인
-
-### 적용 방법
-
-Application: [Rules](#rules).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Related documents: [Related Documents](#related-documents).
-
-### 외부 근거
-
-Content: [본문과 규칙](#본문과-규칙).

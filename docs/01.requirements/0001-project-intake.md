@@ -1,6 +1,6 @@
 ---
 title: "Project Initialization Intake"
-version: "1.3.0"
+version: "1.3.1"
 type: "sdlc/requirement"
 status: "approved"
 owner: "Product Manager"
@@ -13,19 +13,11 @@ scope: {"subject": "Vault Related Notes", "layer": "product"}
 
 ## 문서 개요
 
-### 목적과 독자
-
-Document: Project Initialization Intake. Content: [본문과 규칙](#본문과-규칙).
-
 ### 책임과 적용 범위
 
 Owner: Product Manager. Subject: Vault Related Notes. Responsibility layer: `product`.
 
 ## 내용 계약
-
-### 입력과 전제
-
-Inputs and assumptions: [Scope](#scope).
 
 ### 본문과 규칙
 
@@ -126,23 +118,3 @@ No separate intake file was supplied.
 | `REQ-0001-FR-0004` | Acceptance criterion `AC-004` | The CLI path tests pass |
 | `REQ-0001-FR-0005` | Acceptance criterion `AC-005` | A tagged release carries the three files |
 | Product outcome | Product review | Tests fix the 0.4.0 behaviour; a tag publishes a GitHub Release with main.js, manifest.json and styles.css; BRAT installs and updates the plugin; no write or admin key is read or passed on. |
-
-## 적용과 확인
-
-### 적용 방법
-
-Content: [본문과 규칙](#본문과-규칙).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Content: [본문과 규칙](#본문과-규칙).
-
-### 외부 근거
-
-Recorded sources: [Sources](#sources).

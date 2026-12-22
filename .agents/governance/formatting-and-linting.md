@@ -1,6 +1,6 @@
 ---
 title: "Formatting and Linting Ownership"
-version: "3.1.4"
+version: "3.1.5"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -11,19 +11,11 @@ scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 
 ## 문서 개요
 
-### 목적과 독자
-
-Document: Formatting and Linting Ownership. Content: [본문과 규칙](#본문과-규칙).
-
 ### 책임과 적용 범위
 
 Owner: Governance Architect. Subject: Project-Template agent execution. Responsibility layer: `agent`.
 
 ## 내용 계약
-
-### 입력과 전제
-
-Content: [본문과 규칙](#본문과-규칙).
 
 ### 본문과 규칙
 
@@ -261,23 +253,3 @@ policy's current revision. This policy records no separate migration or adoption
 - [CI/CD Workflow](../../docs/00.workspace/03.process/0001-ci-cd-workflow.md)
 - [Standards](../../docs/00.workspace/01.project/0001-standards.md)
 - [CI Quality Check](../skills/ci-quality-check/SKILL.md)
-
-## 적용과 확인
-
-### 적용 방법
-
-Application: [Rules](#rules).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Related documents: [Related Documents](#related-documents).
-
-### 외부 근거
-
-Content: [본문과 규칙](#본문과-규칙).

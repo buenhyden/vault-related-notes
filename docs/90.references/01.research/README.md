@@ -1,6 +1,6 @@
 ---
 title: "Research Index"
-version: "1.0.3"
+version: "1.0.4"
 type: "common/readme"
 status: "active"
 owner: "Technical Writer"
@@ -11,19 +11,11 @@ scope: {"subject": "Vault Related Notes reference evidence", "layer": "reference
 
 ## 문서 개요
 
-### 목적과 독자
-
-문서: Research Index. 목적과 독자: [Purpose](#purpose).
-
 ### 책임과 적용 범위
 
 소유자: Technical Writer. 대상: Vault Related Notes reference evidence. 책임 계층: `reference`.
 
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제: [Inputs and Outputs](#inputs-and-outputs).
 
 ### 본문과 규칙
 
@@ -97,23 +89,3 @@ Research 패키지는 질문, 출처 기록, 주장, 한계, 권고를 등록된
 ###### Transition and Exit
 
 패키지 제거는 별도로 승인된 Task에서만 하며, 제거된 패키지는 Git history로 남습니다.
-
-## 적용과 확인
-
-### 적용 방법
-
-적용 방법: [Usage](#usage).
-
-### 확인 기준
-
-확인 기준: [Checks](#checks).
-
-## 관계와 출처
-
-### 관련 문서
-
-내용: [본문과 규칙](#본문과-규칙).
-
-### 외부 근거
-
-내용: [본문과 규칙](#본문과-규칙).

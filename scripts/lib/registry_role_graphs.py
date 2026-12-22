@@ -218,6 +218,10 @@ CONTRACT_SOURCES = {
         "1.1.1",
     ): "sha256:570cc0915bea7747d125ea3b601efb96d3c3bffad4b58f7baf82fa2fb93fcef2",
     (
+        "WORKSPACE-DOCUMENT-CORE",
+        "1.2.0",
+    ): "sha256:7dc01805ce16639f9c2f6e4c6b3a5fde90a6366d799ca9b0c28b59fb7d4d75ca",
+    (
         "TemplateDefinition",
         "18.0.0",
     ): "sha256:8b6ad1be5e2647a5806720a006ca14896ed695f33e2d8041dfd542134b0b9f89",

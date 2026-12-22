@@ -1,10 +1,10 @@
 ---
 title: "Data Handling"
-version: "4.0.3"
+version: "4.0.4"
 type: "governance/control"
 status: "active"
 owner: "Security Engineer"
-updated: "2026-12-14"
+updated: "2026-12-22"
 artifact_id: "WS-QUA-0002"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -12,19 +12,11 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 ## 문서 개요
 
-### 목적과 독자
-
-Document: Data Handling. Content: [본문과 규칙](#본문과-규칙).
-
 ### 책임과 적용 범위
 
 Owner: Security Engineer. Subject: Vault Related Notes. Responsibility layer: `workspace`.
 
 ## 내용 계약
-
-### 입력과 전제
-
-Content: [본문과 규칙](#본문과-규칙).
 
 ### 본문과 규칙
 
@@ -187,23 +179,3 @@ Secret scanning and diagnostic redaction gates across commit, push, PR, and merg
 #### 실패 처리 및 예외 기준
 
 Detected secret exposure or unredacted diagnostics block immediately and trigger rotation/revocation; unauthorized exceptions are forbidden.
-
-## 적용과 확인
-
-### 적용 방법
-
-Application: [Rules](#rules).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Related documents: [Related Documents](#related-documents).
-
-### 외부 근거
-
-Content: [본문과 규칙](#본문과-규칙).

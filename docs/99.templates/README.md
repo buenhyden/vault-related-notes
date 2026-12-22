@@ -1,6 +1,6 @@
 ---
 title: "Template Catalog"
-version: "7.1.5"
+version: "7.1.6"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
@@ -11,19 +11,11 @@ scope: {"subject": "Project-Template document templates", "layer": "template"}
 
 ## 문서 개요
 
-### 목적과 독자
-
-문서: Template Catalog. 목적과 독자: [Purpose](#purpose), [Audience](#audience).
-
 ### 책임과 적용 범위
 
 소유자: Docs Governance. 대상: Project-Template document templates. 책임 계층: `template`.
 
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제: [Inputs and Outputs](#inputs-and-outputs).
 
 ### 본문과 규칙
 
@@ -105,7 +97,9 @@ Stage 00은 policy의 의미를 소유하며, validator는 두 번째 document-c
 ###### Registry-Owned Contracts
 
 WORKSPACE-DOCUMENT-CORE의 네 H2와 여덟 H3가 현재 비-native 문서와 Markdown
-정의의 물리적 외피입니다. 역할별 section ID·표·조건은 `내용 계약 > 본문과 규칙`
+정의의 물리적 외피입니다. `책임과 적용 범위`와 `본문과 규칙`은 필수이고, 나머지 여섯
+H3는 본문이 이미 말하지 않는 내용이 있을 때만 등록된 순서로 둡니다. 본문을 가리키는
+링크만 있는 H3와 H3가 없는 H2는 두지 않습니다. 역할별 section ID·표·조건은 `내용 계약 > 본문과 규칙`
 안의 payload에서 유지합니다. 아래의 기존 영어 H2/H3 명칭은 그 역할 payload의
 논리 위치이며, 물리 문서에서는 H4/H5로 배치됩니다. `common_document.role_view`
 가 물리 행 위치를 보존하면서 실제 소비자에게 이 payload를 제공합니다.
@@ -381,7 +375,7 @@ TemplateDefinition, QA-STAGES-1)의 범위는 profile 대신 실제 저장소 �
 | TemplateDefinition | 18.0.0 | adopted | 2026-11-20 | 2 |
 | QA-STAGES-1 | 1.0.0 | approved | 2026-11-12 | 1 |
 | workspace-document-role-design | 4.0.0 | adopted | 2026-11-17 | 32 |
-| WORKSPACE-DOCUMENT-CORE | 1.1.1 | adopted | 2026-12-13 | 4 |
+| WORKSPACE-DOCUMENT-CORE | 1.2.0 | adopted | 2026-12-22 | 4 |
 
 공통 문서 양식을 따르는 역할들은 조건부 H2를 두지 않으며, 이전 조건부 절과 관련 문서 링크는 등록된 H3로 옮깁니다. 검사는 H2와
 H3의 누락, 순서, 중복, 미등록 제목, 빈 내용과 선언된 표의 열 순서를 확인하고,
@@ -564,23 +558,3 @@ Incident는 두 종결 필드를 그대로 유지하고 재발 이유·범위를
 
 `current_allowed_statuses`는 대체 문서가 현재 권한으로 기능할 수 있는 상태를
 프로필별로 좁힙니다.
-
-## 적용과 확인
-
-### 적용 방법
-
-적용 방법: [Usage](#usage).
-
-### 확인 기준
-
-확인 기준: [Checks](#checks).
-
-## 관계와 출처
-
-### 관련 문서
-
-내용: [본문과 규칙](#본문과-규칙).
-
-### 외부 근거
-
-내용: [본문과 규칙](#본문과-규칙).
