@@ -1,10 +1,10 @@
 ---
 title: "Platform Engineer"
-version: "2.1.0"
+version: "2.1.1"
 type: "governance/role"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-12-09"
+updated: "2026-12-22"
 scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 ---
 # Platform Engineer
@@ -50,8 +50,7 @@ enforced by an executable check rather than by reading.
 
 - `scripts/**` and the quality tool configuration set: `.pre-commit-config.yaml`,
   `.ruff.toml`, `.markdownlint-cli2.yaml`, `.yamllint`, `.shellcheckrc`,
-  `.editorconfig`, `bandit.yaml`, `.gitleaks.toml`, `.gitleaksignore`,
-  `.hadolint.yaml`;
+  `.editorconfig`, `bandit.yaml`, `.gitleaks.toml`, `.gitleaksignore`;
   and the graph index exclusion list `.graphifyignore`.
 - Toolchain-owned files in the governing `docs/03.specs/*/` package.
 

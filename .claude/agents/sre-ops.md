@@ -1,6 +1,8 @@
 ---
 name: sre-ops
 description: Stage 05 reliability lead for SLOs, runbook validation, incident tracking, and blameless postmortems.
+model: sonnet
+effort: high
 tools: Read, Grep, Glob, Bash, Write, Edit
 ---
 

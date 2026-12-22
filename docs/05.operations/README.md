@@ -1,6 +1,6 @@
 ---
 title: "Operations Hub"
-version: "4.1.1"
+version: "4.1.2"
 type: "common/readme"
 status: "active"
 owner: "Ops Manager"
@@ -31,7 +31,7 @@ scope: {"subject": "Vault Related Notes", "layer": "product"}
 
 ##### Purpose
 
-Stage 05는 템플릿 워크스페이스 또는 파생 프로젝트의 실제 운영 조건에 적용하는 가이드, 정책, 절차와 사건 기록의 현재 위치입니다. 기본 템플릿에는 배포된 애플리케이션이 없으므로 이곳의 실행 절차는 저장소·CI·러너·릴리스 템플릿 운영에 한정됩니다. 독자는 운영자와 서비스 소유자, 목표 지향 guidance를 따르는 사용자, incident 대응자, 보안 소유자와 배포 maintainer입니다.
+Stage 05는 템플릿 워크스페이스 또는 파생 프로젝트의 실제 운영 조건에 적용하는 가이드, 정책, 절차와 사건 기록의 현재 위치입니다. 이곳의 실행 절차는 플러그인의 QA·CI/CD·릴리스 운영을 다룹니다. 독자는 운영자와 서비스 소유자, 목표 지향 guidance를 따르는 사용자, incident 대응자, 보안 소유자와 배포 maintainer입니다.
 
 ###### Inputs and Outputs
 
@@ -58,7 +58,7 @@ Stage 05는 템플릿 워크스페이스 또는 파생 프로젝트의 실제 �
 
 ##### Owners
 
-Guide·Runbook과 이 README는 Ops Manager가, Policy와 Incident는 SRE Ops가 작성합니다. 각 문서의 `owner`는 그 내용에 책임지는 역할을 적으며, 자체 호스팅 러너처럼 실행을 Infra DevOps가 맡는 문서에서는 작성 역할과 다를 수 있습니다.
+Guide·Runbook과 이 README는 Ops Manager가, Policy와 Incident는 SRE Ops가 작성합니다. 각 문서의 `owner`는 그 내용에 책임지는 역할을 적으며, 작성 역할과 다를 수 있습니다.
 
 ###### Classification
 

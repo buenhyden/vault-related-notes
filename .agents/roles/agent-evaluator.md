@@ -1,10 +1,10 @@
 ---
 title: "Agent Evaluator"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/role"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-11-20"
+updated: "2026-12-22"
 scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 ---
 # Agent Evaluator
@@ -52,7 +52,8 @@ produce the behavior they declare, and return the evidence for improving them.
 
 #### Prohibited Changes
 
-- `.agents/roles/**`, `.agents/skills/**`, `.agents/prompts/**`, `.claude/**`,
+- `.agents/roles/**`, `.agents/skills/**`, `.agents/prompts/**`,
+  `.agents/agents/**`, `.agents/rules/**`, `.agents/hooks.json`, `.claude/**`,
   and `.codex/**`. This role never edits what it evaluates.
 - Relaxing a rubric or a threshold to clear a failing result, and citing an
   evaluation result as governed evidence outside a Stage 90 reference package.

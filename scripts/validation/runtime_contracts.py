@@ -88,15 +88,15 @@ CODEX_ANALYSIS_NOTICE = (
     'python3 "$(git rev-parse --show-toplevel 2>/dev/null || pwd)'
     '/scripts/harness/session-analysis.py" notice 2>/dev/null || true'
 )
-CODEX_CAPTURE_EVENTS = (
-    "SessionStart",
-    "UserPromptSubmit",
-    "Stop",
-    "SubagentStop",
-    "PreCompact",
-    "PostCompact",
-    "SessionEnd",
-)
+CODEX_CAPTURE_EVENTS = {
+    "SessionStart": {},
+    "UserPromptSubmit": {},
+    "Stop": {},
+    "SubagentStop": {},
+    "PreCompact": {},
+    "PostCompact": {},
+    "SessionEnd": {"timeout": 3},  # the most Codex allows
+}
 CODEX_HOOKS = {
     "hooks": {
         "PreToolUse": [
@@ -107,7 +107,7 @@ CODEX_HOOKS = {
 }
 for _event in CODEX_CAPTURE_EVENTS:
     CODEX_HOOKS["hooks"].setdefault(_event, []).append(
-        {"matcher": "*", "hooks": [CODEX_CAPTURE_HOOK]}
+        {"matcher": "*", "hooks": [CODEX_CAPTURE_HOOK | CODEX_CAPTURE_EVENTS[_event]]}
     )
 for _event, _command in {
     "SessionStart": CODEX_ANALYSIS_NOTICE,

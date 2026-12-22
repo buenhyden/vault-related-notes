@@ -1,10 +1,10 @@
 ---
 title: "Workspace Control Plane"
-version: "1.0.4"
+version: "1.0.5"
 type: "governance/workspace-architecture"
 status: "active"
 owner: "System Architect"
-updated: "2026-12-14"
+updated: "2026-12-22"
 artifact_id: "WS-AD-0001"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -66,8 +66,8 @@ machine-specific paths, live-host measurements or Task progress.
 | Native provider metadata | Independent Claude (`.claude/**`), Codex (`.codex/**`) and Antigravity (`.agents/hooks.json`, `.agents/rules/antigravity-workspace.md`, `.agents/agents/code-reviewer.md`) adapters | Provider Support and native source owners; configured output is not runtime observation |
 | Current product and execution records | Requirement, product architecture, Spec Tasks and operations documents | Their assigned stage roles; the owning Task alone records execution evidence |
 | Validation toolset | Hash lock in `scripts/setup/validation-env.lock`; workspace-owned `.workspace-env/venv` | Environment Readiness and the existing explicit environment manager |
-| Shared memory bodies, identity and write guard | Main-worktree `.workspace-memory/` (`identity.json` 5-state machine, `memory.sqlite3`, `sessions.sqlite3`, `analysis.sqlite3`), `scripts/lib/workspace_memory_layout.py`, `scripts/harness/runtime-guard.py` and `scripts/harness/memory-store.py` | Memory and Context; D16 write fencing blocks non-`active` mutations; state remains outside product distribution |
-| Legacy session archive and analysis | Main-worktree `.workspace-capture/` spool, capture database and `analysis.sqlite3` (non-destructively migratable via `workspace_memory_layout.py`) | Capture/analyzer consumers and the maintenance owner; no raw content is reproduced here |
+| Shared memory bodies, identity and write guard | Main-worktree `.workspace-memory/` (`identity.json` 5-state machine, `memory.sqlite3`; `sessions.sqlite3` and `analysis.sqlite3` only after the layout migration), `scripts/lib/workspace_memory_layout.py`, `scripts/harness/runtime-guard.py` and `scripts/harness/memory-store.py` | Memory and Context; D16 write fencing blocks non-`active` mutations; state remains outside product distribution |
+| Session capture and analysis | Main-worktree `.workspace-capture/` spool, capture database and `analysis.sqlite3` (non-destructively migratable via `workspace_memory_layout.py`) | Capture/analyzer consumers and the maintenance owner; no raw content is reproduced here |
 | Temporary candidate and diagnostic state | Invocation-owned temporary directories and ignored `.workspace/**` support | The creating operation; these paths are not durable authority |
 
 ##### Components and Flows

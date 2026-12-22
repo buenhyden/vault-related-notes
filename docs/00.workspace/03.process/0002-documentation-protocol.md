@@ -1,6 +1,6 @@
 ---
 title: "Documentation Protocol"
-version: "20.1.6"
+version: "20.2.0"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -90,7 +90,7 @@ follow section 5.
 | R27 | Method vocabularies | They refine an owning artifact and do not create parallel families: PRD, SRS, and Interface Requirement are views of one Requirement Package; Architecture Descriptions apply [arc42](https://docs.arc42.org/section-9/) proportionally and use C4 as a diagram-selection checklist; ADRs own one architecturally significant decision; Stage 03 applies the Spec Kit sequence conceptually while retaining separate Task records; Guides declare a primary Diátaxis reader intent, and Stage 90 Reference remains a provenance-bearing evidence family; Incidents and Postmortems apply factual, blameless SRE practices (section 2). | none | none |
 | R28 | A decision that changes a component boundary or interface ownership, the direction of a dependency between components, a technology or external dependency at a boundary, or an accepted quality trade-off, or adds an instruction surface, document family or stage | It needs its own ADR; a change that refines a view without altering any of these amends the Architecture Description only (section 2). | none | none |
 | R29 | An accepted decision | Current Stage 01 or Stage 02 authority names it, beyond its own body and the stage index that lists it; an amendment and the decision that authorized it are recorded in both places rather than in either one alone (section 2). | none | none |
-| R30 | A specific release event | The repository uses `external-release-evidence` mode: the Release Runbook owns the repeatable procedure, and the owning Spec/Task, reviewed pull request, CI run, changelog when applicable, Git tag, and hosted release evidence own the event (section 2). | none | The listed release evidence (section 2). |
+| R30 | A specific release event | The repository uses `external-release-evidence` mode: the current Stage 05 release procedure owns the repeatable steps, and the owning Spec/Task, reviewed pull request, CI run, changelog when applicable, Git tag, and hosted release evidence own the event (section 2). | none | The listed release evidence (section 2). |
 | R31 | Removing a completed Spec Package | Completion and removal are separate actions; after explicit removal approval, delete the completed package from Stage 03 and repair the Stage 03 index and current links in the same change; before that approval, keep it for review in Stage 03 and do not automatically remove or reopen it (section 3). | none | none |
 | R32 | Spec Package completion | Every durable contract the package implemented is already stated by current Stage 00 governance, Requirement, Architecture, or Operations authority, and the Plan declares each statement and the document carrying it; a package that promoted nothing declares that in one explicit statement (section 3). | none | The Plan's declarations (section 3). |
 | R33 | Promotion | The kind of contract chooses the receiving stage, the one that already owns that kind of rule under section 2; a Registry-realized contract is stated by the Stage 00, 01, or 02 rule that delegates it to Stage 99, never by a restatement of the mechanic; Stage 00 does not thereby become an SDLC stage and carries none of the stage metadata section 2 reserves for project documents (section 3). | none | none |
@@ -111,7 +111,7 @@ follow section 5.
 | R48 | A path marked `linguist-vendored` | It is third-party content kept as received; the descendant-listing, Korean-first, and README identifier checks skip a vendored README, the path-label and cross-link checks do not; a README a Registry target governs is never vendored; the project owns and reviews the marking and never marks a document it authors (section 4). | the named checks (section 4) | none |
 | R49 | Numbered-stage references outside `docs/` | Individual numbered-stage documents must not become current runtime authority through a reference, across root, provider and GitHub surfaces, Skill resources, templates, and generated output in every listed link form; normalize encoded targets, case, separators, anchors and slash-containing refs before checking; a fence is not an exemption and invalid fixtures must have a bounded test purpose; review plain paths, identifiers and historical decisions semantically, since replacing a forbidden link with an ID does not remove its authority claim; issue forms may collect optional coordination IDs and acceptance context without treating them as policy (section 4). | checking and semantic review (section 4) | none |
 | R50 | Machine access to a target | It is a separate consumer relationship, not a citation exception; admission names the target or validated selector, actual consumer, necessity and validity boundary, and a claimed consumer alone supplies no proof; only the admitted relationships section 4 lists exist, and other relationships require review at this owner before use; no Stage 99 wildcard, matching extension, sibling file or arbitrary Markdown reference inherits admission; removing a consumer invalidates its admission (section 4). | review at this owner (section 4) | The owning Task records the concrete inventory and verification (section 4). |
-| R51 | Links to the Archive | A current document may link to the Archive index; a link to a former Stage 98 body can record a Git-history reference under ADR-0014; preserve published historical citations; current Requirements, Architecture and Specs may not cite an archived body as an explicit normative target in `Normative` and `Normative Links` sections and Spec requirement and architecture authority cells (section 4). | readiness (section 4) | none |
+| R51 | Links to the Archive | A current document may link to the Archive index; a link to a former Stage 98 body can record a Git-history reference; preserve published historical citations; current Requirements, Architecture and Specs may not cite an archived body as an explicit normative target in `Normative` and `Normative Links` sections and Spec requirement and architecture authority cells (section 4). | readiness (section 4) | none |
 | R52 | Link roles | A link has one of four roles the Registry's `link_classes` define: a normative link cites the canonical owner's ID, the applied edition and the applied scope, and must resolve (Related Documents and traceability entries are normative); an evidence link is a Task Evidence Location naming the candidate revision, input, result and location of a check; a historical link is `commit:path` with byte-for-byte recovery and is not authority; a navigation link asserts only that its target, and its anchor when it names one, exists (section 4). | Registry `link_classes` (section 4) | none |
 | R53 | Release document role and relation keys | No profile registers a separate Release document role under any name; release facts belong to Task evidence, the operations procedures, Git tags, GitHub Releases and the CHANGELOG release history; among frontmatter relation keys, only the supersession pair is written on both sides (section 4). | the Registry check; `cross-links`; the lifecycle check (section 4) | none |
 | R54 | Evidence artifacts and transient records versus governed Stage 05 documents | Runtime logs, CI artifacts, agent memory and context, and Vault or personal knowledge areas follow their own owners, not section 5; governed Stage 05 documents, incidents and postmortems included, follow section 5 (Exclusions). | none | none |
@@ -122,19 +122,19 @@ follow section 5.
 | R59 | Disposition order | The fixed order is 1. Acceptance, 2. Promotion check, 3. Hold and authorization (the receipt names who was asked and when; "none recorded" does not answer it), 4. Recovery proof, 5. Removal impact check with the removal staged, 6. Removal in one change atomic with consumer rewiring and inbound-link reconciliation, 7. Regression and security checks; a failed step stops the candidate there (section 5). | steps 5 and 7 only: the cross-link, readiness and affected checks, and the regression and security checks (section 5); none for the other steps | The receipt (section 5). |
 | R60 | The disposition receipt and authorization | The receipt names the executing owner, current approving instruction and its exact scope, hold assessment, source `commit:path`, restore comparison, consumer and link disposition, and executable rollback route; these are disposition-time preconditions in the existing Task, not a new retention ledger or recurring Stage 98 scan; when the candidate includes the Task that completed it, that Task fixes its acceptance decision, promotion and lifecycle authorization before the final source commit; the removal authorization is recorded in a Task before the removal; only the post-commit receipt may rest in the current owner's existing removal record; a removed body is never edited to carry its own final hash (section 5). | none; automated observations may establish object reachability and byte equality but cannot authenticate consent or waive a hold (section 5) | The receipt (section 5). |
 | R61 | Stages 01, 02 and 03 | They hold no document in a `superseded`, `deprecated`, `retired`, `rejected` or `cancelled` status, except a cancelled Task inside a live package; current documents use the current Registry form and no older form is kept (section 5). | the lifecycle check (`LIFECYCLE_NONCURRENT_STATUS`) (section 5) | none |
-| R62 | A Stage 98 disposition | It carries the required meaning the disposition table assigns: `superseded/` the document that replaced it, `retired/` why it was withdrawn, `resolved/` closure evidence and current corrective-work owner, `tombstones/` the metadata-only external route (section 5). | none | none |
+| R62 | A Stage 98 disposition | It carries the required meaning the disposition table assigns: `01.superseded/` the document that replaced it, `02.retired/` why it was withdrawn, `03.resolved/` closure evidence and current corrective-work owner, `04.tombstones/` the metadata-only external route (section 5). | none | none |
 | R63 | A standing README, folder `AGENTS.md` router or folder `CLAUDE.md` shim | It is `retain-in-place`: edited in place to describe its directory's current contents and leaving only with that directory; a Stage 90 pack README leaves with its pack under `git-history-only` (section 5). | none | none |
 | R64 | Retention modes and Stage 98 bodies | Every profile declares one `retention_mode`; Git history is the only recovery record for a former Stage 98 body; no Stage 98 record carries the excluded artifacts section 5 lists; a frozen Stage 98 body keeps the form it had when it froze, is never checked against a current form or contract, and is never edited in place, a correction using a current successor; a disposition directory is created by the change that first uses it; secret-bearing history follows security policy before retention policy (section 5). | none | none |
 | R65 | A retained body and supersession | A retained body is historical evidence, never current authority; historical approval is not re-evaluated by current validation; missing history or approval provenance is unavailable, never approval; both sides of a supersession pair are written in the same change (section 5). | lifecycle validation of `superseded_by` and `supersedes` (section 5) | none |
 | R66 | Parallel Tasks | A canonical role name is no exclusive executor ID and does not limit the number of Tasks; independent parallel work names write scopes that do not overlap the actual assignees under Role Activation and is reviewed separately; the checks for a non-empty Task owner, duplicate paths, authority, state and history stay, and the registered WIP controls do not change (section 5). | the named checks (section 5) | none |
 | R67 | Registry profile fields | Profiles declare fields only when their lifecycle needs the meaning (section 6). | none | none |
 | R68 | Incidents and Postmortems | A resolved Incident records an actual timezone-qualified resolution timestamp and observed closure evidence; the Postmortem decision, rationale and owner are recorded in the Incident's Evidence > Follow-up Owners; a resolved Incident may stand without a Postmortem; an existing Postmortem retains its package identity and requires a resolved Incident before publication; published Postmortems retain substantive analysis and corrective actions with accountable owner, observable review/resume trigger, current tracking owner and verification (section 6). | none | The Incident's Evidence > Follow-up Owners (section 6). |
-| R69 | Superseding a published Postmortem | It becomes `superseded` only when the owner, with the operations decision owner, names a published Postmortem in another Incident bundle that re-analyzes the same causal scope and carries every open corrective action, and both record the reciprocal relation; `superseded` keeps the analysis and action body and the linked Incident's resolution grounds; otherwise it stays `published`, and a predecessor already under `resolved/` is replaced by a current successor, never by editing the retained body (section 6). | the machine check; SRE Ops judges the actual handoff of open actions (section 6) | Review grounds comparing cause scope, current tracking owner of each action and verification condition (section 6). |
+| R69 | Superseding a published Postmortem | It becomes `superseded` only when the owner, with the operations decision owner, names a published Postmortem in another Incident bundle that re-analyzes the same causal scope and carries every open corrective action, and both record the reciprocal relation; `superseded` keeps the analysis and action body and the linked Incident's resolution grounds; otherwise it stays `published`, and a predecessor already under `03.resolved/` is replaced by a current successor, never by editing the retained body (section 6). | the machine check; SRE Ops judges the actual handoff of open actions (section 6) | Review grounds comparing cause scope, current tracking owner of each action and verification condition (section 6). |
 | R70 | Lifecycle dates, events and empty values | A voluntarily chosen date is an action detail, not a work-permission deadline; resolving, publishing, completing corrective work and approving disposition are separate events; optional fields with no value are omitted; placeholders, empty values, impossible dates, and fake transitions do not supply evidence; native and frozen documents keep their applicable form (section 6). | none | none |
 | R71 | New documents reviewed, approved or executed before their first Git commit | Only for the explicitly registered profiles and destinations, an owning Task records the target identity, valid lifecycle path, actual prospective approving instruction, applicable authority and observed evidence, referenced through the Registry's conditional authorization field; a new accepted ADR additionally has an adoption reference from current authority; a new completed package meets all ordinary completion checks; this is no permission to invent intermediate commits or skip states; a bare terminal status, version, actor name or empty evidence does not qualify; no actual unit action inherits authorization from this mechanism (section 6). | the provider/human boundary authenticates approval; local checks verify declared scope and structure (section 6) | The owning Task's record (section 6). |
 | R72 | Lifecycle migrations | The Registry owns them; a later schema change adds a document-contract generation only through a decision that states how current documents move to it; removed readers, adoption markers and migration records remain in Git history (section 6). | none | none |
 | R73 | Spec execution state and reusable facts | Execution approvals, blockers, methodology decisions, progress and verification evidence belong in the owning Task; Stage 00 must not carry work-in-progress state; Memory and Context admits one current common-knowledge record only when no existing implementation or policy owner holds that fact; correction, expiry, source change and erasure invalidate dependent summaries before they can be used again (section 7). | none | none |
-| R74 | `.workspace/**`, `.agent-work/**`, and provider-native memory | They are transient and non-authoritative, except the registered `governance:readme-workspace` README indexes, which are tracked, governed and carry no output; everything beside them is ignored and the repository enforces that; generated previews, diagnostics, dispatch packets, and audit output cannot become final policy or replace source inspection; never place credentials, private keys, auth stores, shell history, unredacted logs, or unapproved personal data there (section 7). | repository ignore entries, including the `.agent-work/**` entry (section 7) | none |
+| R74 | `.workspace/**`, `.agent-work/**`, and provider-native memory | They are transient and non-authoritative; `.workspace/**` and `.agent-work/**` are never tracked, and the repository ignore entries enforce that; generated previews, diagnostics, dispatch packets, and audit output cannot become final policy or replace source inspection; never place credentials, private keys, auth stores, shell history, unredacted logs, or unapproved personal data there (section 7). | repository ignore entries, including the `.agent-work/**` entry (section 7) | none |
 | R75 | Conflicting context | A lower tier that conflicts with a higher tier in the stated precedence (owning current authority > reviewed Stage 90 evidence > reviewed project fact > task-local context > transient runtime context) must be corrected, superseded, or explicitly dispositioned before it is used (section 7). | none | none |
 | R76 | Creation, destructive normalization, status promotion, and retirement | Read-only discovery does not authorize mutation; these require the approval declared by `0001-approval-boundaries.md`, the applicable Scope Gate, Authorization Gate, or Integration Gate, and the owning Spec scope; approval is prospective and cannot retroactively legitimize an earlier protected action (section 8). | Scope Gate, Authorization Gate, or Integration Gate (section 8) | none |
 | R77 | New output paths and families | Do not create ad hoc final-output buckets, compatibility routes, or parallel document families; if a new path class is genuinely needed, amend the Registry, form, validator, and owning policy in the same approved Spec (section 8). | none | none |
@@ -254,7 +254,8 @@ this ledger.
 Every classification folder under a Stage is numbered `NN.name`; an entity
 folder that already carries `####-slug` or `YYYY` keeps its name, and a
 folder is created only when it holds a document. The numbered layout is:
-Stage 00 `01.project`, `03.process`, `04.quality` and `05.environment`;
+Stage 00 `01.project`, `02.architecture`, `03.process`, `04.quality`,
+`05.environment` and `06.maintenance`;
 Stage 02 `01.descriptions` and `02.decisions`; each Spec Package
 `01.tasks` and `02.contracts`; Stage 05 `01.guides`, `02.policies`,
 `03.runbooks` and `04.incidents`; Stage 90 `01.research`, `02.audits` and
@@ -378,8 +379,8 @@ Task's own completion must meet every ordinary acceptance, verification,
 review and Promotion rule. A parent re-review still blocks execution and
 completion, and the checker writes no record or state.
 
-Another Task of the same package may place one row in the H3
-`Authority Rebase` table (Task, Proof, Rebased, Review), an H4 under
+Another Task of the same package may place one row in the H4
+`Authority Rebase` table (Task, Proof, Rebased, Review) under
 Execution Log > Work Performed.
 That row moves a completed Task's first proof commit to a later reachable
 commit at which that Task is still completed. Review must point at the PASS
@@ -447,8 +448,8 @@ decision no current document reaches is indistinguishable from one that was neve
 adopted, whatever its own status declares, so an amendment and the decision that
 authorized it are recorded in both places rather than in either one alone.
 
-The repository uses `external-release-evidence` mode. The Release Runbook owns
-the repeatable procedure. The owning Spec/Task, reviewed pull request, CI run,
+The repository uses `external-release-evidence` mode. The current Stage 05
+release procedure owns the repeatable steps. The owning Spec/Task, reviewed pull request, CI run,
 changelog when applicable, Git tag, and hosted release evidence own a specific
 release event.
 
@@ -538,7 +539,7 @@ receipt; Spec states acceptance and Tasks link verification evidence to it.
   Translation must never change the shared meaning.
   In a vocabulary table, whose header has both `Term ID` and `Korean`, the
   `Korean` column holds the Korean form of a term, as the seven Repository
-  Vocabulary columns require (decision Q09); it is a name, not prose, so an
+  Vocabulary columns require; it is a name, not prose, so an
   English-first document keeps it.
 - A file that no Registry profile resolves keeps the language of its actual
   readers. `CONTRIBUTING.md` is Korean-first, like the README routers;
@@ -669,7 +670,7 @@ receipt; Spec states acceptance and Tasks link verification evidence to it.
   inherits admission. Removing a consumer invalidates its admission; the
   owning Task records the concrete inventory and verification.
 - A current document may link to the Archive index for discovery. A link to a
-  former Stage 98 body can record a Git-history reference under ADR-0014.
+  former Stage 98 body can record a Git-history reference.
   Preserve published historical citations, including links to a document that
   has left the tree. For current Requirements, Architecture and Specs,
   readiness rejects an archived body as an explicit normative target.
@@ -781,10 +782,10 @@ Registry form; no older form is kept for a current document.
 
 | Disposition | Required meaning |
 | --- | --- |
-| `superseded/` | The document that replaced it |
-| `retired/` | Why it was withdrawn |
-| `resolved/` | Closure evidence and current corrective-work owner |
-| `tombstones/` | Metadata-only external route: retired route, successor or absence, reason |
+| `01.superseded/` | The document that replaced it |
+| `02.retired/` | Why it was withdrawn |
+| `03.resolved/` | Closure evidence and current corrective-work owner |
+| `04.tombstones/` | Metadata-only external route: retired route, successor or absence, reason |
 
 A standing README, folder `AGENTS.md` router or folder `CLAUDE.md` shim is
 `retain-in-place`: it is edited in place to describe its directory's current
@@ -792,7 +793,7 @@ contents and leaves only with that directory. A Stage 90 pack README belongs to
 its pack and leaves with it under `git-history-only`.
 
 Every profile declares one `retention_mode`: `move-frozen-body`,
-`sealed-record`, `git-history-only`, or `retain-in-place`. Under ADR-0014,
+`sealed-record`, `git-history-only`, or `retain-in-place`.
 Stage 98 keeps its catalog README and the disposition directories a later move
 creates. Git history is the only recovery record for a former Stage 98 body:
 its original path, the commit that moved it and its bytes. No Stage 98 record
@@ -844,7 +845,7 @@ replacement chain and the frozen bundle. SRE Ops judges the actual handoff of
 open actions from review grounds that compare the cause scope, the current
 tracking owner of each action and the verification condition. A passing
 relation or state check alone never declares the handoff complete.
-Otherwise it stays `published`; a predecessor already under `resolved/` is
+Otherwise it stays `published`; a predecessor already under `03.resolved/` is
 replaced by a current successor, never by editing the retained body.
 A voluntarily chosen date is an action detail, not a work-permission deadline. Resolving an incident, publishing its analysis,
 completing corrective work, and approving disposition are separate events.
@@ -864,7 +865,7 @@ evidence does not qualify. The provider/human boundary authenticates approval;
 local checks verify its declared scope and structure. No actual unit action
 inherits authorization from this authoring mechanism.
 
-Lifecycle migrations are owned by the Registry. A later schema change adds a document-contract generation only through a decision that states how current documents move to it (ADR-0022, which superseded ADR-0016, and ADR-0023, which made generation 9 current and kept completed generation-8 packages frozen). Removed readers, adoption markers and migration records remain in Git history.
+Lifecycle migrations are owned by the Registry. A later schema change adds a document-contract generation only through a decision that states how current documents move to it. Removed readers, adoption markers and migration records remain in Git history.
 
 ###### 7. Runtime output and context
 
@@ -879,14 +880,8 @@ copy policy or import provider memory. Correction, expiry, source change and
 erasure invalidate dependent summaries before they can be used again.
 
 `.workspace/**`, `.agent-work/**`, and provider-native memory are transient and
-non-authoritative. The exceptions are the README indexes registered as
-targets of the `governance:readme-workspace` profile: the root index and the
-indexes of `diagnostics/`, `diagnostics/ci/`, `diagnostics/validation/`,
-`repo-support/`, `repo-support/analysis/` and `repo-support/previews/`. A
-document stating that a tree is transient is not itself transient content, so
-each is tracked, governed by that profile, and carries no output. Everything
-beside them is ignored, and the repository enforces
-that rather than only asserting it. `.agent-work/**` carries its own ignore
+non-authoritative. `.workspace/**` is ignored whole, with no tracked README
+exception, and the repository enforces that rather than only asserting it. `.agent-work/**` carries its own ignore
 entry, so its transience is enforced the same way and does not rest on the
 agent that writes there. Generated previews, diagnostics,
 dispatch packets, and audit output may support review but cannot become final
@@ -894,8 +889,8 @@ policy or replace source inspection. Never place credentials, private keys,
 auth stores, shell history, unredacted logs, or unapproved personal data there.
 
 User-supplied input packages may remain as ignored data under the transient
-root while their current authorized consumers need them. The transient-root
-README owns their bounded manifest/regular-README structural classification;
+root while their current authorized consumers need them. `scripts/validation/workspace_paths.py`
+owns their bounded manifest/regular-README structural classification;
 the workspace path checker retains all existing content and filesystem safety
 inspection. A package marker is neither executable trust nor policy adoption,
 approval or an authoritative document profile. Compare its contents with the

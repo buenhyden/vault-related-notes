@@ -1,10 +1,10 @@
 ---
 title: "Project Test Surface"
-version: "1.1.1"
+version: "1.1.2"
 type: "common/readme"
 status: "active"
 owner: "QA Inspector"
-updated: "2026-12-19"
+updated: "2026-12-22"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Project Test Surface
@@ -32,8 +32,7 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ##### Purpose and Readers
 
 이 디렉터리는 저장소가 소유하는 템플릿 계약 테스트를 파생 애플리케이션의 선언된 스택이
-소유하는 테스트로부터 분리합니다. 베이스 템플릿은 자신의 계약 스위트(suite)와, 애플리케이션
-동작을 선언하지 않으므로 애플리케이션 테스트에 대해서는 README 경계만 함께 배포합니다.
+소유하는 테스트로부터 분리합니다. 이 저장소는 계약 스위트(suite)와 Obsidian 플러그인 애플리케이션 테스트를 함께 유지합니다.
 
 ###### Audience
 테스트를 배치하는 파생 프로젝트의 관리자, 그리고 실패한 검사가 어느 트리에 속하는지
@@ -97,7 +96,7 @@ AI 에이전트의 검사 선택과 기록 절차는 [AGENTS.md](./AGENTS.md)가
 | `support/` | 공유 테스트 전용 헬퍼; 발견 가능한 테스트 클래스 없음 |
 | `fixtures/` | 계약 테스트가 읽는 공유 픽스처 데이터; 발견 가능한 테스트 클래스 없음 |
 
-전체 저장소 계약 스위트는 다음으로 실행합니다(파생 저장소에서는 은퇴한 템플릿 전용 릴리스·RTD 테스트가 자동으로 스킵됩니다).
+전체 저장소 계약 스위트는 다음으로 실행합니다(파생 저장소에서는 템플릿 전용 릴리스·RTD 테스트를 건너뜁니다).
 
 ```bash
 python3 -m unittest discover \
@@ -120,7 +119,7 @@ python3 -m unittest discover \
 
 ##### Change and Retirement
 
-`application/`은 파생 프로젝트가 스택 매니페스트를 선언하면 예약 상태에서 활성 상태로 전환됩니다. 그 전까지는 이 디렉터리에서 전이할 항목이 없습니다.
+`application/`과 `template_contract/`는 모두 활성 트리입니다. 테스트를 추가하거나 제거하면 위 Documents 표와 해당 트리의 색인을 함께 갱신합니다.
 
 #### Related Documents
 

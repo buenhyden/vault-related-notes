@@ -1,6 +1,6 @@
 ---
 title: "Provider Support Matrix"
-version: "8.3.4"
+version: "8.4.0"
 type: "governance/provider"
 status: "active"
 owner: "Governance Architect"
@@ -30,11 +30,12 @@ Content: [본문과 규칙](#본문과-규칙).
 #### Purpose
 
 Separate product support, repository adoption and execution evidence for common
-governance capabilities in Claude and Codex.
+governance capabilities in Claude, Codex and Antigravity.
 
 #### Runtime Surface
 
-This matrix covers `.claude/**`, `.codex/**`, the two root routes, and common
+This matrix covers `.claude/**`, `.codex/**`, the Antigravity native files under
+`.agents/`, the two root routes, and common
 validation through `bash scripts/ws.sh validate`.
 
 The adopted Codex surface is `.codex/README.md`, the authored
@@ -54,7 +55,7 @@ configuration remains outside this surface and must be preserved.
 | Capability | Claude | Codex/GPT | Common authority |
 | --- | --- | --- | --- |
 | Root instruction | native `CLAUDE.md` imports the common `AGENTS.md` | native `AGENTS.md` hierarchy | Stage 00 bootstrap and policies |
-| Folder instruction | the root `AGENTS.md` routes to the closest folder `AGENTS.md`, read on entry | native `AGENTS.md` hierarchy loads it | ADR-0015 folder routers; links only to owners |
+| Folder instruction | the root `AGENTS.md` routes to the closest folder `AGENTS.md`, read on entry | native `AGENTS.md` hierarchy loads it | folder routers; links only to owners |
 | Role adapter | generated native `.claude/agents/*.md`; static contract checked | generated native `.codex/agents/*.toml`; static contract checked | common role/class manifest, native sources, canonical roles and model policy |
 | Role permission | `tools` allowlist on every role; `code-reviewer` has Read, Grep and Glob | inherits the parent session sandbox and approvals; role files declare no session permissions | canonical `Allowed Changes`, projected through native sources |
 | Hooks | adopted advisory SessionStart, Git delivery guard, session capture and separate native request intake on UserPromptSubmit; folder routers arrive through folder `CLAUDE.md` imports | adopted folder router, session capture, SessionStart analysis notice and separate native request intake on UserPromptSubmit in `.codex/hooks.json`; project and exact hook trust still apply | native events route to the common [handoff procedure](../prompts/agent-handoff.md#native-request-intake); context delivery is not user display or authorization |
@@ -73,7 +74,7 @@ evidence named in Gaps and Fallbacks.
 
 | Provider | Path | Product support | Repository adoption |
 | --- | --- | --- | --- |
-| Claude | `CLAUDE.md` with `@path` imports | managed, user and project files concatenated from broadest to closest | adopted as the thin root shim importing `AGENTS.md`, and as a folder `CLAUDE.md` holding only a heading and `@AGENTS.md` beside each ADR-0015 router (ADR-0018) |
+| Claude | `CLAUDE.md` with `@path` imports | managed, user and project files concatenated from broadest to closest | adopted as the thin root shim importing `AGENTS.md`, and as a folder `CLAUDE.md` holding only a heading and `@AGENTS.md` beside each folder router |
 | Claude | `.claude/settings.json` | shared project settings: permissions, hooks, env | adopted |
 | Claude | `.claude/settings.local.json` | personal local overrides above project and user settings | ignored by Git; never authored here |
 | Claude | `.claude/rules/*.md` | modular instructions; only the `paths` frontmatter key is read | not adopted |
@@ -83,7 +84,7 @@ evidence named in Gaps and Fallbacks.
 | Claude | hooks in settings | events merge across levels with no strict override order | advisory `SessionStart` (`.claude/hooks/session-start.sh`), the `PreToolUse` Bash guard `.claude/hooks/git-delivery-guard.py`, `scripts/harness/session-capture.py` on `SessionStart`, `UserPromptSubmit`, `Stop`, `StopFailure`, `PostToolUseFailure` (failed tool calls only), `SubagentStop`, `PreCompact` and `SessionEnd`, plus separate `native-request-brief.py hook --provider claude` on `UserPromptSubmit` |
 | Claude | `.claude/output-styles/` | custom response styles chosen by `outputStyle` | not adopted |
 | Claude | `.claude/agent-memory/`, `.claude/agent-memory-local/` | per-subagent memory selected by the `memory` field | not adopted; the shared memory store is the only memory |
-| Codex | `AGENTS.md` hierarchy | `AGENTS.override.md`, then `AGENTS.md`, per directory from root to working directory | adopted as the common entrypoint and the ADR-0015 folder routers; `AGENTS.override.md` not adopted |
+| Codex | `AGENTS.md` hierarchy | `AGENTS.override.md`, then `AGENTS.md`, per directory from root to working directory | adopted as the common entrypoint and the folder routers; `AGENTS.override.md` not adopted |
 | Codex | `.codex/config.toml` | project config, loaded only in a trusted project | adopted with `[memories]` off only |
 | Codex | `.codex/agents/*.toml` | one subagent per file; `name`, `description`, `developer_instructions` required | generated role adapters |
 | Codex | `.codex/rules/*.rules` | experimental Starlark command rules; most restrictive decision wins | not adopted |
@@ -102,7 +103,10 @@ combines them through registered Stage 99 forms. Common model policy owns
 selection intent; validation compares source sets and deterministic bytes
 without treating either provider's generated adapter as the other's source.
 
-Maintenance sources are configured. Generated release and derived intake
+This repository's sources are configured. Claude classes use family aliases, so
+they follow the newest model of each family the subscription serves; Codex
+classes name the newest released model IDs, whether or not the current account
+can reach them. Generated release and new derived intake
 retain native discovery and permission metadata with `model_selection: intake`,
 four empty class mappings and an empty native model policy. Actual runtime
 inheritance and destination account/model selection require separate intake
@@ -148,7 +152,7 @@ no multiple-provider review is added to ordinary changes or CI events.
   folder router after a Read. Claude therefore reads each router through a
   folder `CLAUDE.md` holding only a heading and `@AGENTS.md`; nested memory loads on a
   Read, Write, Edit or single-file Bash read in that folder and again after
-  compaction (ADR-0018). Codex runs one advisory `PreToolUse` hook,
+  compaction. Codex runs one advisory `PreToolUse` hook,
   `scripts/harness/folder-router-context.py`, that returns the nearest tracked
   folder `AGENTS.md` of each touched path as `additionalContext` when first
   seen or when its contents change. Path discovery includes bounded literal
@@ -156,7 +160,7 @@ no multiple-provider review is added to ordinary changes or CI events.
   The hook performs no shell expansion or permission decision. It keeps
   its delivery record under ignored
   `.workspace/diagnostics/hooks/folder-routers/`; a `PostCompact` entry clears
-  that record so routers arrive again after compaction (ADR-0017). Codex runs
+  that record so routers arrive again after compaction. Codex runs
   these hooks only in a trusted project after the operator trusts them with
   `/hooks`; otherwise the root `AGENTS.md` closest-folder rule is its only
   route. Apart from these, the guards above and the session hooks below
@@ -309,8 +313,10 @@ Product format references: [Codex Skills](https://learn.chatgpt.com/docs/build-s
 [Codex Hooks](https://learn.chatgpt.com/docs/hooks),
 [Codex Subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents),
 [Codex Plugins](https://learn.chatgpt.com/docs/build-plugins),
-[Claude Subagents](https://code.claude.com/docs/en/sub-agents), and
-[Claude Hooks](https://code.claude.com/docs/en/hooks). Product documentation is
+[Claude Subagents](https://code.claude.com/docs/en/sub-agents),
+[Claude Hooks](https://code.claude.com/docs/en/hooks),
+[Antigravity Hooks](https://antigravity.google/docs/hooks) and
+[Antigravity Subagents](https://antigravity.google/docs/subagents). Product documentation is
 not repository activation or execution evidence.
 
 ##### Native Brief Route
@@ -347,8 +353,27 @@ Antigravity readiness or acceptance.
   shared; provider-native hook, agent, and trigger-rule files under `.agents/`
   are owned per file as `native-asset` projections separate from common
   `.agents/governance/` and `.agents/roles/` policy owners. Native loading,
-  hook fail-closed timeout behavior, and sandbox isolation remain
+  hook delivery, and sandbox isolation remain
   `NOT_OBSERVED` until verified on an installed host runtime.
+- **Hooks**: `.agents/hooks.json` maps a hook name to its events. It runs
+  `scripts/harness/runtime-guard.py` on `PreToolUse` and
+  `scripts/harness/session-capture.py` on `SessionStart` and `Stop`. Antigravity
+  reads a decision only from a hook that exits 0 with JSON; a crash, timeout or
+  other exit lets the tool call through. The guard therefore turns its own
+  exceptions into a denial, but a missing interpreter or a timeout still lets the
+  call through. Its matcher covers every tool, so while the shared memory
+  identity is not `active` it denies reads too; recover from outside Antigravity. That
+  holds in the main worktree; from a linked worktree the guard does not see the
+  shared identity. `PreToolUse` has no context output, so folder routers reach
+  Antigravity only through `.agents/rules/antigravity-workspace.md`. Hook input
+  carries no final assistant message, so capture keeps lifecycle markers only.
+- **Models**: the session model is Gemini 4 Neon at high effort,
+  `gemini-4-neon-high`, the newest model of the subscription plans. Start a
+  session with `agy --model gemini-4-neon-high`, or select Gemini Neon (High)
+  in the App. An agent file cannot name a model: its `model` field accepts only
+  `inherit`, `flash` or `pro`. The projection uses `inherit`, so the reviewer
+  runs on the session's Neon model, while `flash` and `pro` leave the choice of
+  model to Antigravity. `agy models` lists the current names.
 - **Subscription and parallel boundary**: Parallel execution uses the parent
   subscription session's native subagent mechanism; API keys, ADC/Vertex payg,
   or external CLI worker pools do not satisfy native parallel requirements.

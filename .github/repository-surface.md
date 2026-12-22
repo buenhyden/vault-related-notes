@@ -1,10 +1,10 @@
 ---
 title: "GitHub Repository Surface"
-version: "1.5.1"
+version: "1.5.2"
 type: "common/readme"
 status: "active"
 owner: "Infra DevOps"
-updated: "2026-12-19"
+updated: "2026-12-22"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # GitHub Repository Surface
@@ -129,7 +129,7 @@ evidence와 조건부 application coverage를 소유합니다. validation profil
 - 활성 stack의 coverage 기준은 프로젝트가 위험·baseline·측정 환경에 맞게 `COVERAGE_THRESHOLD`로 선언합니다. workflow의 `vars.COVERAGE_THRESHOLD` 참조는 구성 경로일 뿐 GitHub 변수 설정이나 hosted 실행의 증거가 아닙니다.
 - coverage 자동 탐색은 예제·템플릿·빌드 출력 경로를 제외합니다. 그 위치의 보고서를 의도적으로 사용할 때는 `COVERAGE_FILE`을 명시하며, producer가 이번 실행에서 생성한 보고서여야 합니다.
 - 모든 job은 GitHub-hosted `ubuntu-latest` runner에서 실행합니다. 이 저장소는 self-hosted runner를 등록하지 않습니다. 활성 스택 검증·커버리지·보안 감사 job은 Node 26과 의존성 캐시(`npm`, `pip`)를 사용하며, 플러그인 릴리스 job(`plugin-release.yml`)은 캐시 포이즈닝 방지를 위해 캐시 없이 클린 설치로 실행됩니다.
-- 이 파생 플러그인 저장소의 유일한 릴리스 경로는 `plugin-release.yml`입니다. 템플릿 전용 `release.yml` 및 `release-template-pr.yml` 워크플로우는 제거되었습니다.
+- 이 파생 플러그인 저장소의 유일한 릴리스 경로는 `plugin-release.yml`입니다.
 
 ###### GitHub Governance Change Boundary
 - workflow와 GitHub metadata 변경은 governed intake, 활성 stack manifest, template-extension task가 구체적인 stack을 선언하지 않는 한 stack 중립을 유지해야 합니다.

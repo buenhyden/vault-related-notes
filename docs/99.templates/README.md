@@ -1,10 +1,10 @@
 ---
 title: "Template Catalog"
-version: "7.1.3"
+version: "7.1.4"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
-updated: "2026-12-14"
+updated: "2026-12-22"
 scope: {"subject": "Project-Template document templates", "layer": "template"}
 ---
 # Template Catalog
@@ -72,7 +72,7 @@ scope와 상태 대응을 명시하며 미지원 의미를 자동 추론하지 �
 document-contract generation입니다. Generation 7 Spec·Plan·Task 본문은
 `identity_controls.form_generations` 수령 기록의 역투영으로만 읽으며, 완료 Task와
 승인 Spec을 전환 전후로 비교할 때만 쓰고 현재 문서로 검증하지 않습니다. 그 밖의
-이전 generation reader와 채택 marker는 남아 있지 않습니다.
+이전 generation 본문은 아래 Spec Package Records가 정한 방식으로만 읽습니다.
 
 ##### Excluded Responsibilities
 
@@ -344,7 +344,7 @@ package의 navigation README는 같은 core `stage-readme`의 세 H2(`Responsibi
 workspace와 `.github` 표면 README는 문서 stage가 아니므로 로컬 양식
 README-SURFACE-FORM-1의 네 H2(`Surface Responsibility`, `Contents`, `Workflow`,
 `Related Documents`)를 따르며, `Workflow` 아래 H3는 `Create and Review`와
-`Change and Retirement`입니다. Archive catalog는 FU70-13에 따라 자기
+`Change and Retirement`입니다. Archive catalog는 자기
 profile-local 양식(`Overview`, `Scope`, `Access and Recovery`,
 `Related Documents`)을 유지하며 색인은 `Scope > Members` 아래에 둡니다.
 `common:readme-service`는 같은 core의 `service-readme` 양식(`Service`, `Usage`,
@@ -551,7 +551,7 @@ Stage 01–03에는 `superseded`, `deprecated`, `retired`, `rejected`, `cancelle
 Postmortem은 `draft`→`in-review`→`published`를 거칩니다. 같은 원인 범위를 다시
 분석해 열린 시정 조치를 모두 넘겨받은 다른 Incident 묶음의 게시 Postmortem이 있을
 때만 `published`→`superseded`로 이동하며, 대체는 양쪽의 `superseded_by`·`supersedes`로
-기록합니다. 이전 묶음이 `resolved/`로 이동한 뒤에는 그 본문을 바꾸지 않고 새
+기록합니다. 이전 묶음이 `03.resolved/`로 이동한 뒤에는 그 본문을 바꾸지 않고 새
 Postmortem의 `supersedes`만 기록하며, 옮긴 묶음은 Git 이력으로 복구합니다. 현재
 Postmortem 양식은 `Corrective Actions` 아래 `Actions`에 시정 Task의
 링크, 책임자와 기대 검증을 기록하고, 게시 검사는 `Summary`, `Root Cause`와

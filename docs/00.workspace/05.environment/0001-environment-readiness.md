@@ -1,6 +1,6 @@
 ---
 title: "Environment Readiness"
-version: "4.4.9"
+version: "4.4.10"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -86,7 +86,7 @@ The base template provides these reusable assets:
   `docs/00.workspace/**`; agent-execution and enforcement policies, machine
   contracts (`.agents/config/**`), roles, providers, and governed Skills under
   `.agents/**`.
-- Provider runtime surfaces: `.codex/README.md`, `.codex/hooks.json`, and
+- Provider runtime surfaces: `.codex/README.md`, `.codex/config.toml`, `.codex/hooks.json`, and
   `.codex/agents/*.toml` for Codex/GPT; `.claude/settings.json`,
   `.claude/agents/*.md`, and `.claude/hooks/**` for Claude; `.agents/hooks.json`,
   `.agents/rules/antigravity-workspace.md`, and `.agents/agents/code-reviewer.md`
@@ -229,9 +229,9 @@ Agents may mention these paths as local-only examples, but must not read credent
 ###### Workspace Validation Environment
 
 `scripts/setup/validation-env.py`, reached through `bash scripts/ws.sh env`,
-gives this workspace an installable toolset and an isolated validation run. The
-user approved it on 2026-11-18 with a hash-locked toolset in the Git-ignored
-`.workspace-env/` of the main worktree.
+gives this workspace an installable toolset and an isolated validation run. Its
+hash-locked toolset lives in the Git-ignored `.workspace-env/` of the main
+worktree.
 
 - `doctor` reports the host, whether bubblewrap can start an isolated child,
   the toolset and the owned runs. It changes nothing.
@@ -425,7 +425,8 @@ Stop and resolve before closing the task when any of these conditions apply:
 - Keep each common policy in its one owner: workspace (W) policies under
   `docs/00.workspace/**`, and agent-execution (A) and enforcement (I)
   policies, roles and Skills under `.agents/**` (SDLC Responsibility Layers).
-  Each provider's native runtime folder (`.claude/**`, `.codex/**`) must route
+  Each provider's native runtime surface (`.claude/**`, `.codex/**`, and the
+  Antigravity `.agents/hooks.json`, `.agents/rules/**` and `.agents/agents/**`) must route
   to these owners without copying them.
 - Update this rule, `scripts/setup/setup-environment.sh`, and `scripts/README.md` together when the prerequisite classes change.
 

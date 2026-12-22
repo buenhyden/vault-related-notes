@@ -1,6 +1,8 @@
 ---
 name: docs-governance
 description: Documentation and template governance specialist. Enforces docs/ folder structure, normalizes templates, and keeps governance documents clean and policy-compliant.
+model: haiku
+effort: medium
 tools: Read, Grep, Glob, Bash, Write, Edit
 ---
 

@@ -1,17 +1,5 @@
 {
-  "hooks": {
-    "SessionStart": [
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 scripts/harness/session-capture.py hook --provider antigravity || true",
-            "timeout": 15
-          }
-        ]
-      }
-    ],
+  "runtime-guard": {
     "PreToolUse": [
       {
         "matcher": "*",
@@ -20,37 +8,24 @@
             "type": "command",
             "command": "python3 scripts/harness/runtime-guard.py pre-tool-use",
             "timeout": 15
-          },
-          {
-            "type": "command",
-            "command": "python3 scripts/harness/folder-router-context.py 2>/dev/null || true",
-            "timeout": 15
           }
         ]
       }
-    ],
-    "PostToolUse": [
+    ]
+  },
+  "session-capture": {
+    "SessionStart": [
       {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 scripts/harness/session-capture.py hook --provider antigravity || true",
-            "timeout": 15
-          }
-        ]
+        "type": "command",
+        "command": "python3 scripts/harness/session-capture.py hook --provider antigravity",
+        "timeout": 15
       }
     ],
     "Stop": [
       {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 scripts/harness/session-capture.py hook --provider antigravity || true",
-            "timeout": 15
-          }
-        ]
+        "type": "command",
+        "command": "python3 scripts/harness/session-capture.py hook --provider antigravity",
+        "timeout": 15
       }
     ]
   }

@@ -65,7 +65,7 @@
     {
       "role_id": "product-manager",
       "canonical_role": ".agents/roles/product-manager.md",
-      "description": "Stage 01, 05 specialist for PRD creation, prioritization, and planning within approved scope.",
+      "description": "Stage 01, 03 specialist for PRD creation, prioritization, and planning within approved scope.",
       "model_class": "reasoning"
     },
     {
