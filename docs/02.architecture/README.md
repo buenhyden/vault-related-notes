@@ -1,10 +1,10 @@
 ---
 title: "Architecture Hub"
-version: "4.0.5"
+version: "4.0.6"
 type: "common/readme"
 status: "active"
 owner: "System Architect"
-updated: "2026-12-14"
+updated: "2026-12-22"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Architecture Hub
@@ -59,11 +59,11 @@ superseded된 ADR 본문은 active decision log에 남지 않으며, 그 이동�
 
 ##### Owners
 
-`decisions/`와 `descriptions/`의 소유 역할은 [System Architect](../../.agents/roles/system-architect.md)입니다.
+`02.decisions/`와 `01.descriptions/`의 소유 역할은 [System Architect](../../.agents/roles/system-architect.md)입니다.
 
 ###### Classification
 
-`descriptions/`는 현재 view와 requirement disposition을 소유하고, `decisions/`는 지속적인 선택을 소유합니다. `AGENTS.md`는 이 폴더에서 작업하는 agent에게 소유 role, 절차, 양식과 검증을 안내합니다.
+`01.descriptions/`는 현재 view와 requirement disposition을 소유하고, `02.decisions/`는 지속적인 선택을 소유합니다. `AGENTS.md`는 이 폴더에서 작업하는 agent에게 소유 role, 절차, 양식과 검증을 안내합니다.
 
 #### Usage
 
