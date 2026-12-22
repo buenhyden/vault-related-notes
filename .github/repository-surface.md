@@ -1,6 +1,6 @@
 ---
 title: "GitHub Repository Surface"
-version: "1.5.3"
+version: "1.5.4"
 type: "common/readme"
 status: "active"
 owner: "Infra DevOps"
@@ -11,19 +11,11 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 ## 문서 개요
 
-### 목적과 독자
-
-문서: GitHub Repository Surface. 목적과 독자: [Audience](#audience).
-
 ### 책임과 적용 범위
 
 소유자: Infra DevOps. 대상: Vault Related Notes. 책임 계층: `workspace`.
 
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제: [Inputs and Outputs](#inputs-and-outputs).
 
 ### 본문과 규칙
 
@@ -161,23 +153,3 @@ handoff 전에 `python3 scripts/validation/delivery.py workflows`,
 - 승인 경계: [`docs/00.workspace/04.quality/0001-approval-boundaries.md`](../docs/00.workspace/04.quality/0001-approval-boundaries.md)
 - Git workflow 및 PR 정책: [`docs/00.workspace/03.process/0003-git-workflow.md`](../docs/00.workspace/03.process/0003-git-workflow.md)
 - GitHub 저장소 governance: [`docs/00.workspace/03.process/0004-github-repository-governance.md`](../docs/00.workspace/03.process/0004-github-repository-governance.md)
-
-## 적용과 확인
-
-### 적용 방법
-
-적용 방법: [Workflow](#workflow).
-
-### 확인 기준
-
-내용: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-관련 문서: [Related Documents](#related-documents).
-
-### 외부 근거
-
-내용: [본문과 규칙](#본문과-규칙).

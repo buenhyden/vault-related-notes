@@ -1,10 +1,10 @@
 ---
 title: "Central Archive Index"
-version: "10.0.4"
+version: "10.0.5"
 type: "archive/catalog"
 status: "active"
 owner: "Docs Governance"
-updated: "2026-12-14"
+updated: "2026-12-22"
 layer: "archive"
 scope: {"subject": "Vault Related Notes reference evidence", "layer": "reference"}
 ---
@@ -12,19 +12,11 @@ scope: {"subject": "Vault Related Notes reference evidence", "layer": "reference
 
 ## 문서 개요
 
-### 목적과 독자
-
-문서: Central Archive Index. 목적과 독자: [Audience](#audience).
-
 ### 책임과 적용 범위
 
 소유자: Docs Governance. 대상: Vault Related Notes reference evidence. 책임 계층: `reference`.
 
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제: [Scope](#scope).
 
 ### 본문과 규칙
 
@@ -93,23 +85,3 @@ Archive root는 이 카탈로그와 위 디렉터리만 담습니다. 보관을 
 
 - [Document registry](../99.templates/registry.json)
 - [Tombstone template](../99.templates/02.templates/98.archive/tombstone.template.md)
-
-## 적용과 확인
-
-### 적용 방법
-
-적용 방법: [Usage](#usage).
-
-### 확인 기준
-
-내용: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-관련 문서: [Related Documents](#related-documents).
-
-### 외부 근거
-
-내용: [본문과 규칙](#본문과-규칙).

@@ -1,6 +1,6 @@
 ---
 title: "Provider Support Matrix"
-version: "8.5.0"
+version: "8.5.1"
 type: "governance/provider"
 status: "active"
 owner: "Governance Architect"
@@ -11,19 +11,11 @@ scope: {"subject": "Project-Template provider support", "layer": "provider"}
 
 ## 문서 개요
 
-### 목적과 독자
-
-Document: Provider Support Matrix. Purpose and readers: [Purpose](#purpose).
-
 ### 책임과 적용 범위
 
 Owner: Governance Architect. Subject: Project-Template provider support. Responsibility layer: `provider`.
 
 ## 내용 계약
-
-### 입력과 전제
-
-Content: [본문과 규칙](#본문과-규칙).
 
 ### 본문과 규칙
 
@@ -408,23 +400,3 @@ Antigravity readiness or acceptance.
 - [Model policy](./model-policy.md)
 - [Harness governance](./harness-library.md)
 - Projection manifest schema (`docs/99.templates/01.contracts/provider-role-projections.schema.json`)
-
-## 적용과 확인
-
-### 적용 방법
-
-Content: [본문과 규칙](#본문과-규칙).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Related documents: [Related Documents](#related-documents).
-
-### 외부 근거
-
-Content: [본문과 규칙](#본문과-규칙).

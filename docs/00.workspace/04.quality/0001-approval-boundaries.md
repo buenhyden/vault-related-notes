@@ -1,10 +1,10 @@
 ---
 title: "Approval Boundaries"
-version: "5.0.2"
+version: "5.0.3"
 type: "governance/control"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
+updated: "2026-12-22"
 artifact_id: "WS-QUA-0001"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -12,19 +12,11 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 ## 문서 개요
 
-### 목적과 독자
-
-Document: Approval Boundaries. Content: [본문과 규칙](#본문과-규칙).
-
 ### 책임과 적용 범위
 
 Owner: Governance Architect. Subject: Vault Related Notes. Responsibility layer: `workspace`.
 
 ## 내용 계약
-
-### 입력과 전제
-
-Content: [본문과 규칙](#본문과-규칙).
 
 ### 본문과 규칙
 
@@ -245,23 +237,3 @@ Automated checks at commit, push, PR, and merge supply evidence only; protected 
 #### 실패 처리 및 예외 기준
 
 Unauthorized state mutations stop immediately and record the blocker, required authority, and recovery trigger in the owning Task.
-
-## 적용과 확인
-
-### 적용 방법
-
-Application: [Rules](#rules).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Related documents: [Related Documents](#related-documents).
-
-### 외부 근거
-
-Content: [본문과 규칙](#본문과-규칙).

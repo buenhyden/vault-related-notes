@@ -1,6 +1,6 @@
 ---
 title: "Architecture Hub"
-version: "4.0.8"
+version: "4.0.9"
 type: "common/readme"
 status: "active"
 owner: "System Architect"
@@ -11,19 +11,11 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 ## 문서 개요
 
-### 목적과 독자
-
-문서: Architecture Hub. 목적과 독자: [Purpose](#purpose).
-
 ### 책임과 적용 범위
 
 소유자: System Architect. 대상: Vault Related Notes. 책임 계층: `workspace`.
 
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제: [Inputs and Outputs](#inputs-and-outputs).
 
 ### 본문과 규칙
 
@@ -95,23 +87,3 @@ superseded된 ADR 본문은 active decision log에 남지 않으며, 그 이동�
 ###### Transition and Exit
 
 superseded된 ADR 본문은 `superseded_by`로 후속 decision을 가리키고 [Stage 98](../98.archive/README.md)의 `01.superseded/` 디렉터리로 이동하므로 active decision log에 남지 않습니다.
-
-## 적용과 확인
-
-### 적용 방법
-
-적용 방법: [Usage](#usage).
-
-### 확인 기준
-
-확인 기준: [Checks](#checks).
-
-## 관계와 출처
-
-### 관련 문서
-
-내용: [본문과 규칙](#본문과-규칙).
-
-### 외부 근거
-
-내용: [본문과 규칙](#본문과-규칙).

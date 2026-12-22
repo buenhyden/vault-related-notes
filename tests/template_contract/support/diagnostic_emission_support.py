@@ -315,13 +315,9 @@ def append_role_document(text: str, addition: str) -> str:
 
     if not is_enveloped(text):
         return text + addition
-    marker = "## 적용과 확인\n"
-    if text.count(marker) != 1:
-        raise AssertionError(
-            "diagnostic source needs one complete common role boundary"
-        )
+    payload, marker, rest = text.partition("## 적용과 확인\n")
     physical = re.sub(r"(?m)^( {0,3})(#{2,4})(?= )", r"\1##\2", addition)
-    return text.replace(marker, physical + "\n" + marker, 1)
+    return payload + physical + "\n" + marker + rest
 
 
 def document(relative: str) -> str:

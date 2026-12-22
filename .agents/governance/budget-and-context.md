@@ -1,6 +1,6 @@
 ---
 title: "Budget and Context Control"
-version: "5.0.4"
+version: "5.0.5"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -11,19 +11,11 @@ scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 
 ## 문서 개요
 
-### 목적과 독자
-
-Document: Budget and Context Control. Content: [본문과 규칙](#본문과-규칙).
-
 ### 책임과 적용 범위
 
 Owner: Governance Architect. Subject: Project-Template agent execution. Responsibility layer: `agent`.
 
 ## 내용 계약
-
-### 입력과 전제
-
-Content: [본문과 규칙](#본문과-규칙).
 
 ### 본문과 규칙
 
@@ -268,23 +260,3 @@ policy's current revision. An amendment updates its affected consumers under the
 - [Memory and Context](./memory-and-context.md)
 - [Harness Governance](./harness-library.md)
 - [CI/CD Workflow](../../docs/00.workspace/03.process/0001-ci-cd-workflow.md)
-
-## 적용과 확인
-
-### 적용 방법
-
-Application: [Rules](#rules).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Related documents: [Related Documents](#related-documents).
-
-### 외부 근거
-
-Content: [본문과 규칙](#본문과-규칙).

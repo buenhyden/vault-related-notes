@@ -59,9 +59,8 @@ def current_document(text: str, profile_id: str, path: str) -> str:
 
 
 def append_payload(text: str, additional: str) -> str:
-    boundary = "\n## 적용과 확인\n"
-    assert boundary in text, "the current form has no payload boundary"
-    return text.replace(boundary, "\n" + additional + boundary, 1)
+    payload, boundary, rest = text.partition("\n## 적용과 확인\n")
+    return payload + "\n" + additional + boundary + rest
 
 
 def codes(text: str, registry) -> list[str]:

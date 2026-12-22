@@ -1,6 +1,6 @@
 ---
 title: "References Hub"
-version: "5.0.4"
+version: "5.0.5"
 type: "common/readme"
 status: "active"
 owner: "Technical Writer"
@@ -11,19 +11,11 @@ scope: {"subject": "Vault Related Notes reference evidence", "layer": "reference
 
 ## 문서 개요
 
-### 목적과 독자
-
-문서: References Hub. 목적과 독자: [Purpose](#purpose).
-
 ### 책임과 적용 범위
 
 소유자: Technical Writer. 대상: Vault Related Notes reference evidence. 책임 계층: `reference`.
 
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제: [Inputs and Outputs](#inputs-and-outputs).
 
 ### 본문과 규칙
 
@@ -121,23 +113,3 @@ Research 갱신은 출처 식별, 조회 일자, 증거 등급, 한계, 요구�
 패키지 상태는 draft, in-review, published, superseded 순서로 옮겨 가며, 각 상태의 의미는 Registry lifecycle이 정합니다.
 
 정책 또는 구현 변경은 소유 Stage의 Spec으로 넘깁니다.
-
-## 적용과 확인
-
-### 적용 방법
-
-적용 방법: [Usage](#usage).
-
-### 확인 기준
-
-확인 기준: [Checks](#checks).
-
-## 관계와 출처
-
-### 관련 문서
-
-내용: [본문과 규칙](#본문과-규칙).
-
-### 외부 근거
-
-내용: [본문과 규칙](#본문과-규칙).

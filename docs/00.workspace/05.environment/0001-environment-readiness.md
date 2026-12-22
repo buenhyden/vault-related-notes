@@ -1,6 +1,6 @@
 ---
 title: "Environment Readiness"
-version: "4.4.12"
+version: "4.4.13"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -12,19 +12,11 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 ## 문서 개요
 
-### 목적과 독자
-
-Document: Environment Readiness. Content: [본문과 규칙](#본문과-규칙).
-
 ### 책임과 적용 범위
 
 Owner: Governance Architect. Subject: Vault Related Notes. Responsibility layer: `workspace`.
 
 ## 내용 계약
-
-### 입력과 전제
-
-Content: [본문과 규칙](#본문과-규칙).
 
 ### 본문과 규칙
 
@@ -506,23 +498,3 @@ GitHub-hosted isolated jobs and secret/credential boundaries follow [Rules](#rul
 #### 미지원·미관측 경계
 
 Unverified OS/isolation boundaries and unobserved runtime features are never treated as passing and fail closed ([Readiness Checks](#readiness-checks)).
-
-## 적용과 확인
-
-### 적용 방법
-
-Application: [Rules](#rules), [Procedure](#procedure).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Related documents: [Related Documents](#related-documents).
-
-### 외부 근거
-
-Content: [본문과 규칙](#본문과-규칙).

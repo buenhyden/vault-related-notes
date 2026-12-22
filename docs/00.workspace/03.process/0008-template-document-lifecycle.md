@@ -1,6 +1,6 @@
 ---
 title: "Template Document Lifecycle and Ownership"
-version: "11.2.4"
+version: "11.2.5"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -12,19 +12,11 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 ## 문서 개요
 
-### 목적과 독자
-
-Document: Template Document Lifecycle and Ownership. Content: [본문과 규칙](#본문과-규칙).
-
 ### 책임과 적용 범위
 
 Owner: Governance Architect. Subject: Vault Related Notes. Responsibility layer: `workspace`.
 
 ## 내용 계약
-
-### 입력과 전제
-
-Content: [본문과 규칙](#본문과-규칙).
 
 ### 본문과 규칙
 
@@ -77,7 +69,7 @@ document's lifecycle states and transitions, and the
 | R14 | Stage 90 reference initialization contract | After `P17`, `docs/90.references/` retains only `docs/90.references/README.md`, `docs/90.references/01.research/README.md`, `docs/90.references/02.audits/README.md`, and `docs/90.references/03.data/README.md` (with their standing folder routers); any operational facts in Stage 90 are promoted to `docs/00.workspace/` or `docs/05.operations/` before cutover, while temporary cutover evidence is marked `DELETE_AT_P17` until `P17` removes it [Requirements] | strict distribution and readiness checks | initialized Stage 90 skeleton |
 | R15 | A standing Incident or Postmortem | It may remain when law, audit, or operations policy defines a current retention need; the owning Operations policy must name that need; no exception creates a redirect or SHA-based recovery contract [Exceptions] | none | the owning Operations policy naming the need |
 | R16 | Acceptance-record-only update or merge | Updating or merging an acceptance record alone never automatically spawns a new acceptance obligation, product full check, or repeated independent review unless the accepted target's behavior, scope, verdict, or evidence changed [Requirements] | selective gate and lifecycle validation | existing acceptance scope and exclusions preserved |
-| R17 | Provider native-asset projections under `.agents/` | Provider-native hook, agent, and rule files under `.agents/` (including Antigravity native assets) are owned per file as `native-asset` projections distinct from common `.agents/governance/` and `.agents/roles/` owners, and are not forced into the 4-H2/8-H3 common document envelope; presence of a provider file never proves native loading or enforcement [Requirements] | provider contract and readiness checks | per-file ownership binding and actual runtime observation |
+| R17 | Provider native-asset projections under `.agents/` | Provider-native hook, agent, and rule files under `.agents/` (including Antigravity native assets) are owned per file as `native-asset` projections distinct from common `.agents/governance/` and `.agents/roles/` owners, and are not forced into the common document envelope; presence of a provider file never proves native loading or enforcement [Requirements] | provider contract and readiness checks | per-file ownership binding and actual runtime observation |
 
 The rule text below is canonical; this table is its index.
 
@@ -147,7 +139,7 @@ The rule text below is canonical; this table is its index.
     hook, agent, and trigger-rule files) are owned per file as native
     projections separate from common `.agents/governance/` and `.agents/roles/`
     policy owners. Their native loader format takes precedence over the
-    4-H2/8-H3 document envelope, and static file presence is never reported as
+    common document envelope, and static file presence is never reported as
     observed native loading or enforcement.
 
 Derived-project bootstrap creates only the smallest current seed required by
@@ -214,23 +206,3 @@ Document lifecycle transitions, Stage 98 archive rules, and Stage 90 reference i
 #### 예외 처리 및 만료 규칙
 
 Migration boundaries and exception rules follow [Exceptions](#exceptions).
-
-## 적용과 확인
-
-### 적용 방법
-
-Application: [Rules](#rules).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Related documents: [Related Documents](#related-documents).
-
-### 외부 근거
-
-Content: [본문과 규칙](#본문과-규칙).

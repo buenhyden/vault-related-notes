@@ -1,6 +1,6 @@
 ---
 title: "Project Map"
-version: "2.0.6"
+version: "2.0.7"
 type: "governance/knowledge"
 status: "active"
 owner: "Governance Architect"
@@ -11,19 +11,11 @@ scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 
 ## 문서 개요
 
-### 목적과 독자
-
-Document: Project Map. Purpose and readers: [Purpose](#purpose).
-
 ### 책임과 적용 범위
 
 Owner: Governance Architect. Subject: Vault Related Notes agent execution. Responsibility layer: `agent`.
 
 ## 내용 계약
-
-### 입력과 전제
-
-Inputs and assumptions: [Scope](#scope).
 
 ### 본문과 규칙
 
@@ -128,23 +120,3 @@ not an exception to the document.
 - [Agent Governance Hub](../README.md)
 - [Scripts Inventory](../../scripts/README.md)
 - [Repository README](../../README.md)
-
-## 적용과 확인
-
-### 적용 방법
-
-Content: [본문과 규칙](#본문과-규칙).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Related documents: [Related Documents](#related-documents).
-
-### 외부 근거
-
-Content: [본문과 규칙](#본문과-규칙).

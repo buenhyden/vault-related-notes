@@ -1,6 +1,6 @@
 ---
 title: "Workspace Control Plane"
-version: "1.0.5"
+version: "1.0.6"
 type: "governance/workspace-architecture"
 status: "active"
 owner: "System Architect"
@@ -12,19 +12,11 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 ## 문서 개요
 
-### 목적과 독자
-
-Document: Workspace Control Plane. Content: [본문과 규칙](#본문과-규칙).
-
 ### 책임과 적용 범위
 
 Owner: System Architect. Subject: Vault Related Notes. Responsibility layer: `workspace`.
 
 ## 내용 계약
-
-### 입력과 전제
-
-Inputs and assumptions: [Context](#context).
 
 ### 본문과 규칙
 
@@ -192,23 +184,3 @@ Authoring, commit, push, PR, memory, session capture, and provider hook flows ar
 #### 품질 속성 및 제약
 
 Link/profile consistency, D16 write fencing, and runtime observation boundaries are owned by [Verification](#verification).
-
-## 적용과 확인
-
-### 적용 방법
-
-Content: [본문과 규칙](#본문과-규칙).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Related documents: [References](#references).
-
-### 외부 근거
-
-Content: [본문과 규칙](#본문과-규칙).

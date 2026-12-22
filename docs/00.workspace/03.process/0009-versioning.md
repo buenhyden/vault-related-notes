@@ -1,6 +1,6 @@
 ---
 title: "Versioning"
-version: "5.0.5"
+version: "5.0.6"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -12,19 +12,11 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 ## 문서 개요
 
-### 목적과 독자
-
-Document: Versioning. Content: [본문과 규칙](#본문과-규칙).
-
 ### 책임과 적용 범위
 
 Owner: Governance Architect. Subject: Vault Related Notes. Responsibility layer: `workspace`.
 
 ## 내용 계약
-
-### 입력과 전제
-
-Content: [본문과 규칙](#본문과-규칙).
 
 ### 본문과 규칙
 
@@ -269,23 +261,3 @@ Version bumps, `issued_high_water` allocation, and release tag authorization fol
 #### 예외 처리 및 만료 규칙
 
 This policy records no exception; any version that cannot follow it is a blocker recorded in the owning Task ([Exceptions](#exceptions)).
-
-## 적용과 확인
-
-### 적용 방법
-
-Application: [Rules](#rules).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Related documents: [Related Documents](#related-documents).
-
-### 외부 근거
-
-Content: [본문과 규칙](#본문과-규칙).

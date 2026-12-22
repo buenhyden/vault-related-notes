@@ -160,20 +160,18 @@ class BootstrapGlossaryTests(unittest.TestCase):
                 payloads[language] = {}
                 for relative in (LOCAL, "docs/01.requirements/0001-project-intake.md"):
                     text = (root / relative).read_text()
-                    outer_purpose = text.split("### 목적과 독자\n", 1)[1].split(
-                        "### 책임과 적용 범위", 1
-                    )[0]
-                    if language == "ko-first":
-                        self.assertNotIn("This ", outer_purpose)
-                        self.assertRegex(outer_purpose, "[가-힣]")
-                    else:
-                        self.assertIn("Document: ", outer_purpose)
+                    owned = text.split("### 책임과 적용 범위\n", 1)[1].split("## ", 1)[
+                        0
+                    ]
+                    self.assertIn(
+                        "소유자: " if language == "ko-first" else "Owner: ", owned
+                    )
                     payloads[language][relative] = role_view(text)
         self.assertEqual(payloads["en-first"], payloads["ko-first"])
 
     def test_bootstrap_rebinds_only_workspace_scope_headers(self) -> None:
         from scripts.lib.common_document import (
-            outer_descriptions,
+            responsibility_text,
             role_view,
             wrap_document,
         )
@@ -209,9 +207,10 @@ class BootstrapGlossaryTests(unittest.TestCase):
             )
             korean.write_text(korean_source)
             custom = workspace.with_name("custom.md")
-            old_fact = outer_descriptions(
-                source, scope={"subject": "Project-Template", "layer": "workspace"}
-            )["책임과 적용 범위"]
+            old_fact = responsibility_text(
+                "Governance Architect",
+                {"subject": "Project-Template", "layer": "workspace"},
+            )
             custom_fact = (
                 "This authored responsibility keeps its Project-Template reference."
             )

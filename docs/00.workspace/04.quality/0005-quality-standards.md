@@ -1,10 +1,10 @@
 ---
 title: "Agent Quality and Safety Standards"
-version: "8.1.3"
+version: "8.1.4"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
+updated: "2026-12-22"
 artifact_id: "WS-QUA-0005"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -12,19 +12,11 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 ## 문서 개요
 
-### 목적과 독자
-
-Document: Agent Quality and Safety Standards. Content: [본문과 규칙](#본문과-규칙).
-
 ### 책임과 적용 범위
 
 Owner: Governance Architect. Subject: Vault Related Notes. Responsibility layer: `workspace`.
 
 ## 내용 계약
-
-### 입력과 전제
-
-Content: [본문과 규칙](#본문과-규칙).
 
 ### 본문과 규칙
 
@@ -623,23 +615,3 @@ Commit, push, PR, and merge validation profiles, coverage, and static analysis g
 #### 실패 처리 및 예외 기준
 
 Gate failure, skip, unobserved reporting, and exception rules follow [Exceptions](#exceptions) and [Postflight](0004-postflight.md).
-
-## 적용과 확인
-
-### 적용 방법
-
-Application: [Rules](#rules).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Related documents: [Related Documents](#related-documents).
-
-### 외부 근거
-
-Content: [본문과 규칙](#본문과-규칙).

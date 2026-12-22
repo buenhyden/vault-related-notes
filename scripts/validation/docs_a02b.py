@@ -2,13 +2,15 @@
 """Enforce the A02B architecture, template and archive contract.
 
 The rules live in `a02b_architecture_archive_contract` and the payload
-profiles of the adopted WORKSPACE-DOCUMENT-CORE 1.1.1 common contract; this
-module reads them and never restates them. It runs four read-only checks:
+profiles of the adopted WORKSPACE-DOCUMENT-CORE 1.2.0 common contract; this
+module reads them and never restates them. It runs five read-only checks:
 
 1. folder path and `artifact_id` prefix agree;
 2. each A02B `kind` carries its required H4 sections inside the common outer;
 3. a Stage 98 payload carries the four archive fields;
-4. persistent documents do not cite an existing Stage 02 or Stage 98 payload.
+4. persistent documents do not cite an existing Stage 02 or Stage 98 payload;
+5. an optional outer section says something: it is neither empty nor only a
+   link to its own payload. A completed Spec package keeps the form it had.
 
 Frontmatter is read with a YAML safe loader, so the existing flat documents
 (`scope: {"subject": ..., "layer": ...}`) and the A02B block form
@@ -31,6 +33,7 @@ from pathlib import Path, PurePosixPath
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+from common_document import outer_order_findings
 from markdown_links import local_markdown_link_paths
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
@@ -42,6 +45,17 @@ SECTION = "a02b_architecture_archive_contract"
 PAYLOAD_PARENT = "내용 계약"
 PAYLOAD_HEADING = "본문과 규칙"
 VERSION = re.compile(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
+SPEC_TASK = re.compile(r"(docs/03\.specs/[0-9]{4}-[^/]+/)01\.tasks/")
+# Only links to the same document, with or without a label that the 1.1.1
+# wrapper generated. A free label may be a real instruction, so it passes.
+_LINK = r"\[[^\]\n]+\]\(#[^)\s]+\)"
+POINTER = re.compile(
+    r"(?:(?:Document|문서): [^\n.]+\. )?(?:[-*] )?"
+    r"(?:(?:Purpose and readers|Inputs and assumptions|Application"
+    r"|Verification and decisions|Related documents|Recorded sources|Content|내용"
+    r"|목적과 독자|입력과 전제|적용 방법|확인 기준|관련 문서|외부 근거): )?"
+    rf"{_LINK}(?:(?:,\s*|\s+)(?:[-*] )?{_LINK})*\.?"
+)
 FENCE = re.compile(r"(?ms)^ {0,3}(```|~~~).*?^ {0,3}\1[^\n]*$")
 COMMENT = re.compile(r"(?s)<!--.*?-->")
 HEADING = re.compile(r"^(#{1,6})[ \t]+(.+?)[ \t]*$")
@@ -95,8 +109,8 @@ def parse_frontmatter(text: str) -> dict:
     return _plain(value)
 
 
-def headings(text: str) -> list[tuple[int, str]]:
-    """Visible headings outside Frontmatter, fenced code and HTML comments."""
+def _visible(text: str) -> str:
+    """The text with Frontmatter, fenced code and HTML comments blanked."""
 
     text = text.replace("\r\n", "\n")
     if text.startswith("---\n") and (end := text.find("\n---\n", 3)) >= 0:
@@ -105,10 +119,15 @@ def headings(text: str) -> list[tuple[int, str]]:
     def blank(match: re.Match[str]) -> str:
         return "\n" * match.group(0).count("\n")
 
-    text = COMMENT.sub(blank, FENCE.sub(blank, text))
+    return COMMENT.sub(blank, FENCE.sub(blank, text))
+
+
+def headings(text: str) -> list[tuple[int, str]]:
+    """Visible headings outside Frontmatter, fenced code and HTML comments."""
+
     return [
         (len(match[1]), match[2].rstrip("#").rstrip())
-        for line in text.split("\n")
+        for line in _visible(text).split("\n")
         if (match := HEADING.fullmatch(line))
     ]
 
@@ -164,16 +183,12 @@ def required_h4_findings(
             f"{rel}: A02B_UNKNOWN_KIND `{kind}` has no registered required H4 sections"
         ]
     found = headings(text)
-    layout = [
-        entry
-        for parent, children in contract["headings"].items()
-        for entry in [(2, parent), *((3, child) for child in children)]
-    ]
-    findings: list[str] = []
-    if [item for item in found if item[0] in {2, 3}] != layout:
-        findings.append(
-            f"{rel}: A02B_OUTER the common outer requires the four H2 and eight H3 headings in order"
+    findings = [
+        f"{rel}: A02B_OUTER {issue}"
+        for issue in outer_order_findings(
+            [item for item in found if item[0] in {2, 3}], contract
         )
+    ]
     parent = child = None
     payload: list[str] = []
     for level, title in found:
@@ -193,6 +208,47 @@ def required_h4_findings(
                 f"`### {PAYLOAD_HEADING}` in its registered order"
             )
     return findings
+
+
+def pointer_findings(rel: str, text: str, contract: dict) -> list[str]:
+    """An optional outer H3 adds something the payload does not say."""
+
+    if f"### {PAYLOAD_HEADING}" not in text:
+        return []
+    raw = text.replace("\r\n", "\n").split("\n")
+    marks = [
+        (index, match[2].rstrip("#").rstrip())
+        for index, line in enumerate(_visible(text).split("\n"))
+        if (match := HEADING.fullmatch(line)) and len(match[1]) in {2, 3}
+    ]
+    ends = [index for index, _ in marks[1:]] + [len(raw)]
+    findings = []
+    for (start, title), end in zip(marks, ends):
+        if title not in contract["optional_headings"]:
+            continue
+        # Fenced text counts as content, so only comments are removed here.
+        body = COMMENT.sub("", "\n".join(raw[start + 1 : end])).strip()
+        if not body or POINTER.fullmatch(body):
+            findings.append(
+                f"{rel}: A02B_POINTER_SECTION `### {title}` is empty or only links "
+                "to its own document; remove it"
+            )
+    return findings
+
+
+def _completed_packages(root: Path, paths: list[str]) -> frozenset[str]:
+    """Spec packages whose Tasks are all completed: records nobody rewrites."""
+
+    tasks: dict[str, list[bool]] = {}
+    for rel in paths:
+        if match := SPEC_TASK.match(rel):
+            text = (root / rel).read_text(encoding="utf-8", errors="ignore")
+            try:
+                done = parse_frontmatter(text).get("status") == "completed"
+            except (ValueError, TypeError):
+                done = False
+            tasks.setdefault(match[1], []).append(done)
+    return frozenset(package for package, done in tasks.items() if all(done))
 
 
 def _folder_rule(rel: str, rules: dict) -> tuple[str, str] | None:
@@ -420,11 +476,14 @@ def findings(root: Path = ROOT) -> list[str]:
     problems = template_findings(root, contract, section)
     templates = set(section.get("templates", {}))
     archive_root = section["archive_contract"]["root"]
+    completed = _completed_packages(root, paths)
     seen_ws_ids: dict[str, str] = {}
     for rel in paths:
+        text = (root / rel).read_text(encoding="utf-8", errors="ignore")
+        if not rel.startswith((archive_root, *completed)):
+            problems.extend(pointer_findings(rel, text, contract))
         if rel in templates:
             continue
-        text = (root / rel).read_text(encoding="utf-8", errors="ignore")
         problems.extend(reference_findings(root, rel, text, section))
         governed = _folder_rule(rel, section["folder_prefix_rules"]) is not None
         archived = rel.startswith(archive_root)

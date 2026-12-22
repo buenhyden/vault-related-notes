@@ -1,6 +1,6 @@
 ---
 title: "Git Workflow Governance"
-version: "8.4.0"
+version: "8.4.1"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -12,19 +12,11 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 ## 문서 개요
 
-### 목적과 독자
-
-Document: Git Workflow Governance. Content: [본문과 규칙](#본문과-규칙).
-
 ### 책임과 적용 범위
 
 Owner: Governance Architect. Subject: Vault Related Notes. Responsibility layer: `workspace`.
 
 ## 내용 계약
-
-### 입력과 전제
-
-Content: [본문과 규칙](#본문과-규칙).
 
 ### 본문과 규칙
 
@@ -404,23 +396,3 @@ Feature branch creation, commit hook checks, PR review, merge, and worktree clea
 #### 예외 처리 및 만료 규칙
 
 Exceptions and protected-branch rules follow [Exceptions](#exceptions) and [Approval Boundaries](../04.quality/0001-approval-boundaries.md).
-
-## 적용과 확인
-
-### 적용 방법
-
-Application: [Rules](#rules).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Related documents: [Related Documents](#related-documents).
-
-### 외부 근거
-
-Content: [본문과 규칙](#본문과-규칙).

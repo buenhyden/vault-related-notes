@@ -1,6 +1,6 @@
 ---
 title: "Application Test Surface"
-version: "1.4.2"
+version: "1.4.3"
 type: "common/readme"
 status: "active"
 owner: "QA Inspector"
@@ -11,19 +11,11 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 ## 문서 개요
 
-### 목적과 독자
-
-문서: Application Test Surface. 목적과 독자: [Audience](#audience).
-
 ### 책임과 적용 범위
 
 소유자: QA Inspector. 대상: Vault Related Notes. 책임 계층: `workspace`.
 
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제: [Inputs and Outputs](#inputs-and-outputs).
 
 ### 본문과 규칙
 
@@ -107,23 +99,3 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 - [Quality Standards](../../docs/00.workspace/04.quality/0005-quality-standards.md)
 - [Project Initialization Intake](../../docs/00.workspace/03.process/0005-project-initialization-intake.md)
 - [Scripts and Utilities](../../scripts/README.md)
-
-## 적용과 확인
-
-### 적용 방법
-
-적용 방법: [Workflow](#workflow).
-
-### 확인 기준
-
-내용: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-관련 문서: [Related Documents](#related-documents).
-
-### 외부 근거
-
-내용: [본문과 규칙](#본문과-규칙).

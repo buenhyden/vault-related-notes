@@ -1,6 +1,6 @@
 ---
 title: "Documentation Protocol"
-version: "20.2.1"
+version: "20.2.2"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -12,19 +12,11 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 ## 문서 개요
 
-### 목적과 독자
-
-Document: Documentation Protocol. Content: [본문과 규칙](#본문과-규칙).
-
 ### 책임과 적용 범위
 
 Owner: Governance Architect. Subject: Vault Related Notes. Responsibility layer: `workspace`.
 
 ## 내용 계약
-
-### 입력과 전제
-
-Content: [본문과 규칙](#본문과-규칙).
 
 ### 본문과 규칙
 
@@ -594,7 +586,8 @@ receipt; Spec states acceptance and Tasks link verification evidence to it.
   Overview, Scope, Access and Recovery and Related Documents. In a README
   bound to a form, each section carries its registered H3s in the registered
   order in the logical role payload. For a current common-envelope document,
-  the physical H2/H3 are the four/eight headings of WORKSPACE-DOCUMENT-CORE;
+  the physical H2/H3 are the registered headings of WORKSPACE-DOCUMENT-CORE,
+  whose optional H3s appear only when they add something to the payload;
   these role sections are nested under its Body and Rules payload and consumed
   through the shared logical view. No unregistered outer or role heading is
   added. Native Markdown outputs retain their own grammar. The Documents index
@@ -1029,23 +1022,3 @@ Document creation, promotion, Stage 03 completed-package retirement, and Stage 9
 #### 예외 처리 및 만료 규칙
 
 Exception criteria and expiry/review rules follow [Exceptions](#exceptions).
-
-## 적용과 확인
-
-### 적용 방법
-
-Application: [Rules](#rules).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Related documents: [Related Documents](#related-documents).
-
-### 외부 근거
-
-Content: [본문과 규칙](#본문과-규칙).
