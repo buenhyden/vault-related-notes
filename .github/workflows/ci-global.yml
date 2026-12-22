@@ -230,6 +230,11 @@ jobs:
       - name: Prepare contract test tools
         run: bash .github/checks/install-validation-toolchain.sh
 
+      - name: Set the Git identity that fixture merges need
+        run: |
+          git config --global user.name "contract-tests"
+          git config --global user.email "contract-tests@example.invalid"
+
       - name: Run contract tests
         run: python3 scripts/qa/contract-shards.py --jobs 4
 

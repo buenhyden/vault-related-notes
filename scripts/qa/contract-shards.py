@@ -5,7 +5,10 @@ It discovers the tests the `regression` profile's `contract-tests` leaf runs
 (`tests/template_contract`, pattern `test_*.py`), splits the test modules
 round-robin into `--jobs` disjoint groups, runs each group in its own
 interpreter, and then runs alone, after the pool, every module that declares
-`MUTATES_LIVE_TREE = True` because it edits tracked files while it runs. It
+`MUTATES_LIVE_TREE = True` because it edits tracked files while it runs, or
+`USES_HOST_CAPACITY = True` because it reserves the two execution places that
+all processes of one user share. A group does not inherit the `GITHUB_*`
+variables of the job that starts it, because the tests build their own. It
 reports each group's exit, duration, test count and final status, every
 module that failed to import, and the totals, and fails when a group fails or
 is killed, a module cannot be imported, nothing is discovered, or the groups
@@ -23,6 +26,7 @@ repository the `contract-tests` CI job runs this command as the gate.
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -38,6 +42,7 @@ ROOT = Path(__file__).resolve().parents[2]
 START = "tests/template_contract"
 PATTERN = "test_*.py"
 JOBS = 8
+SERIAL_FLAGS = ("MUTATES_LIVE_TREE", "USES_HOST_CAPACITY")
 RAN = re.compile(r"^Ran (\d+) tests? in ", re.MULTILINE)
 
 
@@ -67,7 +72,9 @@ def discover(start: str, top: Path) -> tuple[list[str], list[str], list[str], in
 
     walk(suite)
     serial = sorted(
-        m for m in found if getattr(sys.modules.get(m), "MUTATES_LIVE_TREE", False)
+        m
+        for m in found
+        if any(getattr(sys.modules.get(m), flag, False) for flag in SERIAL_FLAGS)
     )
     parallel = sorted(m for m in found if m not in serial)
     return parallel, serial, sorted(broken), sum(found.values())
@@ -84,6 +91,7 @@ def run_group(group: list[str], top: Path) -> tuple[int, str, float]:
     result = subprocess.run(
         [sys.executable, "-m", "unittest", *group],
         cwd=top,
+        env={k: v for k, v in os.environ.items() if not k.startswith("GITHUB_")},
         capture_output=True,
         text=True,
         check=False,
