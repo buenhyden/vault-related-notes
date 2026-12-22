@@ -612,6 +612,62 @@ class PowerShellTests(RepoCase):
         )
         self.expect(None, ["$x = 1; ls", "$x", "$x = 'a b'"])
 
+    def test_every_assignment_form_leaves_the_command_visible(self):
+        self.expect(
+            "deny",
+            [
+                "$out = rtk git push origin main",
+                "$out += git push origin main",
+                "$out ??= git push origin main",
+                "[string]$out = git push origin main",
+                "[string] $out = git push origin main",
+                "$a = $b = git push origin main",
+                "$a, $b = git push origin main",
+                "$h['a=b'] = gh pr merge 1 --admin",
+            ],
+        )
+        self.expect(
+            None,
+            ["$x += 'git push origin main'", "$x = git status", "[int]$x = 1; ls"],
+        )
+
+    def test_an_inner_script_is_read_as_its_shell_joins_it(self):
+        for command in (
+            "pwsh -Command 'git push' 'origin main'",
+            "pwsh -c '$x = git push' origin main",
+            "pwsh -c git commit -m 'x; git push origin main'",
+            "cmd /c 'git push origin' main",
+            "cmd /c 'C:\\Git\\cmd\\git.exe push origin main'",
+            "cmd /c 'C:\\Program Files\\Git\\cmd\\git.exe' push origin main",
+            "cmd /c 'C:/Program Files/GitHub CLI/gh.exe' pr merge 1 --admin",
+            "cmd /c 'git commit -m' 'x & git push origin main'",
+            "cmd /c 'git\tpush\torigin\tmain'",
+            "cmd /c 'gh\tpr\tmerge\t1\t--admin'",
+            "cmd /c 'cd&git' push origin main",
+        ):
+            for tool in ("Bash", "PowerShell"):
+                with self.subTest(command=command, tool=tool):
+                    self.assertEqual("deny", decide(command, self.repo, tool))
+        # An unquoted first word keeps the later quotes, so this only commits.
+        self.assertIsNone(
+            decide("cmd /c git commit -m 'x; git push origin main'", self.repo)
+        )
+
+    def test_program_names_ignore_case(self):
+        # Windows and macOS file names do; a Linux miss costs nothing.
+        for command in (
+            "GIT push origin main",
+            "GH pr merge 1 --admin",
+            "cmd /c GIT push origin main",
+            "pwsh -c GIT push origin main",
+            "PWSH -c 'git push origin main'",
+            "sh.exe -c 'git push origin main'",
+            "rtk.exe git push origin main",
+        ):
+            with self.subTest(command=command):
+                self.assertEqual("deny", decide(command, self.repo))
+        self.assertIsNone(decide("GIT push origin docs/x", self.repo))
+
     def test_bash_text_keeps_its_own_syntax(self):
         # A backtick is a command substitution in Bash, a line escape here.
         self.assertIsNone(decide("echo 'if { git push origin main }'", self.repo))
