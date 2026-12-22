@@ -1,8 +1,8 @@
 ---
 title: "Contract Suite in CI and Open Policy Conflicts"
-version: "0.1.2"
+version: "0.2.0"
 type: "sdlc/task"
-status: "draft"
+status: "ready"
 owner: "Platform Engineer"
 updated: "2026-12-22"
 layer: "specs"

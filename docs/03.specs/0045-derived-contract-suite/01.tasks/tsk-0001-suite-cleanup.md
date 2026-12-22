@@ -1,8 +1,8 @@
 ---
 title: "Derived Contract Suite Cleanup"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "draft"
+status: "ready"
 owner: "QA Inspector"
 updated: "2026-12-22"
 layer: "specs"

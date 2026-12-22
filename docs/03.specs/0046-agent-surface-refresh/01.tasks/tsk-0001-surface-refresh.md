@@ -1,8 +1,8 @@
 ---
 title: "Agent Surface Refresh"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
-status: "draft"
+status: "ready"
 owner: "Governance Architect"
 updated: "2026-12-22"
 layer: "specs"
