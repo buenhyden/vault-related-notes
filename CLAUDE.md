@@ -19,3 +19,7 @@ The Stage 00 policy plane, `docs/00.workspace/` with `.agents/`,
 remains the common policy authority. Claude settings and hooks are
 provider-local. Follow [postflight](docs/00.workspace/04.quality/0004-postflight.md) for
 final-input verification and handoff evidence.
+
+- Activate the main worktree's `.workspace-env/venv` before committing: the hooks fail on a Python without PyYAML, and they take minutes.
+- CI runs `tests/template_contract` on every pull request; run `python3 scripts/qa/contract-shards.py` locally on Linux or WSL in a login shell.
+- Never hand-edit `.claude/agents`, `.claude/skills` or `.codex/agents`; run `python3 scripts/harness/render-provider-projections.py --write`.
