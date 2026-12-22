@@ -267,8 +267,8 @@ def put(
     source_refs: list[dict] | None = None,
 ) -> dict:
     """Bind typed request meaning and record CAS, quota and result atomically."""
-    _require_identity_write_allowed(cwd)
     _require_secure()
+    _require_identity_write_allowed(cwd)
     _validate(tier, body, eligibility, sensitivity)
     valid_until = support.parse_valid_until(valid_until, StoreError)
     if (
@@ -495,9 +495,9 @@ def erase(
     cwd: Path, memory_id: str, *, expected_revision: int, apply: bool = False
 ) -> dict:
     """Erase one identifier; a pending tombstone resumes interrupted cleanup."""
+    _require_secure()
     if apply:
         _require_identity_write_allowed(cwd)
-    _require_secure()
     if (
         not isinstance(memory_id, str)
         or not memory_id.strip()
@@ -575,8 +575,8 @@ def init_store(cwd: Path, workspace_id: str) -> dict:
 
 
 def backup(cwd: Path) -> dict:
-    _require_identity_write_allowed(cwd)
     _require_secure()
+    _require_identity_write_allowed(cwd)
     with support.mutation_lock(store_path(cwd).parent, StoreError):
         return _backup_without_lock(cwd)
 
@@ -608,9 +608,9 @@ def query(
 
 def _maintain(cwd: Path, apply: bool, action) -> dict:
     """Run one locked store maintenance action and map storage errors."""
+    _require_secure()
     if apply:
         _require_identity_write_allowed(cwd)
-    _require_secure()
     with support.mutation_lock(store_path(cwd).parent, StoreError):
         db, workspace_id = _open(cwd)
         try:

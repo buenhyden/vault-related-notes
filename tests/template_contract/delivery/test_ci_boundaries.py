@@ -385,8 +385,25 @@ class CiBoundaryTests(unittest.TestCase):
     ) -> None:
         job = workflow("ci-global.yml")["jobs"]["ci-result"]
         self.assertIn("always()", job["if"])
-        self.assertEqual({"pre-commit", "test-coverage"}, set(job["needs"]))
+        self.assertEqual(
+            {"pre-commit", "contract-tests", "test-coverage"}, set(job["needs"])
+        )
         step = job["steps"][0]
+        for contract in ("failure", "cancelled", "skipped", ""):
+            with self.subTest(contract=contract):
+                result = subprocess.run(
+                    [BASH, "-c", step["run"]],
+                    capture_output=True,
+                    check=False,
+                    env={
+                        "PR_RESULT": "success",
+                        "CONTRACT_RESULT": contract,
+                        "APPLICATION_REQUIRED": "false",
+                        "COVERAGE_RESULT": "skipped",
+                        "GITHUB_STEP_SUMMARY": "/dev/null",
+                    },
+                )
+                self.assertNotEqual(0, result.returncode)
         for prerequisite in ("success", "failure", "cancelled", "skipped", ""):
             for required in ("true", "false", "False", ""):
                 for coverage in ("success", "failure", "cancelled", "skipped", ""):
@@ -400,6 +417,7 @@ class CiBoundaryTests(unittest.TestCase):
                             check=False,
                             env={
                                 "PR_RESULT": prerequisite,
+                                "CONTRACT_RESULT": "success",
                                 "APPLICATION_REQUIRED": required,
                                 "COVERAGE_RESULT": coverage,
                                 "GITHUB_STEP_SUMMARY": "/dev/null",
@@ -427,12 +445,32 @@ class CiBoundaryTests(unittest.TestCase):
             elif corruption == "conditional":
                 aggregate["if"] = "${{ success() }}"
             elif corruption == "missing-need":
-                aggregate["needs"] = ["pre-commit"]
+                aggregate["needs"] = ["pre-commit", "test-coverage"]
             else:
                 aggregate["continue-on-error"] = True
             with self.subTest(corruption=corruption):
                 errors = workflow_roles.validate_ci_skip_substitutes(changed, root=ROOT)
                 self.assertTrue(any("aggregate" in error for error in errors), errors)
+
+    def test_the_contract_job_cannot_hide_a_failing_suite(self) -> None:
+        path = Path(".github/workflows/ci-global.yml")
+        for corruption in ("job-ignored", "step-ignored", "conditional", "replaced"):
+            changed = {path: workflow("ci-global.yml")}
+            job = changed[path]["jobs"]["contract-tests"]
+            step = next(
+                s for s in job["steps"] if "contract-shards" in s.get("run", "")
+            )
+            if corruption == "job-ignored":
+                job["continue-on-error"] = True
+            elif corruption == "step-ignored":
+                step["continue-on-error"] = True
+            elif corruption == "conditional":
+                job["if"] = "${{ false }}"
+            else:
+                step["run"] = "true"
+            with self.subTest(corruption=corruption):
+                errors = workflow_roles.validate_ci_skip_substitutes(changed, root=ROOT)
+                self.assertTrue(any("contract-tests must" in e for e in errors), errors)
 
     def test_coverage_worker_starts_only_after_a_valid_applicable_plan(self) -> None:
         expression = workflow("ci-global.yml")["jobs"]["test-coverage"]["if"]

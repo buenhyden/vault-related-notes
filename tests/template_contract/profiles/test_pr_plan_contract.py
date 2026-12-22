@@ -112,6 +112,10 @@ class PrPlanContractTests(unittest.TestCase):
                 self.assertEqual(1, status)
                 self.assertTrue(child_pid.exists(), "installer did not spawn its child")
                 pid = int(child_pid.read_text())
+                # The kill is sent before main returns, but it takes effect later.
+                deadline = time.monotonic() + 5
+                while self._process_running(pid) and time.monotonic() < deadline:
+                    time.sleep(0.05)
                 self.assertFalse(
                     self._process_running(pid), f"orphan child {pid} remains"
                 )
@@ -122,8 +126,10 @@ class PrPlanContractTests(unittest.TestCase):
                         os.kill(pid, signal.SIGKILL)
 
     def _process_running(self, pid: int) -> bool:
-        stat = Path(f"/proc/{pid}/stat")
-        return stat.exists() and stat.read_text().split()[2] != "Z"
+        try:
+            return Path(f"/proc/{pid}/stat").read_text().split()[2] != "Z"
+        except (FileNotFoundError, ProcessLookupError):
+            return False
 
     def test_controller_sigterm_cleans_installer_descendants(self) -> None:
         """A cancellation signal leaves no background selected-tool process."""

@@ -23,7 +23,6 @@ SURFACE_PROFILES = (
     "governance:readme-repository-surface",
     "governance:readme-scripts-surface",
     "governance:readme-github-surface",
-    "governance:readme-workspace",
 )
 
 

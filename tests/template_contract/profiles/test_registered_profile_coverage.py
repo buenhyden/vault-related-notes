@@ -10,6 +10,7 @@ _sys.path.insert(0, str(_Path(__file__).resolve().parents[3]))
 
 import unittest
 
+from scripts.lib import common_document
 from tests.template_contract.support.document_contract_support import *  # noqa: F401,F403
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
@@ -230,6 +231,15 @@ class RegisteredProfileSynthesisTests(unittest.TestCase):
             "Exit": "n/a",
             "Current Owner": "Docs Governance",
         }
+        # The interface reader needs a declared owner and a typed legacy cell.
+        requirement_sample = {
+            "Requirement ID": f"REQ-{cls.PACKAGE_NUMBER}-FR-0001",
+            "Legacy reference": "None",
+        }
+        if profile.id != "sdlc:task":
+            sample = enum_sample | (
+                requirement_sample if profile.id == "sdlc:requirement" else {}
+            )
 
         def table(section_id: str) -> str:
             return "".join(
@@ -238,10 +248,7 @@ class RegisteredProfileSynthesisTests(unittest.TestCase):
                 + " |\n|"
                 + " --- |" * len(columns)
                 + "\n|"
-                + "".join(
-                    f" {sample.get(c, 'Synthetic') if profile.id == 'sdlc:task' else enum_sample.get(c, 'Synthetic')} |"
-                    for c in columns
-                )
+                + "".join(f" {sample.get(c, 'Synthetic')} |" for c in columns)
                 for columns in tables.get(section_id, [])
             )
 

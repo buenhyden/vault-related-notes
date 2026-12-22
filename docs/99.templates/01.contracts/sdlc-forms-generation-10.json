@@ -494,9 +494,9 @@
           "Execution evidence"
         ],
         "policy_refs": [
-          ".agents/governance/0007-sdlc.md",
-          ".agents/governance/0001-approval-boundaries.md",
-          ".agents/governance/0002-documentation-protocol.md"
+          ".agents/governance/sdlc.md",
+          ".agents/governance/approval-boundaries.md",
+          ".agents/governance/documentation-protocol.md"
         ],
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"
@@ -1313,9 +1313,9 @@
           "Execution evidence"
         ],
         "policy_refs": [
-          ".agents/governance/0007-sdlc.md",
-          ".agents/governance/0001-approval-boundaries.md",
-          ".agents/governance/0002-documentation-protocol.md"
+          ".agents/governance/sdlc.md",
+          ".agents/governance/approval-boundaries.md",
+          ".agents/governance/documentation-protocol.md"
         ],
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"
@@ -2087,9 +2087,9 @@
           "Policy text"
         ],
         "policy_refs": [
-          ".agents/governance/0007-sdlc.md",
-          ".agents/governance/0001-approval-boundaries.md",
-          ".agents/governance/0004-postflight.md"
+          ".agents/governance/sdlc.md",
+          ".agents/governance/approval-boundaries.md",
+          ".agents/governance/postflight.md"
         ],
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"

@@ -724,6 +724,12 @@ class ExecutionFormTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory) / "workspace"
             copy_workspace(root)
+            registry = root / "docs/99.templates/registry.json"
+            data = json.loads(registry.read_text(encoding="utf-8"))
+            data["identity_controls"]["issued_high_water"]["SPEC"] = 95
+            registry.write_text(
+                json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+            )
             package = root / "docs/03.specs/0095-form-sample"
             package.mkdir(parents=True)
             (package / "spec.md").write_text(_FORM_SPEC, encoding="utf-8")

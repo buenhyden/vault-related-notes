@@ -51,6 +51,39 @@ class RuntimeGuardTests(unittest.TestCase):
             res_active = guard.evaluate_admission(ROOT, memory_root=mem)
             self.assertEqual(res_active, {"decision": "allow"})
 
+    def test_a_linked_worktree_reads_the_main_worktree_identity(self) -> None:
+        guard = _load_module("runtime_guard", "scripts/harness/runtime-guard.py")
+        with tempfile.TemporaryDirectory() as raw:
+            main, linked = Path(raw) / "main", Path(raw) / "linked"
+            gitdir = main / ".git/worktrees/linked"
+            gitdir.mkdir(parents=True)
+            linked.mkdir()
+            (gitdir / "commondir").write_text("../..\n", encoding="utf-8")
+            (linked / ".git").write_text(f"gitdir: {gitdir}\n", encoding="utf-8")
+            self.assertEqual(main.resolve(), guard.main_worktree(linked))
+            self.assertEqual(main, guard.main_worktree(main))
+
+            for name in (
+                ".agents/config/shared-memory-contract.json",
+                ".agents/config/interaction-policy.json",
+            ):
+                for tree in (main, linked):
+                    (tree / name).parent.mkdir(parents=True, exist_ok=True)
+                    (tree / name).write_bytes((ROOT / name).read_bytes())
+            store = layout.WorkspaceIdentityStore(main)
+            store.initialize(workspace_id="ws-1", generation="gen-1")
+            store.transition("maintenance")
+            for pointer in (str(gitdir), "../main/.git/worktrees/linked"):
+                (linked / ".git").write_text(f"gitdir: {pointer}\n", encoding="utf-8")
+                with self.subTest(pointer=pointer):
+                    result = guard.evaluate_admission(linked)
+                    self.assertEqual("deny", result["decision"])
+                    self.assertIn("STATE_DISALLOWED", result["reason"])
+
+            (linked / ".git").write_text("gitdir: ../gone\n", encoding="utf-8")
+            with self.assertRaises(FileNotFoundError):
+                guard.evaluate_admission(linked)
+
     def test_a_denial_exits_zero_so_the_provider_reads_the_decision(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
             memory = Path(raw) / "mem"

@@ -1,6 +1,6 @@
 ---
 title: "Spec Packages"
-version: "8.0.15"
+version: "8.0.16"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
@@ -60,6 +60,7 @@ Stage 03은 현재 Spec Package를 담습니다. 각 package는 `spec.md`, `plan
 | [0042-vault-related-notes-plugin](./0042-vault-related-notes-plugin/) | Vault Related Notes Plugin Migration |
 | [0045-derived-contract-suite](./0045-derived-contract-suite/) | Derived Contract Suite Cleanup |
 | [0046-agent-surface-refresh](./0046-agent-surface-refresh/) | Agent Surface Refresh |
+| [0047-contract-suite-in-ci](./0047-contract-suite-in-ci/) | Contract Suite in CI and Open Policy Conflicts |
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
 

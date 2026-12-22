@@ -679,15 +679,6 @@
       },
       "target_overrides": {}
     },
-    "governance:readme-workspace": {
-      "kind": "readme",
-      "native_payload": false,
-      "scope_layer": "workspace",
-      "status_mapping": {
-        "active": "active"
-      },
-      "target_overrides": {}
-    },
     "governance:evaluation-record": {
       "kind": "evaluation",
       "native_payload": true,

@@ -1,10 +1,10 @@
 ---
 title: "CI/CD Workflow Governance"
-version: "5.3.1"
+version: "5.4.0"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-19"
+updated: "2026-12-22"
 artifact_id: "WS-PRC-0001"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -62,9 +62,9 @@ applies.
 | R3 | PR titles and commit messages | The PR-title producer reads the trusted base `.cz.toml` and applies its authored Unicode grammar without commit-only generated exceptions; local Commitizen and its separate exact exception guard inspect the actual commit message file; these inputs are not interchangeable proof; no historical-range rewrite or extra commit-range grammar producer is introduced (section 2). | PR-title producer; Commitizen; exception guard | none |
 | R4 | Document-link validation | Applies to local and isolated Actions candidates; source and target paths are checked before reads; network destinations are not fetched; Actions presence alone supplies no N/A (section 2). | repository-confined document-link validation | none |
 | R5 | PR verification | Selects changed-impact checks from a validated comparison between the PR base and candidate, including applicable read-only formatting and linting; in this derived plugin workspace, PR workflows target `main` only (`workspace_mode == "derived"`), `application_required` follows actual plugin or CI-wiring paths (plugin-only changes stay narrow with `code-style` plus active application verification, and non-app changes skip application checks and coverage); changed-impact readiness applies per-package Spec rules only to Spec packages the change touches, including on a global-impact fallback; the integrator's final full run and the release profile still check every package (section 2). | PR verification; final full run; `release` profile | none |
-| R6 | The repository's self-hosted execution boundary | Must use an isolated ephemeral worker with no persistent credentials, trusted workspace, host sockets or production connectivity exposed to untrusted PR code; if isolation is unavailable, report the hosted check unavailable and retain the blocker; PR code jobs target a dedicated self-hosted ephemeral worker label; runner-group restrictions, actual ephemeral teardown, host/network/credential separation and event trust require operator readback before activation (section 2). | operator readback | Operator readback (section 2) |
+| R6 | The execution boundary of PR code | In this derived repository every job runs on a GitHub-hosted runner, a new virtual machine for each job, and no self-hosted runner is registered; a self-hosted boundary, once adopted, must use an isolated ephemeral worker with no persistent credentials, trusted workspace, host sockets or production connectivity exposed to untrusted PR code; if isolation is unavailable, report the hosted check unavailable and retain the blocker; its PR code jobs target a dedicated self-hosted ephemeral worker label; runner-group restrictions, actual ephemeral teardown, host/network/credential separation and event trust require operator readback before activation (section 2). | operator readback | Operator readback (section 2) |
 | R7 | Ordinary PR jobs | Have read-only repository permissions and prepare the pinned validation runtime within the isolated job; the CI installer consumes the validated selected-tool plan; unrelated application tools are not a prerequisite for ordinary documents; selected checks fail when their required tool is unavailable or its required version is wrong; PR jobs do not publish releases, mutate branches or acquire deployment secrets (section 2). | CI installer; selected checks | none |
-| R8 | Stage ownership of QA | Implementation regression acceptance belongs to the authoring stage; PR verification checks its declared changed contracts; integrated `dev` and `main` push jobs perform operational metadata or authorized release work and do not repeat PR or application QA (section 2). | none | none |
+| R8 | Stage ownership of QA | Implementation regression acceptance belongs to the authoring stage; PR verification checks its declared changed contracts and, in this derived repository, runs the whole contract suite in the `contract-tests` job of `ci-global.yml`, whose failure fails `CI Result / selected checks`; integrated `dev` and `main` push jobs perform operational metadata or authorized release work and do not repeat PR or application QA (section 2). | none | none |
 | R9 | The canonical PR plan | One canonical PR plan owns base/candidate, changed paths, selected leaves, prerequisite tools and active affected application scope; workflows bind and consume that plan rather than reclassifying Markdown paths; actual producer failures/unavailable states reach stable outcome summaries (section 2). | canonical PR plan | Stable outcome summaries (section 2) |
 | R10 | A still-consumed PR check or artifact | Keep it until its consumers and required-check settings have a reviewed migration; a missing downloader alone does not prove it unused (section 2). | manual review | Reviewed migration (section 2) |
 | R11 | Local and release profiles | Workspace identity comes from `.project-template.json`; the complete local current-surface profile is `full` when Git Workflow requires that scope; final handoff does not itself require a new aggregate; the materialized template main skeleton uses `release`, which owns strict distribution verification; a source-tree PASS does not validate generated bytes; Stage 05 owns review and promotion from the `release-prep` preview; derived identity activation remains separately verified when applicable (section 2). | `full` and `release` profiles | none |
@@ -136,13 +136,15 @@ rewrite or extra commit-range grammar producer is introduced.
   Spec packages the change touches, including when a global-impact change falls
   back to the full check set; the integrator's final full run and the release
   profile still check every package, so a finding in an untouched package stays
-  visible there. The repository's self-hosted execution boundary must use an
-  isolated ephemeral
+  visible there.
+- In this derived repository every job runs on a GitHub-hosted runner, a new
+  virtual machine for each job, and no self-hosted runner is registered. A
+  self-hosted execution boundary, once adopted, must use an isolated ephemeral
   worker with no persistent credentials, trusted workspace, host sockets or
   production connectivity exposed to untrusted PR code. Read-only token
   permissions alone do not isolate a persistent runner. If isolation is
   unavailable, report the hosted check unavailable and retain the blocker.
-  PR code jobs target a dedicated self-hosted ephemeral worker label. The label
+  Its PR code jobs target a dedicated self-hosted ephemeral worker label. The label
   proves no isolation: runner-group restrictions, actual ephemeral teardown,
   host/network/credential separation and event trust require operator readback
   before activation. Configuration edits do not activate a worker.
@@ -155,7 +157,11 @@ rewrite or extra commit-range grammar producer is introduced.
   alone establish neither availability nor successful execution. PR jobs do not
   publish releases, mutate branches or acquire deployment secrets.
 - Implementation regression acceptance belongs to the authoring stage. PR
-  verification checks its declared changed contracts. Integrated `dev` and
+  verification checks its declared changed contracts. In this derived repository
+  it also runs the whole contract suite: the `contract-tests` job of
+  `ci-global.yml` runs `scripts/qa/contract-shards.py`, and its failure fails
+  `CI Result / selected checks`. The suite needs Linux, and the `regression`
+  profile stays a template-mode route. Integrated `dev` and
   `main` push jobs perform operational metadata or authorized release work;
   they do not repeat PR or application QA. This is declared stage ownership,
   not cross-run result reuse or an assertion that two trees are equivalent.

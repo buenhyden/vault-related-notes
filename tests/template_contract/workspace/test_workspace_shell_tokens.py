@@ -17,6 +17,8 @@ from tests.template_contract.support.workspace_support import (  # noqa: F401
     _fixture_inventory,
 )
 
+import workspace_constants  # noqa: E402
+
 
 class ShellTokenTests(WorkspacePathTestCase):
     def run_shell_fixture(self, source: str) -> subprocess.CompletedProcess[str]:
@@ -260,6 +262,11 @@ class ShellTokenTests(WorkspacePathTestCase):
             self.assertNotEqual(0, result.returncode)
             self.assertEqual(1, output.count("plain workspace root is prohibited"))
 
+    def test_a_sibling_directory_name_is_not_a_workspace_token(self) -> None:
+        pattern = workspace_constants.WORKSPACE_TOKEN_RE
+        self.assertIsNone(pattern.search('--exclude-dir=".workspace-cache"'))
+        self.assertIsNotNone(pattern.search('--exclude-dir=".workspace/cache"'))
+
     def test_structural_workspace_child_and_python_registry_drift_are_rejected(
         self,
     ) -> None:
@@ -269,7 +276,7 @@ class ShellTokenTests(WorkspacePathTestCase):
                 'find "$ROOT" -path "$ROOT/.workspace/legacy" -prune -o '
                 "-type f -print\n"
             ),
-            "scripts/scan.sh": ('grep -r token . --exclude-dir=".workspace-cache"\n'),
+            "scripts/scan.sh": ('grep -r token . --exclude-dir=".workspace/cache"\n'),
             "scripts/case.sh": ('case "$1" in .workspace/legacy) return 0 ;; esac\n'),
             "scripts/validation/workspace_constants.py": (
                 "PATH_ALLOWED_PREFIXES = {\n"

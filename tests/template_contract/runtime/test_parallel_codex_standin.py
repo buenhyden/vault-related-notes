@@ -14,6 +14,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+# It reserves host-wide execution places, so a parallel runner must run it alone.
+USES_HOST_CAPACITY = True
 SCRIPT = ROOT / "scripts/harness/parallel-dispatch.py"
 sys.path.insert(0, str(ROOT / "scripts/lib"))
 

@@ -1,6 +1,6 @@
 ---
 title: "Documentation Protocol"
-version: "20.2.0"
+version: "20.2.1"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -124,7 +124,7 @@ follow section 5.
 | R61 | Stages 01, 02 and 03 | They hold no document in a `superseded`, `deprecated`, `retired`, `rejected` or `cancelled` status, except a cancelled Task inside a live package; current documents use the current Registry form and no older form is kept (section 5). | the lifecycle check (`LIFECYCLE_NONCURRENT_STATUS`) (section 5) | none |
 | R62 | A Stage 98 disposition | It carries the required meaning the disposition table assigns: `01.superseded/` the document that replaced it, `02.retired/` why it was withdrawn, `03.resolved/` closure evidence and current corrective-work owner, `04.tombstones/` the metadata-only external route (section 5). | none | none |
 | R63 | A standing README, folder `AGENTS.md` router or folder `CLAUDE.md` shim | It is `retain-in-place`: edited in place to describe its directory's current contents and leaving only with that directory; a Stage 90 pack README leaves with its pack under `git-history-only` (section 5). | none | none |
-| R64 | Retention modes and Stage 98 bodies | Every profile declares one `retention_mode`; Git history is the only recovery record for a former Stage 98 body; no Stage 98 record carries the excluded artifacts section 5 lists; a frozen Stage 98 body keeps the form it had when it froze, is never checked against a current form or contract, and is never edited in place, a correction using a current successor; a disposition directory is created by the change that first uses it; secret-bearing history follows security policy before retention policy (section 5). | none | none |
+| R64 | Retention modes and Stage 98 bodies | Every profile declares one `retention_mode`; Git history is the only recovery record for a former Stage 98 body; no Stage 98 record carries the excluded artifacts section 5 lists; a frozen Stage 98 body keeps the form it had when it froze, is never checked against a current form or contract beyond its archive fields, and is never edited in place, a correction using a current successor; a disposition directory is created by the change that first uses it; secret-bearing history follows security policy before retention policy (section 5). | none | none |
 | R65 | A retained body and supersession | A retained body is historical evidence, never current authority; historical approval is not re-evaluated by current validation; missing history or approval provenance is unavailable, never approval; both sides of a supersession pair are written in the same change (section 5). | lifecycle validation of `superseded_by` and `supersedes` (section 5) | none |
 | R66 | Parallel Tasks | A canonical role name is no exclusive executor ID and does not limit the number of Tasks; independent parallel work names write scopes that do not overlap the actual assignees under Role Activation and is reviewed separately; the checks for a non-empty Task owner, duplicate paths, authority, state and history stay, and the registered WIP controls do not change (section 5). | the named checks (section 5) | none |
 | R67 | Registry profile fields | Profiles declare fields only when their lifecycle needs the meaning (section 6). | none | none |
@@ -799,10 +799,14 @@ creates. Git history is the only recovery record for a former Stage 98 body:
 its original path, the commit that moved it and its bytes. No Stage 98 record
 carries an envelope, Retention Assessment, Archive Authorization, capture
 erratum, Migration record, redirect, path ledger or compatibility copy, and
-validation inspects neither Stage 98 bodies nor catalog rows. A frozen Stage 98 body keeps the form it had when it froze: it is read and
-reviewed as a historical document and never checked against a current form
-or contract, so a later form change neither edits nor fails it. A Stage 98 body
-is never edited in place; a correction uses a current successor. A disposition
+validation judges only a payload's archive fields (`lifecycle`, `archived_at`,
+`archive_reason`, `superseded_by`), which `scripts/validation/docs_a02b.py`
+requires; it judges neither the body text nor catalog rows. The relation check
+also reads the identifiers that a superseded body declares, so that a current
+document cannot cite them. A frozen Stage 98 body keeps the form it had when it
+froze: it is read and reviewed as a historical document and, apart from those
+fields, never checked against a current form or contract, so a later form
+change neither edits nor fails it. A Stage 98 body is never edited in place; a correction uses a current successor. A disposition
 directory is created by the change that first uses it, so an absent directory
 means no record currently holds that disposition. Secret-bearing history
 follows security policy before retention policy.
@@ -980,7 +984,8 @@ The rules above restate these limits where they apply:
 - No prose check reads a file that no Registry profile resolves (section 4).
 - A technical form check proves neither that a procedure is current nor that
   it ran (section 4).
-- Validation inspects neither Stage 98 bodies nor catalog rows (section 5).
+- Validation judges only the archive fields of a Stage 98 payload, not its body
+  text or the catalog rows (section 5).
 - Automated observations can establish object reachability and byte equality,
   but cannot authenticate consent or waive a hold (section 5).
 - A passing relation or state check alone never declares a Postmortem's

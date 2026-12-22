@@ -149,6 +149,20 @@ class A02BContractTests(unittest.TestCase):
         )
         self.assertEqual([], self.repository.findings())
 
+    def test_an_archived_body_keeps_the_form_it_had(self) -> None:
+        text = template(ENVIRONMENT).replace("#### 러너(Runner) 및 시크릿 경계\n", "")
+        self.repository.write(
+            "docs/98.archive/01.superseded/old-toolchain.md",
+            text.replace(
+                "---\n",
+                '---\nlifecycle: "deprecated"\narchived_at: "2026-12-13"\n'
+                'archive_reason: "Replaced"\nsuperseded_by: "none"\n',
+                1,
+            ),
+        )
+        found = self.repository.findings()
+        self.assertFalse(any("A02B_MISSING_H4" in item for item in found), found)
+
     def test_all_stage00_body_documents_carry_unique_a02b_ids(self) -> None:
         ids: dict[str, str] = {}
         ws_root = ROOT / "docs/00.workspace"

@@ -23,9 +23,7 @@ from tests.template_contract.support.workspace_support import (  # noqa: F401
 SOURCE_TREES = ()
 
 
-# The one tracked filename admitted at the root of the transient tree. Read from
-# the declaration the validator reads, so a rename cannot leave this file
-# asserting a name the repository no longer uses.
+# The index filename the validator refuses at the root of the transient tree.
 PROBE_INDEX_NAME = workspace_constants.WORKSPACE_INDEX_NAME
 
 
@@ -350,56 +348,33 @@ class WorkspaceTopologyTests(WorkspacePathTestCase):
             ):
                 self.assertIn(relative, output)
 
-    def test_the_transient_tree_ignores_everything_but_its_index(self) -> None:
-        """The retention rule holds in the repository, not only in prose.
+    def test_the_transient_tree_is_ignored_whole(self) -> None:
+        """Documentation Protocol section 7 admits no tracked README exception."""
 
-        Thirteen Stage 00 documents name this tree and several call it ignored.
-        Nothing enforced that: `.gitignore` carried no entry, so a file written
-        there could be committed, and an empty index file was sitting untracked
-        while the claim read as a rule. Both directions are asserted here
-        because a negation that also hid the index would satisfy one of them
-        and defeat the other.
-        """
-
-        index = f".workspace/{PROBE_INDEX_NAME}"
-        siblings = (
+        for relative in (
+            f".workspace/{PROBE_INDEX_NAME}",
             ".workspace/diagnostics/ci/run.log",
             ".workspace/repo-support/previews/release-template/x",
             ".workspace/stray.txt",
-        )
-        self.assertFalse(
-            self.path_is_ignored(index),
-            "the tree's index must stay trackable",
-        )
-        for relative in siblings:
+        ):
             with self.subTest(relative=relative):
-                self.assertTrue(
-                    self.path_is_ignored(relative),
-                    "every non-index path under the tree must be ignored",
-                )
+                self.assertTrue(self.path_is_ignored(relative))
 
-    def test_the_transient_tree_index_is_a_registered_root_entry(self) -> None:
-        """The index is admitted by the topology check, not by its filename."""
-
+    def test_the_transient_tree_admits_no_root_index(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "README.md").write_text("fixture\n", encoding="utf-8")
             self.initialize_fixture_repository(root)
             workspace = root / ".workspace"
-            workspace.mkdir()
-            (workspace / PROBE_INDEX_NAME).write_text("index\n", encoding="utf-8")
-            (workspace / "diagnostics").mkdir()
-            (workspace / "diagnostics" / "ci").mkdir()
-
+            (workspace / "diagnostics/ci").mkdir(parents=True)
             accepted = self.run_validator(root, workspace_root=workspace)
             self.assertEqual(0, accepted.returncode, accepted.stdout + accepted.stderr)
 
-            (workspace / PROBE_INDEX_NAME).unlink()
-            (workspace / PROBE_INDEX_NAME).mkdir()
+            (workspace / PROBE_INDEX_NAME).write_text("index\n", encoding="utf-8")
             rejected = self.run_validator(root, workspace_root=workspace)
             self.assertNotEqual(0, rejected.returncode)
             self.assertIn(
-                "the workspace index must be a file",
+                f"[ACTUAL_TOPOLOGY] .workspace/{PROBE_INDEX_NAME}: no workspace index",
                 rejected.stdout + rejected.stderr,
             )
 

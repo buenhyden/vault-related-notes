@@ -11,12 +11,14 @@ from __future__ import annotations
 import contextlib
 import importlib.util
 import io
+import os
 import subprocess
 import sys
 import tempfile
 import unittest
 import unittest.mock
 from pathlib import Path
+from unittest import mock
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()
@@ -102,6 +104,7 @@ class ShardTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         for i in range(12):
             self.assertIn(f"FAIL: test_bad{i} ", result.stdout)
+        self.assertEqual(12, result.stdout.count("| AssertionError: synthetic"))
 
     def test_an_unimportable_module_fails_the_run(self) -> None:
         self.write("test_ok", PASSING)
@@ -123,6 +126,24 @@ class ShardTests(unittest.TestCase):
         result = self.run_cli()
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertIn("modules 1 tests 2", result.stdout)
+
+    def test_a_host_capacity_user_runs_alone_after_the_pool(self) -> None:
+        self.write("test_ok", PASSING)
+        self.write("test_capacity", "USES_HOST_CAPACITY = True\n" + PASSING)
+        result = self.run_cli("--jobs", "4")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn("serial ['suite.test_capacity']", result.stdout)
+
+    def test_a_group_does_not_see_the_calling_job(self) -> None:
+        self.write(
+            "test_env",
+            "import os\nimport unittest\n\nclass T(unittest.TestCase):\n"
+            "    def test_a(self):\n"
+            "        self.assertNotIn('GITHUB_EVENT_NAME', os.environ)\n",
+        )
+        with mock.patch.dict(os.environ, {"GITHUB_EVENT_NAME": "pull_request"}):
+            result = self.run_cli()
+        self.assertEqual(result.returncode, 0, result.stdout)
 
     def test_a_live_tree_mutator_runs_alone_after_the_pool(self) -> None:
         self.write("test_ok", PASSING)
