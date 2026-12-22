@@ -16,6 +16,7 @@ from tests.template_contract.support.workspace_support import (  # noqa: F401
     _build_workspace,
     _fixture_inventory,
 )
+from tests.template_contract.support.template_scope import template_only  # noqa: E402
 
 
 class ExamplesSurfaceTests(unittest.TestCase):
@@ -190,6 +191,7 @@ class ExamplesSurfaceTests(unittest.TestCase):
             self.assertNotEqual(0, example_result.returncode)
             self.assertIn("SYMLINK", example_result.stdout + example_result.stderr)
 
+    @template_only("a template identity to build the release preview")
     def test_release_preview_follows_governed_include_and_omit_decisions(
         self,
     ) -> None:
@@ -233,7 +235,7 @@ class ExamplesSurfaceTests(unittest.TestCase):
                     "scripts/setup/prepare-release-template.sh",
                     "--dry-run",
                     "--output-dir",
-                    "_workspace/repo-support/previews/release-template",
+                    ".workspace/repo-support/previews/release-template",
                 ],
                 cwd=root,
             )
@@ -257,19 +259,20 @@ class ExamplesSurfaceTests(unittest.TestCase):
                     "bash",
                     "scripts/setup/prepare-release-template.sh",
                     "--output-dir",
-                    "_workspace/repo-support/previews/release-template",
+                    ".workspace/repo-support/previews/release-template",
                 ],
                 cwd=root,
             )
 
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
-            preview = root / "_workspace/repo-support/previews/release-template"
+            preview = root / ".workspace/repo-support/previews/release-template"
             self.assertTrue(
                 (preview / included.relative_to(root)).is_file(),
                 result.stdout + result.stderr,
             )
             self.assertFalse((preview / omitted.relative_to(root)).exists())
 
+    @template_only("a template identity to build the release preview")
     def test_release_preview_propagates_omission_inventory_failure(self) -> None:
         for dry_run in (True, False):
             with (
@@ -297,7 +300,7 @@ class ExamplesSurfaceTests(unittest.TestCase):
                 command.extend(
                     [
                         "--output-dir",
-                        "_workspace/repo-support/previews/release-template",
+                        ".workspace/repo-support/previews/release-template",
                     ]
                 )
 
@@ -310,10 +313,11 @@ class ExamplesSurfaceTests(unittest.TestCase):
                 self.assertNotIn("Release-template preview ready", output)
                 self.assertFalse(
                     (
-                        root / "_workspace/repo-support/previews/release-template"
+                        root / ".workspace/repo-support/previews/release-template"
                     ).exists()
                 )
 
+    @template_only("a template identity to build the release preview")
     def test_release_preview_rejects_an_ungoverned_tracked_example(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory) / "fixture"
@@ -342,7 +346,7 @@ class ExamplesSurfaceTests(unittest.TestCase):
                     "scripts/setup/prepare-release-template.sh",
                     "--dry-run",
                     "--output-dir",
-                    "_workspace/repo-support/previews/release-template",
+                    ".workspace/repo-support/previews/release-template",
                 ],
                 cwd=root,
             )

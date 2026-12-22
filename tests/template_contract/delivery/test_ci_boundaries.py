@@ -48,6 +48,7 @@ import profiles  # noqa: E402
 import repo_metadata  # noqa: E402
 import workflow_roles  # noqa: E402
 import workflow_shape  # noqa: E402
+from tests.template_contract.support.template_scope import template_only  # noqa: E402
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()
@@ -822,22 +823,17 @@ class CiBoundaryTests(unittest.TestCase):
             )
             for path in sorted((ROOT / ".github/workflows").glob("*.yml"))
         }
-        release_path = Path(".github/workflows/release.yml")
-        release = workflows[release_path]
-        runs = [
-            step.get("run", "")
-            for job in release["jobs"].values()
-            for step in job.get("steps", ())
-        ]
-        self.assertFalse(any("documents.py cross-links" in run for run in runs))
+        for path, data in workflows.items():
+            for job in data["jobs"].values():
+                for step in job.get("steps", ()):
+                    self.assertNotIn(
+                        "documents.py cross-links", step.get("run", ""), path
+                    )
         changed = copy.deepcopy(workflows)
-        steps = changed[release_path]["jobs"]["version-release"]["steps"]
-        validation = next(
-            step
-            for step in steps
-            if step.get("name") == "Validate committed changelog candidate"
-        )
-        validation["run"] += "\npython3 scripts/validation/documents.py cross-links"
+        steps = changed[Path(".github/workflows/ci-global.yml")]["jobs"]["pre-commit"][
+            "steps"
+        ]
+        steps.append({"run": "python3 scripts/validation/documents.py cross-links"})
         errors = workflow_roles.validate_workflow_roles(changed)
         self.assertTrue(any("cross-links" in error for error in errors), errors)
 
@@ -919,7 +915,7 @@ class CiBoundaryTests(unittest.TestCase):
                     {
                         "schema_version": 1,
                         "workspace_mode": "template",
-                        "project_name": "Vault Related Notes",
+                        "project_name": "Project-Template",
                     }
                 ),
                 encoding="utf-8",
@@ -1346,65 +1342,14 @@ class DeliveryEvidenceWorkflowTests(unittest.TestCase):
                     )
                 )
 
-    def test_validator_rejects_delivery_evidence_regressions(self) -> None:
+    @template_only("the template release workflow release-template-pr.yml")
+    def test_validator_rejects_release_materialization_regressions(self) -> None:
         workflows = {
             Path(".github/workflows") / path.name: yaml.safe_load(
                 path.read_text(encoding="utf-8")
             )
             for path in sorted((ROOT / ".github/workflows").glob("*.yml"))
         }
-        self.assertEqual([], workflow_roles.validate_workflow_roles(workflows))
-        self.assertEqual([], workflow_roles.validate_workflow_identities(workflows))
-
-        def shape_errors(name: str, data: dict) -> list[str]:
-            with tempfile.TemporaryDirectory() as temp:
-                root = Path(temp)
-                path = Path(name)
-                (root / path).write_text(yaml.safe_dump(data), encoding="utf-8")
-                shutil.copy2(ROOT / ".pre-commit-config.yaml", root)
-                with mock.patch.object(
-                    workflow_shape,
-                    "repository_path",
-                    lambda relative, root=root: root / relative,
-                ):
-                    return workflow_shape.validate_workflow(path)
-
-        dangling = copy.deepcopy(workflows)
-        diagnostic = dangling[Path(".github/workflows/ai-remediation.yml")]
-        diagnostic.get("on", diagnostic.get(True))["workflow_run"]["workflows"] = [
-            "Missing Workflow"
-        ]
-        self.assertTrue(
-            any(
-                "unknown upstream workflow" in error
-                for error in workflow_roles.validate_workflow_roles(dangling)
-            )
-        )
-        for invalid_upstreams in ([], [{}]):
-            with self.subTest(invalid_upstreams=invalid_upstreams):
-                invalid = copy.deepcopy(workflows)
-                diagnostic = invalid[Path(".github/workflows/ai-remediation.yml")]
-                diagnostic.get("on", diagnostic.get(True))["workflow_run"][
-                    "workflows"
-                ] = invalid_upstreams
-                errors = workflow_roles.validate_workflow_roles(invalid)
-                self.assertTrue(
-                    any("workflow_run.workflows" in error for error in errors), errors
-                )
-
-        unapproved_upstream = copy.deepcopy(workflows)
-        unapproved_diagnostics = unapproved_upstream[
-            Path(".github/workflows/ai-remediation.yml")
-        ]
-        unapproved_diagnostics.get("on", unapproved_diagnostics.get(True))[
-            "workflow_run"
-        ]["workflows"] = ["Release Template PR"]
-        self.assertTrue(
-            any(
-                "approved upstream workflows" in error
-                for error in workflow_roles.validate_workflow_roles(unapproved_upstream)
-            )
-        )
 
         early_publish = copy.deepcopy(workflows)
         release_steps = early_publish[
@@ -1495,6 +1440,66 @@ class DeliveryEvidenceWorkflowTests(unittest.TestCase):
         errors = workflow_roles.validate_workflow_roles(late_exact_release)
         self.assertTrue(
             any("materialized release" in error for error in errors), errors
+        )
+
+    def test_validator_rejects_delivery_evidence_regressions(self) -> None:
+        workflows = {
+            Path(".github/workflows") / path.name: yaml.safe_load(
+                path.read_text(encoding="utf-8")
+            )
+            for path in sorted((ROOT / ".github/workflows").glob("*.yml"))
+        }
+        self.assertEqual([], workflow_roles.validate_workflow_roles(workflows))
+        self.assertEqual([], workflow_roles.validate_workflow_identities(workflows))
+
+        def shape_errors(name: str, data: dict) -> list[str]:
+            with tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                path = Path(name)
+                (root / path).write_text(yaml.safe_dump(data), encoding="utf-8")
+                shutil.copy2(ROOT / ".pre-commit-config.yaml", root)
+                with mock.patch.object(
+                    workflow_shape,
+                    "repository_path",
+                    lambda relative, root=root: root / relative,
+                ):
+                    return workflow_shape.validate_workflow(path)
+
+        dangling = copy.deepcopy(workflows)
+        diagnostic = dangling[Path(".github/workflows/ai-remediation.yml")]
+        diagnostic.get("on", diagnostic.get(True))["workflow_run"]["workflows"] = [
+            "Missing Workflow"
+        ]
+        self.assertTrue(
+            any(
+                "unknown upstream workflow" in error
+                for error in workflow_roles.validate_workflow_roles(dangling)
+            )
+        )
+        for invalid_upstreams in ([], [{}]):
+            with self.subTest(invalid_upstreams=invalid_upstreams):
+                invalid = copy.deepcopy(workflows)
+                diagnostic = invalid[Path(".github/workflows/ai-remediation.yml")]
+                diagnostic.get("on", diagnostic.get(True))["workflow_run"][
+                    "workflows"
+                ] = invalid_upstreams
+                errors = workflow_roles.validate_workflow_roles(invalid)
+                self.assertTrue(
+                    any("workflow_run.workflows" in error for error in errors), errors
+                )
+
+        unapproved_upstream = copy.deepcopy(workflows)
+        unapproved_diagnostics = unapproved_upstream[
+            Path(".github/workflows/ai-remediation.yml")
+        ]
+        unapproved_diagnostics.get("on", unapproved_diagnostics.get(True))[
+            "workflow_run"
+        ]["workflows"] = ["Release Template PR"]
+        self.assertTrue(
+            any(
+                "approved upstream workflows" in error
+                for error in workflow_roles.validate_workflow_roles(unapproved_upstream)
+            )
         )
 
         unsafe = copy.deepcopy(workflow("ci-security.yml"))
@@ -1755,7 +1760,7 @@ class HostedJsExecutionTests(unittest.TestCase):
                 (
                     "#!/usr/bin/env bash",
                     'echo "$*" >> "$LINT_LOG"',
-                    'if [[ "$*" == "ci" ]]; then mkdir -p node_modules; fi',
+                    'if [[ "$*" == "ci --ignore-scripts" ]]; then mkdir -p node_modules; fi',
                     'if [[ "$*" == "run lint" && "${LINT_FAIL:-false}" == true ]]; then exit 19; fi',
                 )
             )
@@ -2278,7 +2283,7 @@ class StackToolchainTests(unittest.TestCase):
 
     def test_security_installs_the_declared_js_lockfile(self) -> None:
         for manager, lock, expected in (
-            ("npm", "package-lock.json", "npm|{root}/service|ci"),
+            ("npm", "package-lock.json", "npm|{root}/service|ci --ignore-scripts"),
             (
                 "pnpm",
                 "pnpm-lock.yaml",

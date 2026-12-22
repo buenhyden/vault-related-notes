@@ -27,6 +27,8 @@ from unittest import mock
 
 import yaml
 
+from scripts.lib.project_template_identity import load_identity
+
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ("scripts", "tests")
 
@@ -167,7 +169,7 @@ def write_identity(
     root: Path,
     *,
     mode: str = "template",
-    project_name: str = "Vault Related Notes",
+    project_name: str = "Project-Template",
 ) -> bytes:
     payload = {
         "schema_version": 1,
@@ -572,7 +574,7 @@ def _release_fixture_snapshot() -> Path:
     atexit.register(shutil.rmtree, source, True)
     atexit.register(shutil.rmtree, snapshot, True)
     shutil.copytree(_fixture_snapshot(), source, symlinks=True, dirs_exist_ok=True)
-    preview = "_workspace/repo-support/previews/release-template"
+    preview = ".workspace/repo-support/previews/release-template"
     prepared = run(
         ["bash", "scripts/setup/prepare-release-template.sh", "--output-dir", preview],
         cwd=source,
@@ -587,6 +589,10 @@ def _release_fixture_snapshot() -> Path:
 def copy_release_workspace(target: Path) -> None:
     """Give the caller its own writable copy of the release fixture."""
 
+    if load_identity(ROOT).workspace_mode == "derived":
+        raise unittest.SkipTest(
+            "template-only: needs a template identity to build the release preview"
+        )
     target.mkdir(parents=True, exist_ok=True)
     shutil.copytree(
         _release_fixture_snapshot(), target, symlinks=True, dirs_exist_ok=True
@@ -609,7 +615,7 @@ def tree_fingerprint(root: Path) -> str:
     digest = hashlib.sha256()
     for path in sorted(root.rglob("*")):
         relative = path.relative_to(root)
-        if relative.parts[0] in {".git", "_workspace"}:
+        if relative.parts[0] in {".git", ".workspace"}:
             continue
         digest.update(relative.as_posix().encode())
         mode = stat.S_IMODE(path.lstat().st_mode)
@@ -714,7 +720,7 @@ class WorkspacePathTestCase(unittest.TestCase):
     ) -> None:
         relative = "scripts/harness/generate-repo-intelligence.py"
         owner_line = (
-            'OUT_DIR = REPO_ROOT / "_workspace" / "repo-support" / '
+            'OUT_DIR = REPO_ROOT / ".workspace" / "repo-support" / '
             '"intelligence" / "repository"'
         )
         with tempfile.TemporaryDirectory() as directory:

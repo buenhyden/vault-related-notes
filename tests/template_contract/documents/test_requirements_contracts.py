@@ -20,9 +20,10 @@ from scripts.lib.document_contracts import parse_frontmatter
 from scripts.lib.document_identity import resolve_document_identity
 from scripts.lib.document_contracts import load_registry
 from scripts.validation import docs_topology
+from tests.template_contract.support.template_scope import first_document, template_only
 
 
-PACKAGE_PATH = "docs/01.requirements/0001-agentic-sdlc-template-governance.md"
+PACKAGE_PATH = first_document("docs/01.requirements")
 PACKAGE = ROOT / PACKAGE_PATH
 REGISTRY_PATH = ROOT / "docs/99.templates/registry.json"
 FULL_ID = re.compile(r"REQ-0001-(?:FR|NFR|IF)-[0-9]{4}")
@@ -66,6 +67,7 @@ class RequirementPackageContractTests(unittest.TestCase):
         self.assertEqual((), internal_id_violations(text))
         self.assertTrue(FULL_ID.search(text))
 
+    @template_only("the template requirement 0001-agentic-sdlc-template-governance")
     def test_provider_validation_archive_and_integration_contracts_are_current(
         self,
     ) -> None:
@@ -85,6 +87,7 @@ class RequirementPackageContractTests(unittest.TestCase):
             with self.subTest(required=required):
                 self.assertIn(required, text)
 
+    @template_only("the template requirement 0001-agentic-sdlc-template-governance")
     def test_completion_routes_disposition_to_the_policy_authority(self) -> None:
         text = PACKAGE.read_text(encoding="utf-8")
         # Lifecycle completion and prospective Archive authorization are tested

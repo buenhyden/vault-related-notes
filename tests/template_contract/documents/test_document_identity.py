@@ -12,6 +12,7 @@ import unittest
 
 from tests.template_contract.support.document_identity_support import *  # noqa: F401,F403
 from tests.template_contract.support.document_identity_support import _validate_document  # noqa: F401
+from tests.template_contract.support.template_scope import first_document, template_only  # noqa: E402
 
 
 class DocumentIdentityTests(DocumentIdentityTestsBase):
@@ -279,11 +280,12 @@ class DocumentIdentityTests(DocumentIdentityTestsBase):
                     self.assertIsNone(identity)
                     self.assertEqual("DOC_IDENTITY_MISMATCH", diagnostics[0].code)
 
-    def test_requirement_prefix_is_shared_by_body_and_document_validation(
+    @template_only("a requirement that declares an interface identifier")
+    def test_requirement_prefix_is_shared_by_interface_aliases(
         self,
     ) -> None:
         registry = self.registry_with_requirement_prefix("ALT")
-        path = "docs/01.requirements/0001-agentic-sdlc-template-governance.md"
+        path = first_document("docs/01.requirements")
         text = (ROOT / path).read_text(encoding="utf-8").replace("REQ-0001", "ALT-0001")
         parsed, _ = parse_frontmatter(text, path=path)
         assert parsed is not None
@@ -297,6 +299,24 @@ class DocumentIdentityTests(DocumentIdentityTestsBase):
         )
         self.assertEqual((), issues)
         self.assertEqual("ALT-0001-FR-0001", aliases.get("ALT-0001-IF-0001"))
+
+    def test_requirement_prefix_is_shared_by_body_and_document_validation(
+        self,
+    ) -> None:
+        registry = self.registry_with_requirement_prefix("ALT")
+        path = first_document("docs/01.requirements")
+        text = (ROOT / path).read_text(encoding="utf-8").replace("REQ-0001", "ALT-0001")
+        parsed, _ = parse_frontmatter(text, path=path)
+        assert parsed is not None
+        identity, diagnostics = resolve_document_identity(
+            registry, path=path, fields=parsed.fields
+        )
+        self.assertEqual((), diagnostics)
+        assert identity is not None
+        _, issues = document_identity_module.requirement_interface_data(
+            parsed.body, package_id=identity.stable_value
+        )
+        self.assertEqual((), issues)
         with self.subTest(consumer="body"):
             self.assertEqual(
                 (),
@@ -324,7 +344,7 @@ class DocumentIdentityTests(DocumentIdentityTestsBase):
     def test_document_validation_rejects_inconsistent_requirement_identity(
         self,
     ) -> None:
-        path = "docs/01.requirements/0001-agentic-sdlc-template-governance.md"
+        path = first_document("docs/01.requirements")
         text = (ROOT / path).read_text(encoding="utf-8")
         self.assertEqual(
             [],
@@ -350,7 +370,6 @@ class DocumentIdentityTests(DocumentIdentityTestsBase):
             ),
             (path, text.replace("REQ-0001-FR-0001", "REQ-0002-FR-0001", 1)),
             (path, text.replace("REQ-0001-NFR-0001", "REQ-0002-NFR-0001", 1)),
-            (path, text.replace("REQ-0001-IF-0001", "REQ-0002-IF-0001", 1)),
             (path, text.replace("REQ-0001-FR-0001", "FR-0001", 1)),
             (path, text.replace("REQ-0001-FR-0001", "REQ-0001-FR-001", 1)),
             (path, text.replace("REQ-0001-FR-0001", "REQ-0001-FR-", 1)),
@@ -365,6 +384,17 @@ class DocumentIdentityTests(DocumentIdentityTestsBase):
                 self.assertIn(
                     "DOC_IDENTITY_MISMATCH", [item.code for item in diagnostics]
                 )
+
+    @template_only("a requirement that declares an interface identifier")
+    def test_document_validation_rejects_an_inconsistent_interface(self) -> None:
+        path = first_document("docs/01.requirements")
+        text = (ROOT / path).read_text(encoding="utf-8")
+        changed = text.replace("REQ-0001-IF-0001", "REQ-0002-IF-0001", 1)
+        self.assertNotEqual(text, changed)
+        diagnostics = document_contracts.validate_document(
+            self.registry, path=path, text=changed
+        )
+        self.assertIn("DOC_IDENTITY_MISMATCH", [item.code for item in diagnostics])
 
     def test_existing_task_audit_and_research_identity_semantics_are_preserved(
         self,
@@ -417,7 +447,7 @@ class DocumentIdentityTests(DocumentIdentityTestsBase):
     def test_validate_document_consumes_provided_identity_without_reresolving(
         self,
     ) -> None:
-        path = "docs/01.requirements/0001-agentic-sdlc-template-governance.md"
+        path = first_document("docs/01.requirements")
         text = (ROOT / path).read_text(encoding="utf-8")
         parsed, parse_diagnostics = parse_frontmatter(text, path=path)
         self.assertIsNotNone(parsed)
@@ -446,7 +476,7 @@ class DocumentIdentityTests(DocumentIdentityTestsBase):
         self.assertEqual([], diagnostics)
 
     def test_provided_identity_does_not_skip_requirement_body_validation(self) -> None:
-        path = "docs/01.requirements/0001-agentic-sdlc-template-governance.md"
+        path = first_document("docs/01.requirements")
         text = (ROOT / path).read_text(encoding="utf-8")
         parsed, parse_diagnostics = parse_frontmatter(text, path=path)
         self.assertEqual([], parse_diagnostics)

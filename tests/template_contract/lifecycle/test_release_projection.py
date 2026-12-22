@@ -39,7 +39,17 @@ class ReleaseProjectionTests(unittest.TestCase):
             stderr=subprocess.PIPE,
         )
         self.main = git(SOURCE, "rev-parse", "origin/main")
-        self.source = git(SOURCE, "rev-parse", "HEAD")
+        # A maintenance commit whose status change the ordinary check rejects.
+        policy = self.root / "docs/00.workspace/04.quality/0002-data-handling.md"
+        text = policy.read_text(encoding="utf-8")
+        self.assertIn('status: "active"', text)
+        policy.write_text(
+            text.replace('status: "active"', 'status: "draft"', 1), encoding="utf-8"
+        )
+        git(self.root, "config", "user.name", "Fixture")
+        git(self.root, "config", "user.email", "fixture@example.invalid")
+        git(self.root, "commit", "-qam", "maintenance")
+        self.source = git(self.root, "rev-parse", "HEAD")
         git(self.root, "update-ref", "refs/remotes/origin/main", self.main)
         git(self.root, "update-ref", "refs/remotes/origin/dev", self.source)
         git(self.root, "checkout", "-q", "-B", "release/qa-projection", self.main)
@@ -288,7 +298,7 @@ class ReleaseProjectionPrimitiveBoundaryTests(unittest.TestCase):
             ):
                 preview = projection._generate_preview(source, "a" * 40)
             self.assertEqual(
-                source / "_workspace/repo-support/previews/release-template", preview
+                source / ".workspace/repo-support/previews/release-template", preview
             )
             args = command.call_args
             self.assertEqual("release-prep", args.args[3])

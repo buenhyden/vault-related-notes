@@ -22,6 +22,7 @@ import re
 import sys
 import unittest
 from pathlib import Path
+from tests.template_contract.support.template_scope import template_only  # noqa: E402
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()
@@ -64,11 +65,12 @@ ROOT_PACKAGE_VOCABULARY: dict[str, tuple[str, ...]] = {
     "prompts": ("delegation contract", "prompt"),
 }
 
+DESCRIPTION_ENUMERATION = "docs/02.architecture/01.descriptions/0001-agentic-sdlc-documentation-architecture.md"
+
 # The current documents that enumerate what the common authority root owns. Each
 # states the set for a different reader, and all three drifted together.
 ROOT_ENUMERATIONS = (
     "docs/00.workspace/03.process/0002-documentation-protocol.md",
-    "docs/02.architecture/01.descriptions/0001-agentic-sdlc-documentation-architecture.md",
     ".agents/skills/agent-instruction-surface/SKILL.md",
 )
 
@@ -154,8 +156,15 @@ class CommonRootEnumerationTests(unittest.TestCase):
             )
 
     def test_every_enumeration_names_every_required_package(self) -> None:
+        self.assert_enumerated(ROOT_ENUMERATIONS)
+
+    @template_only("the template architecture description")
+    def test_the_description_names_every_required_package(self) -> None:
+        self.assert_enumerated((DESCRIPTION_ENUMERATION,))
+
+    def assert_enumerated(self, enumerations: tuple[str, ...]) -> None:
         missing: list[str] = []
-        for relative in ROOT_ENUMERATIONS:
+        for relative in enumerations:
             text = (ROOT / relative).read_text(encoding="utf-8").casefold()
             for package, terms in ROOT_PACKAGE_VOCABULARY.items():
                 if not any(term in text for term in terms):

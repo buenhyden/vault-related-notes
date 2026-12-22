@@ -18,6 +18,7 @@ from tests.template_contract.support.workspace_support import (  # noqa: F401
     _build_workspace,
     _fixture_inventory,
 )
+from tests.template_contract.support.template_scope import template_only  # noqa: E402
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ("scripts/setup/lib",)
@@ -752,7 +753,7 @@ class BootstrapTransitionTests(unittest.TestCase):
             self._stub_validate_derived(root, 41)
             edited = [
                 path
-                for path in (root / ".claude/README.md", root / "_workspace/README.md")
+                for path in (root / ".claude/README.md", root / ".workspace/README.md")
                 if path.is_file()
             ]
             self.assertTrue(edited)
@@ -920,6 +921,7 @@ def _retain_archive_record(root: Path) -> None:
 
 
 class MainOnlyDerivationTests(unittest.TestCase):
+    @template_only("a template identity to derive from")
     def test_maintenance_history_is_refused_before_any_write(self) -> None:
         for mode in (("--dry-run",), ()):
             with self.subTest(mode=mode), tempfile.TemporaryDirectory() as directory:

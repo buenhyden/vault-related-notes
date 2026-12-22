@@ -22,7 +22,7 @@ import policy_paths  # noqa: E402
 # Records written before ADR-0037 or the Q07 cutover keep the former paths;
 # everything else is current and must name the new location.
 HISTORICAL = re.compile(
-    r"^(?:_workspace/workspace_governance_[^/]+/"
+    r"^(?:.workspace/workspace_governance_[^/]+/"
     r"|CHANGELOG\.md$"
     r"|docs/98\.archive/"
     r"|docs/99\.templates/01\.contracts/"
@@ -64,9 +64,7 @@ class PolicyRelocationTests(unittest.TestCase):
 
     def test_a_former_path_maps_with_its_anchor(self) -> None:
         self.assertEqual(
-            policy_paths.current_policy_path(
-                ".agents/governance/0007-sdlc.md#contract"
-            ),
+            policy_paths.current_policy_path(".agents/governance/sdlc.md#contract"),
             "docs/00.workspace/03.process/0007-sdlc.md#contract",
         )
 
@@ -75,7 +73,7 @@ class PolicyRelocationTests(unittest.TestCase):
             self.assertEqual(policy_paths.current_policy_path(path), path)
 
     def test_only_a_stage03_link_to_a_moved_policy_is_relocated(self) -> None:
-        old = str(ROOT / ".agents/governance/0007-sdlc.md")
+        old = str(ROOT / ".agents/governance/sdlc.md")
         task = "docs/03.specs/0001-x/tasks/tsk-0001-x.md"
         self.assertEqual(
             policy_paths.relocated_link_target(ROOT, task, old),

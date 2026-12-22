@@ -301,7 +301,16 @@ class RegisteredProfileSynthesisTests(unittest.TestCase):
                 "| NOT_RUN | draft synthetic work |",
                 "| PASS | synthetic retained terminal shape, not authorization |",
             )
-        return path, f"---\n{frontmatter}\n---\n\n# Synthetic Document\n\n{body}\n"
+        text = f"---\n{frontmatter}\n---\n\n# Synthetic Document\n\n{body}\n"
+        binding = common_document.profile_binding(ROOT, profile.id, path)
+        if not binding["native_payload"]:
+            text = common_document.wrap_document(
+                text,
+                kind=binding["kind"],
+                scope={"subject": "Synthetic", "layer": binding["scope_layer"]},
+                lifecycle=None if binding["status_mapping"] else "active",
+            )
+        return path, text
 
     # A profile that serves one stage pins its layer. Decision D4 merged the
     # three Stage 01-03 stage-README profiles into one, whose targets sit in
@@ -439,7 +448,9 @@ class RegisteredNativeFormTests(unittest.TestCase):
     def test_every_native_form_validates_at_its_target(self) -> None:
         self.assertTrue(self.native)
         for profile in self.native:
-            text = (ROOT / profile.template).read_text(encoding="utf-8")
+            text = common_document.native_payload(
+                (ROOT / profile.template).read_text(encoding="utf-8")
+            )
             for target in profile.targets:
                 path = RegisteredProfileSynthesisTests.concrete_path(target)
                 if profile.id in {"governance:claude-skill", "governance:codex-skill"}:

@@ -27,6 +27,7 @@ from scripts.lib.document_contracts import (  # noqa: E402
     validate_document,
 )
 from scripts.lib.document_identity import resolve_document_identity  # noqa: E402
+from tests.template_contract.support.template_scope import template_only  # noqa: E402
 
 
 REGISTRY_PATH = ROOT / "docs/99.templates/registry.json"
@@ -155,6 +156,7 @@ class OperationsContractTests(unittest.TestCase):
         if cls.registry is None or diagnostics:
             raise AssertionError(diagnostics)
 
+    @template_only("the template Stage 05 runbooks and policies")
     def test_protected_branch_recovery_uses_revert_commits_and_reviewed_prs(
         self,
     ) -> None:
@@ -169,6 +171,7 @@ class OperationsContractTests(unittest.TestCase):
         self.assertNotIn("Offending commit is no longer present", rollback)
         self.assertIn("reviewed fix PR targeting `main`", release)
 
+    @template_only("the template Stage 05 runbooks and policies")
     def test_rollback_runbook_explains_revert_history_and_merge_mainline(
         self,
     ) -> None:
@@ -598,6 +601,7 @@ class OperationsContractTests(unittest.TestCase):
                     any(target == root or root in target.parents for root in scanned)
                 )
 
+    @template_only("the template Stage 05 runbooks and policies")
     def test_jit_runner_example_uses_the_verified_group_before_registration(
         self,
     ) -> None:

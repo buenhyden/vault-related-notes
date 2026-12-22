@@ -21,6 +21,7 @@ from scripts.lib.document_contracts import (  # noqa: E402
     parse_frontmatter,
 )
 from scripts.lib.document_identity import resolve_document_identity  # noqa: E402
+from tests.template_contract.support.template_scope import first_document, template_only  # noqa: E402
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()
@@ -107,6 +108,7 @@ class ArchitectureContractTests(unittest.TestCase):
             json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
         )
 
+    @template_only("the template architecture descriptions")
     def test_stage02_has_one_router_and_two_document_directories(self) -> None:
         self.assertEqual(
             {"README.md", "AGENTS.md", "CLAUDE.md", "01.descriptions", "02.decisions"},
@@ -163,7 +165,7 @@ class ArchitectureContractTests(unittest.TestCase):
 
     def test_missing_supersession_target_is_still_rejected(self) -> None:
         current = lifecycle_document(
-            STAGE02 / "02.decisions/0001-registry-profile-authority.md",
+            ROOT / first_document("docs/02.architecture/02.decisions"),
             self.registry,
         )
         mutated = replace(
@@ -181,6 +183,7 @@ class ArchitectureContractTests(unittest.TestCase):
             {item.code for item in diagnostics},
         )
 
+    @template_only("the template architecture descriptions")
     def test_architecture_maps_retained_completion_and_relocation(
         self,
     ) -> None:

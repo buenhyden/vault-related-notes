@@ -14,14 +14,18 @@ class CommonAuthorityTests(unittest.TestCase):
         authority.mkdir()
         (authority / "README.md").write_text("# Common authority\n")
         for name in (
+            "agents",
+            "config",
             "evaluations",
             "governance",
             "knowledge",
             "prompts",
             "roles",
+            "rules",
             "skills",
         ):
             (authority / name).mkdir()
+        (authority / "hooks.json").write_text("{}\n")
         plane = root / "docs/00.workspace"
         plane.mkdir(parents=True)
         (plane / "README.md").write_text("# Workspace policies\n")

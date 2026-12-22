@@ -17,6 +17,7 @@ from unittest import mock
 
 from tests.template_contract.support.governance_support import *  # noqa: F401,F403
 from tests.template_contract.support.governance_support import ROOT, docs_inventory
+from tests.template_contract.support.template_scope import template_only
 from scripts.validation import docs_links
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
@@ -307,11 +308,12 @@ class IdentifierResolutionTests(unittest.TestCase):
                 )
 
 
+@template_only("the template project name that bootstrap replaces")
 class ProjectNameParticleTests(unittest.TestCase):
     """Bootstrap replaces the name literally, so no particle may depend on it."""
 
     PARTICLE = re.compile(
-        r"Vault Related Notes`?(?:은|는|이|가|을|를|와|과|으로|로)(?=[\s,.)]|$)", re.M
+        r"Project-Template`?(?:은|는|이|가|을|를|와|과|으로|로)(?=[\s,.)]|$)", re.M
     )
 
     def test_no_final_consonant_particle_follows_the_project_name(self) -> None:
