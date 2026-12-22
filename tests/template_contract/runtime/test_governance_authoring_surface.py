@@ -122,7 +122,11 @@ class AuthoringSurfaceTests(GovernanceRuntimeContractTestsBase):
             "DESIGN.md",
             ".github/PULL_REQUEST_TEMPLATE.md",
             "docs/03.specs/README.md",
-            "docs/05.operations/01.guides/0001-workspace-onboarding.md",
+            *(
+                path.relative_to(ROOT).as_posix()
+                for path in (ROOT / "docs/05.operations/01.guides").glob("[0-9]*.md")
+                if 'status: "active"' in path.read_text(encoding="utf-8")
+            ),
             "docs/99.templates/README.md",
             "docs/99.templates/02.templates/README.md",
         }

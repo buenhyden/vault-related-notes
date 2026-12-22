@@ -24,6 +24,7 @@ from scripts.lib import document_contracts as contracts  # noqa: E402
 from scripts.lib import form_generations  # noqa: E402
 from scripts.lib import document_lifecycle as lifecycle  # noqa: E402, F401
 from scripts.validation import root_router_contracts as routers  # noqa: E402
+from scripts.lib.project_template_identity import load_identity  # noqa: E402
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ("scripts/lib", "scripts/validation")
@@ -337,7 +338,10 @@ def document(relative: str) -> str:
             scope={"subject": "Synthetic diagnostic package", "layer": "product"},
             lifecycle="draft" if kind == "task" else None,
         )
-    return (ROOT / relative).read_text(encoding="utf-8")
+    path = ROOT / relative
+    if not path.exists() and load_identity(ROOT).workspace_mode == "derived":
+        raise unittest.SkipTest(f"template-only: needs {relative}")
+    return path.read_text(encoding="utf-8")
 
 
 def loaded_registry():

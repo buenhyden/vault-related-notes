@@ -15,14 +15,18 @@ from scripts.lib.document_contracts import load_registry
 from scripts.lib.lifecycle_events import range_findings
 from scripts.lib.lifecycle_transitions import changed_transition_diagnostics
 from scripts.validation.transitions import validate_transitions
+from tests.template_contract.support.template_scope import template_only  # noqa: E402
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()
 
 ROOT = Path(__file__).resolve().parents[3]
 REGISTRY = "docs/99.templates/registry.json"
-GUIDE = "docs/05.operations/01.guides/0001-workspace-onboarding.md"
-RENAMED = "docs/05.operations/01.guides/0001-workspace-onboarding-guide.md"
+GUIDE = min(
+    path.relative_to(ROOT).as_posix()
+    for path in (ROOT / "docs/05.operations/01.guides").glob("[0-9]*.md")
+)
+RENAMED = GUIDE.removesuffix(".md") + "-guide.md"
 
 
 def git(root: Path, *args: str) -> str:
@@ -75,6 +79,7 @@ class RenameEventTests(unittest.TestCase):
             )
         path.write_text(text, encoding="utf-8")
 
+    @template_only("an active Stage 05 guide to deprecate")
     def test_rename_with_an_undeclared_field_change_is_rejected(self) -> None:
         self.rename_and_move(owner_change=True)
         reasons = [
@@ -83,6 +88,7 @@ class RenameEventTests(unittest.TestCase):
         ]
         self.assertTrue(any("may not change" in r for r in reasons), reasons)
 
+    @template_only("an active Stage 05 guide to deprecate")
     def test_rename_with_only_a_status_move_passes(self) -> None:
         self.rename_and_move(owner_change=False)
         self.assertEqual([], changed_transition_diagnostics(self.registry, self.root))

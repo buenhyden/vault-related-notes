@@ -24,6 +24,7 @@ from tests.template_contract.lifecycle.test_generation_nine_package import (
 )
 from tests.template_contract.support import generation_nine_package as package
 from tests.template_contract.support.workspace_support import copy_workspace
+from tests.template_contract.support.template_scope import template_only  # noqa: E402
 
 SOURCE_TREES = ()
 
@@ -79,6 +80,7 @@ class ParentExecutionAuthorityTests(unittest.TestCase):
                 )
             path.write_text(value)
 
+    @template_only("the retained template package 0097-w04-generation-nine")
     def test_new_ready_and_execution_require_each_current_parent(self):
         for common in (False, True):
             for before, after in (("draft", "ready"), ("ready", "in-progress")):
@@ -94,6 +96,7 @@ class ParentExecutionAuthorityTests(unittest.TestCase):
                         self.assertNotEqual(0, result.returncode, result.stdout)
                         self.assertIn("requires approved Spec and Plan", result.stdout)
 
+    @template_only("the retained template package 0097-w04-generation-nine")
     def test_approved_execution_and_draft_review_remain_valid(self):
         for before, after in (("draft", "ready"), ("ready", "in-progress")):
             with self.subTest(edge=(before, after)):
@@ -119,6 +122,7 @@ class ParentExecutionAuthorityTests(unittest.TestCase):
         query = documents(self.root, "execution", "--spec", SPEC)
         self.assertEqual(0, query.returncode, query.stdout + query.stderr)
 
+    @template_only("the retained template package 0097-w04-generation-nine")
     def test_new_item_execution_uses_current_parent_authority(self):
         self.parents_at("in-review", "approved", common=True)
         before = self.source("draft", common=True).replace('status: "draft"\n', "", 1)
@@ -152,6 +156,7 @@ class ParentExecutionAuthorityTests(unittest.TestCase):
         self.assertNotEqual(0, result.returncode, result.stdout)
         self.assertIn("requires approved Spec and Plan", result.stdout)
 
+    @template_only("the retained template package 0097-w04-generation-nine")
     def test_retained_start_cannot_supply_current_execution_authority(self):
         self.parents_at(common=True)
         self.task.write_text(self.source("in-progress", common=True))
@@ -169,6 +174,7 @@ class ParentExecutionAuthorityTests(unittest.TestCase):
         query = documents(self.root, "execution", "--spec", SPEC)
         self.assertEqual(1, query.returncode, query.stdout)
 
+    @template_only("the retained template package 0097-w04-generation-nine")
     def test_nondefault_initial_task_receipt_needs_current_parents(self):
         parsed, errors = parse_frontmatter(self.task_source, path=TASK)
         self.assertFalse(errors)
@@ -203,6 +209,7 @@ class ParentExecutionAuthorityTests(unittest.TestCase):
                             "requires approved Spec and Plan", finding.message
                         )
 
+    @template_only("the retained template package 0097-w04-generation-nine")
     def test_unreadable_parent_authority_fails_closed(self):
         self.parents_at(common=True)
         self.task.write_text(self.source("ready", common=True))

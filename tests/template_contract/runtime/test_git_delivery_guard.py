@@ -417,7 +417,9 @@ class ConfirmationReviewFormsTests(RepoCase):
         )
 
     def test_cd_and_git_dir_are_followed(self):
-        other = self.repo.parent / "other"
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        other = Path(directory.name) / "other"
         git(self.repo.parent, "init", "-q", "-b", "main", str(other))
         git(other, "config", "user.email", "t@example.com")
         git(other, "config", "user.name", "t")

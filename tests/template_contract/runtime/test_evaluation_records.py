@@ -15,6 +15,7 @@ if str(ROOT / "scripts/validation") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts/validation"))
 
 import evaluation_records  # noqa: E402
+from tests.template_contract.support.template_scope import template_only  # noqa: E402
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()
@@ -40,12 +41,14 @@ class EvaluationRecordTests(unittest.TestCase):
     def test_live_records_pass(self) -> None:
         self.assertEqual([], evaluation_records.findings(ROOT))
 
+    @template_only("the template evaluation records")
     def test_a_stale_cross_record_digest_fails(self) -> None:
         def stale(data: dict) -> None:
             data["rubric_sha256"] = "sha256:" + "0" * 64
 
         self.assertTrue(self.edited("sdlc-traceability-runs-v1.1.json", stale))
 
+    @template_only("the template evaluation records")
     def test_bad_version_missing_type_and_malformed_digest_fail(self) -> None:
         for name, change in {
             "version": lambda d: d.update(version="1.2"),
@@ -57,6 +60,7 @@ class EvaluationRecordTests(unittest.TestCase):
                     self.edited("sdlc-traceability-prompts-runs-v1.0.json", change)
                 )
 
+    @template_only("the template evaluation records")
     def test_a_changed_superseded_record_fails_its_nested_digest(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = self.copy(directory)
@@ -67,6 +71,7 @@ class EvaluationRecordTests(unittest.TestCase):
             found = evaluation_records.findings(root)
         self.assertTrue(any("supersedes.sha256" in f for f in found), found)
 
+    @template_only("the template evaluation records")
     def test_an_unresolved_superseded_record_fails_closed(self) -> None:
         name = "sdlc-traceability-runs-v1.1.json"
         with self.subTest(case="deleted"):
@@ -84,6 +89,7 @@ class EvaluationRecordTests(unittest.TestCase):
                 found = self.edited(name, change)
                 self.assertTrue(any("supersedes.sha256" in f for f in found), found)
 
+    @template_only("the template evaluation records")
     def test_a_digest_of_the_wrong_kind_fails(self) -> None:
         dataset = (
             ROOT / evaluation_records.RECORDS / "sdlc-traceability-datasets-v1.0.json"
@@ -95,6 +101,7 @@ class EvaluationRecordTests(unittest.TestCase):
         )
         self.assertTrue(any("_rubric" in f for f in found), found)
 
+    @template_only("the template evaluation records")
     def test_semver_follows_the_schema_grammar_at_any_depth(self) -> None:
         for bad in ("1.2.3-01", "1.2.3-rc.01", "01.2.3", "v1.2.3"):
             with self.subTest(version=bad):
@@ -110,12 +117,14 @@ class EvaluationRecordTests(unittest.TestCase):
 
         self.assertTrue(self.edited("agent-contract-rubrics.json", nested))
 
+    @template_only("the template evaluation records")
     def test_a_malformed_nested_digest_fails(self) -> None:
         def nested(data: dict) -> None:
             data["supersedes"]["sha256"] = "abc"
 
         self.assertTrue(self.edited("sdlc-traceability-runs-v1.1.json", nested))
 
+    @template_only("the template evaluation records")
     def test_an_unversioned_archive_aggregate_passes(self) -> None:
         self.assertEqual(
             [],

@@ -15,6 +15,7 @@ if str(ROOT / "scripts/validation") not in sys.path:
 
 import docs_relations  # noqa: E402
 import importlib.util  # noqa: E402
+from tests.template_contract.support.template_scope import template_only  # noqa: E402
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()
@@ -44,6 +45,7 @@ class RequirementDownstreamTests(unittest.TestCase):
     def test_live_tables_agree(self) -> None:
         self.assertEqual([], docs_relations.downstream_findings(ROOT))
 
+    @template_only("the template requirement and architecture description pair")
     def test_owner_drift_and_unknown_owner_are_reported_and_rewritten(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = self.copy(directory)
@@ -61,6 +63,7 @@ class RequirementDownstreamTests(unittest.TestCase):
             derive_owners.derive(root)
             self.assertEqual([], docs_relations.downstream_findings(root))
 
+    @template_only("the template requirement and architecture description pair")
     def test_retired_owner_in_the_ad_is_reported(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = self.copy(directory)
@@ -71,6 +74,7 @@ class RequirementDownstreamTests(unittest.TestCase):
             findings = docs_relations.downstream_findings(root)
             self.assertTrue(any("ADR-0003" in item for item in findings))
 
+    @template_only("the template requirement and architecture description pair")
     def test_missing_row_is_reported(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = self.copy(directory)
@@ -83,6 +87,7 @@ class RequirementDownstreamTests(unittest.TestCase):
             req.write_text("".join(lines), encoding="utf-8")
             self.assertTrue(docs_relations.downstream_findings(root))
 
+    @template_only("the template requirement and architecture description pair")
     def test_the_pair_comes_from_the_registry_not_fixed_paths(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = self.copy(directory)
@@ -98,6 +103,7 @@ class RequirementDownstreamTests(unittest.TestCase):
             self.assertIn("AD-0007", docs_relations.current_owners(root))
             self.assertNotIn("AD-0001", docs_relations.current_owners(root))
 
+    @template_only("the template requirement and architecture description pair")
     def test_a_second_requirement_is_checked_against_its_own_rows(self) -> None:
         template = (
             ROOT
@@ -122,6 +128,7 @@ class RequirementDownstreamTests(unittest.TestCase):
             findings = docs_relations.downstream_findings(root)
             self.assertTrue(any("REQ-0001-FR-0002" in f for f in findings), findings)
 
+    @template_only("the template requirement and architecture description pair")
     def test_two_architecture_descriptions_with_the_table_fail_closed(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = self.copy(directory)
@@ -137,6 +144,7 @@ class RequirementDownstreamTests(unittest.TestCase):
                 any("ambiguous: 2 current" in f for f in findings), findings
             )
 
+    @template_only("the template requirement and architecture description pair")
     def test_a_fenced_heading_and_an_unquoted_identity_are_read_correctly(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = self.copy(directory)
@@ -155,6 +163,7 @@ class RequirementDownstreamTests(unittest.TestCase):
             pair = docs_relations.relation_pair(root)
             self.assertEqual((REQ, AD, "AD-0001"), pair)
 
+    @template_only("the template requirement and architecture description pair")
     def test_a_requirement_without_an_ad_is_silent(self) -> None:
         # A new derived project carries a Requirement before any Architecture
         # Description (the bootstrap writes one); that is not drift.
@@ -163,6 +172,7 @@ class RequirementDownstreamTests(unittest.TestCase):
             (root / AD).unlink()
             self.assertEqual([], docs_relations.downstream_findings(root))
 
+    @template_only("the template requirement and architecture description pair")
     def test_disposition_rows_without_a_requirement_fail_closed(self) -> None:
         for name in ("deleted", "renamed off the target glob"):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as d:
@@ -205,6 +215,18 @@ class RequirementDownstreamTests(unittest.TestCase):
         self.assertEqual({"SPEC-0001"}, consumers["REQ-0001-FR-0012"])
         self.assertEqual({"SPEC-0002", "SPEC-0003"}, consumers["REQ-0001-FR-0002"])
         self.assertEqual({"SPEC-0003"}, consumers["REQ-0001-FR-0001"])
+        for evidence in (
+            "[receipt](../03.specs/0064-workspace-master-adoption/tasks/x.md#r)",
+            "SPEC-0064-TSK-0002",
+            "SPEC-0064 Task 6 recorded verification",
+            "SPEC-0064 task 6 and SPEC-0064 Tasks 7 and 8",
+            "[SPEC-0064 Task 6 receipt](../03.specs/0064-a/tasks/tsk-0006.md)",
+        ):
+            with self.subTest(evidence=evidence):
+                self.assertEqual(set(), docs_relations.named_specs(evidence))
+
+    @template_only("the template requirement and architecture description pair")
+    def test_a_live_spec_citation_in_a_requirement_is_reported(self) -> None:
         cases = {
             "directory": "[SPEC-0064](../03.specs/0064-workspace-master-adoption/)",
             "plan": "[plan](../03.specs/0064-workspace-master-adoption/plan.md)",
@@ -235,15 +257,6 @@ class RequirementDownstreamTests(unittest.TestCase):
                 self.assertTrue(
                     any("names live SPEC-0064" in f for f in findings), findings
                 )
-        for evidence in (
-            "[receipt](../03.specs/0064-workspace-master-adoption/tasks/x.md#r)",
-            "SPEC-0064-TSK-0002",
-            "SPEC-0064 Task 6 recorded verification",
-            "SPEC-0064 task 6 and SPEC-0064 Tasks 7 and 8",
-            "[SPEC-0064 Task 6 receipt](../03.specs/0064-a/tasks/tsk-0006.md)",
-        ):
-            with self.subTest(evidence=evidence):
-                self.assertEqual(set(), docs_relations.named_specs(evidence))
 
     def test_every_citation_form_of_a_live_spec_is_seen(self) -> None:
         references = docs_relations.reference_definitions(
@@ -289,6 +302,7 @@ class RequirementDownstreamTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             self.assertEqual([], docs_relations.downstream_findings(Path(directory)))
 
+    @template_only("the template requirement and architecture description pair")
     def test_requirement_missing_from_both_tables_is_reported(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = self.copy(directory)
@@ -306,6 +320,7 @@ class RequirementDownstreamTests(unittest.TestCase):
                 any("no row for REQ-0001-IF-0004" in item for item in findings)
             )
 
+    @template_only("the template requirement and architecture description pair")
     def test_duplicate_owner_is_reported(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = self.copy(directory)
@@ -321,6 +336,7 @@ class RequirementDownstreamTests(unittest.TestCase):
             findings = docs_relations.downstream_findings(root)
             self.assertTrue(any("twice" in item for item in findings))
 
+    @template_only("the template requirement and architecture description pair")
     def test_requirement_in_two_rows_or_undeclared_is_reported(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = self.copy(directory)
@@ -338,6 +354,7 @@ class RequirementDownstreamTests(unittest.TestCase):
             self.assertTrue(any("REQ-0001-FR-0020 in two rows" in f for f in findings))
             self.assertTrue(any("REQ-0001-FR-0099" in f for f in findings))
 
+    @template_only("the template requirement and architecture description pair")
     def test_missing_table_and_short_row_are_reported(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = self.copy(directory)
