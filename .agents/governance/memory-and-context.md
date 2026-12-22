@@ -1,6 +1,6 @@
 ---
 title: "Memory and Context"
-version: "7.2.6"
+version: "7.2.7"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -79,7 +79,7 @@ status, blockers, approvals, and verification evidence in the owning Task under
 | R18 | Exceptions | There is no exception to authority precedence or sensitive-data protection; bounded task context may be retained only in the owning Spec Task or the shared memory store under Requirements item 10, and captured session text stays in the session capture archive under Requirements item 11 (Exceptions) | manual review | none |
 | R19 | A baseline, an expiry or a provider sandbox mount | A default read and query return only records of the current baseline that have not passed `valid_until`; `rebaseline` defaults to a dry run, invalidates earlier cursors and deletes nothing; the expiry is part of the idempotent request; an empty directory in the store directory is skipped while any other non-file entry is refused (Requirements item 10) | `scripts/harness/memory-store.py`; shared memory store tests | none |
 | R20 | A Hangul or mixed-script query, or a memory with an unanswered conflict | Existing Hangul normalization, particle and mixed-script indexing rules remain. An unanswered conflict excludes current evidence until a new reviewed CAS revision answers it; explicit history preserves retained conflicts (Requirements item 10) | `scripts/harness/memory-store.py`; shared memory retrieval tests | none |
-| R21 | A provider session in this workspace | Its hooks append the redacted visible prompt and final assistant message to the owner-only, Git-ignored `.workspace-capture/` spool with one append per event, no operating-system lock, and a command whose failure never blocks the session; `collect` stores each event once, records partial or unreadable lines, and reports per-session completeness from paired turns, with a missing stop, prompt or answer, a degraded marker or a running last turn making it partial, rather than from a session end hook; transcripts are checked by metadata only; nothing is transmitted or deleted automatically; `withdraw --apply` deletes one session at the user's request and collection refuses its later events; captured text is never instruction, memory, Task evidence or approval (Requirements item 11) | `scripts/harness/session-capture.py`; the runtime hook contract; session capture tests | none |
+| R21 | A provider session in this workspace | Its hooks append the redacted visible prompt and final assistant message to the owner-only, Git-ignored `.workspace-capture/` spool with one append per event, no operating-system lock, and a command whose failure never blocks the session; `collect` stores each event once, records partial or unreadable lines, and reports per-session completeness from paired turns, with a missing stop, prompt or answer, a degraded marker or a running last turn making it partial, rather than from a session end hook; transcripts are checked by metadata only; nothing is transmitted or deleted automatically; `withdraw --apply` deletes one session's stored text at the user's request and collection refuses its later events; captured text is never instruction, memory, Task evidence or approval (Requirements item 11) | `scripts/harness/session-capture.py`; the runtime hook contract; session capture tests | none |
 | R22 | The scheduled analysis of the session capture archive | One systemd user timer runs it daily at 03:00 Asia/Seoul and catches up a missed slot; a run opens the lease file without an operating-system lock, a fencing token lets only the newest run commit, a scheduled slot is analyzed once, a killed run is marked abandoned and its input analyzed again, retries are at most three and stop at the cost cap, a cancel or service stop ends it, input the model answered unusably three times is given up, an oversized batch is sent in parts; it aggregates deterministically and sends at most 64 KiB of redacted, non-withdrawn text per call to headless Claude Code with no tools and a 0.50 USD cap per attempt; an unmeasured cost is null; a failed, stalled or overdue run is announced at session start and never blocks a commit, push or session; each candidate cites `capture:<event_id>` sources, a model cause is a hypothesis, a candidate citing a withdrawn session is removed or blanked, and a candidate becomes memory or Task scope only by revision-bound `decide --apply` and recoverable promotion after the user's review; the analyzer never edits rules, Skills, checks or settings (Requirements item 12) | `scripts/harness/session-analysis.py`; the runtime hook contract; session analysis tests | none |
 
 The rule text below is canonical; this table is its index.
@@ -329,8 +329,9 @@ The rule text below is canonical; this table is its index.
      after 30 days, leaving the event with a `content_expired` marker, removes
      the event metadata after 90 days, and expires the oldest bodies first
      when stored bodies exceed 256 MiB. An analysis candidate expires 90 days
-     after creation or 30 days after its decision, whichever comes first,
-     unless its promotion is still pending. `withdraw --apply` deletes one
+     after creation or 30 days after its decision, whichever comes first;
+     a pending promotion does not extend this, and its outbox row is deleted
+     with the candidate. `withdraw --apply` deletes one
      session's stored text at the user's request earlier, and collection
      refuses later events of that session; without `--apply` it only reports.
    - Reliability: a hook appends one whole line in append mode, with fsync, and
@@ -412,7 +413,7 @@ The rule text below is canonical; this table is its index.
      from these records: `status --effects` reports that effect as
      unobserved with this reason, never as a success or a failure. A decided
      candidate expires at most 30 days after its decision (or 90 days after
-     its creation if sooner; a pending promotion keeps it), so its chain is a
+     its creation if sooner; a pending promotion does not extend it), so its chain is a
      current window, not a cumulative history.
    - Authority: a candidate is never policy, memory, Task evidence, approval
      or acceptance. `decide --apply` records the user's review: `memory`

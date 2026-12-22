@@ -1,6 +1,6 @@
 ---
 title: "Budget and Context Control"
-version: "5.0.3"
+version: "5.0.4"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -104,6 +104,8 @@ native runtime applied it. The existing mechanisms are:
 | Concurrent workflow runs | top-level `concurrency` with cancellation required for qualifying triggers by the workflow shape check | Static workflow/ref declaration; a hosted observation establishes cancellation. |
 | Provider hook wall-clock | hook `timeout` in `.claude/settings.json`, `.codex/hooks.json` and `.agents/hooks.json` | Configured per invocation; direct caller-deadline tests do not prove native timeout enforcement. |
 | Correction-loop stopping conditions | `scripts/harness/correction-loop.py` and its local tests | Observed only for iterations executed through that helper; it is not a wall-clock timeout engine. |
+| Local execution pool | `scripts/lib/execution_resources.py` through systemd scopes: execution places, CPU, memory and wall-clock | Linux only; applies to runs started through the dispatcher or the validation environment. |
+| Provider CLI spend | `--max-budget-usd` passed by `scripts/lib/provider_workers.py` and the scheduled session analysis | Applied by the Claude CLI and no billing guarantee; the Codex CLI has no spend cap. |
 
 Adding a control requires an existing mechanism and scoped evidence. Name a
 configured but unobserved control as such instead of promoting it to enforced.
@@ -118,8 +120,8 @@ must not evade either boundary.
 
 ###### 3. A limit without a repository mechanism is advisory
 
-Subscription usage, API cost, output tokens, context-window occupancy, and
-total task resource consumption have no enforcement point in this repository. They are
+Outside the mechanisms in section 2, subscription usage, API cost, output
+tokens, context-window occupancy, and total task resource consumption have no enforcement point in this repository. They are
 recorded as advisory, and the advisory record names the provider account or
 runtime that could enforce them. Writing an advisory limit as enforced is a
 defect in the document, not a control.

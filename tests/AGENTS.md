@@ -17,7 +17,9 @@ Work outside this folder routes to its own folder router or the root router.
 
 ### Instruction Precedence
 
-- Owner: [QA Inspector](../.agents/roles/qa-inspector.md)
+- Owner: [QA Inspector](../.agents/roles/qa-inspector.md); the plugin tests that
+  [the intake Requirement](../docs/01.requirements/README.md)
+  assigns belong to [Frontend Engineer](../.agents/roles/frontend-engineer.md)
 - Procedure: [CI Quality Check](../.agents/skills/ci-quality-check/SKILL.md) and
   [Quality Standards](../docs/00.workspace/04.quality/0005-quality-standards.md)
 - Claude: [agent](../.claude/agents/qa-inspector.md) and
@@ -69,7 +71,7 @@ protected actions and the approval each needs.
 ### Checks
 
 - `python3 -m unittest tests.template_contract.<area>.<module>`
-- `python3 -m unittest discover -s tests/template_contract -t .`
+- `python3 scripts/qa/contract-shards.py` (whole contract suite; Linux or WSL)
 
 ### Reporting
 

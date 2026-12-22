@@ -1,6 +1,6 @@
 ---
 title: "Model Policy & Reasoning Effort"
-version: "5.1.0"
+version: "5.1.1"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -54,8 +54,8 @@ Native mappings live in the
 [Codex source](../../.codex/role-projections.json). Those files are the single
 native authors; generated adapters and native notes do not own another catalog.
 Antigravity has no repository field for a model name, so
-[Provider Support](./provider-support.md) states its session model and is the
-only place that names it for current use.
+[Provider Support](./provider-support.md) states its model for each class and is
+the only place that names them for current use.
 
 #### Rules
 
@@ -120,8 +120,8 @@ Preserve configured choices until a scoped change approves a replacement.
 
 ###### Derived-project intake
 
-The Antigravity session model that Provider Support names is this repository's
-choice; a derived project replaces or removes it at intake.
+The Antigravity models that Provider Support names are this repository's
+choice; a derived project replaces or removes them at intake.
 
 Maintenance-source choices are not destination account access or project
 approval. Generated release and derived intake preserve canonical roles, native

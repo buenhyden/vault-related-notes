@@ -1,8 +1,8 @@
 ---
 name: git-commit
-description: Generates policy-compliant commit and PR messages from grouped changes. Uses Conventional Commits format, 1-commit-1-change discipline, and workspace Git policy.
+description: "Drafts policy-compliant commit messages and PR titles and bodies from grouped changes. Message-only: it never stages, commits, pushes or opens a PR; the authorized executor does."
 model: haiku
-effort: medium
+effort: high
 tools: Read, Grep, Glob, Bash
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: git-flow-pr-policy
-description: "Apply the current Git and pull-request rules to a concrete change without restating them. Use this Skill when preparing a commit or pull request, auditing branch or commit history against policy, or diagnosing a repository-policy validation failure."
+description: "Apply the current Git and pull-request rules to a concrete change without restating them. Use this Skill when preparing a commit or pull request, auditing branch or commit history against policy, or diagnosing a rejected commit message, pull-request title or target branch; other CI failures belong to ci-quality-check."
 disable-model-invocation: true
 ---
 

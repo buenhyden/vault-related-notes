@@ -3,11 +3,11 @@ name: "agent-eval"
 description: "Judge whether a workspace agent surface produces the behavior it declares, by fixing the evaluated version before the rubric is written and recording the run against a threshold set in advance. Use this Skill when a role, Skill, prompt, or provider adapter must be evaluated, or when an evaluation result must be reproducible."
 metadata:
   title: "Agent Eval"
-  version: "3.0.4"
+  version: "3.0.5"
   type: "governance/skill"
   status: "active"
   owner: "Agent Evaluator"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # Agent Eval
@@ -136,7 +136,9 @@ aggregate.
 
 ### Checks
 
-Confirm the recorded artifacts resolve through their owning contracts.
+Records follow the Registry profile `governance:evaluation-record`. Run
+`python3 scripts/validation/evaluation_records.py`; it checks the record form,
+versions and digests, not the judgment.
 
 ### Limits
 

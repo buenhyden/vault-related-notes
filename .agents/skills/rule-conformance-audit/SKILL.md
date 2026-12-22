@@ -3,11 +3,11 @@ name: "rule-conformance-audit"
 description: "Measure a declared rule against the repository's own corpus and history to find a rule that is declared, believed, and not actually enforced. Use this Skill when a check reports green but the rule it names may never have run, when a policy statement has no observed enforcement, when a limit or prohibition needs its real violation count before it is trusted, or when deciding whether an existing check's reach matches the rule it claims to cover."
 metadata:
   title: "Rule Conformance Audit"
-  version: "3.0.4"
+  version: "3.0.5"
   type: "governance/skill"
   status: "active"
   owner: "QA Inspector"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # Rule Conformance Audit
@@ -37,7 +37,7 @@ measured here and is recorded as unmeasurable rather than as satisfied.
 ### Steps
 
 1. State the rule as a predicate over concrete evidence before looking at
-   anything. "Subjects are at most seventy-two characters" is measurable.
+   anything. "Subjects match the `.cz.toml` schema" is measurable.
    "Commits are well described" is not, and saying so early prevents an audit
    that can only confirm itself.
 

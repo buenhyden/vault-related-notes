@@ -1,6 +1,6 @@
 ---
 title: "Claude Runtime Surface"
-version: "2.3.0"
+version: "2.3.1"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
@@ -45,8 +45,9 @@ Claude-native 동작을 변경하는 유지 관리자, 그리고 Claude 런타�
 `settings.json`, `hooks/**`, `agents/*.md`, 그리고
 생성된 `skills/*/SKILL.md` entrypoint입니다. 루트 `CLAUDE.md`는 공통 진입점 `AGENTS.md`,
 bootstrap과 승인 정책을 직접 import합니다. `AGENTS.md`에는 provider 전용 문법이 없습니다.
-Claude는 폴더별 `AGENTS.md`를 자동으로 읽지 않으며, 루트 `AGENTS.md`의
-규칙에 따라 작업 폴더에 가장 가까운 것을 읽습니다.
+Claude는 폴더별 `AGENTS.md`를 스스로 읽지 않습니다. 같은 폴더의 `CLAUDE.md`가 그것을
+import하며, 그 폴더의 파일을 다룰 때 전달됩니다. 전달되지 않았으면 루트 `AGENTS.md`의
+규칙에 따라 가장 가까운 것을 직접 읽습니다.
 네이티브 원본은 모델·effort·도구·Skill 설정과 선택 제한을 소유합니다.
 생성된 역할 메타데이터는 이름, 설명과 하나의 정규 역할 경로를 가지며 모든
 역할에 `tools` allowlist를 유지합니다. 그 allowlist를 생략하면
@@ -151,7 +152,7 @@ native deny 규칙 아래 소유한 dummy source만 대상으로 쓰기 도구�
 제한할 수 없으면 failed 또는 unobserved로 남깁니다. file-tool 규칙만으로
 전체 프로세스의 OS 격리를 주장하지 않습니다.
 
-기존 계정과 지원되는 유한한 print-mode turn/budget 제한을 사용하고 시간 초과나
+기존 계정과 지원되는 print-mode budget 제한을 사용하고 시간 초과나
 취소 시 process group을 중단합니다. 금액은 관측된 값만 보고하며 절대적인 청구
 보장으로 해석하지 않습니다. 권한 결과, 실제 child의 검토 범위·판정과 사용자
 인수는 소유 Task에서 각각 구분합니다.

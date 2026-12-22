@@ -2,7 +2,7 @@
 name: technical-writer
 description: Stage 90 reference writer for accurate, audience-focused technical prose, and prose reviewer of operating documents within approved scope.
 model: haiku
-effort: medium
+effort: high
 tools: Read, Grep, Glob, Bash, Write, Edit
 ---
 

@@ -71,7 +71,7 @@ protected actions and the approval each needs.
 - `ruff format --check scripts`
 - `python3 scripts/validation/workspace.py script-inventory`
 - `python3 scripts/validation/runtime.py contracts`
-- `python3 -m unittest discover -s tests/template_contract -t .`
+- `python3 scripts/qa/contract-shards.py` (whole contract suite; Linux or WSL)
 
 ### Reporting
 

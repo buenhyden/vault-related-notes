@@ -1,10 +1,10 @@
 ---
 title: "Application Test Surface"
-version: "1.4.1"
+version: "1.4.2"
 type: "common/readme"
 status: "active"
 owner: "QA Inspector"
-updated: "2026-12-19"
+updated: "2026-12-22"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Application Test Surface
@@ -46,9 +46,7 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 ##### Inputs and Outputs
 
-단위(unit), 통합(integration), 컴포넌트(component), 엔드투엔드(end-to-end) 등 스택별
-테스트는 프로젝트 인테이크(intake)가 런타임과 테스트 프레임워크를 선택한 뒤 여기에
-속합니다.
+플러그인의 단위(unit) 테스트와 통합(integration) 테스트가 여기에 속합니다.
 
 저장소가 소유하는 템플릿 계약 테스트는 형제 트리인 `tests/template_contract/`에
 속합니다. 프로덕션 코드는 두 테스트 트리 중 어느 쪽도 임포트해서는 안 되며, 템플릿 계약
@@ -78,8 +76,7 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 ##### Create and Review
 
-이 테스트들을 실행 가능하게 만드는 스택 매니페스트와 프로젝트 인테이크가 갖추어진
-뒤에만 여기에 테스트를 추가합니다. 저장소 계약 테스트는 `tests/template_contract/`
+플러그인 동작을 바꾸면 여기에 테스트를 추가하고 `npm test`로 실행합니다. 저장소 계약 테스트는 `tests/template_contract/`
 아래에 유지하고, 인계(handoff) 전에 `bash scripts/ws.sh validate`를 실행합니다.
 
 ###### Authority Boundary

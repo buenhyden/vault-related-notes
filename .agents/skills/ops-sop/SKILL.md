@@ -3,7 +3,7 @@ name: "ops-sop"
 description: "Turn repeatable operational work into a governed Stage 05 document without inventing a document form. Use this Skill when a procedure, runbook, guide, or first-response flow must be written, revised, or verified for stable service ownership."
 metadata:
   title: "Ops SOP"
-  version: "5.0.5"
+  version: "5.0.6"
   type: "governance/skill"
   status: "active"
   owner: "Ops Manager"
@@ -58,9 +58,9 @@ ownership.
 - The operational scope is triggered by implemented behavior; Stage 05 records
   procedures and incident evidence, not design intent.
 - The document form is selected from the Stage 99 Registry rather than authored
-  here. The operations profiles are `operation:policy`, `operation:runbook`,
-  `operation:guide`, `operation:incident` and `operation:postmortem`; read each
-  one's targets from the Registry rather than from a sentence. A summary of
+  here. This Skill uses `operation:runbook` and `operation:guide`; the
+  `operation:policy`, `operation:incident` and `operation:postmortem` profiles
+  belong to SRE Ops. Read each one's targets from the Registry rather than from a sentence. A summary of
   where a form lives drops the numbering and archive patterns the targets
   actually carry, and a document written to the summary resolves to no profile.
 - A process owner or code-observable behavior is available as the source of
@@ -122,9 +122,10 @@ The profile question has its own command, and it answers in seconds:
 python3 scripts/validation/documents.py contracts --mode paths --path <file>
 ```
 
-A conforming document reports `validated=1 diagnostics=0`. One that resolves to
-no profile reports `REG_MISSING_PROFILE_IDENTITY` and names the path. Use this
-while drafting.
+A conforming document reports `validated=1 diagnostics=0`. A missing
+`type` reports `REG_MISSING_PROFILE_IDENTITY`, an unknown one
+`REG_UNKNOWN_PROFILE`, and a path the profile does not allow
+`REG_PROFILE_PATH_MISMATCH`; each names the path. Use this while drafting.
 
 ### Limits
 

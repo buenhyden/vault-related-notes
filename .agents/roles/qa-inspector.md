@@ -1,10 +1,10 @@
 ---
 title: "QA Inspector"
-version: "3.0.0"
+version: "3.0.1"
 type: "governance/role"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-11-20"
+updated: "2026-12-22"
 scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 ---
 # QA Inspector
@@ -43,7 +43,8 @@ Verify acceptance criteria, integration boundaries, regression safety, and relea
 
 #### Allowed Changes
 
-- Project-declared verification paths, this repository's `tests/**`, and
+- Project-declared verification paths, this repository's `tests/**` except the
+  implementation tests that intake assigns to an implementing role, and
   QA-owned files in `docs/03.specs/*/`.
 
 #### Prohibited Changes

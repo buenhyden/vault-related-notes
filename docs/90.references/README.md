@@ -1,9 +1,9 @@
 ---
 title: "References Hub"
-version: "5.0.3"
+version: "5.0.4"
 type: "common/readme"
 status: "active"
-owner: "Docs Governance"
+owner: "Technical Writer"
 updated: "2026-12-22"
 scope: {"subject": "Vault Related Notes reference evidence", "layer": "reference"}
 ---
@@ -17,7 +17,7 @@ scope: {"subject": "Vault Related Notes reference evidence", "layer": "reference
 
 ### 책임과 적용 범위
 
-소유자: Docs Governance. 대상: Vault Related Notes reference evidence. 책임 계층: `reference`.
+소유자: Technical Writer. 대상: Vault Related Notes reference evidence. 책임 계층: `reference`.
 
 ## 내용 계약
 
@@ -82,7 +82,7 @@ Stage 00은 정책을, Stage 01은 요구사항을, Stage 02는 Architecture Des
 
 ##### Owners
 
-색인 유지는 Docs Governance가 담당합니다.
+색인 유지는 Technical Writer가 담당하며, 양식과 생명주기 문제는 Docs Governance로 넘깁니다.
 
 ###### Classification
 
