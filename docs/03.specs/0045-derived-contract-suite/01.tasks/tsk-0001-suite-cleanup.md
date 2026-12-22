@@ -1,8 +1,8 @@
 ---
 title: "Derived Contract Suite Cleanup"
-version: "0.3.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "QA Inspector"
 updated: "2026-12-22"
 layer: "specs"
@@ -47,6 +47,7 @@ QA Inspector owns the work; the project owner accepts it.
 | --- | --- | --- |
 | Change kind | behavior | [Quality Standards](../../../00.workspace/04.quality/0005-quality-standards.md) |
 | Plan authority and execution scope | Actual approved parent, authorization and identified input | Parent Plan and authenticated instruction |
+| Final candidate | `7c33d0722517a1e6d83aa61e74ee9d274e303f9d` | `main` after the merge of PR #40 |
 
 ###### Lifecycle Authorizations
 
@@ -69,6 +70,8 @@ QA Inspector owns the work; the project owner accepts it.
 
 2026-12-22, status record: the work ran while this Task still read `draft`. The `ready` and `in-progress` states are recorded now, in their own commits, so that completion follows the declared order; they do not date the work.
 
+2026-12-22, acceptance: the project owner's instruction of 2026-12-22, "SPEC-0045, 0046, 0047의 최종 수락", accepts AC-0001 to AC-0003 on the recorded evidence.
+
 ##### Blockers and Decisions
 
 The open failures need decisions outside this package. None blocks this change, because each fails the same way at `ace342f` or was hidden there by an earlier error in the same module.
@@ -86,10 +89,13 @@ The open failures need decisions outside this package. None blocks this change, 
 | EVD-0005 | AC-0003 | WU1 | review | The diff against `ace342f` | independent read-only reviewer | review | n/a | FAIL | [Resolution Links](#resolution-links) | true | none |
 | EVD-0006 | AC-0003 | WU1 | review | The corrections after EVD-0005 | independent read-only reviewer | review | n/a | FAIL | [Resolution Links](#resolution-links) | true | none |
 | EVD-0007 | AC-0003 | WU1 | review | The corrections after EVD-0006 | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | EVD-0005; EVD-0006 |
+| EVD-0008 | AC-0003 | WU1 | review | The EVD-0005 to EVD-0007 mapping and the Criterion Decisions in the working tree on `7c33d07` | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
 
 ##### Resolution Links
 
 EVD-0005 asked for eight corrections: one failing case had been replaced by a passing one, one check no longer matched, and six skips covered more than the missing input. EVD-0006 found them resolved and asked for two more tests to be split. EVD-0007 is the same reviewer's third review; it finds no removed or weakened assertion. The review read the code and ran nothing.
+
+EVD-0008 is a separate independent review of this record. It confirms that EVD-0007 resolves EVD-0005 and EVD-0006, because the same review of the same criterion found every requested correction made. It did not read the original diff again.
 
 #### Acceptance Decision
 
@@ -97,13 +103,15 @@ EVD-0005 asked for eight corrections: one failing case had been replaced by a pa
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | none | Await the project owner's decision | none | QA Inspector | none |
-| AC-0002 | undecided | pending | none | Await the project owner's decision | none | QA Inspector | none |
-| AC-0003 | undecided | pending | none | Await the project owner's decision | none | QA Inspector | none |
+| AC-0001 | accept | accepted | EVD-0002; EVD-0003 | Every module passed, was skipped with a reason or was named with its cause and owner, which is what the criterion asks; EVD-0001 records the named failures and SPEC-0047 settled them; accepted by the project owner's instruction (2026-12-22) | project owner | QA Inspector | none |
+| AC-0002 | accept | accepted | EVD-0004 | Evidence passes; accepted by the project owner's instruction (2026-12-22) | project owner | QA Inspector | none |
+| AC-0003 | accept | accepted | EVD-0007; EVD-0008 | EVD-0007 resolves the review findings EVD-0005 and EVD-0006 (independent review EVD-0008); accepted by the project owner's instruction (2026-12-22) | project owner | QA Inspector | none |
 
 ##### Remaining Conditions
 
-These tests still fail and are not skipped. The owner named here decides or fixes each one.
+The list below is the state when this Task's work ended. SPEC-0047 settled every row, and the whole suite passed in the hosted job at `5def9bd` (SPEC-0047-TSK-0001::EVD-0007).
+
+These tests failed and were not skipped. The Owner column names who was responsible when this Task ended.
 
 | Test module | Cause | Owner |
 | --- | --- | --- |
@@ -120,7 +128,7 @@ These tests still fail and are not skipped. The owner named here decides or fixe
 | `test_generation_nine_package` | The fixture package number 0095 is above the Spec numbers issued here | QA Inspector |
 | `test_gitleaks_temp_isolation` | The Linux environment used here has no `node` | QA Inspector: repeat where `node` is installed |
 
-Not run: the suite in CI, which needs its own approval, and the suite on native Windows.
+Not run: the suite on native Windows. Owner: Platform Engineer.
 
 #### Handoff
 
@@ -128,15 +136,19 @@ Not run: the suite in CI, which needs its own approval, and the suite on native 
 
 This Task promotes nothing.
 
+| Promotion ID | Durable contract | Promoted to | Where | Target Commit | Consumer Updated | Verification Result | Accepted By | Residual |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| none | none | none | none | none | not-needed | NOT_APPLICABLE | none | none |
+
 ##### Next Owner
 
-The project owner decides acceptance and the frozen form. The Task closes after that decision is recorded.
+None for this package. The `contract-tests` CI job runs the suite; Platform Engineer maintains it. The package stays in Stage 03 until the project owner authorizes its removal.
 
 ## 적용과 확인
 
 ### 적용 방법
 
-Read Results for the evidence and Remaining Conditions for the open failures.
+Read Results for the evidence and Remaining Conditions for the failures and who settled them.
 
 ### 확인 기준
 
