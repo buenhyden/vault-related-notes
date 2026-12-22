@@ -1,10 +1,10 @@
 ---
 title: "Documentation Protocol"
-version: "20.1.5"
+version: "20.1.6"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
+updated: "2026-12-22"
 artifact_id: "WS-PRC-0002"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -726,7 +726,8 @@ blocks that candidate. A disposition relying on Git history also requires a
 committed source blob reachable from the retained delivery branch and a
 temporary restore whose bytes equal the candidate's preserved original. The
 retained delivery branch is the Git Workflow branch that carries the document,
-observed as its fetched remote-tracking ref: `dev` for maintenance documents.
+observed as its fetched remote-tracking ref: `main` in this derived repository,
+`dev` for maintenance documents in the template.
 The source commit must be an ancestor of that ref; an unpushed local branch
 does not qualify. An object found only through
 a reflog, a dangling object, or a commit on a feature or temporary branch that

@@ -3,11 +3,11 @@ name: "ci-quality-check"
 description: "Diagnose workspace quality failures and specify the owning check change without creating a second workflow or hook inventory. Use when a CI failure must be traced to its contract or a proposed check needs reproducible evidence; executable changes go to Platform Engineer and workflow changes to Infra DevOps."
 metadata:
   title: "CI Quality Check"
-  version: "6.0.4"
+  version: "6.0.5"
   type: "governance/skill"
   status: "active"
   owner: "QA Inspector"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # CI Quality Check
@@ -181,12 +181,11 @@ Read the phase's current command, the actual hook entry where applicable, and
 the profile registry's current membership before executing it; a remembered
 profile name does not establish the required phase scope.
 
-The stack-absent question is the one most often handed to judgement when a
-command already answers it. This template declares no stack, so the aggregate
-runs on a stack-absent checkout by construction: read its stack lines,
-which report each language check as not required rather than failed. A new
-check that fails here has not skipped cleanly, whatever it does on a checkout
-that has a stack.
+Whether a language check applies is often handed to judgement when a command
+already answers it. This repository has an active Node.js/TypeScript stack, so a
+failing plugin check is a real failure. For a language with no active manifest,
+read the plan's own applicability result; a new check for such a language that
+fails here has not skipped cleanly.
 
 ### Limits
 

@@ -1,10 +1,10 @@
 ---
 title: "Environment Readiness"
-version: "4.4.7"
+version: "4.4.8"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
+updated: "2026-12-22"
 artifact_id: "WS-ENV-0001"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -378,24 +378,15 @@ Use the smallest applicable check:
 
 ###### Enforcement Coverage of Provider-Native Paths
 
-The enforcement point no longer excludes `.claude/**` and `.codex/**` from its
-file list, so the filename-passing hooks receive provider-native paths like any
-other tracked file. A commit touching only those paths reaches the secret
-scanners directly, which is what the exclusion previously prevented.
-
-The exclusion existed to keep formatters away from generated adapters. It was
-removed only after every hook was run against the whole provider corpus in an
-isolated copy and none of them reported a defect or rewrote a file, so the two
-roots were being hidden from the scanners without protecting anything. The
-formatter boundary that still matters is declared per hook rather than globally,
-so a hook that must not rewrite a generated adapter names that path itself.
+The global file filter does not exclude `.claude/**` or `.codex/**`, so the
+filename-passing hooks, including the secret scanners, receive provider-native
+paths like any other tracked file. A hook that must not rewrite a generated
+adapter names that path itself.
 
 `validate-docs-schema` keeps `always_run: true` and passes no filenames, so the
 document and governance checks still observe the whole workspace on a
-provider-only commit. What changed is that the whole-workspace secret read no
-longer has to run there to give that commit any secret coverage at all. Record a
-provider-native change as covered by the staged secret scanners plus the
-always-run document and governance check.
+provider-only commit. Record a provider-native change as covered by the staged
+secret scanners plus the always-run document and governance check.
 
 ###### Hard Stops
 

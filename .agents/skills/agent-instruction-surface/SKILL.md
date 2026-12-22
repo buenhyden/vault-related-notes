@@ -3,11 +3,11 @@ name: "agent-instruction-surface"
 description: "Audit and change the common Stage 00 instruction authority and the two native provider adapter sets without creating another policy or inventory owner. Use this Skill when adding, removing, or renaming a canonical role or its native adapter, when adding or reviewing a governed Skill, or when auditing root routers, provider claims, hooks, MCP, or other executable integrations for authority drift."
 metadata:
   title: "Agent Instruction Surface"
-  version: "4.0.5"
+  version: "4.0.6"
   type: "governance/skill"
   status: "active"
   owner: "Governance Architect"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # Agent Instruction Surface
@@ -65,7 +65,9 @@ For a role change, update the canonical role and its description/class in
 and catalog metadata belong in `.claude/role-projections.json` or
 `.codex/role-projections.json`; change only the affected provider source. Run
 `python3 scripts/harness/render-provider-projections.py --write`, then `--check`;
-never edit generated adapters manually. Keep the source, renderer, adapters,
+never edit generated adapters manually. The renderer does not write the
+Antigravity projection `.agents/agents/<name>.md`; where one exists, update it in
+the same change. Keep the source, renderer, adapters,
 and affected tests in one logical change. For a Skill change, update
 `.agents/skills/<name>/SKILL.md` and refresh the governed Skill
 catalog. Have the authorized source owner perform writes; selecting this Skill
@@ -172,10 +174,9 @@ adds no aggregate:
 
 ### Limits
 
-The set-agreement row was measured, not assumed. Deleting one rendered
-adapter and hand-editing another were both seeded: `runtime.py contracts` and
-the renderer reported each, and `harness-contract` passed both times. It was
-credited with this question for a while and answers a different one.
+`harness-contract` does not settle the set-agreement row: it passes when a
+rendered adapter is missing or hand-edited, and `runtime.py contracts` and the
+renderer report both.
 
 That skill-quality row states the three shapes the check reads, not the general rule. The
 rule is that a Skill routes to an owner instead of republishing what the owner

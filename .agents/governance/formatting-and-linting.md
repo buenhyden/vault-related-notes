@@ -1,10 +1,10 @@
 ---
 title: "Formatting and Linting Ownership"
-version: "3.1.1"
+version: "3.1.2"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
+updated: "2026-12-22"
 scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 ---
 # Formatting and Linting Ownership
@@ -104,19 +104,15 @@ hook may be absent or reference a missing script. The report-only
 local hook result as evidence for its own invocation and input.
 
 A local hook can also be emptied by the configuration's own file filters, which
-is a different failure from a diverted hook and was reproduced rather than
-reasoned about. The hook configuration used to exclude the two provider-native
-roots globally, and a hook that passes no filenames receives an empty file list
-when a commit stages only those paths. Observed on 2026-09-06 in an isolated
-clone: a commit staging only a provider adapter path skipped every hook,
-including the document and governance check and both secret scanners, and exited
-0. A control commit that added one ordinary tracked file ran them.
+is a different failure from a diverted hook. When the global exclusion matches
+every path a commit stages, a hook that passes no filenames receives an empty
+file list, is skipped and still exits 0.
 
-Two changes answered that, and they answer different halves of it. The document
-and governance check runs regardless of the filtered file set, because the
-profile it invokes observes the whole workspace rather than the staged files.
-The global exclusion of the provider roots was then removed, so the
-filename-passing hooks reach a provider-only commit instead of matching nothing.
+The document and governance check therefore runs regardless of the filtered
+file set, because the profile it invokes observes the whole workspace rather
+than the staged files. The provider roots stay out of the global exclusion, so
+the filename-passing hooks, including the secret scanners, reach a
+provider-only commit.
 The always-run hook executes
 `python3 scripts/validation/cli.py --profile changed --base HEAD --stage commit`.
 It selects and checks the final index candidate with its staged configuration.
@@ -129,13 +125,8 @@ validity follows [Quality Standards](../../docs/00.workspace/04.quality/0005-qua
 changed bytes invalidate earlier evidence; rerun the affected checks against
 the resulting tree before claiming completion.
 
-Removing it was checked before it was decided. Every hook was run against the
-whole provider corpus in an isolated copy on 2026-09-10: none reported a defect
-and none rewrote a file. The exclusion was therefore protecting nothing and
-hiding two roots from the secret scanners, which is the opposite of what a
-global exclusion is for. A formatter that must not rewrite a generated adapter
-names that path in its own hook, where the reason is visible next to the tool it
-constrains.
+A formatter that must not rewrite a generated adapter names that path in its
+own hook, where the reason is visible next to the tool it constrains.
 
 Each provider path still needs an owner for the observation a staged hook cannot
 make, because a hook only ever reads the files one commit touches. Secrets are
@@ -146,17 +137,12 @@ runtime contract check for the adopted `.codex/agents/*.toml` role adapters.
 [Provider Support](./provider-support.md) owns that adoption boundary. Shell
 files are owned by `shell-lint`.
 
-The same failure returned on 2026-09-10 in a form the provider fix did not
-cover, so the rule is stated generally: a global exclusion must not match a path
-that a stage itself supplies. Git hands the commit message to its hook as
-`.git/COMMIT_EDITMSG`, the global exclusion matched `.git/`, and the message
-check therefore received an empty file list and reported `Skipped` with a zero
-exit on every commit, while the grammar, the hook, and its stage were all
-declared correctly. Reproduced by committing an over-limit subject on a clean
-tree and by invoking the same hook on the same text at two paths, where only the
-path differed. The entry was removed rather than narrowed, because
-`pre-commit` takes its files from `git ls-files` and so never reaches that
-directory at any other stage.
+A global exclusion must not match a path that a stage itself supplies. Git
+hands the commit message to its hook as `.git/COMMIT_EDITMSG`, so excluding
+`.git/` gives the message check an empty file list, and it reports `Skipped`
+with a zero exit on every commit. The exclusion is not needed at other stages:
+`pre-commit` takes its files from `git ls-files` and never reaches that
+directory.
 
 Installation is part of the same question. A bare `pre-commit install` installs
 only the hook types the configuration names, so a stage declared here with no

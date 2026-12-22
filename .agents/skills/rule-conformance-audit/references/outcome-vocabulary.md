@@ -1,10 +1,10 @@
 ---
 title: "Conformance Outcome Vocabulary"
-version: "2.0.1"
+version: "2.0.2"
 type: "governance/skill-reference"
 status: "active"
 owner: "QA Inspector"
-updated: "2026-12-14"
+updated: "2026-12-22"
 scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 ---
 # Conformance Outcome Vocabulary
@@ -29,9 +29,10 @@ Content: [본문과 규칙](#본문과-규칙).
 
 #### Purpose
 
-Step 4 of [Rule Conformance Audit](../SKILL.md) asks which of four outcomes a
-rule landed in, and the whole audit reduces to that one word. The procedure
-names the four and stops there on purpose: choosing between them is a reading,
+[Rule Conformance Audit](../SKILL.md) records one of four outcomes for a rule,
+and the whole audit reduces to that one word: Step 4 chooses between three for a
+measurable rule, and a rule with no predicate is `unmeasurable`. The procedure
+names them and stops there on purpose: choosing between them is a reading,
 and a reading needs worked cases rather than definitions. Those cases are here
 so the procedure stays short and the auditor still has something to compare
 against mid-task.
