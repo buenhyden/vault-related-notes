@@ -27,7 +27,8 @@ A PowerShell command is first rewritten to the shell syntax read here
 
 Residuals, not read here: `eval`, `Invoke-Expression`, `Start-Process`, a PowerShell
 script passed without `-Command` or `-c`, `-EncodedCommand`, dot-sourced programs,
-array arguments, curly quotes, `.cmd` shims, `wsl`, Bash `if`/`while` conditions and
+array arguments, curly quotes, `${x} =`, an assignment index or attribute with
+inner spaces, parentheses or brackets, `.cmd` shims, `wsl`, Bash `if`/`while` conditions and
 `{ }` bodies, variable and expansion forms, shell aliases and git config file aliases,
 `nocorrect`/`noglob`, scripts, the dashed programs (`git-push`,
 `git-send-pack`), a branch that is a symbolic ref to `main` or `dev`, and
@@ -72,7 +73,10 @@ GIT_FLAGS = {
     "--icase-pathspecs", "--no-optional-locks",
 }  # fmt: skip
 PUSH_VALUE_OPTS = {"-o", "--push-option", "--repo", "--receive-pack", "--exec"}
-WINDOWS_PROGRAMS = ("git.exe", "gh.exe", "bash.exe", "powershell.exe", "pwsh.exe", "cmd.exe")  # fmt: skip
+# Windows and macOS find these in any case, and Windows with `.exe`.
+PROGRAMS = ("git", "gh", "bash", "sh", "zsh", "dash", "ksh", "powershell", "pwsh", "cmd")  # fmt: skip
+# `$x =`, `$x +=`, `[string]$x =`, `$h['a=b'] =`; the text after `=` is group 1.
+PS_ASSIGN = re.compile(r"(?:\[[^\]]*\]|[^=\[])*=(.*)", re.S)
 PS_CD = ("set-location", "sl", "chdir", "push-location")
 EVERYTHING = ("--all", "--branches", "--mirror")
 # Git never expands an alias named after a builtin; these are the ones read.
@@ -276,12 +280,30 @@ def segments(command):
         yield seg, depth
 
 
+def program(word):
+    """A program name without its case and `.exe`."""
+    return word.lower().removesuffix(".exe")
+
+
+def unassign(seg):
+    """The command words after PowerShell assignments such as `$a, $b = git`."""
+    while True:
+        i = 0
+        while i < len(seg) and seg[i][0:1] in ("$", "[", ",") and not PS_ASSIGN.match(seg[i]):  # fmt: skip
+            i += 1
+        m = PS_ASSIGN.match(seg[i]) if i < len(seg) else None
+        # The first word is a target; a later one may be the operator alone.
+        if not m or seg[0][:1] not in ("$", "["):
+            return seg
+        seg = [m[1]] * bool(m[1]) + seg[i + 1 :]
+
+
 def strip(seg):
     """(the command after prefixes and wrappers, env -C directory or None)."""
     i, chdir = 0, None
     env_git.clear()
     while i < len(seg):
-        word = os.path.basename(seg[i])
+        word = program(os.path.basename(seg[i]))
         if ASSIGN.match(seg[i]):
             name, _, value = seg[i].partition("=")
             if name in ("GIT_DIR", "GIT_WORK_TREE"):
@@ -428,20 +450,15 @@ def check_lines(command, cwd, powershell):
             stack.pop()
         while len(stack) < depth + 1:
             stack.append(stack[-1])
-        cmd, chdir = strip(seg)
+        cmd, chdir = strip(unassign(seg) if powershell else seg)
         if not cmd:
             continue
-        if powershell and cmd[0][:1] == "$":  # `$out = git push`
-            words = " ".join(cmd[:2]).partition("=")[2].split()
-            cmd = words + cmd[2:] if words or cmd[1:2] == ["="] else cmd
-            if not cmd:
-                continue
         name = os.path.basename(cmd[0])
         if powershell:
             # Its command names ignore case, and a quoted path keeps its backslashes.
             name = name.rpartition("\\")[2].lower()
-        if name.lower() in WINDOWS_PROGRAMS:
-            name = name.lower().removesuffix(".exe")
+        if program(name) in PROGRAMS:
+            name = program(name)
         here = stack[-1]
         if chdir is not None:
             here = os.path.join(here, chdir)
@@ -483,17 +500,26 @@ def check_lines(command, cwd, powershell):
                 if (name == "cmd" and re.fullmatch("/{1,2}[ck]", flag)) or (
                     name != "cmd" and re.fullmatch("-c(o(m(m(a(n(d)?)?)?)?)?)?", flag)
                 ):
-                    # One quoted script, or the words of one command.
                     rest = cmd[j + 1 :]
-                    script = rest[0] if len(rest) == 1 else shlex.join(rest)
-                    try:
-                        inner = check(script, here, name != "cmd" and len(rest) == 1)
-                    except (Ask, ValueError) as e:
-                        broken = e
-                        break
-                    if inner and inner[0] == "deny":
-                        return inner
-                    found = found or inner
+                    scripts = [" ".join(rest)]  # PowerShell joins and reparses
+                    if name == "cmd":
+                        # A quoted first argument is a program path or loses the
+                        # outer quotes of the line, so both readings count. A
+                        # backslash is a path separator there.
+                        if not re.search(r"[\s;&|()<>]", "".join(rest[:1])):
+                            scripts = []
+                        scripts = [
+                            x.replace("\\", "/") for x in (shlex.join(rest), *scripts)
+                        ]
+                    for script in scripts:
+                        try:
+                            inner = check(script, here, name != "cmd")
+                        except (Ask, ValueError) as e:
+                            broken = e
+                            continue
+                        if inner and inner[0] == "deny":
+                            return inner
+                        found = found or inner
                     break
     if found is None and broken:
         raise broken  # an unread script asks only when no other command decided

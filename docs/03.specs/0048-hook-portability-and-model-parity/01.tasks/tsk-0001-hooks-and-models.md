@@ -1,10 +1,10 @@
 ---
 title: "Hook Portability and Model Parity"
-version: "0.1.0"
+version: "0.1.1"
 type: "sdlc/task"
 status: "draft"
 owner: "Governance Architect"
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "specs"
 artifact_id: "SPEC-0048-TSK-0001"
 parent_ids: ["SPEC-0048-PLAN-0001"]
@@ -80,6 +80,8 @@ Governance Architect owns the work; the project owner accepts it.
 
 2026-12-22, whole suite: a run in a Linux clone, taken before the WU3 corrections, failed 12 of 2575 tests: one needs `node`, which is not installed there, and the others test timeouts, cancellation and host capacity. Other work used the same computer at the time (EVD-0003). The hosted `contract-tests` job runs the whole suite on the final revision.
 
+2026-12-23, guard forms after the merge: an automated security review of the pushed change named three ways past the guard, and all three were reproduced on `4333797`: PowerShell assignments other than a plain `$x =`, separate words after `pwsh -Command`, and program names in another case or with `.exe`. The guard now reads them. Of the new tests, 31 cases fail on the merged guard (EVD-0019) and all 42 tests of the module pass on the corrected one (EVD-0022). Work branch `fix/guard-powershell-forms`; a revert commit restores the earlier guard. Verdicts that became weaker belong to text that runs no push, such as `$x='git push origin main'`, or to a script with an unclosed quote, which now asks. The gaps that stay are in the guard's docstring.
+
 ##### Blockers and Decisions
 
 No blocker is open.
@@ -108,6 +110,11 @@ No blocker is open.
 | EVD-0016 | AC-0001 | WU1 | review | The staged diff on `a656e50` after the corrections for EVD-0015 | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | EVD-0002; EVD-0015 |
 | EVD-0017 | AC-0002 | WU2 | review | The staged diff on `a656e50` after the corrections for EVD-0015 | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
 | EVD-0018 | AC-0003 | WU3 | review | The staged diff on `a656e50` after the corrections for EVD-0015 | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | EVD-0008 |
+| EVD-0019 | AC-0001 | WU1 | automated | The new tests against the guard at `4333797` | Python 3.12, WSL Ubuntu | `python3 -m unittest tests.template_contract.runtime.test_git_delivery_guard.PowerShellTests` | 1 | FAIL | [Work Performed](#work-performed) | false | none |
+| EVD-0020 | AC-0001 | WU1 | review | The first correction on `4333797` | independent read-only reviewer | review | n/a | FAIL | [Resolution Links](#resolution-links) | true | none |
+| EVD-0021 | AC-0001 | WU1 | review | The second correction on `4333797` | independent read-only reviewer | review | n/a | FAIL | [Resolution Links](#resolution-links) | true | none |
+| EVD-0022 | AC-0001 | WU1 | automated | The corrected guard on `4333797`, 42 tests | Python 3.12, WSL Ubuntu | `python3 -m unittest tests.template_contract.runtime.test_git_delivery_guard` | 0 | PASS | [Work Performed](#work-performed) | true | EVD-0019 |
+| EVD-0023 | AC-0001 | WU1 | review | The corrected guard on `4333797` | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | EVD-0020; EVD-0021 |
 
 ##### Resolution Links
 
@@ -118,6 +125,8 @@ EVD-0008 found four blocking points: the guard followed `cd.exe` in Bash, which 
 EVD-0015 found three blocking points: an unreadable inner script hid a later command on the line, which asked where the earlier guard denied; two owners for `tests/application/README.md`; and missing evidence for AC-0001. It also named PowerShell forms that got through or were not listed. New tests failed first; the guard, the intake rows, the residual list and the evidence are corrected.
 
 EVD-0016 to EVD-0018 are one review, which approves the change. The reviewer compared both guard versions on 10,752 generated Bash commands and found one weaker family, the `git.exe checkout` form named under [Work Performed](#work-performed). The hosted `contract-tests` job on the final revision covers the other modules.
+
+EVD-0020 found one blocking point: `cmd /c` with a quoted program path that has a space, such as the default Git install path, went from a refusal to no decision. The guard now checks both ways in which `cmd` can read a quoted first argument, and the cases are tests. EVD-0021 found one more weaker form, a `cmd /c` script separated by tabs, which is corrected and tested. EVD-0023 approves the result after the reviewer compared the old and the corrected guard on generated commands.
 
 #### Acceptance Decision
 
