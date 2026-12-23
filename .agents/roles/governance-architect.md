@@ -1,11 +1,11 @@
 ---
 title: "Governance Architect"
-version: "4.0.4"
+version: "4.0.5"
 type: "governance/role"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-12-22"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2026-12-23"
+scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Governance Architect
 
@@ -13,7 +13,7 @@ scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 
 ### 책임과 적용 범위
 
-Owner: Project Maintainers. Subject: Project-Template agent execution. Responsibility layer: `agent`.
+Owner: Project Maintainers. Subject: Vault Related Notes agent execution. Responsibility layer: `agent`.
 
 ## 내용 계약
 

@@ -1,11 +1,11 @@
 ---
 title: "Conformance Outcome Vocabulary"
-version: "2.0.3"
+version: "2.0.4"
 type: "governance/skill-reference"
 status: "active"
 owner: "QA Inspector"
-updated: "2026-12-22"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2026-12-23"
+scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Conformance Outcome Vocabulary
 
@@ -13,7 +13,7 @@ scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 
 ### 책임과 적용 범위
 
-Owner: QA Inspector. Subject: Project-Template agent execution. Responsibility layer: `agent`.
+Owner: QA Inspector. Subject: Vault Related Notes agent execution. Responsibility layer: `agent`.
 
 ## 내용 계약
 
@@ -37,19 +37,22 @@ rule holds.
 
 ##### enforced
 
-The predicate was measured over a population wider than the check reads, the
-population conforms, and a deliberate break was seen to report.
+The population was listed without the check and conforms, the check's reach
+covers that population, and a deliberate break was seen to report.
 
-All three conditions are load-bearing. Without the wider population the audit
-measured the check against itself. Without the seeded break the check has never
+All three conditions are load-bearing. A population copied from the check
+measures the check against itself. A reach that leaves part of the population
+out is `narrower_than_claimed`. Without the seeded break the check has never
 been observed to fail, and a check that only ever passes is indistinguishable
 from a check that reads nothing.
 
-*Worked case.* Commit messages were required to follow a configured grammar and
-the hook reported green. The population was every commit on the branch, wider
-than the hook's own view; a deliberately malformed message was rejected and a
-conforming one accepted. Both directions were seen, so the outcome was
-`enforced`.
+*Illustrative case.* Commit messages must follow a configured grammar, and a CI
+job reads every commit of a branch. The population is every commit on the
+branch, listed from history and not from the job. All of them conform, and the
+job's log names the same commits, so nothing lies outside its reach. The job
+rejects a deliberately malformed message and accepts a conforming one, so the
+outcome is `enforced`. With only a local commit hook the outcome would be
+`narrower_than_claimed`: the hook sees no commit made where it is not installed.
 
 ##### unenforced
 
@@ -107,7 +110,7 @@ refactor.
 | Violations exist and no check reports them, whether none reads the predicate or one reports green | `unenforced` |
 | The predicate has no representation in tracked evidence | `unmeasurable` |
 | A check passes and its reach is smaller than the predicate | `narrower_than_claimed` |
-| A check passes, reach covers the predicate, and a seeded break reported | `enforced` |
+| The population, listed without the check, conforms, the reach covers it, and a seeded break reported | `enforced` |
 | A check passes and no break was seeded | not yet an outcome; seed one |
 
 The last row is the one to hold. An audit that stops at a green run has

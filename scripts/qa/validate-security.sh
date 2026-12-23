@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SOURCE_TREES: scripts tests
 # validate-security.sh
-# Local security check for Project-Template.
+# Local security check for Vault Related Notes.
 # Fails on enforced security findings. Optional tool skips are reported as warnings/N/A.
 
 set -uo pipefail

@@ -1,10 +1,10 @@
 ---
 title: "Document Form Deduplication"
-version: "0.1.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "Docs Governance"
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "specs"
 artifact_id: "SPEC-0049-TSK-0001"
 parent_ids: ["SPEC-0049-PLAN-0001"]
@@ -39,6 +39,7 @@ Docs Governance owns the work; the project owner accepts it.
 | --- | --- | --- |
 | Change kind | behavior | [Quality Standards](../../../00.workspace/04.quality/0005-quality-standards.md) |
 | Review risk | high | [Quality Standards](../../../00.workspace/04.quality/0005-quality-standards.md) |
+| Final candidate | `0cf0e5cdbfd2dd247629b68a78d91400be5118af` | The commit that this acceptance covers |
 | Plan authority and execution scope | Actual approved parent, authorization and identified input | Parent Plan and authenticated instruction |
 
 ###### Lifecycle Authorizations
@@ -60,6 +61,8 @@ Docs Governance owns the work; the project owner accepts it.
 
 ##### Blockers and Decisions
 
+2026-12-23, acceptance: the project owner instructed (translated from Korean) to approve SPEC-0048 and SPEC-0049. That accepts every criterion of this Task.
+
 No blocker is open.
 
 #### Verification Evidence
@@ -77,6 +80,8 @@ No blocker is open.
 | EVD-0007 | AC-0001 | WU1 | review | The staged change on `cc029d9` | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
 | EVD-0008 | AC-0002 | WU2 | review | The staged change on `cc029d9` | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | EVD-0002 |
 | EVD-0009 | AC-0003 | WU2 | review | The staged change on `cc029d9` | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | EVD-0001 |
+| EVD-0010 | AC-0002 | WU2 | review | The resolution claims of this record for AC-0002 | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
+| EVD-0011 | AC-0003 | WU2 | review | The resolution claims of this record for AC-0003 | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
 
 ##### Resolution Links
 
@@ -86,19 +91,21 @@ EVD-0002 found one blocking point: the first pattern of the pointer-section chec
 
 EVD-0007 to EVD-0009 are one reviewer's approval, given in steps on the staged change. The reviewer compared all 60 moved comments with their source, found every line of SPEC-0048 kept in the files both changes touch, and found no pointer-only section in the current documents. The hosted `contract-tests` job on the final revision runs the whole suite.
 
+EVD-0010 and EVD-0011 are a separate independent review of this record. It confirms that EVD-0008 resolves EVD-0002 and EVD-0009 resolves EVD-0001, because the later review approved the change after the recorded corrections. The reviewer did not repeat the earlier reviews.
+
 #### Acceptance Decision
 
 ##### Criterion Decisions
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | none | Await the project owner's decision | none | Docs Governance | none |
-| AC-0002 | undecided | pending | none | Await the project owner's decision | none | Docs Governance | none |
-| AC-0003 | undecided | pending | none | Await the project owner's decision | none | Docs Governance | none |
+| AC-0001 | accept | accepted | EVD-0003; EVD-0007 | The outer tests pass (independent review EVD-0007); accepted by the project owner's instruction (2026-12-23) | project owner | Docs Governance | none |
+| AC-0002 | accept | accepted | EVD-0004; EVD-0005; EVD-0006; EVD-0008; EVD-0010 | EVD-0008 resolves EVD-0002 (independent review EVD-0010); accepted by the project owner's instruction (2026-12-23) | project owner | Docs Governance | none |
+| AC-0003 | accept | accepted | EVD-0009; EVD-0011 | EVD-0009 resolves EVD-0001 (independent review EVD-0011); accepted by the project owner's instruction (2026-12-23) | project owner | Docs Governance | none |
 
 ##### Remaining Conditions
 
-The project owner's acceptance. One known limit stays: the TemplateDefinition 18.0.0 descriptor lists the eight headings without marking the six optional ones. It names WORKSPACE-DOCUMENT-CORE 1.2.0, which holds that list, and in this repository only the projection script and its test read it, so no new descriptor edition was adopted.
+One known limit stays: the TemplateDefinition 18.0.0 descriptor lists the eight headings without marking the six optional ones. It names WORKSPACE-DOCUMENT-CORE 1.2.0, which holds that list, and in this repository only the projection script and its test read it, so no new descriptor edition was adopted.
 
 #### Handoff
 

@@ -1,11 +1,11 @@
 ---
 title: "Memory and Context"
-version: "7.2.8"
+version: "7.2.9"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-22"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2026-12-23"
+scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Memory and Context
 
@@ -13,7 +13,7 @@ scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 
 ### 책임과 적용 범위
 
-Owner: Governance Architect. Subject: Project-Template agent execution. Responsibility layer: `agent`.
+Owner: Governance Architect. Subject: Vault Related Notes agent execution. Responsibility layer: `agent`.
 
 ## 내용 계약
 
@@ -484,7 +484,11 @@ read-write command recovers the database; `status` does not report the
 backlog of unanalyzed batches (Requirements item 12).
 Session capture sees only what provider hooks deliver: a hook that does not
 fire leaves a gap that pairing can detect but not fill, and redaction is
-pattern-based (Requirements item 11).
+pattern-based (Requirements item 11). On a Windows host the capture hooks report
+a failure and record nothing, because Windows Python lacks the no-follow open.
+It has no owner-only file modes either, which item 11 also promises. Do not
+enable capture there until an equal protection exists and the project owner
+approves it.
 
 #### Ownership
 

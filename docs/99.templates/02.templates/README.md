@@ -1,11 +1,11 @@
 ---
 title: "Template Forms"
-version: "4.0.1"
+version: "4.0.2"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
-updated: "2026-12-22"
-scope: {"subject": "Project-Template document templates", "layer": "template"}
+updated: "2026-12-23"
+scope: {"subject": "Vault Related Notes document templates", "layer": "template"}
 ---
 # Template Forms
 
@@ -13,7 +13,7 @@ scope: {"subject": "Project-Template document templates", "layer": "template"}
 
 ### 책임과 적용 범위
 
-소유자: Docs Governance. 대상: Project-Template document templates. 책임 계층: `template`.
+소유자: Docs Governance. 대상: Vault Related Notes document templates. 책임 계층: `template`.
 
 ## 내용 계약
 

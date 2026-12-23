@@ -3,11 +3,11 @@ name: "rule-conformance-audit"
 description: "Measure a declared rule against the repository's own corpus and history to find a rule that is declared, believed, and not actually enforced. Use this Skill when a check reports green but the rule it names may never have run, when a policy statement has no observed enforcement, when a limit or prohibition needs its real violation count before it is trusted, or when deciding whether an existing check's reach matches the rule it claims to cover."
 metadata:
   title: "Rule Conformance Audit"
-  version: "3.0.5"
+  version: "3.0.6"
   type: "governance/skill"
   status: "active"
   owner: "QA Inspector"
-  updated: "2026-12-22"
+  updated: "2026-12-23"
 ---
 
 # Rule Conformance Audit
@@ -46,9 +46,9 @@ measured here and is recorded as unmeasurable rather than as satisfied.
    which stage, which commits, which paths. Reach is where this class of defect
    lives, so a vague answer here is the finding.
 
-3. Measure the predicate over the whole population, not a sample the check
-   already covers. Sampling only what the check reads reproduces the blind spot
-   under audit. Count conformant and non-conformant separately and keep the
+3. List the population from the predicate, without using the check, and measure
+   the predicate over all of it. A population taken from what the check reads
+   reproduces the blind spot under audit. Count conformant and non-conformant separately and keep the
    non-conformant identifiers.
 
 4. Compare the two results. A measurable rule lands in one of three outcomes,
@@ -60,9 +60,9 @@ measured here and is recorded as unmeasurable rather than as satisfied.
    read it here, and read it especially before recording `enforced`, which is
    the one an unexamined green run produces by default.
 
-   - **Enforced.** No violations, and a deliberate violation is reported. Both
-     halves are required: zero violations with a check that reports nothing is
-     the defect, not the proof.
+   - **Enforced.** No violations, a check whose reach covers the population, and
+     a deliberate violation that is reported. All three are required: zero
+     violations with a check that reports nothing is the defect, not the proof.
    - **Unenforced.** Violations exist in the population and the check reports
      green. Establish why the check did not see them — an empty input, a
      narrower path set, a stage that never ran, a filter applied above it.
@@ -86,7 +86,7 @@ measured here and is recorded as unmeasurable rather than as satisfied.
      rule_owner: the document that declares it
      check: the check claiming to enforce it, or none
      check_reach: files, stage, paths, or commits it actually reads
-     population: what the predicate was measured over
+     population: what the predicate was measured over, and how it was listed without the check
      conformant: count
      non_conformant: count, with identifiers
      outcome: enforced | unenforced | narrower_than_claimed | unmeasurable
@@ -160,8 +160,9 @@ They are ordered so the cheapest disqualification comes first.
 
 1. **Every field is present.** A field left out is an unasked question, and an
    incomplete audit is worth less than none because it will be cited as one.
-2. **`population` is wider than `check_reach`.** If they are equal, the audit
-   measured the check against itself and can only ever return `enforced`.
+2. **`population` was listed without the check.** Say how. It may equal
+   `check_reach`, and for `enforced` the reach must cover it. A population copied
+   from the check measures the check against itself and cannot show a gap.
 3. **`non_conformant` carries identifiers, not just a number.** A count with
    nothing behind it cannot be re-checked by the next reader, and the identifiers
    are what the repair works from.

@@ -1,11 +1,11 @@
 ---
 title: "Evaluation Surface"
-version: "2.0.3"
+version: "2.0.4"
 type: "common/readme"
 status: "active"
 owner: "Agent Evaluator"
-updated: "2026-12-22"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2026-12-23"
+scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Evaluation Surface
 
@@ -13,7 +13,7 @@ scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 
 ### 책임과 적용 범위
 
-소유자: Agent Evaluator. 대상: Project-Template agent execution. 책임 계층: `agent`.
+소유자: Agent Evaluator. 대상: Vault Related Notes agent execution. 책임 계층: `agent`.
 
 ## 내용 계약
 
