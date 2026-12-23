@@ -1,19 +1,13 @@
 ---
 title: "Repository Vocabulary"
-version: "6.0.5"
+version: "6.0.6"
 type: "governance/knowledge"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-22"
+updated: "2026-12-23"
 scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Repository Vocabulary
-
-## 문서 개요
-
-### 책임과 적용 범위
-
-Owner: Governance Architect. Subject: Vault Related Notes agent execution. Responsibility layer: `agent`.
 
 ## 내용 계약
 

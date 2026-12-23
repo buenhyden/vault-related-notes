@@ -1,19 +1,13 @@
 ---
 title: "Requirements Hub"
-version: "5.0.4"
+version: "5.0.5"
 type: "common/readme"
 status: "active"
 owner: "Product Manager"
-updated: "2026-12-22"
+updated: "2026-12-23"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Requirements Hub
-
-## 문서 개요
-
-### 책임과 적용 범위
-
-소유자: Product Manager. 대상: Vault Related Notes. 책임 계층: `workspace`.
 
 ## 내용 계약
 

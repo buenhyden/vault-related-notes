@@ -1,20 +1,14 @@
 ---
 title: "Git Workflow Governance"
-version: "8.4.1"
+version: "8.4.2"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-PRC-0003"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Git Workflow Governance
-
-## 문서 개요
-
-### 책임과 적용 범위
-
-Owner: Governance Architect. Subject: Vault Related Notes. Responsibility layer: `workspace`.
 
 ## 내용 계약
 
@@ -384,15 +378,3 @@ policy's current revision. An amendment updates its affected consumers under the
 - [CI/CD Workflow](0001-ci-cd-workflow.md)
 - [Quality Standards](../04.quality/0005-quality-standards.md)
 - Operations procedures (`docs/05.operations/README.md`)
-
-#### 규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)
-
-Normative Git branch, commit, and PR rules are indexed in [Requirements](#requirements).
-
-#### 상태 전이 및 승인 절차
-
-Feature branch creation, commit hook checks, PR review, merge, and worktree cleanup follow [Rules](#rules).
-
-#### 예외 처리 및 만료 규칙
-
-Exceptions and protected-branch rules follow [Exceptions](#exceptions) and [Approval Boundaries](../04.quality/0001-approval-boundaries.md).

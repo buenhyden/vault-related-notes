@@ -1,19 +1,13 @@
 ---
 title: "Spec Packages"
-version: "8.0.18"
+version: "8.0.19"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-22"
+updated: "2026-12-23"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Spec Packages
-
-## 문서 개요
-
-### 책임과 적용 범위
-
-소유자: Governance Architect. 대상: Vault Related Notes. 책임 계층: `workspace`.
 
 ## 내용 계약
 
@@ -55,6 +49,7 @@ Stage 03은 현재 Spec Package를 담습니다. 각 package는 `spec.md`, `plan
 | [0047-contract-suite-in-ci](./0047-contract-suite-in-ci/) | Contract Suite in CI and Open Policy Conflicts |
 | [0048-hook-portability-and-model-parity](./0048-hook-portability-and-model-parity/) | Hook Portability and Model Parity |
 | [0049-document-form-deduplication](./0049-document-form-deduplication/) | Document Form Deduplication |
+| [0050-one-form-and-one-heading](./0050-one-form-and-one-heading/) | One Form and One Heading |
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
 

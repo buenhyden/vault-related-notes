@@ -1,19 +1,13 @@
 ---
 title: "Operations Incidents Index"
-version: "4.0.3"
+version: "4.0.4"
 type: "common/readme"
 status: "active"
 owner: "SRE Ops"
-updated: "2026-12-22"
+updated: "2026-12-23"
 scope: {"subject": "Vault Related Notes", "layer": "product"}
 ---
 # Operations Incidents Index
-
-## 문서 개요
-
-### 책임과 적용 범위
-
-소유자: SRE Ops. 대상: Vault Related Notes. 책임 계층: `product`.
 
 ## 내용 계약
 

@@ -1,19 +1,13 @@
 ---
 title: "Common Knowledge Index"
-version: "4.0.2"
+version: "4.0.3"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-22"
+updated: "2026-12-23"
 scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Common Knowledge Index
-
-## 문서 개요
-
-### 책임과 적용 범위
-
-소유자: Governance Architect. 대상: Vault Related Notes agent execution. 책임 계층: `agent`.
 
 ## 내용 계약
 

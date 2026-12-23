@@ -17,6 +17,10 @@ from tests.template_contract.support.workspace_support import (  # noqa: F401
     _fixture_inventory,
 )
 
+# It writes an untracked file at the repository root while it runs, so a parallel
+# runner must run it alone.
+MUTATES_LIVE_TREE = True
+
 
 class EnvironmentReadinessTests(unittest.TestCase):
     def test_setup_validate_and_documentation_share_profile_prerequisites(

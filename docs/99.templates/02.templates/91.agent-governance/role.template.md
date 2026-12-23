@@ -9,15 +9,11 @@ scope: {"subject": "{{SCOPE_SUBJECT}}", "layer": "agent"}
 ---
 # {{TITLE}}
 
-## 문서 개요
-
-### 책임과 적용 범위
-
-<!-- 작성 규칙: Owns one role's responsibility boundary; procedures stay with Skills and rules with policies. 다른 문서의 승인·인수 책임을 복제하지 않습니다. -->
-
 ## 내용 계약
 
 ### 본문과 규칙
+
+<!-- 작성 규칙: Owns one role's responsibility boundary; procedures stay with Skills and rules with policies. 다른 문서의 승인·인수 책임을 복제하지 않습니다. -->
 
 <!-- 작성 규칙: 역할 목적과 입력; 허용 작업·쓰기 경계; 전달·검토 책임; 결과와 실패 처리의 의미를 아래 역할 payload에서만 작성합니다. 적용되지 않는 payload는 조건과 이유에 따라 제외합니다. -->
 

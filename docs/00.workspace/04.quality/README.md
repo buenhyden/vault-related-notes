@@ -1,19 +1,13 @@
 ---
 title: "Workspace Quality Policies"
-version: "2.0.3"
+version: "2.0.4"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-22"
+updated: "2026-12-23"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Workspace Quality Policies
-
-## 문서 개요
-
-### 책임과 적용 범위
-
-소유자: Governance Architect. 대상: Vault Related Notes. 책임 계층: `workspace`.
 
 ## 내용 계약
 

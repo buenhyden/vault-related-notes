@@ -1,6 +1,6 @@
 ---
 title: "Agent Instructions Template Definition"
-version: "1.0.1"
+version: "1.0.2"
 kind: "agent-guide"
 owner: "Docs Governance"
 updated: "2026-12-23"
@@ -9,15 +9,11 @@ lifecycle: "active"
 ---
 # Agent Instructions Template Definition
 
-## 문서 개요
-
-### 책임과 적용 범위
-
-<!-- 작성 규칙: Owns the agent route for its scope; every rule it names stays with its Stage 00 owner. 다른 문서의 승인·인수 책임을 복제하지 않습니다. -->
-
 ## 내용 계약
 
 ### 본문과 규칙
+
+<!-- 작성 규칙: Owns the agent route for its scope; every rule it names stays with its Stage 00 owner. 다른 문서의 승인·인수 책임을 복제하지 않습니다. -->
 
 <!-- 작성 규칙: 공통 실행 규범의 소유자; 현재 workspace 적용 순서; 권한·상충 처리; 실행 도구와 결과의 의미를 아래 역할 payload에서만 작성합니다. 적용되지 않는 payload는 조건과 이유에 따라 제외합니다. -->
 

@@ -9,15 +9,11 @@ scope: {"subject": "{{SCOPE_SUBJECT}}", "layer": "workspace"}
 ---
 # {{TITLE}}
 
-## 문서 개요
-
-### 책임과 적용 범위
-
-<!-- 작성 규칙: Owns the contract, its enforcement, exception limits and change ownership. 다른 문서의 승인·인수 책임을 복제하지 않습니다. -->
-
 ## 내용 계약
 
 ### 본문과 규칙
+
+<!-- 작성 규칙: Owns the contract, its enforcement, exception limits and change ownership. 다른 문서의 승인·인수 책임을 복제하지 않습니다. -->
 
 <!-- 작성 규칙: 생산자·소비자와 권위; 입출력·의미·불변조건; 상태·오류·호환성; 검증 경계의 의미를 아래 역할 payload에서만 작성합니다. 적용되지 않는 payload는 조건과 이유에 따라 제외합니다. -->
 

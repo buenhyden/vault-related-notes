@@ -1,6 +1,6 @@
 ---
 title: "Code Reviewer"
-version: "3.0.2"
+version: "3.0.3"
 type: "governance/role"
 status: "active"
 owner: "Project Maintainers"
@@ -8,12 +8,6 @@ updated: "2026-12-23"
 scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Code Reviewer
-
-## 문서 개요
-
-### 책임과 적용 범위
-
-Owner: Project Maintainers. Subject: Vault Related Notes agent execution. Responsibility layer: `agent`.
 
 ## 내용 계약
 

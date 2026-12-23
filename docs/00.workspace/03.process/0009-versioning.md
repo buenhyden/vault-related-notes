@@ -1,20 +1,14 @@
 ---
 title: "Versioning"
-version: "5.0.6"
+version: "5.0.7"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-PRC-0009"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Versioning
-
-## 문서 개요
-
-### 책임과 적용 범위
-
-Owner: Governance Architect. Subject: Vault Related Notes. Responsibility layer: `workspace`.
 
 ## 내용 계약
 
@@ -249,15 +243,3 @@ The front matter `version` and `updated` fields identify the current revision.
 - [Git Workflow](0003-git-workflow.md)
 - [CI/CD Workflow](0001-ci-cd-workflow.md)
 - [Repository Vocabulary](../../../.agents/knowledge/glossary.md)
-
-#### 규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)
-
-Normative SemVer and identifier allocation rules are indexed in [Requirements](#requirements).
-
-#### 상태 전이 및 승인 절차
-
-Version bumps, `issued_high_water` allocation, and release tag authorization follow [Rules](#rules).
-
-#### 예외 처리 및 만료 규칙
-
-This policy records no exception; any version that cannot follow it is a blocker recorded in the owning Task ([Exceptions](#exceptions)).

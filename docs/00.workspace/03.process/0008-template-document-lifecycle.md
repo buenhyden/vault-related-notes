@@ -1,20 +1,14 @@
 ---
 title: "Template Document Lifecycle and Ownership"
-version: "11.2.5"
+version: "11.2.6"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-PRC-0008"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Template Document Lifecycle and Ownership
-
-## 문서 개요
-
-### 책임과 적용 범위
-
-Owner: Governance Architect. Subject: Vault Related Notes. Responsibility layer: `workspace`.
 
 ## 내용 계약
 
@@ -194,15 +188,3 @@ This policy records no separate migration or adoption step.
 - [Documentation Protocol](0002-documentation-protocol.md)
 - Project Architecture (`docs/02.architecture/README.md`)
 - Document Registry (`docs/99.templates/registry.json`)
-
-#### 규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)
-
-Template document lifecycle and A02B (R13-R17) normative rules are indexed in [Requirements](#requirements).
-
-#### 상태 전이 및 승인 절차
-
-Document lifecycle transitions, Stage 98 archive rules, and Stage 90 reference initialization follow [Rules](#rules).
-
-#### 예외 처리 및 만료 규칙
-
-Migration boundaries and exception rules follow [Exceptions](#exceptions).

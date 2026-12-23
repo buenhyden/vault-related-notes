@@ -12,15 +12,11 @@ scope: {"subject": "{{SCOPE_SUBJECT}}", "layer": "product"}
 ---
 # {{TITLE}}
 
-## 문서 개요
-
-### 책임과 적용 범위
-
-<!-- 작성 규칙: Owns how the Spec is delivered; acceptance stays in the Spec and evidence in Tasks. 다른 문서의 승인·인수 책임을 복제하지 않습니다. -->
-
 ## 내용 계약
 
 ### 본문과 규칙
+
+<!-- 작성 규칙: Owns how the Spec is delivered; acceptance stays in the Spec and evidence in Tasks. 다른 문서의 승인·인수 책임을 복제하지 않습니다. -->
 
 <!-- 작성 규칙: 작업 단위와 소비자; 의존성과 병렬 가능 범위; 소유 경로·권한·자원; 구현·검증·복구 계획의 의미를 아래 역할 payload에서만 작성합니다. 적용되지 않는 payload는 조건과 이유에 따라 제외합니다. -->
 

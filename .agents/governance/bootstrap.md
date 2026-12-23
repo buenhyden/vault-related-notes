@@ -1,6 +1,6 @@
 ---
 title: "Agent Bootstrap Governance"
-version: "6.0.4"
+version: "6.0.5"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -8,12 +8,6 @@ updated: "2026-12-23"
 scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Agent Bootstrap Governance
-
-## 문서 개요
-
-### 책임과 적용 범위
-
-Owner: Governance Architect. Subject: Vault Related Notes agent execution. Responsibility layer: `agent`.
 
 ## 내용 계약
 

@@ -11,15 +11,11 @@ scope: {"subject": "{{SCOPE_SUBJECT}}", "layer": "reference"}
 ---
 # {{TITLE}}
 
-## 문서 개요
-
-### 책임과 적용 범위
-
-<!-- 작성 규칙: Owns one study's evidence; decisions stay with the role that owns them. 다른 문서의 승인·인수 책임을 복제하지 않습니다. -->
-
 ## 내용 계약
 
 ### 본문과 규칙
+
+<!-- 작성 규칙: Owns one study's evidence; decisions stay with the role that owns them. 다른 문서의 승인·인수 책임을 복제하지 않습니다. -->
 
 <!-- 작성 규칙: 조사 질문과 범위; 1차 출처·확인 시점; 사실·추론·한계; 채택·제외와 적용 설계의 의미를 아래 역할 payload에서만 작성합니다. 적용되지 않는 payload는 조건과 이유에 따라 제외합니다. -->
 

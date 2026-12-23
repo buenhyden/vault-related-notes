@@ -1,20 +1,14 @@
 ---
 title: "Workspace Control Plane"
-version: "1.0.6"
+version: "1.0.7"
 type: "governance/workspace-architecture"
 status: "active"
 owner: "System Architect"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-AD-0001"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Workspace Control Plane
-
-## 문서 개요
-
-### 책임과 적용 범위
-
-Owner: System Architect. Subject: Vault Related Notes. Responsibility layer: `workspace`.
 
 ## 내용 계약
 
@@ -164,23 +158,3 @@ private archives or changing a provider's credentials.
 - [Workspace Maintenance](../../06.maintenance/0001-workspace-maintenance.md)
 - [Product architecture and decision navigation](../../../02.architecture/README.md)
 - [Document forms navigation](../../../99.templates/README.md)
-
-#### 이해관계자와 관심사
-
-Maintainers, architects, QA, and AI agents use this view to locate development, validation, provider, and memory ownership ([Audience and Boundary](#audience-and-boundary)).
-
-#### 제어 평면 및 시스템 경계
-
-Defines the boundary across Stage 00 policy, `.agents/` execution/machine contracts, native provider projections, and shared state (`.workspace-memory/`, `.workspace-capture/`) ([Context](#context)).
-
-#### 구성 요소와 인터페이스
-
-Ownership bindings and component flows are defined in [Ownership and State](#ownership-and-state) and [Components and Flows](#components-and-flows).
-
-#### 실행·수명주기 관점
-
-Authoring, commit, push, PR, memory, session capture, and provider hook flows are defined in [Runtime](#runtime).
-
-#### 품질 속성 및 제약
-
-Link/profile consistency, D16 write fencing, and runtime observation boundaries are owned by [Verification](#verification).

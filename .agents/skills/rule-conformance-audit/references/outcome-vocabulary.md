@@ -1,6 +1,6 @@
 ---
 title: "Conformance Outcome Vocabulary"
-version: "2.0.4"
+version: "2.0.5"
 type: "governance/skill-reference"
 status: "active"
 owner: "QA Inspector"
@@ -8,12 +8,6 @@ updated: "2026-12-23"
 scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Conformance Outcome Vocabulary
-
-## 문서 개요
-
-### 책임과 적용 범위
-
-Owner: QA Inspector. Subject: Vault Related Notes agent execution. Responsibility layer: `agent`.
 
 ## 내용 계약
 

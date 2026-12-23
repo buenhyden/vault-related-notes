@@ -1,6 +1,6 @@
 ---
 title: "Budget and Context Control"
-version: "5.0.6"
+version: "5.0.7"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -8,12 +8,6 @@ updated: "2026-12-23"
 scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Budget and Context Control
-
-## 문서 개요
-
-### 책임과 적용 범위
-
-Owner: Governance Architect. Subject: Vault Related Notes agent execution. Responsibility layer: `agent`.
 
 ## 내용 계약
 
