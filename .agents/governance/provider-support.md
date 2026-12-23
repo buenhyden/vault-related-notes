@@ -1,6 +1,6 @@
 ---
 title: "Provider Support Matrix"
-version: "8.5.3"
+version: "8.6.0"
 type: "governance/provider"
 status: "active"
 owner: "Governance Architect"
@@ -67,14 +67,14 @@ evidence named in Gaps and Fallbacks.
 | Claude | `.claude/skills/*/SKILL.md` | Skills; managed beats user beats project on a name clash | generated routes to `.agents/skills/` |
 | Claude | `.claude/agents/*.md` | subagents; `name` and `description` required | generated role adapters |
 | Claude | `.claude/commands/*.md` | legacy commands merged into Skills; a Skill wins on a name clash | not adopted |
-| Claude | hooks in settings | events merge across levels with no strict override order | advisory `SessionStart` (`.claude/hooks/session-start.sh`), the `PreToolUse` Bash and PowerShell guard `.claude/hooks/git-delivery-guard.py`, `scripts/harness/session-capture.py` on `SessionStart`, `UserPromptSubmit`, `Stop`, `StopFailure`, `PostToolUseFailure` (failed tool calls only), `SubagentStop`, `PreCompact` and `SessionEnd`, plus separate `native-request-brief.py hook --provider claude` on `UserPromptSubmit` |
+| Claude | hooks in settings | events merge across levels with no strict override order | advisory `SessionStart` (`.claude/hooks/session-start.sh`), the `PreToolUse` Bash and PowerShell guard `.claude/hooks/git-delivery-guard.py`, the `PreToolUse` question budget `scripts/harness/runtime-guard.py question` on `AskUserQuestion`, `scripts/harness/session-capture.py` on `SessionStart`, `UserPromptSubmit`, `Stop`, `StopFailure`, `PostToolUseFailure` (failed tool calls only), `SubagentStop`, `PreCompact` and `SessionEnd`, plus separate `native-request-brief.py hook --provider claude` on `UserPromptSubmit` |
 | Claude | `.claude/output-styles/` | custom response styles chosen by `outputStyle` | not adopted |
 | Claude | `.claude/agent-memory/`, `.claude/agent-memory-local/` | per-subagent memory selected by the `memory` field | not adopted; the shared memory store is the only memory |
 | Codex | `AGENTS.md` hierarchy | `AGENTS.override.md`, then `AGENTS.md`, per directory from root to working directory | adopted as the common entrypoint and the folder routers; `AGENTS.override.md` not adopted |
 | Codex | `.codex/config.toml` | project config, loaded only in a trusted project | adopted with `[memories]` off only |
 | Codex | `.codex/agents/*.toml` | one subagent per file; `name`, `description`, `developer_instructions` required | generated role adapters |
 | Codex | `.codex/rules/*.rules` | experimental Starlark command rules; most restrictive decision wins | not adopted |
-| Codex | `.codex/hooks.json` or `[hooks]` | hooks need review and trust; all matching hooks load | `.codex/hooks.json` adopted with the folder-router `PreToolUse` and `PostCompact`, `scripts/harness/session-capture.py` on `SessionStart`, `UserPromptSubmit`, `Stop`, `SubagentStop`, `PreCompact`, `PostCompact` and `SessionEnd`, the `SessionStart` analysis notice, plus separate `native-request-brief.py hook --provider codex` on `UserPromptSubmit`; `[hooks]` in config not adopted |
+| Codex | `.codex/hooks.json` or `[hooks]` | hooks need review and trust; all matching hooks load | `.codex/hooks.json` adopted with the folder-router `PreToolUse` and `PostCompact`, the `PreToolUse` question budget `scripts/harness/runtime-guard.py question` on `request_user_input` and `request_user_input_async`, `scripts/harness/session-capture.py` on `SessionStart`, `UserPromptSubmit`, `Stop`, `SubagentStop`, `PreCompact`, `PostCompact` and `SessionEnd`, the `SessionStart` analysis notice, plus separate `native-request-brief.py hook --provider codex` on `UserPromptSubmit`; `[hooks]` in config not adopted |
 | Codex | `hooks/*.py` | not documented as a hook location | not adopted |
 | Codex | `.agents/skills/*/SKILL.md` | Skills read from `.agents/skills` up to the repository root | adopted as the common Skill source |
 | Codex | `agents/openai.yaml` in a Skill | display and `allow_implicit_invocation` metadata | generated; implicit invocation off |
@@ -187,8 +187,8 @@ no multiple-provider review is added to ordinary changes or CI events.
   A Claude subagent `permissionMode` is ignored while the parent session runs
   in auto, acceptEdits or bypass mode, and plan mode does not make Bash
   read-only, so the projection sets none. The project `deny` and `ask` rules
-  below also bind subagents. Claude's enforcing PreToolUse hook remains the
-  Git delivery guard. The Codex folder-router PreToolUse hook stays advisory. When
+  below also bind subagents. Claude's enforcing PreToolUse hooks are the
+  Git delivery guard and the question budget. The Codex folder-router PreToolUse hook stays advisory. When
   a Codex reviewer session cannot confirm an effective read-only sandbox, its
   native permission outcome stays unverified. A handoff or role label does not
   supply that permission. Record native enforcement separately from projection.
@@ -350,7 +350,8 @@ Antigravity readiness or acceptance.
   hook delivery, and sandbox isolation remain
   `NOT_OBSERVED` until verified on an installed host runtime.
 - **Hooks**: `.agents/hooks.json` maps a hook name to its events. It runs
-  `scripts/harness/runtime-guard.py` on `PreToolUse` and
+  `scripts/harness/runtime-guard.py` on `PreToolUse`, its question budget on
+  `ask_question`, and
   `scripts/harness/session-capture.py` on `SessionStart` and `Stop`. Antigravity
   reads a decision only from a hook that exits 0 with JSON; a crash, timeout or
   other exit lets the tool call through. The guard therefore turns its own
@@ -381,9 +382,27 @@ Antigravity readiness or acceptance.
   with no plain-text bypass. `scripts/lib/question_budget.py` validates the
   policy and provides a per-task ledger that counts individual question items,
   marks lost receipts as `unknown` without automatic refund, and refuses on
-  store or policy errors. No provider hook calls that ledger: the Claude and
-  Codex intake hook only states the limit, and the Antigravity guard only denies
-  when the policy is invalid. Counting is agent conduct, not enforcement.
+  store or policy errors. `scripts/harness/runtime-guard.py question` calls that
+  ledger before each question tool call: Claude `AskUserQuestion`, Codex
+  `request_user_input` and `request_user_input_async`, and Antigravity
+  `ask_question`. It denies a call that would pass the limit, a call it cannot
+  read, a store it cannot use and any call while an existing memory identity is
+  not `active`. A denial approves nothing: an action that needs
+  the user's approval stays undone.
+  - A task is the work branch of the working directory that the provider reports,
+    so another provider, session or worktree on that branch shares its budget. When
+    that directory is unknown or outside this repository, the checkout that runs
+    the hook counts instead. On
+    `main`, `dev` or a detached head the session is the task. A new branch, a new
+    memory generation or a removed ledger starts a new budget.
+  - An identical question counts once. A question that the user dismisses counts.
+  - The ledger lies in the main worktree under `.workspace/diagnostics/hooks/question-ledger/`, one file
+    for each task, and holds hashes and times, no question or answer text.
+  - Questions in plain text pass no hook, so not asking them stays agent conduct.
+    A missing interpreter, a Python older than 3.11 or a hook timeout lets the
+    call through. Codex runs the
+    hook only after the operator trusts it, and that its hooks cover these tools
+    follows from its source, not from an observed run.
 
 #### Related Documents
 

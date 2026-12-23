@@ -1,6 +1,6 @@
 ---
 title: "Workspace Control Plane"
-version: "1.0.7"
+version: "1.0.8"
 type: "governance/workspace-architecture"
 status: "active"
 owner: "System Architect"
@@ -114,7 +114,8 @@ paths.
 
 ##### Provider and CI Binding
 
-Claude's native settings, Codex's native hooks and Antigravity's native
+Claude's native settings, Codex's native hooks (both wire the question tool to
+`scripts/harness/runtime-guard.py question`) and Antigravity's native
 projections (`.agents/hooks.json` wiring `PreToolUse` to
 `scripts/harness/runtime-guard.py`, `.agents/rules/antigravity-workspace.md`,
 and `.agents/agents/code-reviewer.md`) carry their own event routes. All three

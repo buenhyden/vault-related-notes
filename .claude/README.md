@@ -1,6 +1,6 @@
 ---
 title: "Claude Runtime Surface"
-version: "2.3.3"
+version: "2.3.4"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
@@ -53,7 +53,7 @@ projected(투영) 됩니다. Skill은 명시적인 사용자 invocation을 요�
 | --- | --- |
 | [role-projections.json](./role-projections.json) | 모델·effort·권한·Skill 설정과 선택 제한의 단일 네이티브 원본 |
 | [settings.json](./settings.json) | Claude-native 권한(파괴적 명령·secret 파일 거부, Git 전달 상시 위임과 그 제외 범위는 [Approval Boundaries](../docs/00.workspace/04.quality/0001-approval-boundaries.md), 집행 한계는 [Provider Support](../.agents/governance/provider-support.md), bypass 모드 비활성화), lifecycle wiring, native auto memory 비활성화 |
-| [hooks/](./hooks/) | 세션 시작과 Git 전달 가드. 별도 UserPromptSubmit intake와 기존 수집은 공용 scripts를 호출합니다. 사건과 관측 경계는 [Provider Support](../.agents/governance/provider-support.md)가 소유하며 폴더 router는 CLAUDE.md import로 전달합니다. |
+| [hooks/](./hooks/) | 세션 시작과 Git 전달 가드. 별도 UserPromptSubmit intake와 기존 수집, `AskUserQuestion`의 질문 횟수 제한은 공용 scripts를 호출합니다. 사건과 관측 경계는 [Provider Support](../.agents/governance/provider-support.md)가 소유하며 폴더 router는 CLAUDE.md import로 전달합니다. |
 | [agents/](./agents/) | 정규 역할별 하나의 네이티브 어댑터 |
 | [skills/](./skills/) | 공통 Skill을 읽는 explicit-call entrypoint |
 

@@ -1,6 +1,6 @@
 ---
 title: "Scripts & Utilities"
-version: "3.4.6"
+version: "3.4.7"
 type: "common/readme"
 status: "active"
 owner: "Platform Engineer"
@@ -181,7 +181,7 @@ bash scripts/ws.sh format
 | Status        | Script                              | Purpose                                                                                                                                                                                                                   |
 | :------------ | :---------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | active-ws | `lib/request_brief.py` | Basis: ws consumer. 현재 요청 판본, Task 범위와 입력 해시를 대조하는 인계 공용 모듈입니다. |
-| active-direct | `lib/question_budget.py` | Basis: documented direct governance use. `.agents/config/interaction-policy.json` (`2.0.0`) 기반의 Task 단위 질문 예산 원자 원장을 제공하는 import용 direct helper. 부모·자식·재개·공급자 전환 전반의 질문 항목 수와 예약·발화·unknown 상태를 관리합니다. |
+| active-direct | `lib/question_budget.py` | Basis: documented direct governance use. `harness/runtime-guard.py`가 호출합니다. `.agents/config/interaction-policy.json` (`2.0.0`) 기반의 Task 단위 질문 예산 원자 원장을 제공하는 import용 direct helper. 부모·자식·재개·공급자 전환 전반의 질문 항목 수와 예약·발화·unknown 상태를 관리합니다. |
 | active-direct | `lib/workspace_memory_layout.py` | Basis: documented direct governance use. `.agents/config/shared-memory-contract.json` (`2.0.0`) 기반의 공유 메모리 `identity.json` 상태 전이, 정본 루트 해석, 읽기 전용 `store_meta` 목적 검증을 제공하는 import용 direct helper. |
 | active-ws | `lib/document_index_validation.py` | Basis: ws consumer. 등록된 역할별 H3 탐색 표의 경계와 열을 검증합니다. |
 | active-ws | `lib/document_scalar_validation.py` | Basis: ws consumer. 기존 frontmatter scalar 형식 검증을 공유합니다. |
@@ -227,7 +227,7 @@ bash scripts/ws.sh format
 | active-ws     | `harness/generate-repo-intelligence.py`     | Basis: ws consumer. 하드코딩된 템플릿 체크아웃 이름이 아니라 초기화된 `DESIGN.md` 아이덴티티나 저장소 루트 이름을 사용해 `ws intelligence`로 저장소 인텔리전스 아티팩트를 생성합니다. |
 | active-direct | `harness/render-provider-projections.py`     | Basis: documented direct governance use and release-prep consumer. 공통 역할 의도, 양쪽 provider 매니페스트와 등록된 Stage 99 폼으로부터 결정적인 역할·Skill 어댑터를 확인하거나 명시적으로 쓰는 direct command(직접 명령)입니다. 복사된 릴리스 미리보기 안에서만 `--derive-intake`가 provider 모델 선택을 비우고 어댑터를 다시 생성합니다. |
 | active-direct | `harness/correction-loop.py`                 | Basis: documented direct governance use. 자신이 실행하는 반복에 명시된 보정 루프(correction-loop) 중단 조건을 적용하는 direct command(직접 명령)를 제공합니다. 이름이 지정된 검사에 대해 계속 또는 중단을 결정하며, 스케줄링하거나 추적 파일을 변경하지 않고, 자신이 실행하지 않는 루프는 제한하지 않습니다. |
-| active-direct | `harness/runtime-guard.py`                   | Basis: documented direct governance use and provider hook consumer. `.agents/config/interaction-policy.json` (`2.0.0`)과 `.workspace-memory/identity.json` 상태 머신을 검사해 `PreToolUse` 시 `allow` 또는 `deny` JSON 결정을 반환하는 fail-closed direct command(직접 명령)입니다. |
+| active-direct | `harness/runtime-guard.py`                   | Basis: documented direct governance use and provider hook consumer. `.agents/config/interaction-policy.json` (`2.0.0`)과 `.workspace-memory/identity.json` 상태 머신을 검사해 `PreToolUse` 시 `allow` 또는 `deny` JSON 결정을 반환하는 fail-closed direct command(직접 명령)입니다. `question`은 질문 도구 호출마다 Task의 질문 횟수를 예약하고 한도를 넘으면 거부합니다. |
 | active-direct | `harness/memory-store.py` | Basis: documented direct governance use. [Memory and Context](../.agents/governance/memory-and-context.md) Requirements item 10이 지정한 두 provider 공용 기억 저장소의 direct command(직접 명령)입니다. 의도한 linked worktree는 메인 worktree의 무시되는 `.workspace-memory/memory.sqlite3` 하나를 공유하고 독립 clone은 분리합니다. 원자적 개정·멱등성·할당량, 실제 Task 범위의 현재 조회와 명시적 삭제를 제공하며 Task 상태·승인을 만들지 않습니다. native 자동 기억은 비활성 상태를 유지합니다. |
 | active-direct | `lib/memory_store_support.py` | Basis: documented direct governance use. memory-store.py가 import하는 direct helper. 같은 SQLite DB의 재생성 가능한 검색 투영, cursor와 응답 제한, 명시적 schema 이관·재색인, 협력 잠금과 전체 저장 공간 예약을 지원합니다. 기억 본문이나 Task 상태의 별도 정본을 만들지 않습니다. |
 | active-direct | `lib/memory_lifecycle.py` | Basis: documented direct governance use. memory-store.py와 memory_store_support.py가 소비하는 import용 direct helper. canonical 요청·원자 결과, schema 3 이관, 내용 없는 tombstone과 명시 삭제 후 pending 승격/고정 백업 정리를 담당합니다. 별도 DB나 복원 명령을 만들지 않습니다. |
@@ -368,6 +368,7 @@ bash scripts/ws.sh format
 | active-ws     | `validation/root_router_contracts.py`          | Basis: ws consumer. `runtime.py doc-governance`가 노출하는 정확한 루트 라우터, 폴더 `AGENTS.md` 라우터, 프로바이더 오버레이, 활성 권위 링크, 중복 거버넌스 진단을 소유합니다. |
 | active-ws     | `validation/root_router_specs.py`      | Basis: ws consumer. `root_router_contracts.py`가 검사하는 루트·provider router의 H1, 역할 줄, 필수 링크, 절별 링크와 경로, 금지 토큰, 줄 예산 데이터를 담습니다. |
 | active-ws     | `validation/claude_permissions.py`     | Basis: ws consumer. `runtime_contracts.py`가 정확히 일치를 검사하는 Claude 프로젝트 권한 기준선(allow·ask·deny)입니다. 사용자의 Git 전달 상시 위임과 그 밖의 거부 규칙을 담습니다. |
+| active-ws     | `validation/hook_contracts.py`         | Basis: ws consumer. `runtime_contracts.py`가 정확히 일치를 검사하는 Claude·Codex 프로젝트 훅 구성(사건, matcher, 명령)입니다. |
 | active-ci     | `qa/validate-security.sh`              | Basis: CI consumer; derived-project conditional value. 명시적인 로컬/Security CI 시크릿 스캐너 구성 가드레일, 출력이 정제된 집중 시크릿 스캔, 변경된 거버넌스/런타임 파일 스캔, CI에서 폐쇄 실패하는 활성 스택 SAST 검사를 실행합니다. |
 | active-ws     | `ws.sh`                             | Basis: ws consumer. 통합 워크스페이스 명령 진입점입니다. |
 
@@ -416,6 +417,7 @@ release 프로파일은 준비된 스켈레톤 위에서 현행 표면 리프들
 | `python3 scripts/lib/memory_lifecycle.py` | 기존 기억 CLI가 import하는 수명 helper의 로딩만 확인합니다. 데이터 작업은 `memory-store.py`의 명시적 명령을 사용합니다. |
 | `python3 scripts/lib/question_budget.py` | Task 단위 질문 예산 원장 helper의 로딩 가능성만 확인하며 원장 파일을 수정하지 않습니다. 실제 예약·상태 전이는 해당 호출자가 import하여 사용합니다. |
 | `python3 scripts/lib/workspace_memory_layout.py` | 공유 메모리 `identity.json` 상태 머신과 읽기 전용 `store_meta` 목적 검증 helper의 로딩 가능성만 확인하며 저장소 파일을 수정하지 않습니다. |
+| `python3 scripts/harness/runtime-guard.py question --provider <provider>` | 표준 입력의 질문 도구 payload를 읽어 현재 작업 브랜치(보호 브랜치에서는 세션)의 질문 횟수를 `.workspace/diagnostics/hooks/question-ledger/`에 기록하고, 한도를 넘거나 읽을 수 없으면 거부 JSON을 출력합니다. 질문 문구는 저장하지 않으며 종료 코드는 항상 0입니다. |
 | `python3 scripts/harness/runtime-guard.py pre-tool-use` | 질문 정책(`2.0.0`)과 `.workspace-memory/identity.json` 쓰기 가능 상태를 읽기 전용으로 검사하고 `allow`/`deny` JSON을 출력합니다. provider가 결정을 읽도록 거부할 때도 종료 코드는 0입니다. |
 | `python3 scripts/lib/memory_retrieval.py` | 기억 CLI가 import하는 조회·검색 helper의 로딩 가능성만 확인하며 데이터는 읽거나 쓰지 않습니다. 조회와 검색은 `memory-store.py` 명령을 사용합니다. |
 | `python3 scripts/lib/validation_env_support.py` | 작업 공간 검증 환경 CLI가 import하는 helper의 로딩 가능성만 확인하며 데이터는 읽거나 쓰지 않습니다. 설치와 격리 실행은 `bash scripts/ws.sh env` 명령을 사용합니다. |

@@ -10,6 +10,16 @@
             "timeout": 15
           }
         ]
+      },
+      {
+        "matcher": "ask_question",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 scripts/harness/runtime-guard.py question --provider antigravity",
+            "timeout": 15
+          }
+        ]
       }
     ]
   },
