@@ -127,11 +127,21 @@ class CaptureTests(unittest.TestCase):
         self.assertIn(b"CAPTURE_UNAVAILABLE", result.stderr)
 
     def test_antigravity_camel_case_fields_are_captured(self) -> None:
-        for event in ("SessionStart", "Stop"):
-            self.hook(
-                "antigravity",
-                {"hookEventName": event, "conversationId": "c-1", "cwd": "/w"},
-            )
+        started, popen = [], subprocess.Popen
+
+        def spawn(*args, **kwargs):
+            started.append(popen(*args, **kwargs))
+            return started[-1]
+
+        with unittest.mock.patch.object(sc.subprocess, "Popen", spawn):
+            for event in ("SessionStart", "Stop"):
+                self.hook(
+                    "antigravity",
+                    {"hookEventName": event, "conversationId": "c-1", "cwd": "/w"},
+                )
+        # The detached collector still writes here; end it before the cleanup.
+        for process in started:
+            process.wait(timeout=30)
         found = self.session("c-1", "antigravity")
         self.assertEqual(2, found["events"])
         # It sends no prompt event, so a lone stop is not a capture gap.
