@@ -95,58 +95,6 @@ PROHIBITED_INLINE_RELEASE_EVIDENCE = (
 )
 
 
-AI_DIAGNOSTIC_STEPS = (
-    "Collect failed run metadata",
-    "Report Diagnostics Disposition",
-    "Retain Collected Diagnostics",
-)
-
-
-AI_METADATA_ENV = {
-    "RUN_ID": "${{ github.event.workflow_run.id }}",
-    "EVENT": "${{ github.event.workflow_run.event }}",
-    "HEAD_SHA": "${{ github.event.workflow_run.head_sha }}",
-    "HEAD_BRANCH": "${{ github.event.workflow_run.head_branch }}",
-    "CONCLUSION": "${{ github.event.workflow_run.conclusion }}",
-    "RUN_URL": "${{ github.event.workflow_run.html_url }}",
-}
-
-
-AI_COLLECTOR_COMMANDS = (
-    "set -euo pipefail",
-    "mkdir -p .workspace/diagnostics/ci",
-    'metadata_file=".workspace/diagnostics/ci/failed-run-metadata.txt"',
-    "{",
-    "printf 'run_id=%s\\n' \"${RUN_ID}\"",
-    "printf 'event=%s\\n' \"${EVENT}\"",
-    "printf 'head_sha=%s\\n' \"${HEAD_SHA}\"",
-    "printf 'head_branch=%s\\n' \"${HEAD_BRANCH}\"",
-    "printf 'conclusion=%s\\n' \"${CONCLUSION}\"",
-    "printf 'url=%s\\n' \"${RUN_URL}\"",
-    '} > "${metadata_file}"',
-)
-
-
-AI_REPORTER_COMMANDS = (
-    'echo "Collected CI failure diagnostics for workflow run ${{ github.event.workflow_run.id }}."',
-    'echo "Policy: diagnostics only; this job dispatches no agent and changes no protected branch."',
-    'echo "Review the retained ci-failure-diagnostics artifact to continue triage."',
-)
-
-
-AI_DIAGNOSTIC_UPLOAD_ACTION = (
-    "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
-)
-
-
-AI_DIAGNOSTIC_UPLOAD_WITH = {
-    "name": "ci-failure-diagnostics",
-    "path": ".workspace/diagnostics/ci/",
-    "if-no-files-found": "error",
-    "retention-days": 7,
-}
-
-
 def precommit_gitleaks_version() -> str:
     """Return the Gitleaks version the local hook pins; CI must scan with the same one."""
     try:
@@ -398,10 +346,6 @@ def validate_workflow(path: Path) -> list[str]:
     if not isinstance(jobs, dict) or not jobs:
         errors.append(f"{path}: `jobs` must be a non-empty mapping")
         return errors
-    if path.name == "ai-remediation.yml" and set(jobs) != {"on-failure"}:
-        errors.append(
-            f"{path}: metadata-only diagnostics must contain only the `on-failure` job"
-        )
 
     for job_id, job in jobs.items():
         if not isinstance(job, dict):
@@ -437,96 +381,6 @@ def validate_workflow(path: Path) -> list[str]:
         run_text = iter_runs(job)
         step_payload_text = iter_step_payload_text(job)
         permissions = job.get("permissions")
-        if path.name == "ai-remediation.yml":
-            if set(job) != {
-                "runs-on",
-                "timeout-minutes",
-                "permissions",
-                "if",
-                "steps",
-            }:
-                errors.append(
-                    f"{prefix}: metadata-only diagnostics job must keep the fixed execution schema"
-                )
-            if permissions != {}:
-                errors.append(
-                    f"{prefix}: metadata-only diagnostics require empty permissions"
-                )
-            if any(
-                isinstance(step, dict) and step_uses_action(step, "actions/checkout")
-                for step in steps
-            ):
-                errors.append(
-                    f"{prefix}: metadata-only diagnostics must not checkout code"
-                )
-            if any(marker in run_text for marker in ("scripts/", "git ", "artifacts")):
-                errors.append(
-                    f"{prefix}: metadata-only diagnostics must not execute repository or failed-run content"
-                )
-            for required_fragment in (
-                "run_id=%s",
-                "event=%s",
-                "head_sha=%s",
-                "head_branch=%s",
-                "conclusion=%s",
-                "url=%s",
-            ):
-                if required_fragment not in run_text:
-                    errors.append(
-                        f"{prefix}: metadata-only diagnostics are missing `{required_fragment}`"
-                    )
-            step_names = [
-                step.get("name") if isinstance(step, dict) else None for step in steps
-            ]
-            if step_names != list(AI_DIAGNOSTIC_STEPS):
-                errors.append(
-                    f"{prefix}: metadata-only diagnostics must use the fixed metadata, disposition, and upload steps"
-                )
-            if job.get("env"):
-                errors.append(
-                    f"{prefix}: metadata-only diagnostics must not declare job-level environment data"
-                )
-            collector = steps[0] if isinstance(steps[0], dict) else {}
-            if set(collector) != {"name", "env", "run"}:
-                errors.append(
-                    f"{prefix}: metadata collector must keep the fixed execution schema"
-                )
-            if collector.get("env") != AI_METADATA_ENV:
-                errors.append(
-                    f"{prefix}: metadata collector environment must match the six-field allowlist"
-                )
-            if tuple(shell_commands(collector.get("run"))) != AI_COLLECTOR_COMMANDS:
-                errors.append(
-                    f"{prefix}: metadata collector contains execution outside the allowlist"
-                )
-            reporter = steps[1] if len(steps) > 1 and isinstance(steps[1], dict) else {}
-            if set(reporter) != {"name", "run"}:
-                errors.append(
-                    f"{prefix}: diagnostics disposition must keep the fixed execution schema"
-                )
-            if (
-                reporter.get("env")
-                or tuple(shell_commands(reporter.get("run"))) != AI_REPORTER_COMMANDS
-            ):
-                errors.append(
-                    f"{prefix}: diagnostics disposition must remain metadata-only reporting"
-                )
-            uploader = steps[2] if len(steps) > 2 and isinstance(steps[2], dict) else {}
-            if uploader != {
-                "name": AI_DIAGNOSTIC_STEPS[2],
-                "uses": AI_DIAGNOSTIC_UPLOAD_ACTION,
-                "with": AI_DIAGNOSTIC_UPLOAD_WITH,
-            }:
-                errors.append(
-                    f"{prefix}: diagnostics upload must retain only the fixed metadata artifact"
-                )
-            for step in steps:
-                if not isinstance(step, dict) or "uses" not in step:
-                    continue
-                if not step_uses_action(step, "actions/upload-artifact"):
-                    errors.append(
-                        f"{prefix}: metadata-only diagnostics may only use the artifact upload action"
-                    )
         if codeql_analyze and "continue-on-error" in job:
             errors.append(f"{prefix}: CodeQL analysis failures must propagate")
         if required_artifact_upload and "continue-on-error" in job:

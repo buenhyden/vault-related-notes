@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import string
+from functools import lru_cache
 from html import unescape
 from urllib.parse import unquote_to_bytes
 
@@ -35,6 +36,7 @@ EXTERNAL_DESTINATION_PREFIXES = (
 )
 
 
+@lru_cache(maxsize=256)
 def visible_markdown(text: str, *, preserve_inline_code: bool = False) -> str:
     """Hide examples/comments, optionally retaining rendered heading code text."""
     visible: list[str] = []
@@ -452,6 +454,7 @@ def local_markdown_link_occurrences(text: str) -> list[tuple[int, str, str]]:
     return paths
 
 
+@lru_cache(maxsize=256)
 def heading_anchors(text: str) -> tuple[tuple[int, str, str], ...]:
     """Return rendered ATX heading anchors with their zero-based physical lines."""
     text = visible_markdown(text, preserve_inline_code=True)

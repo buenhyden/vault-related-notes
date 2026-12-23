@@ -6,6 +6,7 @@ import re
 import json
 from dataclasses import dataclass
 from datetime import date
+from functools import lru_cache
 from pathlib import Path
 
 try:
@@ -277,6 +278,7 @@ def _mask_inline_code_spans(text: str) -> str:
     return "".join(masked)
 
 
+@lru_cache(maxsize=256)
 def _visible_markdown(body: str) -> str:
     return _markdown_projection(body)[0]
 

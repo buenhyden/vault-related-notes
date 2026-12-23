@@ -1,6 +1,6 @@
 ---
 title: "Application Test Surface"
-version: "1.4.4"
+version: "1.4.5"
 type: "common/readme"
 status: "active"
 owner: "QA Inspector"
@@ -20,7 +20,7 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 이 디렉터리는 Vault Related Notes Obsidian 데스크톱 플러그인의 애플리케이션 및 Node 자동화
 테스트(`npm run test:unit`, `npm run test:integration`, `npm test`, `npm run test:coverage`, `npm run check`)와
 고정된 합성 픽스처(fixture)를 보유합니다. 로컬에서는 `pre-commit`이 `oxlint`(`plugin-lint`)를,
-`pre-push`가 `tsc --noEmit` + 순수 단위 테스트(`test:unit`, 27건)를 실행하며, CI에서는 `pre-commit` 잡의
+`pre-push`가 `tsc --noEmit` + 순수 단위 테스트(`test:unit`)를 실행하며, CI에서는 `pre-commit` 잡의
 `verify-application`이 정적 검사(`npm run lint`, `npm run typecheck`)를, `test-coverage` 잡이
 `npm run test:coverage`와 `src/core.ts` 90% 커버리지 기준 검사를 단 한 번 실행해 중복 테스트를
 방지합니다. (`src/main.ts`는 Obsidian 외부 모듈 스텁 환경에서 빌드된 `main.js` 번들 통합 테스트로
@@ -48,9 +48,9 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 | Path | Purpose |
 | --- | --- |
-| [core.unit.test.mjs](./core.unit.test.mjs) | 빌드 없이 `src/core.ts`를 직접 로드해 Qdrant 읽기 전용 클라이언트, 임베딩 계약, 제외 규칙, 경로/검색 계약 검증(`isVaultMarkdownPath`, `isSearchRow`), HTTP 404/SHA 누락 필터링, `manifest.json`↔`package.json` 버전 동기화, 레이아웃, 캐시 최신성, CLI 환경 격리를 검증하는 순수 단위 테스트(23건, `npm run test:unit`) |
-| [triage-pr-review.unit.test.mjs](./triage-pr-review.unit.test.mjs) | 빌드 없이 `.github/scripts/triage-pr-review.mjs`를 직접 로드해 PR 크기 분류(lockfile 제외), 고위험 표면·이름 변경 감지, Job Summary 렌더링 및 `labeler.yml` trusted-base 체크아웃 경계를 검증하는 순수 단위 테스트(4건, `npm run test:unit`) |
-| [plugin.integration.test.mjs](./plugin.integration.test.mjs) | 빌드된 `main.js`와 Obsidian 스텁 환경에서 번들 로딩, `onload`/시크릿 마이그레이션, `runCli`, `isCurrent`, `SearchModal`, `RelatedView` 동작을 검증하는 격리 통합 테스트(7건, `npm run test:integration`) |
+| [core.unit.test.mjs](./core.unit.test.mjs) | 빌드 없이 `src/core.ts`를 직접 로드해 Qdrant 읽기 전용 클라이언트, 임베딩 계약, 제외 규칙, 경로/검색 계약 검증(`isVaultMarkdownPath`, `isSearchRow`), HTTP 404/SHA 누락 필터링, `manifest.json`↔`package.json` 버전 동기화, 레이아웃, 캐시 최신성, CLI 환경 격리를 검증하는 순수 단위 테스트(`npm run test:unit`) |
+| [triage-pr-review.unit.test.mjs](./triage-pr-review.unit.test.mjs) | 빌드 없이 `.github/scripts/triage-pr-review.mjs`를 직접 로드해 PR 크기 분류(lockfile 제외), 고위험 표면·이름 변경 감지, Job Summary 렌더링 및 `labeler.yml` trusted-base 체크아웃 경계를 검증하는 순수 단위 테스트(`npm run test:unit`) |
+| [plugin.integration.test.mjs](./plugin.integration.test.mjs) | 빌드된 `main.js`와 Obsidian 스텁 환경에서 번들 로딩, `onload`/시크릿 마이그레이션, `runCli`, `isCurrent`, `SearchModal`, `RelatedView` 동작을 검증하는 격리 통합 테스트(`npm run test:integration`) |
 | [helpers.mjs](./helpers.mjs) | 단위·통합 테스트 공용 Qdrant 스텁 및 픽스처 헬퍼 |
 | [fixtures](./fixtures/) | 고정된 blog-data CLI 제외·소비 계약 합성 픽스처 |
 

@@ -1,6 +1,6 @@
 ---
 title: "CI/CD Workflow Governance"
-version: "5.4.2"
+version: "5.4.3"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -60,10 +60,10 @@ applies.
 | R15 | Third-party actions and checkout credentials | Actions are pinned to full immutable commit SHAs; checkout credentials use `persist-credentials: false` except in the narrowly approved generated-branch step that needs them (section 3). | `delivery.py workflows` (Verification) | none |
 | R16 | Cloud authentication and credentials | Prefer OIDC; do not place credentials in workflow files, fixtures, logs, or generated artifacts (section 3). | `validate-security.sh` (Verification) | none |
 | R17 | Each consuming job | Prepares the runtime, tools and dependencies its selected validation and security producers require; installs in another job do not establish availability; runtime required-tool and version failures remain blocking; actual security scanners and their failure propagation remain required; the CI stack installer verifies its CI trust boundary before mutation and refuses ordinary local execution (section 3). | CI stack installer; runtime required-tool checks | none |
-| R18 | Observations within a stage | One job owns each observation within its assigned stage; avoid repeating application lint, tests or measured coverage in a second job with identical purpose and inputs (in this plugin workspace, `pre-commit` runs static `oxlint` and `tsc --noEmit` via `verify-application` when plugin, `.github/checks/`, or `.github/scripts/` paths change, while `test-coverage` is the sole CI producer running `build:bundle`, the active application unit and integration test suite, LCOV generation and the 90% threshold check, both installing via `npm ci --ignore-scripts`); distinct scanner versions, trust boundaries and input scopes are not automatically equivalent; scheduled/manual security prepares its own dependencies and scanners (`validate-security.sh`, `security.py dependency-audit`, and CodeQL `actions, javascript-typescript`), and an application check from a different event cannot silently discharge that obligation (section 3). | manual review | none |
+| R18 | Observations within a stage | One job owns each observation within its assigned stage; avoid repeating application lint, tests or measured coverage in a second job with identical purpose and inputs (in this plugin workspace, `pre-commit` runs static `oxlint` and `tsc --noEmit` via `verify-application` when plugin, `.github/checks/`, or `.github/scripts/` paths change, while `test-coverage` is the sole CI producer running `build:bundle`, the active application unit and integration test suite, LCOV generation and the 90% threshold check, both installing via `npm ci --ignore-scripts`); distinct scanner versions, trust boundaries and input scopes are not automatically equivalent; scheduled/manual security prepares its own dependencies and scanners (`validate-security.sh`, `security.py dependency-audit`, and CodeQL `actions, javascript-typescript`), and an application check from a different event cannot silently discharge that obligation; the PR `security-audit` job runs Gitleaks and the pinned `zizmor`, `actionlint` and `bandit` hooks on changed files (section 3). | `delivery.py workflows` for the PR security scan; otherwise manual review | none |
 | R19 | A skipped hook | Names a replacement whose event, branch, path, prerequisite, job and step execution conditions preserve execution and failure propagation for the adopted validation inputs; hook existence or matching branches alone is insufficient (section 3). | production delivery validation; contract tests verify its detection | none |
 | R20 | `pull_request_target`, deployment writes, generated branches, and other elevated trust boundaries | Require explicit architecture and approval review (section 3). | manual review | none |
-| R21 | A `workflow_run` diagnostic | Consumes allowlisted run metadata only; does not check out or execute the completed run's head or download its artifacts (section 3). | `delivery.py workflows` (Verification) | none |
+| R21 | A `workflow_run` diagnostic | Consumes allowlisted run metadata only; does not check out or execute the completed run's head or download its artifacts; this repository has no such workflow, because GitHub Actions already shows a failed run (section 3). | manual review | none |
 | R22 | Named evidence artifacts and secret scanner reports | A named evidence artifact fails when its producer creates no file; secret scanner reports must be redacted by their producer and have bounded retention (section 3). | artifact producer | none |
 | R23 | The fixed PR coverage check and result aggregate | Coverage needs a runner only after a successful quality job declares canonical applicability true; canonical false is reported as not applicable; failed prerequisites and missing or invalid applicability schedule no coverage worker and fail the always-run result aggregate; selected coverage must succeed and retains its candidate-bound report producer and threshold (section 3). | quality job; coverage job; result aggregate | Summary records the non-applicability reason or failed result (section 3) |
 | R24 | Coverage reports | Coverage consumes only a report the current producer run generated; compare file identity and state with their values before the producer run and exclude unchanged candidates; automatic report discovery excludes the example, template and build output paths that stack discovery excludes; a report needed from such a path uses an explicit target path and confirmation that the same producer run generated it (section 3). | coverage consumer | File identity and state before the producer run (section 3) |
@@ -145,8 +145,9 @@ rewrite or extra commit-range grammar producer is introduced.
 - Implementation regression acceptance belongs to the authoring stage. PR
   verification checks its declared changed contracts. In this derived repository
   it also runs the whole contract suite: the `contract-tests` job of
-  `ci-global.yml` runs `scripts/qa/contract-shards.py`, and its failure fails
-  `CI Result / selected checks`. The suite needs Linux, and the `regression`
+  `ci-global.yml` runs `scripts/qa/contract-shards.py` on two runners, one for
+  the modules that run in parallel and one for those that must run alone, and a
+  failure of either fails `CI Result / selected checks`. The suite needs Linux, and the `regression`
   profile stays a template-mode route. Integrated `dev` and
   `main` push jobs perform operational metadata or authorized release work;
   they do not repeat PR or application QA. This is declared stage ownership,
@@ -210,7 +211,11 @@ rewrite or extra commit-range grammar producer is introduced.
   its own applicable dependencies and scanners (`validate-security.sh`,
   `scripts/validation/security.py dependency-audit`, and CodeQL for
   `actions, javascript-typescript`); an application check from a different event
-  cannot silently discharge that obligation.
+  cannot silently discharge that obligation. On a pull request the
+  `security-audit` job scans for secrets and runs the `zizmor`, `actionlint` and
+  `bandit` hooks of `.pre-commit-config.yaml` on the changed files, or on all
+  files when a scanner's configuration changed, because a bot or web edit runs no
+  local hook.
 - A skipped hook names a replacement whose event, branch, path, prerequisite,
   job and step execution conditions preserve execution and failure propagation
   for the adopted validation inputs. Hook existence or matching branches alone is
@@ -222,6 +227,7 @@ rewrite or extra commit-range grammar producer is introduced.
   elevated trust boundaries require explicit architecture and approval review.
 - A `workflow_run` diagnostic consumes allowlisted run metadata only. It does
   not check out or execute the completed run's head or download its artifacts.
+  This repository has no such workflow: GitHub Actions already shows a failed run.
 - A named evidence artifact fails when its producer creates no file. Secret
   scanner reports must be redacted by their producer and have bounded retention.
 - The fixed PR coverage check needs a runner only after a successful quality

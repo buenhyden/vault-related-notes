@@ -1,6 +1,6 @@
 ---
 title: "Scripts & Utilities"
-version: "3.4.7"
+version: "3.4.8"
 type: "common/readme"
 status: "active"
 owner: "Platform Engineer"
@@ -217,7 +217,7 @@ bash scripts/ws.sh format
 | active-ws     | `docs/build-docs.sh`                     | Basis: ws consumer; derived-project conditional value. `ws docs`로 저장소 서페이스 전반의 Registry 선택 Markdown과 범위가 한정된 추적 네이티브 문서, GitHub 구성을 빌드하거나 서빙합니다. 숨김 소스 포함 여부는 선택된 경로에서 도출하고, 명시적인 파생 `docs_dir`은 보존합니다. 보유된 Archive 본문은 사이트 소스가 아니며, Archive 루트는 카탈로그를 선언하는 Registry 프로파일에서 읽고, 카탈로그와 경로 처분은 선택된 상태로 유지됩니다. 구성이 없으면 N/A이고, 구성된 사이트에 MkDocs가 없으면 NOT_RUN(종료 코드 2, 차단)입니다. 기본 출력은 `.workspace/repo-support/previews/docs-site/`이며, 임시 소스는 종료 후 제거됩니다. 보유된 출력은 워크스페이스 QA와 공존합니다. 빌드된 사이트가 있어도 `ws validate`와 `pre-commit run --all-files`는 모두 0으로 종료합니다. |
 | active-direct | `harness/collect-context.sh`                | Basis: documented direct governance use. 운영자가 명시적으로 요청할 때 편집(redact)된 로컬 진단 번들을 수집하는 direct command(직접 명령)입니다. 호스팅된 실패 진단은 저장소 코드를 실행하지 않습니다. |
 | active-direct | `qa/redact-diagnostics.py`             | Basis: documented direct governance use. 명시적으로 전달된 진단 스트림을 폐쇄 실패(fail-closed) 방식으로 편집하는 direct helper(직접 헬퍼)입니다. 로컬 호출자는 편집된 출력만 게시합니다. |
-| active-direct | `qa/contract-shards.py`                | Basis: documented direct governance use. [Environment Readiness](../docs/00.workspace/05.environment/0001-environment-readiness.md) Readiness Checks의 병렬 계약 사전 점검 direct command(직접 명령)입니다. `regression` 프로필 `contract-tests`와 같은 테스트 집합(`test_*.py`)을 서로 겹치지 않는 모듈 묶음으로 병렬 실행하고, `MUTATES_LIVE_TREE = True`나 `USES_HOST_CAPACITY = True`를 선언한 모듈은 마지막에 단독으로 실행합니다. 묶음 실패·강제 종료, 가져오기 실패, 빈 발견, 발견 수와 실행 수의 불일치는 실패로 처리하며 아무것도 바꾸지 않습니다. 묶음은 한 인터프리터를 공유하지 않으므로 템플릿 모드에서는 프로필의 leaf가, 이 파생 저장소에서는 CI의 `contract-tests` 작업이 판정합니다. |
+| active-direct | `qa/contract-shards.py`                | Basis: documented direct governance use. [Environment Readiness](../docs/00.workspace/05.environment/0001-environment-readiness.md) Readiness Checks의 병렬 계약 사전 점검 direct command(직접 명령)입니다. `regression` 프로필 `contract-tests`와 같은 테스트 집합(`test_*.py`)을 서로 겹치지 않는 모듈 묶음으로 병렬 실행하고, `MUTATES_LIVE_TREE = True`나 `USES_HOST_CAPACITY = True`를 선언한 모듈은 마지막에 단독으로 실행합니다. `--part`로 병렬 묶음이나 단독 실행 묶음만 고를 수 있습니다. 묶음 실패·강제 종료, 가져오기 실패, 빈 발견, 발견 수와 실행 수의 불일치는 실패로 처리하며 아무것도 바꾸지 않습니다. 묶음은 한 인터프리터를 공유하지 않으므로 템플릿 모드에서는 프로필의 leaf가, 이 파생 저장소에서는 CI의 `contract-tests` 작업이 판정합니다. |
 | active-ws     | `lib/diagnostic_secrets.py`             | Basis: ws consumer. 워크스페이스 검증과 로컬 진단 편집이 공유하는 정규 자격 증명 패턴 레지스트리입니다. |
 | active-ci     | `lib/release_pr_body.py`                | Basis: CI consumer (템플릿 모드 전용). 파일을 쓰거나 호스팅 결과를 주장하지 않고, 현재 템플릿과 불변의 명시적 컨텍스트로부터 현재 릴리스 풀 리퀘스트 내용을 순수하게 렌더링합니다. 이 파생 저장소에는 이를 호출하는 워크플로가 없습니다. |
 | active-direct | `harness/validate-handoff.py` | Basis: documented direct governance use. direct command(직접 명령)로 현재 Spec Task의 명시적 assignment 및 승인 영수증과 Git·파일 해시를 비교하여 일시적 handoff 생성·수락을 검사합니다. 수신자의 현재 인간 승인 비교는 별도 확인입니다. |
@@ -256,7 +256,7 @@ bash scripts/ws.sh format
 | active-ws     | `lib/registry_validation.py`                 | Basis: ws consumer. Registry 아이덴티티, 라이프사이클, 대상, 폼, 저장소 참조 불변량을 검증합니다. |
 | active-ws     | `lib/registry_loading.py`                    | Basis: ws consumer. Registry 파싱과 검증을 조합하고, 경로와 메타데이터로부터 프로파일 아이덴티티를 해석합니다. |
 | active-ws     | `lib/frontmatter_parsing.py`                 | Basis: ws consumer. 결정적 진단과 함께 엄격한 평면 스칼라 Frontmatter를 파싱합니다. |
-| active-ws     | `lib/git_lineage.py`                         | Basis: ws consumer. 번호 세대가 선언되면 변환 이전 Git 이력을 현재 ID·경로로 읽고, 증거와 승인 기록은 원문대로 둡니다. |
+| active-ws     | `lib/git_lineage.py`                         | Basis: ws consumer. 번호 세대가 선언되면 변환 이전 Git 이력을 현재 ID·경로로 읽고, 증거와 승인 기록은 원문대로 둡니다. 전체 commit SHA로 고정된 `show`·`ls-tree`의 성공 결과는 한 프로세스 안에서만 재사용합니다. |
 | active-ws     | `lib/document_diagnostics.py`                | Basis: ws consumer. 문서, 아이덴티티, 저장소 진단을 만들고 공유 아이덴티티 리졸버를 해석합니다. |
 | active-ws     | `lib/identity_history.py`                    | Basis: ws consumer. Git 이력에서 발급된 아티팩트 아이덴티티를 읽고 최고 수위(high-water mark)를 검증합니다. |
 | active-ws     | `lib/archive_history.py`                     | Basis: ws consumer. 정확한 Git revision에서 일반 파일과 하위 경로를 읽고 과거 Plan의 Promotion 유효성을 판정합니다. |
@@ -404,7 +404,7 @@ release 프로파일은 준비된 스켈레톤 위에서 현행 표면 리프들
 | `bash scripts/harness/collect-context.sh` | 운영자가 명시적으로 저장소 코드를 실행하기로 선택한 뒤에만 편집(redact)된 로컬 진단 번들을 수집합니다. 호스팅된 실패 실행 진단은 대신 허용목록(allowlist)에 있는 이벤트 메타데이터를 게시합니다. |
 | `python3 scripts/harness/parallel-dispatch.py run <run.json>` | Task의 작업 단위(명령 또는 Claude Code·Codex native worker)를 각자의 worktree에서 병렬 실행하고 lease·fencing·취소를 적용한 뒤, 수락된 결과를 통합 worktree에서 한 번 검사합니다. 호출자 트리는 바꾸지 않고 통합 patch만 남깁니다. |
 | `python3 scripts/qa/redact-diagnostics.py < INPUT` | 표준 입력으로 명시적으로 선택된 로컬 진단 스트림을 편집(redact)하고, 안전한 출력을 만들 수 없으면 폐쇄 실패(fail closed)합니다. |
-| `python3 scripts/qa/contract-shards.py [--jobs <n>]` | `regression` 프로필과 같은 계약 테스트 집합을 병렬로 빠르게 사전 점검합니다. 묶음별 결과·최종 상태·가져오기 실패·합계를 보고합니다. 이 파생 저장소에서는 CI의 `contract-tests` 작업이 이 명령으로 최종 판정하고, 템플릿 모드에서는 프로필의 leaf가 판정합니다. |
+| `python3 scripts/qa/contract-shards.py [--jobs <n>] [--part parallel\|serial]` | `regression` 프로필과 같은 계약 테스트 집합을 병렬로 빠르게 사전 점검합니다. 묶음별 결과·최종 상태·가져오기 실패·합계를 보고합니다. 이 파생 저장소에서는 CI의 `contract-tests` 작업이 이 명령으로 최종 판정하고, 템플릿 모드에서는 프로필의 leaf가 판정합니다. |
 | `python3 scripts/validation/readiness.py tdd-coverage [--fail-on-missing] [--tasks-dir PATH]` | Stage 03의 현재 Task를 변경 종류와 상태별로 요약합니다. `--fail-on-missing`은 잘못된 분류, 현재 승인된 Spec·Plan이 없는 완료, 필수 증거 누락을 거부합니다. 유효한 초안은 대기로 표시합니다. 완료된 동작(behavior) Task에는 RED·GREEN·REFACTOR, 문서·기계적 변경 Task에는 자동 검사 PASS를 요구합니다. |
 | `bash scripts/docs/update-doc-readme-index.sh <docs-relative-dir>` | 선택된 docs-상대 경로 README에서 Registry가 지정한 `Documents` 색인 표만 결정적으로 교체합니다. 다른 모든 바이트, 등록된 소유권/상태 행, 두 번째 실행이 무동작(no-op)이 되는 성질을 보존합니다. 숨김 및 복구 아티팩트는 제외됩니다. |
 | `python3 scripts/docs/derive-requirement-owners.py` | Architecture Description의 Requirement Disposition 표에서 Requirement의 Verification Links 담당 열만 다시 쓰고, 남은 어긋남을 보고합니다. 다른 열과 행은 바꾸지 않습니다. |

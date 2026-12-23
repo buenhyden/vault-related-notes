@@ -3,8 +3,8 @@
 
 It discovers the tests the `regression` profile's `contract-tests` leaf runs
 (`tests/template_contract`, pattern `test_*.py`), splits the test modules
-round-robin into `--jobs` disjoint groups, runs each group in its own
-interpreter, and then runs alone, after the pool, every module that declares
+round-robin into small disjoint groups, runs `--jobs` of them at a time, each in
+its own interpreter, and then runs alone, after the pool, every module that declares
 `MUTATES_LIVE_TREE = True` because it writes to the checkout while it runs, or
 `USES_HOST_CAPACITY = True` because it reserves the two execution places that
 all processes of one user share. A group does not inherit the `GITHUB_*`
@@ -13,6 +13,8 @@ reports each group's exit, duration, test count and final status, every
 module that failed to import, and the totals, and fails when a group fails or
 is killed, a module cannot be imported, nothing is discovered, or the groups
 ran a different number of tests than discovery found. It changes nothing.
+`--part parallel` and `--part serial` run only the pool or only the modules that
+run alone, so that two CI runners can share the suite; the default runs both.
 A `SkipTest` raised in `setUpClass` or `setUpModule` skips tests without
 running them and so reads as a count mismatch; skip a whole class with the
 `unittest.skip` decorator instead.
@@ -42,12 +44,16 @@ ROOT = Path(__file__).resolve().parents[2]
 START = "tests/template_contract"
 PATTERN = "test_*.py"
 JOBS = 8
+# Small groups keep every worker busy until the queue is empty.
+GROUPS_PER_JOB = 4
 SERIAL_FLAGS = ("MUTATES_LIVE_TREE", "USES_HOST_CAPACITY")
 RAN = re.compile(r"^Ran (\d+) tests? in ", re.MULTILINE)
 
 
-def discover(start: str, top: Path) -> tuple[list[str], list[str], list[str], int]:
-    """Return parallel modules, serial modules, import failures and the test count.
+def discover(
+    start: str, top: Path
+) -> tuple[list[str], list[str], list[str], dict[str, int]]:
+    """Return parallel modules, serial modules, import failures and test counts.
 
     A test belongs to the module that defines its class.
     """
@@ -77,13 +83,13 @@ def discover(start: str, top: Path) -> tuple[list[str], list[str], list[str], in
         if any(getattr(sys.modules.get(m), flag, False) for flag in SERIAL_FLAGS)
     )
     parallel = sorted(m for m in found if m not in serial)
-    return parallel, serial, sorted(broken), sum(found.values())
+    return parallel, serial, sorted(broken), found
 
 
-def groups(names: list[str], jobs: int) -> list[list[str]]:
-    """Split modules round-robin into at most `jobs` disjoint, non-empty groups."""
-    jobs = max(1, jobs)
-    return [g for g in (names[i::jobs] for i in range(jobs)) if g]
+def groups(names: list[str], count: int) -> list[list[str]]:
+    """Split modules round-robin into at most `count` disjoint, non-empty groups."""
+    count = max(1, count)
+    return [g for g in (names[i::count] for i in range(count)) if g]
 
 
 def run_group(group: list[str], top: Path) -> tuple[int, str, float]:
@@ -127,6 +133,7 @@ def report(label: str, code: int, err: str, seconds: float) -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("--jobs", type=int, default=JOBS)
+    parser.add_argument("--part", choices=("all", "parallel", "serial"), default="all")
     parser.add_argument("--start-directory", default=START)
     parser.add_argument("--top-level-directory", type=Path, default=ROOT)
     args = parser.parse_args(argv)
@@ -134,10 +141,15 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--jobs must be at least 1")
     top = args.top_level_directory.resolve()
     sys.path.insert(0, str(top))
-    parallel, serial, broken, expected = discover(args.start_directory, top)
-    parts = groups(parallel, args.jobs)
+    parallel, serial, broken, found = discover(args.start_directory, top)
+    if args.part == "parallel":
+        serial = []
+    elif args.part == "serial":
+        parallel = []
+    expected = sum(found[module] for module in parallel + serial)
+    parts = groups(parallel, args.jobs * GROUPS_PER_JOB)
     begin = time.monotonic()
-    with ThreadPoolExecutor(max(1, len(parts))) as pool:
+    with ThreadPoolExecutor(args.jobs) as pool:
         results = list(pool.map(lambda g: run_group(g, top), parts))
     codes, total = [], 0
     for index, (code, err, seconds) in enumerate(results):

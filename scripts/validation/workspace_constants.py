@@ -119,7 +119,6 @@ PATH_REQUIREMENTS: dict[str, tuple[str, ...]] = {
     "scripts/lib/release_projection.py": (
         ".workspace/repo-support/previews/release-template",
     ),
-    ".github/workflows/ai-remediation.yml": (".workspace/diagnostics/ci",),
     ".github/workflows/release-template-pr.yml": (
         ".workspace/repo-support/previews/release-template",
     ),
@@ -171,7 +170,6 @@ PATH_ALLOWED_PREFIXES: dict[str, tuple[str, ...]] = {
     "scripts/lib/release_projection.py": (
         ".workspace/repo-support/previews/release-template",
     ),
-    ".github/workflows/ai-remediation.yml": (".workspace/diagnostics/ci",),
     ".github/workflows/release-template-pr.yml": (".workspace/repo-support/previews",),
     "docs/00.workspace/03.process/0001-ci-cd-workflow.md": (
         ".workspace/repo-support/previews",
@@ -213,7 +211,6 @@ PATH_ALLOWED_PREFIXES: dict[str, tuple[str, ...]] = {
         ".workspace/repo-support/intelligence/repository",
         ".workspace/repo-support/previews",
     ),
-    "scripts/validation/workflow_shape.py": (".workspace/diagnostics/ci",),
     "scripts/ws.sh": (".workspace/repo-support/previews",),
 }
 PYTHON_OUTPUT_CONTRACTS: dict[str, tuple[str, str, tuple[str, ...]]] = {

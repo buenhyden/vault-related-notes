@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from functools import lru_cache
 import hashlib
 import json
 from pathlib import Path
@@ -91,8 +92,9 @@ def outer_order_findings(actual: list[tuple[int, str]], contract: dict) -> list[
     return ["common outer requires its registered H2/H3 headings in order"]
 
 
-def _visible_lines(text: str) -> list[str]:
-    return _project_commonmark_blocks(text, for_sections=True).splitlines()
+@lru_cache(maxsize=256)
+def _visible_lines(text: str) -> tuple[str, ...]:
+    return tuple(_project_commonmark_blocks(text, for_sections=True).splitlines())
 
 
 def is_enveloped(text: str) -> bool:

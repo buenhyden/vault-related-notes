@@ -349,18 +349,6 @@ class DiagnosticRedactionTests(WorkspacePathTestCase):
                 self.assertIn(relative, output)
             self.assertNotIn(private_material, output)
 
-    def test_ai_remediation_publishes_metadata_without_repository_diagnostics(
-        self,
-    ) -> None:
-        workflow = (ROOT / ".github/workflows/ai-remediation.yml").read_text(
-            encoding="utf-8"
-        )
-
-        self.assertIn("failed-run-metadata.txt", workflow)
-        self.assertNotIn("scripts/ws.sh info", workflow)
-        self.assertNotIn("scripts/qa/redact-diagnostics.py", workflow)
-        self.assertNotIn("scripts/harness/collect-context.sh", workflow)
-
     def test_ci_context_bundle_redacts_git_diff_under_ci_diagnostics(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

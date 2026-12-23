@@ -436,7 +436,15 @@ class CiBoundaryTests(unittest.TestCase):
             Path(".github/workflows") / name: workflow(name)
             for name in ("ci-global.yml", "ci-security.yml")
         }
-        for corruption in ("absent", "conditional", "missing-need", "ignored-failure"):
+        for corruption in (
+            "absent",
+            "conditional",
+            "missing-need",
+            "result-fixed",
+            "step-ignored",
+            "shell-replaced",
+            "ignored-failure",
+        ):
             changed = copy.deepcopy(workflows)
             jobs = changed[Path(".github/workflows/ci-global.yml")]["jobs"]
             aggregate = jobs["ci-result"]
@@ -446,6 +454,12 @@ class CiBoundaryTests(unittest.TestCase):
                 aggregate["if"] = "${{ success() }}"
             elif corruption == "missing-need":
                 aggregate["needs"] = ["pre-commit", "test-coverage"]
+            elif corruption == "step-ignored":
+                aggregate["steps"][0]["continue-on-error"] = True
+            elif corruption == "result-fixed":
+                aggregate["steps"][0]["env"]["CONTRACT_RESULT"] = "success"
+            elif corruption == "shell-replaced":
+                aggregate["steps"][0]["shell"] = "bash {0} || true"
             else:
                 aggregate["continue-on-error"] = True
             with self.subTest(corruption=corruption):
@@ -454,7 +468,15 @@ class CiBoundaryTests(unittest.TestCase):
 
     def test_the_contract_job_cannot_hide_a_failing_suite(self) -> None:
         path = Path(".github/workflows/ci-global.yml")
-        for corruption in ("job-ignored", "step-ignored", "conditional", "replaced"):
+        for corruption in (
+            "job-ignored",
+            "step-ignored",
+            "conditional",
+            "replaced",
+            "part-dropped",
+            "part-fixed",
+            "shell-replaced",
+        ):
             changed = {path: workflow("ci-global.yml")}
             job = changed[path]["jobs"]["contract-tests"]
             step = next(
@@ -466,11 +488,82 @@ class CiBoundaryTests(unittest.TestCase):
                 step["continue-on-error"] = True
             elif corruption == "conditional":
                 job["if"] = "${{ false }}"
+            elif corruption == "part-dropped":
+                job["strategy"]["matrix"]["part"] = ["parallel"]
+            elif corruption == "part-fixed":
+                step["env"]["PART"] = "parallel"
+            elif corruption == "shell-replaced":
+                step["shell"] = "bash {0} || true"
             else:
                 step["run"] = "true"
             with self.subTest(corruption=corruption):
                 errors = workflow_roles.validate_ci_skip_substitutes(changed, root=ROOT)
-                self.assertTrue(any("contract-tests must" in e for e in errors), errors)
+                self.assertTrue(any("contract-tests" in e for e in errors), errors)
+
+    def test_the_pr_security_scan_cannot_be_dropped_or_hidden(self) -> None:
+        path = Path(".github/workflows/ci-security.yml")
+        original = workflow("ci-security.yml")
+        for corruption in (
+            "absent",
+            "conditional",
+            "ignored",
+            "base-replaced",
+            "scanner-dropped",
+            "failure-masked",
+            "stopped-early",
+            "never-reached",
+            "scope-emptied",
+            "errors-ignored",
+            "shell-replaced",
+            "job-skips",
+            "workflow-skips",
+            "base-checked-out",
+            "malformed-checkout",
+        ):
+            changed = {path: copy.deepcopy(original)}
+            job = changed[path]["jobs"]["security-audit"]
+            step = next(s for s in job["steps"] if s.get("id") == "static_scan")
+            if corruption == "absent":
+                job["steps"].remove(step)
+            elif corruption == "conditional":
+                step["if"] = "${{ false }}"
+            elif corruption == "ignored":
+                step["continue-on-error"] = True
+            elif corruption == "base-replaced":
+                step["env"]["BASE_SHA"] = "${{ github.sha }}"
+            elif corruption == "scanner-dropped":
+                step["run"] = step["run"].replace("pre-commit run zizmor", "true")
+            elif corruption == "stopped-early":
+                step["run"] = step["run"].replace("pipefail\n", "pipefail\nexit 0\n")
+            elif corruption == "never-reached":
+                step["run"] = f"set -euo pipefail\nif false; then\n{step['run']}\nfi"
+            elif corruption == "scope-emptied":
+                step["run"] = step["run"].replace('"$BASE_SHA" --to', "HEAD --to")
+            elif corruption == "errors-ignored":
+                step["run"] = step["run"].replace(
+                    "scope=(--all", "set +e\nscope=(--all"
+                )
+            elif corruption == "shell-replaced":
+                step["shell"] = "bash {0} || true"
+            elif corruption == "job-skips":
+                job["env"] = {"SKIP": "zizmor,actionlint,bandit"}
+            elif corruption == "workflow-skips":
+                changed[path]["env"] = {"SKIP": "zizmor"}
+            elif corruption == "malformed-checkout":
+                job["steps"][0]["with"] = "main"
+            elif corruption == "base-checked-out":
+                job["steps"][0]["with"]["ref"] = "main"
+            else:
+                step["run"] = step["run"].replace(
+                    'run actionlint "${scope[@]}"',
+                    'run actionlint "${scope[@]}" || true',
+                )
+            with self.subTest(corruption=corruption):
+                errors = workflow_roles.validate_ci_skip_substitutes(changed, root=ROOT)
+                self.assertTrue(
+                    any("PR workflow and Python scan" in error for error in errors),
+                    errors,
+                )
 
     def test_coverage_worker_starts_only_after_a_valid_applicable_plan(self) -> None:
         expression = workflow("ci-global.yml")["jobs"]["test-coverage"]["if"]
@@ -1305,26 +1398,6 @@ class DeliveryEvidenceWorkflowTests(unittest.TestCase):
         self.assertEqual(
             ["opened", "synchronize", "reopened"], labeler_on["pull_request"]["types"]
         )
-        diagnostics = workflow("ai-remediation.yml")
-        trigger = diagnostics.get("on", diagnostics.get(True))["workflow_run"]
-        self.assertNotIn("branches", trigger)
-        job = diagnostics["jobs"]["on-failure"]
-        self.assertEqual({}, job["permissions"])
-        self.assertFalse(
-            any("checkout" in step.get("uses", "") for step in job["steps"])
-        )
-        payload = "\n".join(step.get("run", "") for step in job["steps"])
-        for field in (
-            "RUN_ID",
-            "EVENT",
-            "HEAD_SHA",
-            "HEAD_BRANCH",
-            "CONCLUSION",
-            "RUN_URL",
-        ):
-            self.assertIn(field, payload)
-        for forbidden in ("scripts/", "workflow_run.head_repository", "artifacts"):
-            self.assertNotIn(forbidden, payload)
 
     def test_security_analysis_and_artifact_contracts(self) -> None:
         security = workflow("ci-security.yml")
@@ -1363,22 +1436,6 @@ class DeliveryEvidenceWorkflowTests(unittest.TestCase):
                 for step in jobs["codeql-analyze"]["steps"]
             )
         )
-
-        for name in ("ai-remediation.yml",):
-            with self.subTest(name=name):
-                uploads = [
-                    step
-                    for job in workflow(name)["jobs"].values()
-                    for step in job["steps"]
-                    if "upload-artifact" in step.get("uses", "")
-                ]
-                self.assertTrue(uploads)
-                self.assertTrue(
-                    all(
-                        step["with"].get("if-no-files-found") == "error"
-                        for step in uploads
-                    )
-                )
 
     @template_only("the template release workflow release-template-pr.yml")
     def test_validator_rejects_release_materialization_regressions(self) -> None:
@@ -1504,10 +1561,12 @@ class DeliveryEvidenceWorkflowTests(unittest.TestCase):
                     return workflow_shape.validate_workflow(path)
 
         dangling = copy.deepcopy(workflows)
-        diagnostic = dangling[Path(".github/workflows/ai-remediation.yml")]
-        diagnostic.get("on", diagnostic.get(True))["workflow_run"]["workflows"] = [
-            "Missing Workflow"
-        ]
+        follower = Path(".github/workflows/follower.yml")
+
+        def following(upstreams: list) -> dict:
+            return {"on": {"workflow_run": {"workflows": upstreams}}, "jobs": {}}
+
+        dangling[follower] = following(["Missing Workflow"])
         self.assertTrue(
             any(
                 "unknown upstream workflow" in error
@@ -1517,28 +1576,11 @@ class DeliveryEvidenceWorkflowTests(unittest.TestCase):
         for invalid_upstreams in ([], [{}]):
             with self.subTest(invalid_upstreams=invalid_upstreams):
                 invalid = copy.deepcopy(workflows)
-                diagnostic = invalid[Path(".github/workflows/ai-remediation.yml")]
-                diagnostic.get("on", diagnostic.get(True))["workflow_run"][
-                    "workflows"
-                ] = invalid_upstreams
+                invalid[follower] = following(invalid_upstreams)
                 errors = workflow_roles.validate_workflow_roles(invalid)
                 self.assertTrue(
                     any("workflow_run.workflows" in error for error in errors), errors
                 )
-
-        unapproved_upstream = copy.deepcopy(workflows)
-        unapproved_diagnostics = unapproved_upstream[
-            Path(".github/workflows/ai-remediation.yml")
-        ]
-        unapproved_diagnostics.get("on", unapproved_diagnostics.get(True))[
-            "workflow_run"
-        ]["workflows"] = ["Release Template PR"]
-        self.assertTrue(
-            any(
-                "approved upstream workflows" in error
-                for error in workflow_roles.validate_workflow_roles(unapproved_upstream)
-            )
-        )
 
         unsafe = copy.deepcopy(workflow("ci-security.yml"))
         unsafe["concurrency"]["group"] = "${{ github.workflow }}-${{ github.head_ref }}"
@@ -1562,17 +1604,6 @@ class DeliveryEvidenceWorkflowTests(unittest.TestCase):
             )
         )
 
-        diagnostics = copy.deepcopy(workflow("ai-remediation.yml"))
-        diagnostics["jobs"]["on-failure"]["steps"].insert(
-            0,
-            {
-                "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
-                "with": {"persist-credentials": False},
-            },
-        )
-        diagnostics["jobs"]["on-failure"]["steps"][1]["env"] = {
-            "EXTRA_PAYLOAD": "${{ toJSON(github.event.workflow_run) }}"
-        }
         security = copy.deepcopy(workflow("ci-security.yml"))
         security_upload = next(
             step
@@ -1595,127 +1626,30 @@ class DeliveryEvidenceWorkflowTests(unittest.TestCase):
         gitleaks["env"]["GITLEAKS_VERSION"] = "8.24.3"
         gitleaks["env"].pop("GITLEAKS_ENABLE_UPLOAD_ARTIFACT")
 
-        for name, data, diagnostics_expected in (
-            ("ai-remediation.yml", diagnostics, "must not checkout code"),
-            ("ci-security.yml", security, "required artifact"),
+        errors = shape_errors("ci-security.yml", security)
+        for expected in (
+            "required artifact",
+            "CodeQL analysis failures must propagate",
+            "select CodeQL upload",
+            "freeze Gitleaks 8.30.0",
+            "disable built-in artifact upload",
         ):
-            with self.subTest(name=name), tempfile.TemporaryDirectory() as temp:
-                root = Path(temp)
-                path = Path(name)
-                (root / path).write_text(yaml.safe_dump(data), encoding="utf-8")
-                shutil.copy2(ROOT / ".pre-commit-config.yaml", root)
-                with mock.patch.object(
-                    workflow_shape,
-                    "repository_path",
-                    lambda relative, root=root: root / relative,
-                ):
-                    errors = workflow_shape.validate_workflow(path)
-                self.assertTrue(
-                    any(diagnostics_expected in error for error in errors), errors
-                )
-                if name == "ai-remediation.yml":
-                    for expected in ("fixed metadata", "six-field allowlist"):
-                        self.assertTrue(
-                            any(expected in error for error in errors), errors
-                        )
-                if name == "ci-security.yml":
-                    for expected in (
-                        "CodeQL analysis failures must propagate",
-                        "select CodeQL upload",
-                        "freeze Gitleaks 8.30.0",
-                        "disable built-in artifact upload",
-                    ):
-                        self.assertTrue(
-                            any(expected in error for error in errors), errors
-                        )
+            self.assertTrue(any(expected in error for error in errors), errors)
 
-        for step_index, original, replacement, expected in (
-            (
-                0,
-                "set -euo pipefail",
-                "set -euo pipefail; uname -a",
-                "metadata collector contains execution outside the allowlist",
+        continued_upload = copy.deepcopy(workflow("ci-security.yml"))
+        upload = next(
+            step
+            for step in continued_upload["jobs"]["security-audit"]["steps"]
+            if "upload-artifact" in step.get("uses", "")
+        )
+        upload["continue-on-error"] = True
+        errors = shape_errors("ci-security.yml", continued_upload)
+        self.assertTrue(
+            any(
+                "required artifact failures must propagate" in error for error in errors
             ),
-            (
-                1,
-                'echo "Collected CI failure diagnostics for workflow run',
-                'echo "Collected CI failure diagnostics; uname -a; echo "',
-                "diagnostics disposition must remain metadata-only reporting",
-            ),
-        ):
-            with self.subTest(metadata_step=step_index):
-                command_suffix = copy.deepcopy(workflow("ai-remediation.yml"))
-                step = command_suffix["jobs"]["on-failure"]["steps"][step_index]
-                before = step["run"]
-                step["run"] = before.replace(original, replacement, 1)
-                self.assertNotEqual(before, step["run"])
-                errors = shape_errors("ai-remediation.yml", command_suffix)
-                self.assertTrue(any(expected in error for error in errors), errors)
-
-        for scope, key, value, expected in (
-            ("job", "defaults", {"run": {"shell": "bash"}}, "job must keep"),
-            ("collector", "shell", "bash", "collector must keep"),
-            ("reporter", "working-directory", "/tmp", "disposition must keep"),
-        ):
-            with self.subTest(diagnostic_execution_scope=scope):
-                execution_override = copy.deepcopy(workflow("ai-remediation.yml"))
-                job = execution_override["jobs"]["on-failure"]
-                target = {
-                    "job": job,
-                    "collector": job["steps"][0],
-                    "reporter": job["steps"][1],
-                }[scope]
-                target[key] = value
-                errors = shape_errors("ai-remediation.yml", execution_override)
-                self.assertTrue(any(expected in error for error in errors), errors)
-
-        for label, mutation in (
-            ("name", ("name", "other-diagnostics")),
-            ("path", ("with", ("path", "/"))),
-            ("retention", ("with", ("retention-days", 30))),
-            (
-                "action",
-                (
-                    "uses",
-                    "actions/upload-artifact@0b7f8abb1508181956e8e162db84b466c27e18ce",
-                ),
-            ),
-            ("extra-field", ("env", {"EXTRA": "value"})),
-        ):
-            with self.subTest(diagnostic_upload=label):
-                upload_target = copy.deepcopy(workflow("ai-remediation.yml"))
-                upload = upload_target["jobs"]["on-failure"]["steps"][2]
-                field, value = mutation
-                if field == "with":
-                    nested_field, nested_value = value
-                    upload["with"][nested_field] = nested_value
-                else:
-                    upload[field] = value
-                errors = shape_errors("ai-remediation.yml", upload_target)
-                self.assertTrue(
-                    any("fixed metadata artifact" in error for error in errors), errors
-                )
-
-        for name, job_id, step_match in (
-            ("ai-remediation.yml", "on-failure", "upload-artifact"),
-            ("ci-security.yml", "security-audit", "upload-artifact"),
-        ):
-            with self.subTest(required_upload_continuation=name):
-                continued_upload = copy.deepcopy(workflow(name))
-                upload = next(
-                    step
-                    for step in continued_upload["jobs"][job_id]["steps"]
-                    if step_match in step.get("uses", "")
-                )
-                upload["continue-on-error"] = True
-                errors = shape_errors(name, continued_upload)
-                self.assertTrue(
-                    any(
-                        "required artifact failures must propagate" in error
-                        for error in errors
-                    ),
-                    errors,
-                )
+            errors,
+        )
 
         required_upload_job_continuation = copy.deepcopy(workflow("ci-security.yml"))
         required_upload_job_continuation["jobs"]["security-audit"][
