@@ -1,6 +1,8 @@
 // PR review triage helper: computes PR size label (excluding lockfiles) and
 // detects high-risk review surfaces using GitHub REST API only (never executes
-// untrusted PR head code).
+// untrusted PR head code). The two lists below are the only copy of the
+// high-risk paths: permissions, secrets, CI trust, release and approval or review
+// procedure. A change of validator behavior is `medium` (Quality Standards §4).
 import { appendFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
@@ -17,16 +19,17 @@ const HIGH_RISK_EXACT = new Set([
   "src/core.ts",
   "src/main.ts",
   "manifest.json",
-  "styles.css",
   "package.json",
   "package-lock.json",
   "esbuild.config.mjs",
   ".pre-commit-config.yaml",
   ".gitleaks.toml",
+  ".gitleaksignore",
   "bandit.yaml",
   ".agents/hooks.json",
   ".github/SECURITY.md",
   ".github/zizmor.yml",
+  ".github/actionlint.yaml",
   ".github/CODEOWNERS",
 ]);
 
@@ -37,13 +40,12 @@ const HIGH_RISK_PREFIXES = [
   ".agents/config/",
   ".claude/",
   ".codex/",
-  "docs/00.workspace/",
+  "docs/00.workspace/03.process/",
+  "docs/00.workspace/04.quality/",
   ".github/workflows/",
   ".github/checks/",
   ".github/scripts/",
   "scripts/harness/",
-  "scripts/validation/",
-  "scripts/qa/",
 ];
 
 export function classifySize(effectiveLines) {

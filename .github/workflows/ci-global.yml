@@ -188,9 +188,14 @@ jobs:
           [[ "$PRODUCER_RESULT" == success && "$THRESHOLD_RESULT" == success ]]
 
   contract-tests:
-    name: Contract Tests / repository contracts
+    name: Contract Tests / repository contracts (${{ matrix.part }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # Modules that must run alone get their own runner instead of waiting for the pool.
+        part: [parallel, serial]
     permissions:
       contents: read
     steps:
@@ -236,7 +241,9 @@ jobs:
           git config --global user.email "contract-tests@example.invalid"
 
       - name: Run contract tests
-        run: python3 scripts/qa/contract-shards.py --jobs 4
+        env:
+          PART: ${{ matrix.part }}
+        run: python3 scripts/qa/contract-shards.py --jobs 4 --part "$PART"
 
   ci-result:
     name: CI Result / selected checks

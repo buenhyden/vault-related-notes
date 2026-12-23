@@ -85,7 +85,7 @@ class ShardTests(unittest.TestCase):
         result = self.run_cli("--jobs", "3")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("modules 5 tests 10", result.stdout)
-        self.assertEqual(result.stdout.count("group "), 3)
+        self.assertEqual(result.stdout.count("group "), 5)
 
     def test_a_failing_test_fails_the_run_and_is_named(self) -> None:
         self.write("test_ok", PASSING)
@@ -152,6 +152,22 @@ class ShardTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertIn("serial ['suite.test_mutating']", result.stdout)
         self.assertIn("modules 2 tests 4", result.stdout)
+
+    def test_the_two_parts_run_every_module_exactly_once(self) -> None:
+        self.write("test_ok", PASSING)
+        self.write("test_mutating", MUTATING)
+        parallel = self.run_cli("--part", "parallel")
+        serial = self.run_cli("--part", "serial")
+        self.assertEqual((0, 0), (parallel.returncode, serial.returncode))
+        for result in (parallel, serial):
+            self.assertIn("modules 1 tests 2", result.stdout)
+        self.assertNotIn("test_mutating", parallel.stdout)
+        self.assertIn("serial ['suite.test_mutating']", serial.stdout)
+        self.assertNotIn("group ", serial.stdout)
+
+    def test_a_part_without_modules_fails_the_run(self) -> None:
+        self.write("test_ok", PASSING)
+        self.assertEqual(1, self.run_cli("--part", "serial").returncode)
 
     def test_a_killed_group_fails_the_run(self) -> None:
         self.write("test_ok", PASSING)

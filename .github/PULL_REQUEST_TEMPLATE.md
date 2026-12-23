@@ -34,7 +34,7 @@
 
 ## Code Review Focus / 코드 리뷰 집중 항목
 
-> Formatting (`final-index-style`, `ruff-format`), lint (`oxlint`, `yamllint`, `markdownlint-cli2`, `shellcheck`, `actionlint`, `zizmor`), typecheck, unit/integration tests, 90% coverage, and secret scans are enforced automatically. Reviewers focus on design, security invariants, edge cases, and maintainability.
+> Formatting (`final-index-style`, `ruff-format`), lint (`oxlint`, `yamllint`, `markdownlint-cli2`, `shellcheck`, `actionlint`, `zizmor`), typecheck, unit/integration tests, 90% coverage, the PR title format, `bandit`, and secret scans are enforced automatically and are not repeated below. Reviewers focus on design, security invariants, edge cases, and maintainability.
 
 - **Review Risk (`docs/00.workspace/04.quality/0005-quality-standards.md` §4):** `[low / medium / high]`
 - **Review Route & Verdict:** `[self-check | read-only code-reviewer | sole_owner_review=direct; model_inference=none]` → `[approve / request-changes / reject]`
@@ -86,10 +86,7 @@ affected evidence when source, index, history, configuration, or trust changes.
 - [ ] My code strictly follows the governing Spec Package (or recorded reduced-package rationale). (적용되는 Spec 패키지 또는 축약 사유를 따름)
 - [ ] Documentation has been added/updated utilizing the `docs/99.templates/` folder (if applicable). (템플릿을 사용하여 문서를 최신화함)
 - [ ] If this is an incomplete but valuable checkpoint, WIP state is recorded in the PR description or owning Spec Package Task. (미완료 체크포인트인 경우 WIP 상태를 PR 설명 또는 owning Spec Package Task에 기록함)
-- [ ] **Commit Standard**: My Pull Request title uses Conventional Commits format. (PR 제목 형식을 준수함)
-- [ ] I have run tests locally. (로컬 테스트를 통과함)
 - [ ] **Conditional Test Coverage:** Pull requests affecting an active implementation stack must meet the project's declared coverage threshold; ordinary document-only changes report N/A. The base template reports N/A when no active stack manifest is present. (활성 구현 스택에 영향을 주는 PR은 프로젝트가 선언한 커버리지 기준을 충족하며, 일반 문서 전용 변경과 구현 스택이 없는 기본 템플릿은 N/A로 기록)
 - [ ] **Semantic Review:** Applicable automated checks and the review the Task's Review risk requires satisfy Quality Standards; `high` requires an independent read-only review or the documented sole-owner direct review. Record reviewed inputs, results, findings and verdict in the owning Task. (해당 자동 검사와 위험도에 맞는 검토를 완료하고 결과를 기록함. 고위험은 독립 검토 또는 문서화된 1인 소유자의 직접 검토가 필요함)
 - [ ] **Human Merge Authorization:** An authorized human must authorize the merge; the sole maintainer may authorize their own PR under Git Workflow. Agent or automated review output does not itself authorize integration. (권한 있는 사람이 머지를 승인함. 1인 유지관리자는 Git Workflow에 따라 자신의 PR을 승인할 수 있음)
-- [ ] No secrets or credentials are included in this PR. (명시적인 토큰이나 비밀번호가 포함되지 않음)
 - [ ] If operational behavior changed, guide/runbook updates were added under `docs/05.operations/01.guides/` or `docs/05.operations/03.runbooks/`. (운영 변경 시 가이드·런북을 업데이트함)

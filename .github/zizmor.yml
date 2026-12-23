@@ -10,5 +10,4 @@ rules:
   artipacked:
     ignore: []
   dangerous-triggers:
-    ignore:
-      - ai-remediation.yml
+    ignore: []

@@ -39,12 +39,12 @@ test("isHighRiskPath flags plugin security, supply-chain, CI, and governance sur
     "src/core.ts",
     "src/main.ts",
     "manifest.json",
-    "styles.css",
     "package.json",
     "package-lock.json",
     "esbuild.config.mjs",
     ".pre-commit-config.yaml",
     ".gitleaks.toml",
+    ".gitleaksignore",
     "bandit.yaml",
     ".agents/hooks.json",
     ".agents/governance/bootstrap.md",
@@ -57,13 +57,12 @@ test("isHighRiskPath flags plugin security, supply-chain, CI, and governance sur
     "docs/00.workspace/03.process/0001-ci-cd-workflow.md",
     ".github/SECURITY.md",
     ".github/zizmor.yml",
+    ".github/actionlint.yaml",
     ".github/CODEOWNERS",
     ".github/workflows/ci-global.yml",
     ".github/checks/check-coverage.sh",
     ".github/scripts/triage-pr-review.mjs",
     "scripts/harness/protected-branch-push.py",
-    "scripts/validation/validation_impact.py",
-    "scripts/qa/validate-security.sh",
   ]) {
     assert.equal(isHighRiskPath(risky), true, `${risky} must be high-risk`);
   }
@@ -71,6 +70,10 @@ test("isHighRiskPath flags plugin security, supply-chain, CI, and governance sur
   for (const ordinary of [
     "README.md",
     "CONTRIBUTING.md",
+    "styles.css",
+    "scripts/validation/validation_impact.py",
+    "scripts/qa/contract-shards.py",
+    "docs/00.workspace/05.environment/0001-environment-readiness.md",
     "tests/application/core.unit.test.mjs",
     "docs/05.operations/01.guides/0003-qa-cicd-workflow.md",
   ]) {

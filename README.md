@@ -1,6 +1,6 @@
 ---
 title: "Vault Related Notes"
-version: "3.5.6"
+version: "3.5.7"
 type: "common/readme"
 status: "active"
 owner: "Project Maintainers"
@@ -93,10 +93,10 @@ git config --local commit.template .gitmessage # 선택(권장): 로컬 커밋 �
 npm run dev              # esbuild 개발 번들 감시(watch) 모드
 npm run lint             # oxlint --deny-warnings (TS/JS 정적 린트, pre-commit 자동 실행)
 npm run typecheck        # tsc --noEmit (TypeScript 7 타입 검사, pre-push 자동 실행)
-npm run test:unit        # 순수 단위 시험 27건 (코어 23 + PR 트리아지 4, 빌드 없음, pre-push 자동 실행)
-npm run test:integration # esbuild 번들 후 main.js 통합 시험 7건
+npm run test:unit        # 순수 단위 시험 (코어 + PR 트리아지, 빌드 없음, pre-push 자동 실행)
+npm run test:integration # esbuild 번들 후 main.js 통합 시험
 npm run build            # typecheck 후 esbuild로 프로덕션 main.js 번들
-npm test                 # build:bundle + tests/application/ 전체 34건(단위 27 + 통합 7)
+npm test                 # build:bundle + tests/application/ 전체(단위 + 통합)
 npm run test:coverage    # build:bundle + LCOV 커버리지 측정 (src/core.ts 90% 이상)
 npm run check            # 단일 원샷 풀 검증 (lint + typecheck + test:coverage, 중복 실행 없음)
 ```
@@ -123,11 +123,11 @@ npm run check            # 단일 원샷 풀 검증 (lint + typecheck + test:cov
 | Path | Purpose |
 | --- | --- |
 | `src/` | 플러그인 TypeScript 원본(`core.ts` 순수 로직·Qdrant/CLI 계약, `main.ts` Obsidian UI·설정·패널) |
-| `tests/` | 플러그인 단위·통합 시험(`tests/application/`, 34건: 단위 27 + 통합 7)과 워크스페이스·워크플로우 계약 시험(`tests/template_contract/`) |
+| `tests/` | 플러그인 단위·통합 시험(`tests/application/`)과 워크스페이스·워크플로우 계약 시험(`tests/template_contract/`) |
 | `manifest.json`, `styles.css` | Obsidian 플러그인 manifest(`0.5.1`)와 패널 스타일시트(릴리스 자산; `main.js`는 빌드 산출물로 gitignore) |
 | `package.json`, `package-lock.json`, `tsconfig.json`, `esbuild.config.mjs` | Node 26 npm 스크립트, 의존성 잠금(`esbuild`, `typescript`, `oxlint`, `obsidian`), 번들·타입 설정 |
 | `.pre-commit-config.yaml`, `.cz.toml`, `.yamllint`, `.markdownlint-cli2.yaml`, `.ruff.toml`, `.shellcheckrc`, `.gitleaks.toml`, `bandit.yaml` | 로컬·CI 린트, 포맷, 시크릿 스캔, 커밋 컨벤션 설정 |
-| `.github/` | 활성 GitHub Actions 워크플로우 7종(`ci-global`, `ci-security`, `pr-lint`, `plugin-release`, `ai-remediation`, `labeler`, `stale`), PR 트리아지 헬퍼(`scripts/triage-pr-review.mjs`), `CODEOWNERS`, `labeler.yml`, PR/Issue 양식, `repository-surface.md` |
+| `.github/` | 활성 GitHub Actions 워크플로우 6종(`ci-global`, `ci-security`, `pr-lint`, `plugin-release`, `labeler`, `stale`), PR 트리아지 헬퍼(`scripts/triage-pr-review.mjs`), `CODEOWNERS`, `labeler.yml`, PR/Issue 양식, `repository-surface.md` |
 | `scripts/` | `ws.sh` 통합 진입점과 `validation/`, `qa/`, `setup/`, `docs/`, `harness/`, `lib/` 자동화 스크립트 |
 | `AGENTS.md`, `CLAUDE.md`, 폴더별 `AGENTS.md` | 모든 AI provider용 루트 라우터 및 폴더별 역할 라우트 |
 | `.agents/`, `.claude/`, `.codex/` | 공통 agent governance·role·skill·rule·hook(`.agents/`)과 Claude·Codex provider-native 투영 |

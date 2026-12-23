@@ -553,8 +553,8 @@ class ProducerPathTests(WorkspacePathTestCase):
             "scripts/qa/generate-sbom.sh": (
                 'OUTPUT_DIR=".workspace/repo-support/audit/../../../tracked-output"\n'
             ),
-            ".github/workflows/ai-remediation.yml": (
-                "output: .workspace/diagnostics/ci/../../../tracked-output\n"
+            "scripts/harness/collect-context.sh": (
+                'DIAG_DIR=".workspace/diagnostics/ci/../../../tracked-output"\n'
             ),
         }
         for relative, content in cases.items():
