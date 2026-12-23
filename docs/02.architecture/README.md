@@ -1,19 +1,13 @@
 ---
 title: "Architecture Hub"
-version: "4.0.9"
+version: "4.0.10"
 type: "common/readme"
 status: "active"
 owner: "System Architect"
-updated: "2026-12-22"
+updated: "2026-12-23"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Architecture Hub
-
-## 문서 개요
-
-### 책임과 적용 범위
-
-소유자: System Architect. 대상: Vault Related Notes. 책임 계층: `workspace`.
 
 ## 내용 계약
 

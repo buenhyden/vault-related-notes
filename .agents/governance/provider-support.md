@@ -1,6 +1,6 @@
 ---
 title: "Provider Support Matrix"
-version: "8.5.2"
+version: "8.5.3"
 type: "governance/provider"
 status: "active"
 owner: "Governance Architect"
@@ -8,12 +8,6 @@ updated: "2026-12-23"
 scope: {"subject": "Vault Related Notes provider support", "layer": "provider"}
 ---
 # Provider Support Matrix
-
-## 문서 개요
-
-### 책임과 적용 범위
-
-Owner: Governance Architect. Subject: Vault Related Notes provider support. Responsibility layer: `provider`.
 
 ## 내용 계약
 

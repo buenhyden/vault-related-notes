@@ -1,20 +1,14 @@
 ---
 title: "Vault Related Notes Workspace Glossary"
-version: "2.0.3"
+version: "2.0.4"
 type: "governance/workspace-glossary"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-PRJ-0002"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Vault Related Notes Workspace Glossary
-
-## 문서 개요
-
-### 책임과 적용 범위
-
-Owner: Governance Architect. Subject: Vault Related Notes. Responsibility layer: `workspace`.
 
 ## 내용 계약
 
@@ -44,15 +38,3 @@ Governance Architect owns these local bindings. Update them through their policy
 - [Repository Vocabulary](../../../.agents/knowledge/glossary.md)
 - [Project Initialization Intake](../03.process/0005-project-initialization-intake.md)
 - [Workspace Project Map](README.md)
-
-#### 용어 정의 규칙
-
-Local bindings use `None` for Contract Version, name their policy owner, and never redefine common vocabulary ([Maintenance](#maintenance)).
-
-#### 로컬 용어 표 (용어 · 정의 · 사용 맥락 · 정본 소유자)
-
-The derived workspace local binding table is defined above in [Local Extensions](#local-extensions).
-
-#### 공통 용어집과의 경계
-
-Common governance and execution terms are owned solely by [Repository Vocabulary](../../../.agents/knowledge/glossary.md) and are not duplicated here ([Purpose](#purpose)).

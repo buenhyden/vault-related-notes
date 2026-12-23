@@ -1,20 +1,14 @@
 ---
 title: "SDLC Gates"
-version: "9.0.3"
+version: "9.0.4"
 type: "governance/control"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-PRC-0006"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # SDLC Gates
-
-## 문서 개요
-
-### 책임과 적용 범위
-
-Owner: Governance Architect. Subject: Vault Related Notes. Responsibility layer: `workspace`.
 
 ## 내용 계약
 
@@ -123,7 +117,8 @@ confirm the actual approval authority and the meaning of the evidence.
 
 An exception may defer a named check only when
 [Approval Boundaries](../04.quality/0001-approval-boundaries.md) allows it and records an owner,
-compensating control, expiry, and return condition. It cannot approve missing
+compensating control, expiry, and return condition. The owning Spec Task
+records the exception's explicit authority and expiry. It cannot approve missing
 requirements, expose a secret, or bypass a protected branch.
 
 ###### Approval and Review
@@ -198,15 +193,3 @@ The front matter `version` and `updated` fields identify the current revision.
 - [Approval Boundaries](../04.quality/0001-approval-boundaries.md)
 - Spec Packages (`docs/03.specs/README.md`)
 - Document Registry (`docs/99.templates/registry.json`)
-
-#### 규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)
-
-SDLC gate control rules are defined in the control tables above and in [SDLC](0007-sdlc.md).
-
-#### 상태 전이 및 승인 절차
-
-Human authorization transitions for stage entry and exit gates follow this control and [Approval Boundaries](../04.quality/0001-approval-boundaries.md).
-
-#### 예외 처리 및 만료 규칙
-
-Passing automated checks never replace human approval; every exception records explicit authority and expiry in the owning Spec Task.

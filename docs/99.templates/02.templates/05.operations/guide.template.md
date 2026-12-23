@@ -11,15 +11,11 @@ scope: {"subject": "{{SCOPE_SUBJECT}}", "layer": "product"}
 ---
 # {{TITLE}}
 
-## 문서 개요
-
-### 책임과 적용 범위
-
-<!-- 작성 규칙: Owns the procedure, its prerequisites and how a reader confirms the result. 다른 문서의 승인·인수 책임을 복제하지 않습니다. -->
-
 ## 내용 계약
 
 ### 본문과 규칙
+
+<!-- 작성 규칙: Owns the procedure, its prerequisites and how a reader confirms the result. 다른 문서의 승인·인수 책임을 복제하지 않습니다. -->
 
 <!-- 작성 규칙: 독자의 목적과 전제; 설명과 사용 예; 결과 확인; 관련 참조의 의미를 아래 역할 payload에서만 작성합니다. 적용되지 않는 payload는 조건과 이유에 따라 제외합니다. -->
 

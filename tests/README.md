@@ -1,19 +1,13 @@
 ---
 title: "Project Test Surface"
-version: "1.1.5"
+version: "1.1.6"
 type: "common/readme"
 status: "active"
 owner: "QA Inspector"
-updated: "2026-12-22"
+updated: "2026-12-23"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Project Test Surface
-
-## 문서 개요
-
-### 책임과 적용 범위
-
-소유자: QA Inspector. 대상: Vault Related Notes. 책임 계층: `workspace`.
 
 ## 내용 계약
 

@@ -1,20 +1,14 @@
 ---
 title: "GitHub Repository Governance"
-version: "5.1.3"
+version: "5.1.4"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-PRC-0004"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # GitHub Repository Governance
-
-## 문서 개요
-
-### 책임과 적용 범위
-
-Owner: Governance Architect. Subject: Vault Related Notes. Responsibility layer: `workspace`.
 
 ## 내용 계약
 
@@ -242,15 +236,3 @@ recorded checks are those under Verification.
 - [Quality Standards](../04.quality/0005-quality-standards.md)
 - Operations procedures (`docs/05.operations/README.md`)
 - [GitHub Repository Surface](../../../.github/repository-surface.md)
-
-#### 규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)
-
-Normative GitHub repository governance rules are indexed in [Requirements](#requirements).
-
-#### 상태 전이 및 승인 절차
-
-Branch protection, label, issue, and PR governance approval rules follow [Rules](#rules).
-
-#### 예외 처리 및 만료 규칙
-
-Exception boundaries and hosted setting observation rules follow [Exceptions](#exceptions).

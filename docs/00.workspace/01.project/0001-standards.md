@@ -1,20 +1,14 @@
 ---
 title: "AI Agent Standards"
-version: "6.0.6"
+version: "6.0.7"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-PRJ-0001"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # AI Agent Standards
-
-## 문서 개요
-
-### 책임과 적용 범위
-
-Owner: Governance Architect. Subject: Vault Related Notes. Responsibility layer: `workspace`.
 
 ## 내용 계약
 
@@ -305,15 +299,3 @@ recorded checks are those under Verification.
 - [Harness Governance](../../../.agents/governance/harness-library.md)
 - [Documentation Protocol](../03.process/0002-documentation-protocol.md)
 - [Memory and Context](../../../.agents/governance/memory-and-context.md)
-
-#### 프로젝트 정체성과 목적
-
-Canonical AI agent standards, instruction precedence, projection, and portability rules for the Vault Related Notes workspace ([Purpose and Scope](#purpose-and-scope)).
-
-#### 지원 범위와 비대상
-
-Applies to root routers, Stage 00 governance, provider adapters (`.claude/**`, `.codex/**`, Antigravity projections), canonical roles and Skills; excludes Stage 99 forms and Stage 03 execution state ([Applies To](#applies-to)).
-
-#### 디렉터리 및 책임 경계
-
-Workspace policies live in `docs/00.workspace/`, agent execution rules and machine contracts in `.agents/`, and document forms in `docs/99.templates/` ([Rules](#rules)).

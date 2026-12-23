@@ -1,20 +1,14 @@
 ---
 title: "Documentation Protocol"
-version: "20.2.2"
+version: "20.2.3"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-PRC-0002"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Documentation Protocol
-
-## 문서 개요
-
-### 책임과 적용 범위
-
-Owner: Governance Architect. Subject: Vault Related Notes. Responsibility layer: `workspace`.
 
 ## 내용 계약
 
@@ -587,7 +581,8 @@ receipt; Spec states acceptance and Tasks link verification evidence to it.
   bound to a form, each section carries its registered H3s in the registered
   order in the logical role payload. For a current common-envelope document,
   the physical H2/H3 are the registered headings of WORKSPACE-DOCUMENT-CORE,
-  whose optional H3s appear only when they add something to the payload;
+  where only Body and Rules is required and each optional H3 appears only when
+  it adds something that the payload and the front matter do not say;
   these role sections are nested under its Body and Rules payload and consumed
   through the shared logical view. No unregistered outer or role heading is
   added. Native Markdown outputs retain their own grammar. The Documents index
@@ -1010,15 +1005,3 @@ policy's current revision. An amendment updates its affected consumers under the
 - Project Architecture (`docs/02.architecture/README.md`)
 - [Memory and Context](../../../.agents/governance/memory-and-context.md)
 - Stage 99 Templates (`docs/99.templates/README.md`)
-
-#### 규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)
-
-Normative documentation protocol rules are indexed in [Requirements](#requirements).
-
-#### 상태 전이 및 승인 절차
-
-Document creation, promotion, Stage 03 completed-package retirement, and Stage 98 disposition follow [Rules](#rules) and [Template Catalog](../../99.templates/README.md).
-
-#### 예외 처리 및 만료 규칙
-
-Exception criteria and expiry/review rules follow [Exceptions](#exceptions).

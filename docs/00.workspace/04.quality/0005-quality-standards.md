@@ -1,20 +1,14 @@
 ---
 title: "Agent Quality and Safety Standards"
-version: "8.1.4"
+version: "8.1.5"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-QUA-0005"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Agent Quality and Safety Standards
-
-## 문서 개요
-
-### 책임과 적용 범위
-
-Owner: Governance Architect. Subject: Vault Related Notes. Responsibility layer: `workspace`.
 
 ## 내용 계약
 
@@ -603,15 +597,3 @@ recorded checks are those under Verification.
 - [CI/CD Workflow](../03.process/0001-ci-cd-workflow.md)
 - [Formatting and Linting Ownership](../../../.agents/governance/formatting-and-linting.md)
 - [SDLC Gates](../03.process/0006-sdlc-gates.md)
-
-#### 품질 속성과 위험 등급
-
-Quality attributes (correctness, reliability, security, maintainability) and change risk classes are defined in [Requirements](#requirements).
-
-#### 단계별 검증 매트릭스 (Commit · Push · PR · Merge)
-
-Commit, push, PR, and merge validation profiles, coverage, and static analysis gates follow the verification matrix above.
-
-#### 실패 처리 및 예외 기준
-
-Gate failure, skip, unobserved reporting, and exception rules follow [Exceptions](#exceptions) and [Postflight](0004-postflight.md).

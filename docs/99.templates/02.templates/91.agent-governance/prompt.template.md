@@ -9,15 +9,11 @@ scope: {"subject": "{{SCOPE_SUBJECT}}", "layer": "agent"}
 ---
 # {{TITLE}}
 
-## 문서 개요
-
-### 책임과 적용 범위
-
-<!-- 작성 규칙: Owns one request or handoff shape; authority stays with roles and approvals. 다른 문서의 승인·인수 책임을 복제하지 않습니다. -->
-
 ## 내용 계약
 
 ### 본문과 규칙
+
+<!-- 작성 규칙: Owns one request or handoff shape; authority stays with roles and approvals. 다른 문서의 승인·인수 책임을 복제하지 않습니다. -->
 
 <!-- 작성 규칙: 실행 목표와 범위; 확인된 입력·의존 설계; 무엇을 어떻게 구현할지; 검증·완료·정리·다음 단계의 의미를 아래 역할 payload에서만 작성합니다. 적용되지 않는 payload는 조건과 이유에 따라 제외합니다. -->
 

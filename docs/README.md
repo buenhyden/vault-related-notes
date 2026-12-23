@@ -1,19 +1,13 @@
 ---
 title: "Documentation Hub Index"
-version: "3.0.3"
+version: "3.0.4"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
-updated: "2026-12-22"
+updated: "2026-12-23"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Documentation Hub Index
-
-## 문서 개요
-
-### 책임과 적용 범위
-
-소유자: Docs Governance. 대상: Vault Related Notes. 책임 계층: `workspace`.
 
 ## 내용 계약
 

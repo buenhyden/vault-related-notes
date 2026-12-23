@@ -17,7 +17,6 @@ import unittest
 from tests.template_contract.support.document_contract_support import *  # noqa: F401,F403
 
 from scripts.validation import documents  # noqa: E402
-from scripts.validation.docs_a02b import contract_template_paths  # noqa: E402
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ("scripts", "tests")
@@ -68,9 +67,6 @@ class FrontmatterCoverageTests(unittest.TestCase):
             for profile in cls.registry.profiles
             if getattr(profile, "template", None)
         }
-        # The A02B forms are registered by the adopted common contract, which
-        # also validates them (scripts/validation/docs_a02b.py).
-        cls.resolved |= contract_template_paths(ROOT)
 
     @classmethod
     def _claims(cls, head: str) -> list[str]:

@@ -360,9 +360,9 @@ def _validate_document_result(
         )
 
     try:
-        from .common_document import a02b_allowed_h4, validate_common_document
+        from .common_document import validate_common_document
     except ImportError:
-        from common_document import a02b_allowed_h4, validate_common_document
+        from common_document import validate_common_document
     validate_common_document(
         registry, profile, text=text, path=path, root=root, add=add
     )
@@ -663,11 +663,7 @@ def _validate_document_result(
             message=f"Section {section!r} is forbidden for this profile.",
         )
     allowed = required_names | set(profile.optional_sections)
-    allowed_sections = (
-        allowed
-        | set(profile.forbidden_sections)
-        | a02b_allowed_h4(path, parsed.fields, root)
-    )
+    allowed_sections = allowed | set(profile.forbidden_sections)
     for section in sorted(section_names - allowed_sections):
         add(
             "DOC_UNKNOWN_SECTION",

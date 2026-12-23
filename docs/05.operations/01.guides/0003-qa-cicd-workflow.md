@@ -1,31 +1,17 @@
 ---
 title: "QA 및 CI/CD 운영 가이드"
-version: "0.3.2"
+version: "0.3.3"
 type: "operation/guide"
 status: "draft"
 owner: "Ops Manager"
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "operations"
 artifact_id: "GDE-0003"
 scope: {"subject": "Vault Related Notes", "layer": "product"}
 ---
 # QA 및 CI/CD 운영 가이드
 
-## 문서 개요
-
-### 목적과 독자
-
-이 가이드는 Vault Related Notes 저장소의 개발자, 유지관리자, AI 에이전트가 중복 없이 분리된 로컬 개발·커밋·푸시·PR·릴리스 QA 및 CI/CD 절차를 일관되게 실행하고 확인하도록 안내합니다.
-
-### 책임과 적용 범위
-
-소유자: Ops Manager. 대상: Vault Related Notes. 책임 계층: `product`. 이 문서는 로컬 검증 도구 활성화, 단계별 QA 실행 절차, 기대 결과와 장애 시 중단·복구 경로를 소유하며, 정책 규범([CI/CD Workflow](../../00.workspace/03.process/0001-ci-cd-workflow.md), [Git Workflow](../../00.workspace/03.process/0003-git-workflow.md))이나 승인 경계([Approval Boundaries](../../00.workspace/04.quality/0001-approval-boundaries.md))를 대체하지 않습니다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-이 절차는 Node.js 26(`npm`), Git, Git Bash(Windows 환경), 고정 검증 도구(`.workspace-env/`), `.pre-commit-config.yaml`, 그리고 `.github/workflows/`의 7개 활성 워크플로우(`ci-global.yml`, `ci-security.yml`, `pr-lint.yml`, `plugin-release.yml`, `ai-remediation.yml`, `labeler.yml`, `stale.yml`)를 실제 입력으로 전제합니다.
 
 ### 본문과 규칙
 
@@ -44,6 +30,7 @@ scope: {"subject": "Vault Related Notes", "layer": "product"}
 
 ##### Environment
 
+- 활성 워크플로우 7개: `.github/workflows/`의 `ci-global.yml`, `ci-security.yml`, `pr-lint.yml`, `plugin-release.yml`, `ai-remediation.yml`, `labeler.yml`, `stale.yml`
 - Node.js 26 이상 및 `npm` (`package-lock.json` 기준 `npm ci`)
 - Git 및 Bash (Windows 환경에서는 Git Bash 사용, `.workspace-env/venv/Scripts`와 `.workspace-env/node-tools/node_modules/.bin`을 `PATH`에 포함)
 - 고정 검증 도구(`PyYAML 6.0.1`, `pre-commit 4.6.2`, `ruff 0.16.6`, `yamllint 1.38.0`, `shellcheck 0.11.0`, `markdownlint-cli2 0.23.0`)
@@ -51,6 +38,7 @@ scope: {"subject": "Vault Related Notes", "layer": "product"}
 
 ##### Authority
 
+- 이 가이드는 정책 규범([CI/CD Workflow](../../00.workspace/03.process/0001-ci-cd-workflow.md), [Git Workflow](../../00.workspace/03.process/0003-git-workflow.md))이나 승인 경계([Approval Boundaries](../../00.workspace/04.quality/0001-approval-boundaries.md))를 대체하지 않습니다.
 - 로컬 훅 설치, 개발 중 테스트·린트 실행은 현재 저장소 작업 범위 내에서 수행합니다.
 - 원격 push, PR 생성·병합, 릴리스 태그 push는 [Approval Boundaries](../../00.workspace/04.quality/0001-approval-boundaries.md)의 사용자 승인 또는 유효한 위임 범위를 따르며, `main` 직접 push와 `gh pr merge --admin`은 예외 없이 금지됩니다.
 
@@ -97,10 +85,6 @@ scope: {"subject": "Vault Related Notes", "layer": "product"}
 
 ## 적용과 확인
 
-### 적용 방법
-
-신규 클론 온보딩, 일상 개발·PR 제출, 주간 보안 점검, 플러그인 릴리스 준비 시 개발자와 에이전트가 이 가이드의 절차 표를 순서대로 따릅니다.
-
 ### 확인 기준
 
 - 문서 계약 검증: `python3 scripts/validation/documents.py contracts --mode paths --path docs/05.operations/01.guides/0003-qa-cicd-workflow.md`가 `validated=1 diagnostics=0`을 반환해야 합니다.
@@ -118,7 +102,3 @@ scope: {"subject": "Vault Related Notes", "layer": "product"}
 | requires | [Agent Quality and Safety Standards](../../00.workspace/04.quality/0005-quality-standards.md) | 테스트·커버리지 증거 기준과 위험 등급별 검토 규칙 |
 | cites | [Application Tests](../../../tests/application/README.md) | `oxlint`, `tsc`, `esbuild`, `node --test` 34건(단위 27 + 통합 7) 및 90% 커버리지 실행 안내 |
 | cites | [GitHub Repository Surface](../../../.github/repository-surface.md) | 활성 GitHub Actions 워크플로우 7종과 메타데이터 인벤토리 |
-
-### 외부 근거
-
-이 가이드는 저장소 내부의 실제 설정 파일(`package.json`, `.pre-commit-config.yaml`, `.github/workflows/*.yml`, `scripts/validation/`)과 Stage 00 정책에 근거합니다. 외부 문서를 규범 근거로 사용하지 않습니다.

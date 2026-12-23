@@ -1,29 +1,15 @@
 ---
 title: "Vault Related Notes"
-version: "3.5.5"
+version: "3.5.6"
 type: "common/readme"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-12-22"
+updated: "2026-12-23"
 scope: {"subject": "Vault Related Notes", "layer": "product"}
 ---
 # Vault Related Notes
 
-## 문서 개요
-
-### 목적과 독자
-
-이 문서는 `Vault Related Notes` 저장소의 최상위 진입점으로, 플러그인의 목적과 경계, 설치·설정·개발·검증·릴리스의 첫 실행 경로, 그리고 저장소 디렉터리 지도와 주요 문서 링크를 제공합니다. 독자는 Obsidian 데스크톱 볼트 운영자, 플러그인을 수정·릴리스하는 maintainer, 그리고 저장소 진입점을 확인하는 AI 에이전트입니다.
-
-### 책임과 적용 범위
-
-소유자: Project Maintainers. 대상: Vault Related Notes(`workspace_mode: "derived"`, 현재 플러그인 버전 `0.5.1`). 이 README는 저장소 탐색과 사실 기반 안내를 소유하며, 정책 규범(`docs/00.workspace/README.md`, 진입점 [Documentation hub](./docs/README.md))이나 작업 승인·인수 책임을 대체하지 않습니다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-이 안내서는 현재 저장소의 [manifest.json](./manifest.json), [package.json](./package.json), `src/`, `tests/application/`, [.pre-commit-config.yaml](./.pre-commit-config.yaml), [.github/repository-surface.md](./.github/repository-surface.md), 그리고 Stage 05 운영 가이드(`docs/05.operations/01.guides/0003-qa-cicd-workflow.md`)의 실제 구성과 계약을 전제로 합니다.
 
 ### 본문과 규칙
 
@@ -172,6 +158,8 @@ npm run check            # 단일 원샷 풀 검증 (lint + typecheck + test:cov
 
 ##### Related Documentation
 
+이 README는 저장소를 안내할 뿐이며, 정책 규범(`docs/00.workspace/README.md`)이나 작업 승인·인수 책임을 대체하지 않습니다. 실제 로컬·CI 실행 결과는 PR 본문이나 소유 Spec Task에 기록합니다.
+
 - [Workspace agent router](./AGENTS.md)
 - [Contributing guide](./CONTRIBUTING.md)
 - [Documentation hub](./docs/README.md)
@@ -187,30 +175,4 @@ npm run check            # 단일 원샷 풀 검증 (lint + typecheck + test:cov
 - [Test surface](./tests/README.md) (플러그인 시험: `tests/application/README.md`)
 - [Evaluation surface](./.agents/evaluations/README.md)
 - [Design system](./DESIGN.md)
-
-## 적용과 확인
-
-### 적용 방법
-
-신규 사용자와 볼트 운영자는 Getting Started를 따라 BRAT 설치·연결 확인을 수행하고, 기여자·maintainer·AI 에이전트는 Verify와 Repository Map을 통해 로컬 개발·검증·릴리스 경로와 정본 문서 위치로 이동합니다.
-
-### 확인 기준
-
-- 문서 계약: `python3 scripts/validation/documents.py contracts --mode paths --path README.md`가 `validated=1 diagnostics=0`을 반환해야 합니다.
-- 링크·전이·준비도: `documents.py cross-links`, `transitions.py`, `readiness.py doc-readiness`, `markdownlint-cli2 README.md`가 모두 0 diagnostics여야 합니다.
-- 실제 로컬·CI 실행 결과는 이 README가 아니라 PR 본문이나 소유 Spec Task에 별도로 기록합니다.
-
-## 관계와 출처
-
-### 관련 문서
-
-| Relation | Target | Purpose |
-| --- | --- | --- |
-| cites | [Documentation hub](./docs/README.md) | Stage 00 정책, 요구사항, 아키텍처, Spec, Stage 05 운영 가이드(`0003-qa-cicd-workflow.md`) 진입점 |
-| cites | [GitHub Repository Surface](./.github/repository-surface.md) | 활성 GitHub Actions 워크플로우 7종과 저장소 메타데이터 안내 |
-| cites | [Workspace Commands](./scripts/README.md) | `scripts/ws.sh` 및 검증·유지보수 스크립트 인벤토리 |
-| cites | [Contributing Guide](./CONTRIBUTING.md) | `main` 단일 브랜치 전략, 코드 리뷰 가이드라인, 커밋·PR·릴리스 절차 안내 |
-
-### 외부 근거
-
-- [Obsidian BRAT](https://github.com/TfTHacker/obsidian42-brat): 커뮤니티 플러그인 베타/릴리스 설치 및 업데이트 클라이언트 참조(실행·승인 권한 없음).
+- [Obsidian BRAT](https://github.com/TfTHacker/obsidian42-brat): 플러그인 설치와 업데이트에 쓰는 커뮤니티 클라이언트

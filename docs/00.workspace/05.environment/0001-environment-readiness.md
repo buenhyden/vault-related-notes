@@ -1,6 +1,6 @@
 ---
 title: "Environment Readiness"
-version: "4.4.14"
+version: "4.4.15"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -9,12 +9,6 @@ artifact_id: "WS-ENV-0001"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Environment Readiness
-
-## 문서 개요
-
-### 책임과 적용 범위
-
-Owner: Governance Architect. Subject: Vault Related Notes. Responsibility layer: `workspace`.
 
 ## 내용 계약
 
@@ -383,6 +377,9 @@ secret scanners plus the always-run document and governance check.
 
 ###### Hard Stops
 
+Never treat an unverified OS or isolation boundary, or an unobserved runtime
+feature, as passing; it fails closed.
+
 Stop and resolve before closing the task when any of these conditions apply:
 
 - A core governance runtime prerequisite is missing and the task depends on repository inspection, docs validation, or script validation.
@@ -482,19 +479,3 @@ policy's current revision. An amendment updates its affected consumers under the
 - [Scripts & Utilities](../../../scripts/README.md)
 - [Workspace Router](../../../AGENTS.md)
 - [Claude root adapter](../../../CLAUDE.md)
-
-#### 지원 OS 및 툴체인 매트릭스
-
-Windows and Linux supported toolchains, prerequisite classes, and the hash-locked validation environment (`scripts/setup/validation-env.lock`) follow [Local Prerequisite Classes](#local-prerequisite-classes).
-
-#### AI Agent 샌드박스 및 권한 경계
-
-Codex, Claude, and Antigravity runtime assets and sandbox/permission boundaries follow [Built-In Workspace Assets](#built-in-workspace-assets) and [Provider Support](../../../.agents/governance/provider-support.md).
-
-#### 러너(Runner) 및 시크릿 경계
-
-GitHub-hosted isolated jobs and secret/credential boundaries follow [Rules](#rules) and [Data Handling](../04.quality/0002-data-handling.md).
-
-#### 미지원·미관측 경계
-
-Unverified OS/isolation boundaries and unobserved runtime features are never treated as passing and fail closed ([Readiness Checks](#readiness-checks)).

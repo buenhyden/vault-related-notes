@@ -1,21 +1,15 @@
 ---
 title: "Project Initialization Intake"
-version: "1.3.1"
+version: "1.3.2"
 type: "sdlc/requirement"
 status: "approved"
 owner: "Product Manager"
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "requirements"
 artifact_id: "REQ-0001"
 scope: {"subject": "Vault Related Notes", "layer": "product"}
 ---
 # Project Initialization Intake
-
-## 문서 개요
-
-### 책임과 적용 범위
-
-Owner: Product Manager. Subject: Vault Related Notes. Responsibility layer: `product`.
 
 ## 내용 계약
 

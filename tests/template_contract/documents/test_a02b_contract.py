@@ -1,4 +1,4 @@
-"""A02B: prefix, required H4, archive fields and reference direction fail closed."""
+"""A02B: prefix, outer sections, archive fields and reference direction fail closed."""
 
 from __future__ import annotations
 
@@ -20,31 +20,22 @@ from scripts.validation import docs_a02b
 SOURCE_TREES = ("scripts/validation",)
 
 CONTRACT = ROOT / docs_a02b.CONTRACT
-TEMPLATES = json.loads(CONTRACT.read_text(encoding="utf-8"))[docs_a02b.SECTION][
-    "templates"
-]
-QUALITY = "docs/99.templates/02.templates/00.workspace/ws-quality-standard.md"
-ENVIRONMENT = "docs/99.templates/02.templates/00.workspace/ws-environment-spec.md"
-DECISION = (
-    "docs/99.templates/02.templates/02.architecture/product-architecture-decision.md"
+POLICY = (
+    '---\ntitle: "Release gates"\nartifact_id: "{}"\n---\n# Release gates\n\n'
+    "## 내용 계약\n\n### 본문과 규칙\n\nRules.\n"
 )
 
 
-def template(relative: str) -> str:
-    return (ROOT / relative).read_text(encoding="utf-8")
-
-
 class A02BRepository:
-    """A disposable Git tree holding the real contract and the ten real forms."""
+    """A disposable Git tree holding the real contract."""
 
     def __init__(self) -> None:
         self._directory = tempfile.TemporaryDirectory()
         self.root = Path(self._directory.name)
         subprocess.run(["git", "init", "-q", str(self.root)], check=True)
-        for relative in (docs_a02b.CONTRACT, *TEMPLATES):
-            destination = self.root / relative
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(ROOT / relative, destination)
+        destination = self.root / docs_a02b.CONTRACT
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(CONTRACT, destination)
 
     def write(self, relative: str, text: str) -> None:
         destination = self.root / relative
@@ -71,8 +62,7 @@ class A02BContractTests(unittest.TestCase):
         self.assertTrue(any(code in item for item in found), found)
         self.assertEqual(1, self.repository.exit_code())
 
-    def test_the_current_repository_and_its_ten_templates_conform(self) -> None:
-        self.assertEqual(10, len(TEMPLATES))
+    def test_the_current_repository_conforms(self) -> None:
         self.assertEqual([], docs_a02b.findings(ROOT))
         self.assertEqual([], self.repository.findings())
         self.assertEqual(0, self.repository.exit_code())
@@ -89,18 +79,75 @@ class A02BContractTests(unittest.TestCase):
     def test_folder_and_artifact_id_prefix_mismatch_is_rejected(self) -> None:
         self.repository.write(
             "docs/00.workspace/04.quality/release-gates.md",
-            template(QUALITY).replace('"WS-QUA-0001"', '"WS-PRC-0001"'),
+            POLICY.format("WS-PRC-0001"),
         )
         self.assertRejected("A02B_PREFIX")
 
-    def test_a_missing_required_h4_is_rejected(self) -> None:
-        text = template(ENVIRONMENT)
-        self.assertIn("#### 러너(Runner) 및 시크릿 경계\n", text)
-        self.repository.write(
-            "docs/00.workspace/05.environment/toolchain.md",
-            text.replace("#### 러너(Runner) 및 시크릿 경계\n", ""),
+    def test_each_document_kind_has_one_form(self) -> None:
+        contract = json.loads(CONTRACT.read_text(encoding="utf-8"))
+        self.assertNotIn("templates", contract[docs_a02b.SECTION])
+        self.assertFalse(
+            [k for k, v in contract["payload_profiles"].items() if "required_h4" in v]
         )
-        self.assertRejected("A02B_MISSING_H4")
+
+    def test_a_section_that_repeats_metadata_or_a_payload_heading_is_rejected(
+        self,
+    ) -> None:
+        contract = json.loads(CONTRACT.read_text(encoding="utf-8"))
+        text = "## 문서 개요\n\n### 책임과 적용 범위\n\n{}\n\n## 내용 계약\n\n### 본문과 규칙\n\n#### {}\n\nRules.\n"
+        owned = "It owns the build. Feature behaviour belongs to the Specs."
+        for body, heading, code in (
+            (
+                "Owner: A. Subject: B. Responsibility layer: `agent`.",
+                "Rules",
+                "A02B_RESTATED_METADATA",
+            ),
+            (
+                "소유자: A. 대상: B. 책임 계층: `product`.",
+                "Rules",
+                "A02B_RESTATED_METADATA",
+            ),
+            (owned, "Scope", "A02B_REPEATED_HEADING"),
+            (owned, "Decision Scope", "A02B_REPEATED_HEADING"),
+            (owned, "Rules", None),
+            (
+                "Owner: A. Subject: B. Never deploy on Friday. "
+                "Responsibility layer: `agent`.",
+                "Rules",
+                None,
+            ),
+            (owned + "\n\n#### Scope\n\nOutside the payload.", "Rules", None),
+        ):
+            with self.subTest(body=body, heading=heading):
+                found = docs_a02b.pointer_findings(
+                    "docs/a.md", text.format(body, heading), contract
+                )
+                self.assertEqual(1 if code else 0, len(found), found)
+                if code:
+                    self.assertIn(code, found[0])
+
+    def test_every_registered_heading_pair_is_refused_in_a_document(self) -> None:
+        contract = json.loads(CONTRACT.read_text(encoding="utf-8"))
+        same = contract["same_meaning_payload_headings"]
+        self.assertEqual(set(contract["optional_headings"]), set(same))
+        text = (
+            "## 내용 계약\n\n### 본문과 규칙\n\n#### {}\n\nRules.\n\n"
+            "### {}\n\nIts own text.\n"
+        )
+        for optional, headings in same.items():
+            for heading in headings:
+                with self.subTest(optional=optional, heading=heading):
+                    found = docs_a02b.pointer_findings(
+                        "docs/a.md", text.format(heading, optional), contract
+                    )
+                    self.assertEqual(1, len(found), found)
+                    self.assertIn("A02B_REPEATED_HEADING", found[0])
+        self.repository.write(
+            "docs/00.workspace/04.quality/release-gates.md",
+            POLICY.format("WS-QUA-0001").replace("Rules.", "#### Checks\n\nRules.")
+            + "\n## 적용과 확인\n\n### 확인 기준\n\nIts own text.\n",
+        )
+        self.assertRejected("A02B_REPEATED_HEADING")
 
     def test_an_outer_section_that_adds_nothing_is_rejected(self) -> None:
         contract = json.loads(CONTRACT.read_text(encoding="utf-8"))
@@ -171,11 +218,9 @@ class A02BContractTests(unittest.TestCase):
         )
         self.assertRejected("A02B_REFERENCE")
 
-    def test_legacy_numbering_is_a_named_boundary_not_a_new_form_pass(self) -> None:
-        self.repository.write(
-            "docs/02.architecture/02.decisions/0001-build.md",
-            '---\ntitle: "Build"\nartifact_id: "ADR-0001"\n---\n# Build\n',
-        )
+    def test_a_stage02_document_uses_its_registered_prefix(self) -> None:
+        decision = "docs/02.architecture/02.decisions/0001-build.md"
+        self.repository.write(decision, POLICY.format("ADR-0001"))
         self.repository.write(
             "docs/02.architecture/README.md",
             "# Architecture\n\n- [Hub](./README.md)\n",
@@ -185,10 +230,7 @@ class A02BContractTests(unittest.TestCase):
             "# Navigation\n\n[Architecture hub](../../02.architecture/README.md)\n",
         )
         self.assertEqual([], self.repository.findings())
-        self.repository.write(
-            "docs/02.architecture/02.decisions/0002-bundle.md",
-            template(DECISION).replace('"PROD-ADR-0001"', '"ADR-0002"'),
-        )
+        self.repository.write(decision, POLICY.format("PROD-ADR-0001"))
         self.assertRejected("A02B_PREFIX")
 
     def test_a_valid_archive_record_passes(self) -> None:
@@ -200,18 +242,15 @@ class A02BContractTests(unittest.TestCase):
         self.assertEqual([], self.repository.findings())
 
     def test_an_archived_body_keeps_the_form_it_had(self) -> None:
-        text = template(ENVIRONMENT).replace("#### 러너(Runner) 및 시크릿 경계\n", "")
         self.repository.write(
             "docs/98.archive/01.superseded/old-toolchain.md",
-            text.replace(
-                "---\n",
-                '---\nlifecycle: "deprecated"\narchived_at: "2026-12-13"\n'
-                'archive_reason: "Replaced"\nsuperseded_by: "none"\n',
-                1,
-            ),
+            '---\ntitle: "Old"\nlifecycle: "deprecated"\narchived_at: "2026-12-13"\n'
+            'archive_reason: "Replaced"\nsuperseded_by: "none"\n---\n# Old\n\n'
+            "## 문서 개요\n\n### 책임과 적용 범위\n\n"
+            "Owner: A. Subject: B. Responsibility layer: `workspace`.\n\n"
+            "## 내용 계약\n\n### 본문과 규칙\n\nRules.\n",
         )
-        found = self.repository.findings()
-        self.assertFalse(any("A02B_MISSING_H4" in item for item in found), found)
+        self.assertEqual([], self.repository.findings())
 
     def test_all_stage00_body_documents_carry_unique_a02b_ids(self) -> None:
         ids: dict[str, str] = {}

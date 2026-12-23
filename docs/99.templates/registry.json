@@ -23732,7 +23732,7 @@
       ],
       "exceptions": [
         "retention-move-frozen-body: sdlc:requirement, sdlc:architecture-description, sdlc:architecture-decision and the operation:guide, policy, runbook, incident and postmortem profiles keep retention_mode move-frozen-body instead of the common git-history-only end state. Condition: a non-current Requirement, Architecture or Operations body a reader still resolves by path. Owner: Docs Governance. Verification: scripts/validation/docs_ledger.py requires this exception and the section 5 sentence while any profile uses move-frozen-body, and section 5's disposition receipt governs each move. Review: when Stage 98 holds no body for these profiles, the common contract changes, or the Q-07 final cutover runs, which retires this exception, the Stage 98 bodies and the Archive catalog under its own decision. Removal: one change moves the eight profiles to git-history-only and drops this exception and the section 5 sentence in the same change.",
-        "WORKSPACE-DOCUMENT-CORE 1.2.0 owns the new physical outer; the unchanged 4.0.0 section IDs, conditional tables and role payload remain the inner semantic contract. Native output grammar is extracted before provider consumption. Current user P04 adoption under ADR-0030 authorizes this bounded presentation mapping; frozen records retain their editions until their assigned transition."
+        "WORKSPACE-DOCUMENT-CORE 2.0.0 owns the new physical outer; the unchanged 4.0.0 section IDs, conditional tables and role payload remain the inner semantic contract. Native output grammar is extracted before provider consumption. Current user P04 adoption under ADR-0030 authorizes this bounded presentation mapping; frozen records retain their editions until their assigned transition."
       ],
       "effective_from": "2026-11-17",
       "migration": "SPEC-0109 phases: WU1 snapshot, check and Operations roles; WU3 Requirement, Architecture and Decision; WU4 Stage 00 policies; WU5 READMEs; WU6 AGENTS routers; WU7 Skills and references; WU8 and WU9 Spec, Plan and Task in a new SDLC generation. A role not yet migrated keeps its prior edition.",
@@ -23748,14 +23748,14 @@
     },
     {
       "contract_id": "WORKSPACE-DOCUMENT-CORE",
-      "version": "1.2.0",
+      "version": "2.0.0",
       "single_authoring_owner": "Docs Governance",
       "approved_by": "User",
-      "approved_at": "2026-12-22",
+      "approved_at": "2026-12-23",
       "state": "adopted",
-      "source_revision": "docs/99.templates/01.contracts/common-document-contract.json: the common 1.2.0 meaning, which makes six H3 headings optional, and the A02B architecture/archive contract; its state field is the common design state, local adoption is this record.",
-      "content_digest": "sha256:7dc01805ce16639f9c2f6e4c6b3a5fde90a6366d799ca9b0c28b59fb7d4d75ca",
-      "approval_ref": "Current user instruction (2026-12-22) to remove duplicated template sections and headings and apply the result to the documents that use them; it adopts 1.2.0 over the prior 1.1.1 common contract.",
+      "source_revision": "docs/99.templates/01.contracts/common-document-contract.json: the common 2.0.0 meaning, which requires only the Body and Rules H3 and retires the ten second-form templates, and the A02B architecture/archive contract; its state field is the common design state, local adoption is this record.",
+      "content_digest": "sha256:e9250731f0cbf78d8bfcd5332785ed2b78cb0bbdd95e7153a8b9da32b2ebe499",
+      "approval_ref": "Current user instruction (2026-12-23) to merge repeated Korean and English headings, remove redundant sections and align the templates with the documents that use them; it adopts 2.0.0 over the prior 1.2.0 common contract.",
       "scope": [
         "docs/99.templates/01.contracts/common-document-contract.json",
         "docs/99.templates/01.contracts/common-document-bindings.json",
@@ -23766,8 +23766,8 @@
         "Declared old Spec Package and frozen event/evidence records remain under their original meaning through P05/P17; these records are not newly accepted or relabelled active.",
         "Provider-native outputs and non-Markdown assets retain native grammar; their definitions use the common meaning contract."
       ],
-      "effective_from": "2026-12-22",
-      "migration": "Current non-native documents and Markdown definitions use the common outer; existing role payload, conditions and native producers/readers migrate together. 1.2.0 accepts every 1.1.1 document; sections that only linked to their own payload were removed, except in completed Spec records.",
+      "effective_from": "2026-12-23",
+      "migration": "Current non-native documents and Markdown definitions use the common outer; existing role payload, conditions and native producers/readers migrate together. 2.0.0 refuses a section that only restates metadata or repeats a payload heading; completed Spec records keep the form they had.",
       "rollback": "Recover through an ordinary revert commit/PR that restores the affected contract, profile bindings and consumers together; preserve frozen evidence and issued identifiers.",
       "local_adapter": "common-document-bindings.json and common_document.py give each actual profile/target one kind, scope, lifecycle mapping and native payload boundary.",
       "extensions": [
@@ -23808,7 +23808,7 @@
     "path_identity_match": true,
     "issued_high_water": {
       "REQ": 1,
-      "SPEC": 49,
+      "SPEC": 50,
       "ADR": 29,
       "GDE": 3
     },

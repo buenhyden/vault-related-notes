@@ -1,19 +1,13 @@
 ---
 title: "Claude Runtime Surface"
-version: "2.3.2"
+version: "2.3.3"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-22"
+updated: "2026-12-23"
 scope: {"subject": "Vault Related Notes provider support", "layer": "provider"}
 ---
 # Claude Runtime Surface
-
-## 문서 개요
-
-### 책임과 적용 범위
-
-소유자: Governance Architect. 대상: Vault Related Notes provider support. 책임 계층: `provider`.
 
 ## 내용 계약
 

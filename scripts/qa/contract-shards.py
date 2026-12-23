@@ -5,7 +5,7 @@ It discovers the tests the `regression` profile's `contract-tests` leaf runs
 (`tests/template_contract`, pattern `test_*.py`), splits the test modules
 round-robin into `--jobs` disjoint groups, runs each group in its own
 interpreter, and then runs alone, after the pool, every module that declares
-`MUTATES_LIVE_TREE = True` because it edits tracked files while it runs, or
+`MUTATES_LIVE_TREE = True` because it writes to the checkout while it runs, or
 `USES_HOST_CAPACITY = True` because it reserves the two execution places that
 all processes of one user share. A group does not inherit the `GITHUB_*`
 variables of the job that starts it, because the tests build their own. It

@@ -186,7 +186,7 @@
       },
       "consumers": [
         {
-          "path": "docs/99.templates/02.templates/00.workspace/ws-glossary.md",
+          "path": "docs/99.templates/02.templates/00.workspace/workspace-glossary.template.md",
           "format": "markdown"
         }
       ],

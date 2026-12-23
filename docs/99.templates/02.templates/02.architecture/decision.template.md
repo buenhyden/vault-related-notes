@@ -11,15 +11,11 @@ scope: {"subject": "{{SCOPE_SUBJECT}}", "layer": "product"}
 ---
 # {{TITLE}}
 
-## 문서 개요
-
-### 책임과 적용 범위
-
-<!-- 작성 규칙: Owns the decision, its authority and effect, the alternatives weighed and the follow-up responsibility. 다른 문서의 승인·인수 책임을 복제하지 않습니다. -->
-
 ## 내용 계약
 
 ### 본문과 규칙
+
+<!-- 작성 규칙: Owns the decision, its authority and effect, the alternatives weighed and the follow-up responsibility. 다른 문서의 승인·인수 책임을 복제하지 않습니다. -->
 
 <!-- 작성 규칙: 현재 맥락; 고려한 대안; 선택과 이유; 현재 영향과 관련 설명의 의미를 아래 역할 payload에서만 작성합니다. 적용되지 않는 payload는 조건과 이유에 따라 제외합니다. -->
 

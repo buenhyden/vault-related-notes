@@ -1,6 +1,6 @@
 ---
 title: "Evaluation Surface"
-version: "2.0.4"
+version: "2.0.5"
 type: "common/readme"
 status: "active"
 owner: "Agent Evaluator"
@@ -8,12 +8,6 @@ updated: "2026-12-23"
 scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Evaluation Surface
-
-## 문서 개요
-
-### 책임과 적용 범위
-
-소유자: Agent Evaluator. 대상: Vault Related Notes agent execution. 책임 계층: `agent`.
 
 ## 내용 계약
 

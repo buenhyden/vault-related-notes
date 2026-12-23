@@ -1,20 +1,14 @@
 ---
 title: "Data Handling"
-version: "4.0.4"
+version: "4.0.5"
 type: "governance/control"
 status: "active"
 owner: "Security Engineer"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-QUA-0002"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Data Handling
-
-## 문서 개요
-
-### 책임과 적용 범위
-
-Owner: Security Engineer. Subject: Vault Related Notes. Responsibility layer: `workspace`.
 
 ## 내용 계약
 
@@ -113,7 +107,7 @@ Other sensitive-data processing requires the accountable owner's prior approval 
 
 ##### Mechanisms
 
-Pre-tool validation, sandbox boundaries, secret scanning, review, and the owning system's access controls enforce this control. Suspected exposure triggers revoke, rotate, purge, audit, and incident assessment.
+Pre-tool validation, sandbox boundaries, secret scanning, review, and the owning system's access controls enforce this control. A detected secret exposure or an unredacted diagnostic blocks immediately and is handled as a suspected exposure. Suspected exposure triggers revoke, rotate, purge, audit, and incident assessment.
 
 ###### Evidence
 
@@ -167,15 +161,3 @@ This policy records no separate migration or adoption step.
 - [Memory and context](../../../.agents/governance/memory-and-context.md)
 - [GitHub governance](../03.process/0004-github-repository-governance.md)
 - Project Operations policies (`docs/05.operations/README.md`)
-
-#### 품질 속성과 위험 등급
-
-Secret, credential, and private-data classifications and protection risks are defined in the data-handling control sections above.
-
-#### 단계별 검증 매트릭스 (Commit · Push · PR · Merge)
-
-Secret scanning and diagnostic redaction gates across commit, push, PR, and merge follow this control and [Quality Standards](0005-quality-standards.md).
-
-#### 실패 처리 및 예외 기준
-
-Detected secret exposure or unredacted diagnostics block immediately and trigger rotation/revocation; unauthorized exceptions are forbidden.

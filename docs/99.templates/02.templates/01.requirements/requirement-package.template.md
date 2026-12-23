@@ -11,15 +11,11 @@ scope: {"subject": "{{SCOPE_SUBJECT}}", "layer": "product"}
 ---
 # {{TITLE}}
 
-## 문서 개요
-
-### 책임과 적용 범위
-
-<!-- 작성 규칙: Owns the stable requirement IDs, their conditions and acceptance, and the trace to design and verification. 다른 문서의 승인·인수 책임을 복제하지 않습니다. -->
-
 ## 내용 계약
 
 ### 본문과 규칙
+
+<!-- 작성 규칙: Owns the stable requirement IDs, their conditions and acceptance, and the trace to design and verification. 다른 문서의 승인·인수 책임을 복제하지 않습니다. -->
 
 <!-- 작성 규칙: 문제와 실제 소비자; 기능·품질 요구; 제약과 인터페이스 참조; 관찰 가능한 수용 조건의 의미를 아래 역할 payload에서만 작성합니다. 적용되지 않는 payload는 조건과 이유에 따라 제외합니다. -->
 

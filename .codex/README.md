@@ -1,19 +1,13 @@
 ---
 title: "Codex Runtime Surface"
-version: "3.3.1"
+version: "3.3.2"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-22"
+updated: "2026-12-23"
 scope: {"subject": "Vault Related Notes provider support", "layer": "provider"}
 ---
 # Codex Runtime Surface
-
-## 문서 개요
-
-### 책임과 적용 범위
-
-소유자: Governance Architect. 대상: Vault Related Notes provider support. 책임 계층: `provider`.
 
 ## 내용 계약
 

@@ -477,30 +477,6 @@ class CommonDocumentTests(unittest.TestCase):
                 )
             )
 
-    def test_wrapper_obeys_explicit_profile_prose_and_preserves_role_payload(self):
-        from scripts.lib.common_document import wrap_document, role_view
-
-        source = '---\ntitle: "안내"\nversion: "1.0.0"\ntype: "operation/guide"\nstatus: "draft"\nowner: "Technical Writer"\n---\n# 안내\n\n## Purpose\n실제 사용 안내를 유지합니다.\n'
-        wrapped = wrap_document(
-            source,
-            kind="guide",
-            scope={"subject": "Synthetic guidance", "layer": "product"},
-            prose_language="ko-first",
-        )
-        from scripts.validation.docs_prose import korean_first_prose_issues
-
-        self.assertEqual([], korean_first_prose_issues("guide.md", wrapped))
-        self.assertIn("소유자: Technical Writer", wrapped)
-        self.assertNotIn("The named owner maintains", wrapped)
-        self.assertIn("## Purpose\n실제 사용 안내를 유지합니다.", role_view(wrapped))
-        with self.assertRaises(ValueError):
-            wrap_document(
-                source,
-                kind="guide",
-                scope={"subject": "Synthetic", "layer": "product"},
-                prose_language="unregistered",
-            )
-
     def test_wrapper_writes_no_section_that_only_points_at_the_payload(self):
         from scripts.lib.common_document import role_view, wrap_document
 
@@ -510,27 +486,13 @@ class CommonDocumentTests(unittest.TestCase):
             "## Goal\nOne declared behavior.\n### Consumers\nMaintainers.\n"
         )
         scope = {"subject": "Current control plane", "layer": "workspace"}
-        for language, owner in (("en-first", "Owner"), ("ko-first", "소유자")):
-            with self.subTest(language=language):
-                wrapped = wrap_document(
-                    source, kind="spec", scope=scope, prose_language=language
-                )
-                self.assertEqual(
-                    [
-                        "## 문서 개요",
-                        "### 책임과 적용 범위",
-                        "## 내용 계약",
-                        "### 본문과 규칙",
-                    ],
-                    [
-                        line
-                        for line in wrapped.splitlines()
-                        if line.startswith(("## ", "### "))
-                    ],
-                )
-                self.assertIn(f"{owner}: System Architect. ", wrapped)
-                self.assertNotIn("](#", wrapped)
-                self.assertIn("## Goal\nOne declared behavior.", role_view(wrapped))
+        wrapped = wrap_document(source, kind="spec", scope=scope)
+        self.assertEqual(
+            ["## 내용 계약", "### 본문과 규칙"],
+            [line for line in wrapped.splitlines() if line.startswith(("## ", "### "))],
+        )
+        self.assertNotIn("](#", wrapped)
+        self.assertIn("## Goal\nOne declared behavior.", role_view(wrapped))
         stated = wrap_document(source, kind="spec", scope=scope, overview="Readers.")
         self.assertIn("### 목적과 독자\n\nReaders.\n", stated)
 
@@ -546,7 +508,6 @@ class CommonDocumentTests(unittest.TestCase):
         short = BODY.split("## 적용과 확인\n")[0]
         self.assertEqual([], envelope_findings(short))
         for broken in (
-            short.replace("### 책임과 적용 범위\n", ""),
             short.replace("### 본문과 규칙\n", ""),
             short + "## 관계와 출처\nNo section below.\n",
             short + "## 관계와 출처\n### 외부 근거\nA.\n### 관련 문서\nB.\n",

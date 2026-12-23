@@ -1,19 +1,13 @@
 ---
 title: "Workspace Architecture"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "System Architect"
-updated: "2026-12-22"
+updated: "2026-12-23"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Workspace Architecture
-
-## 문서 개요
-
-### 책임과 적용 범위
-
-소유자: System Architect. 대상: Vault Related Notes. 책임 계층: `workspace`.
 
 ## 내용 계약
 
@@ -39,7 +33,8 @@ Template 유지보수 모드에서는 dev 작업환경의 실제 도구와 proje
 ##### Excluded Responsibilities
 
 공통 용어 정의, 정책 본문, 제품 Requirement Disposition과 실행 일지는 각 정본이
-소유합니다. 새 결정이 실제로 필요한 경우에만 별도 decisions 문서를 둡니다.
+소유합니다. 작업환경 결정 문서의 양식은 아직 없으므로, 필요해지면 Registry에 먼저
+등록합니다.
 
 #### Current Contents
 

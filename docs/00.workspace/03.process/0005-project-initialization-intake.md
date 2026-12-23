@@ -1,20 +1,14 @@
 ---
 title: "Project Initialization Intake"
-version: "4.0.5"
+version: "4.0.6"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-PRC-0005"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Project Initialization Intake
-
-## 문서 개요
-
-### 책임과 적용 범위
-
-Owner: Governance Architect. Subject: Vault Related Notes. Responsibility layer: `workspace`.
 
 ## 내용 계약
 
@@ -223,15 +217,3 @@ recorded checks are those under Verification.
 - [Template Document Lifecycle](0008-template-document-lifecycle.md)
 - Stage 99 Templates (`docs/99.templates/README.md`)
 - Project Operations guides (`docs/05.operations/README.md`)
-
-#### 규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)
-
-Normative project initialization and intake rules are indexed in [Requirements](#requirements).
-
-#### 상태 전이 및 승인 절차
-
-Template-to-derived (`workspace_mode: derived`) transition and approval procedures follow [Rules](#rules).
-
-#### 예외 처리 및 만료 규칙
-
-Undeclared stack and initialization exception rules follow [Exceptions](#exceptions).

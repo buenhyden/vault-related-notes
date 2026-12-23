@@ -1,6 +1,6 @@
 ---
 title: "Skill Template Definition"
-version: "1.0.1"
+version: "1.0.2"
 kind: "skill"
 owner: "Docs Governance"
 updated: "2026-12-23"
@@ -9,15 +9,11 @@ lifecycle: "active"
 ---
 # Skill Template Definition
 
-## 문서 개요
-
-### 책임과 적용 범위
-
-<!-- 작성 규칙: Owns the procedure; roles, policies and approvals stay with their Stage 00 owners. 다른 문서의 승인·인수 책임을 복제하지 않습니다. -->
-
 ## 내용 계약
 
 ### 본문과 규칙
+
+<!-- 작성 규칙: Owns the procedure; roles, policies and approvals stay with their Stage 00 owners. 다른 문서의 승인·인수 책임을 복제하지 않습니다. -->
 
 <!-- 작성 규칙: 사용 목적과 진입 조건; 필요 입력·도구·권한; 절차와 선택 조건; 결과·실패·정리의 의미를 아래 역할 payload에서만 작성합니다. 적용되지 않는 payload는 조건과 이유에 따라 제외합니다. -->
 

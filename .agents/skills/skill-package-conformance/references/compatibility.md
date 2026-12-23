@@ -1,6 +1,6 @@
 ---
 title: "Skill Package Compatibility Evidence"
-version: "2.0.2"
+version: "2.0.3"
 type: "governance/skill-reference"
 status: "active"
 owner: "Governance Architect"
@@ -8,12 +8,6 @@ updated: "2026-12-23"
 scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Skill Package Compatibility Evidence
-
-## 문서 개요
-
-### 책임과 적용 범위
-
-Owner: Governance Architect. Subject: Vault Related Notes agent execution. Responsibility layer: `agent`.
 
 ## 내용 계약
 

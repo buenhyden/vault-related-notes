@@ -1,6 +1,6 @@
 ---
 title: "Platform Engineer"
-version: "2.1.3"
+version: "2.1.4"
 type: "governance/role"
 status: "active"
 owner: "Project Maintainers"
@@ -8,12 +8,6 @@ updated: "2026-12-23"
 scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Platform Engineer
-
-## 문서 개요
-
-### 책임과 적용 범위
-
-Owner: Project Maintainers. Subject: Vault Related Notes agent execution. Responsibility layer: `agent`.
 
 ## 내용 계약
 

@@ -1,19 +1,13 @@
 ---
 title: "Data Index"
-version: "1.0.4"
+version: "1.0.5"
 type: "common/readme"
 status: "active"
 owner: "Technical Writer"
-updated: "2026-12-22"
+updated: "2026-12-23"
 scope: {"subject": "Vault Related Notes reference evidence", "layer": "reference"}
 ---
 # Data Index
-
-## 문서 개요
-
-### 책임과 적용 범위
-
-소유자: Technical Writer. 대상: Vault Related Notes reference evidence. 책임 계층: `reference`.
 
 ## 내용 계약
 
