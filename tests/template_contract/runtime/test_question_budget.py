@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
+import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts/lib"))
 import question_budget
+from validation_env_support import hold_lock
 
 
 class QuestionBudgetTests(unittest.TestCase):
@@ -72,6 +75,25 @@ class QuestionBudgetTests(unittest.TestCase):
             with self.assertRaises(question_budget.QuestionBudgetError) as ctx2:
                 ledger.reserve(["Q1"], provider="antigravity")
             self.assertEqual(ctx2.exception.code, "LEDGER_CORRUPT")
+
+    def test_a_held_lock_refuses_and_a_free_one_reserves(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            ledger = self._make_ledger(Path(raw))
+            folder = ledger.ledger_path.parent
+            question_budget._private_parents(folder)
+            if os.name != "nt":
+                self.assertEqual(0o700, folder.stat().st_mode & 0o777)
+            held = hold_lock(folder)
+            with (
+                mock.patch.object(question_budget, "LOCK_WAIT", 0.1),
+                self.assertRaises(question_budget.QuestionBudgetError) as ctx,
+            ):
+                ledger.reserve(["Q1"], provider="claude")
+            os.close(held)
+            self.assertEqual(ctx.exception.code, "LEDGER_BUSY")
+            self.assertEqual(
+                1, ledger.reserve(["Q1", "Q1"], provider="claude")["occupied"]
+            )
 
     def test_fails_closed_when_policy_missing(self) -> None:
         with tempfile.TemporaryDirectory() as raw:

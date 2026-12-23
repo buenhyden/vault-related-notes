@@ -2,18 +2,23 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import tempfile
+import time
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from validation_env_support import EnvError, hold_lock
+
 POLICY_REL = Path(".agents/config/interaction-policy.json")
 OCCUPYING_STATES = frozenset({"reserved", "emitted", "answered", "unknown"})
 ALL_STATES = OCCUPYING_STATES | {"confirmed_not_emitted"}
 VALID_PROVIDERS = frozenset({"codex", "claude", "antigravity"})
+LOCK_WAIT = 5.0  # seconds, below the 15-second hook timeout
 
 
 class QuestionBudgetError(RuntimeError):
@@ -76,8 +81,34 @@ def _utc_now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
 
+def _private_parents(directory: Path) -> None:
+    """Create missing directories as owner-only."""
+    if not directory.is_dir():
+        _private_parents(directory.parent)
+        directory.mkdir(mode=0o700, exist_ok=True)
+
+
+@contextlib.contextmanager
+def _locked(directory: Path):
+    """Hold the ledger lock, so parallel agents cannot lose a reservation."""
+    deadline = time.monotonic() + LOCK_WAIT
+    try:
+        _private_parents(directory)
+        while (fd := hold_lock(directory)) is None:
+            if time.monotonic() > deadline:
+                raise QuestionBudgetError("LEDGER_BUSY", "question ledger is locked")
+            time.sleep(0.05)
+    except (EnvError, OSError) as exc:
+        raise QuestionBudgetError(
+            "LEDGER_UNAVAILABLE", f"cannot lock question ledger: {exc}"
+        ) from exc
+    try:
+        yield
+    finally:
+        os.close(fd)
+
+
 def _atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=".qbudget-", suffix=".tmp")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
@@ -153,6 +184,12 @@ class QuestionBudgetLedger:
             raise QuestionBudgetError(
                 "INVALID_QUESTION_ID", "question_ids must be non-empty"
             )
+        with _locked(self.ledger_path.parent):
+            return self._reserve(question_ids, provider, actor)
+
+    def _reserve(
+        self, question_ids: list[str], provider: str, actor: str
+    ) -> dict[str, Any]:
         state = self._load()
         questions: dict[str, Any] = state["questions"]
         new_ids: list[str] = []
@@ -221,21 +258,23 @@ class QuestionBudgetLedger:
     ) -> None:
         if new_state not in ALL_STATES:
             raise QuestionBudgetError("INVALID_STATE", f"unknown state `{new_state}`")
-        state = self._load()
-        entry = state["questions"].get(question_id)
-        if not isinstance(entry, dict):
-            raise QuestionBudgetError(
-                "QUESTION_NOT_RESERVED", f"question `{question_id}` was not reserved"
-            )
-        entry["state"] = new_state
-        entry["updated_at"] = _utc_now()
-        if receipt_id is not None:
-            entry["receipt_id"] = receipt_id
-        if answer_summary is not None:
-            entry["answer_summary"] = answer_summary
-        if release_evidence is not None:
-            entry["release_evidence"] = release_evidence
-        _atomic_write_json(self.ledger_path, state)
+        with _locked(self.ledger_path.parent):
+            state = self._load()
+            entry = state["questions"].get(question_id)
+            if not isinstance(entry, dict):
+                raise QuestionBudgetError(
+                    "QUESTION_NOT_RESERVED",
+                    f"question `{question_id}` was not reserved",
+                )
+            entry["state"] = new_state
+            entry["updated_at"] = _utc_now()
+            if receipt_id is not None:
+                entry["receipt_id"] = receipt_id
+            if answer_summary is not None:
+                entry["answer_summary"] = answer_summary
+            if release_evidence is not None:
+                entry["release_evidence"] = release_evidence
+            _atomic_write_json(self.ledger_path, state)
 
     def summary(self) -> dict[str, Any]:
         state = self._load()

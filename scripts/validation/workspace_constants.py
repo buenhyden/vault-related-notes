@@ -138,8 +138,12 @@ PATH_ALLOWED_PREFIXES: dict[str, tuple[str, ...]] = {
     "scripts/harness/folder-router-context.py": (
         ".workspace/diagnostics/hooks/folder-routers",
     ),
+    ".agents/config/workspace-runtime-profile.json": (
+        ".workspace/diagnostics/hooks/question-ledger",
+    ),
     ".agents/governance/provider-support.md": (
         ".workspace/diagnostics/hooks/folder-routers",
+        ".workspace/diagnostics/hooks/question-ledger",
     ),
     "docs/02.architecture/02.decisions/0017-hook-delivered-folder-routers.md": (
         ".workspace/diagnostics/hooks/folder-routers",
@@ -201,6 +205,7 @@ PATH_ALLOWED_PREFIXES: dict[str, tuple[str, ...]] = {
         ".workspace/repo-support/previews",
         ".workspace/repo-support/dispatch",
         ".workspace/diagnostics/hooks/folder-routers",
+        ".workspace/diagnostics/hooks/question-ledger",
     ),
     ".agents/prompts/agent-handoff.md": (".workspace/repo-support/dispatch",),
     "scripts/validation/workflow_roles.py": (

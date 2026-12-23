@@ -395,12 +395,16 @@ class NativeProviderBoundaryTests(unittest.TestCase):
         )
         guards = RUNTIME_CONTRACTS.event_commands(settings["hooks"], "PreToolUse")
         self.assertEqual(
-            [RUNTIME_CONTRACTS.CLAUDE_GIT_GUARD_COMMAND],
+            list(RUNTIME_CONTRACTS.CLAUDE_PRE_TOOL_USE.values()),
             [RUNTIME_CONTRACTS.normalized_shell_command(c) for c in guards],
         )
         for mutate in (
             lambda h: h.pop("PreToolUse"),
             lambda h: h["PreToolUse"][0].__setitem__("matcher", "*"),
+            lambda h: h["PreToolUse"][1].__setitem__("matcher", "*"),
+            lambda h: h["PreToolUse"].pop(),
+            lambda h: h["PreToolUse"].append(h["PreToolUse"][1]),
+            lambda h: h["PreToolUse"].reverse(),
             lambda h: h["PreToolUse"][0]["hooks"][0].__setitem__(
                 "command", "python3 other.py"
             ),

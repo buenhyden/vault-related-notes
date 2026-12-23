@@ -11,6 +11,16 @@
             "statusMessage": "Loading folder AGENTS.md router"
           }
         ]
+      },
+      {
+        "matcher": "^request_user_input(_async)?$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/scripts/harness/runtime-guard.py\" question --provider codex",
+            "timeout": 15
+          }
+        ]
       }
     ],
     "PostCompact": [
