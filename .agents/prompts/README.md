@@ -1,6 +1,6 @@
 ---
 title: "Prompt Contracts Index"
-version: "3.0.4"
+version: "3.0.5"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
@@ -23,6 +23,7 @@ scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 때 무엇을 하는지. 프롬프트 계약은 요청의 형태이지, 정책의 내용이 아닙니다.
 
 ###### Audience
+
 작업을 subagent에게 위임하거나, 다른 런타임 또는 세션으로 작업을 넘기거나,
 초안 산출물(artifact)을 요청하는 모든 역할, 그리고 그러한 요청을 구성하는
 surface의 유지 관리자.
@@ -54,9 +55,9 @@ Registry 프로필을 명명합니다.
 
 | Path | Purpose |
 | --- | --- |
-| [agent-handoff.md](./agent-handoff.md) | Agent Handoff Contract |
-| [commit-message.md](./commit-message.md) | Commit Message Draft Contract |
-| [scoped-task.md](./scoped-task.md) | Scoped Task Contract |
+| [agent-handoff.md](./agent-handoff.md) | 매 요청의 접수와 이해 표시, 다른 런타임·세션으로의 인계 |
+| [commit-message.md](./commit-message.md) | 커밋 메시지와 PR 제목·본문의 초안 |
+| [scoped-task.md](./scoped-task.md) | subagent에 맡기는 한 단위 작업의 요청과 반환 |
 
 ##### Owners
 

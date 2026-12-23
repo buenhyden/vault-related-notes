@@ -1,6 +1,6 @@
 ---
 title: "Scoped Task Contract"
-version: "3.0.5"
+version: "3.1.0"
 type: "governance/prompt"
 status: "active"
 owner: "Governance Architect"
@@ -23,8 +23,9 @@ instead of guessing.
 
 Applies when a role delegates work to a subagent, when a Skill dispatches a
 focused investigation, and when a session breaks a Task into a unit it will run
-separately. Does not apply to the approval of a protected action, which is a
-human decision under its own rule and cannot be delegated through a request.
+separately. It never widens what the receiver may do. It does not apply to the
+approval of a protected action, which is a human decision under its own rule and
+cannot be delegated through a request.
 
 #### Inputs
 
@@ -35,8 +36,8 @@ blocks affected writes and any resumable packet; elapsed time is not consent.
 
 | Field | Content |
 | --- | --- |
-| Question | The one question or outcome this unit exists to produce. If it needs "and", it is more than one unit. |
-| Goal and non-goals | The intended result and explicit exclusions that prevent scope expansion during resume. |
+| Goal | The one question or outcome this unit exists to produce. If it needs "and", it is more than one unit. |
+| Non-goals | Explicit exclusions: the adjacent work the receiver must not do, especially the improvements it will be tempted to make. |
 | Owning Spec and Task | The Spec Package and Task that own the work and will hold its evidence. |
 | Role | The single canonical role the receiver acts as, and therefore its allowed and prohibited changes. |
 | Path scope | Concrete repository-relative files the receiver may read and, separately, write, plus the named writer. An empty write list means read-only; overlapping assignments return to the integrator. |
@@ -45,17 +46,14 @@ blocks affected writes and any resumable packet; elapsed time is not consent.
 | Success criteria | The observable result that ends the unit, stated so that a reader can check it without asking the receiver. |
 | Required reads | The current authority the receiver must read before acting, named by path. |
 | Source extent | When the request derives from a supplied master, package or prompt: its edition or SHA-256, the selected requirement IDs, and which sections were read and which were not. Otherwise state none. |
-| Out of scope | The adjacent work the receiver must not do, especially the improvements it will be tempted to make. |
 | Budget | Actual externally enforced or explicitly authorized resource, API retry, token or spend ceilings; technical timeout/cancellation purpose when present. State none applicable when appropriate. No default work-attempt allowance, deadline or reserve approval. Failure does not reset an actual resource limit. |
-| Stop conditions | What ends the unit early: an unauthorized protected action, a missing input, an ambiguous question, cancellation, demonstrated lack of progress, or an exhausted actual resource limit. |
+| Stop conditions | What ends the unit early: an unauthorized protected action, a missing input, an ambiguous goal, cancellation, demonstrated lack of progress, or an exhausted actual resource limit. |
 
-A source-derived request connects reviewed external or supplied source evidence
-to the adopted design, its concrete Work Unit or action, and meaningful success
-and failure checks through the existing Source extent, Required reads and
-Success criteria fields. The owning Spec/Plan/Task retains those references;
-the request does not duplicate their content. Sufficient bundled research is
-reused. No extra research stage, document count, repeated study or new approval
-is implied; an inapplicable source or design is identified with its reason.
+A source-derived request links the reviewed evidence, the adopted design, its
+Work Unit and the success and failure checks through Source extent, Required
+reads and Success criteria. It names the owning Spec, Plan or Task instead of
+copying it, reuses sufficient research, and states why a source or design does
+not apply. It implies no extra research stage or approval.
 
 #### Output Contract
 
@@ -88,7 +86,7 @@ what might be relevant.
 
 #### Failure Behavior
 
-- STOP when the question admits more than one reading, and return the readings
+- STOP when the goal admits more than one reading, and return the readings
   rather than picking one.
 - STOP before a protected action lacking current authorization for its exact
   target and scope. Compare existing approval under Approval Boundaries;

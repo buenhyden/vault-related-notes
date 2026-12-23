@@ -56,14 +56,17 @@ leaves nothing blank without stating why.
 
 - Type: \`${TYPE}\`
 - Slug: \`${SLUG}\`
-- Question: state the one outcome this unit exists to produce
+- Goal: state the one question or outcome this unit exists to produce
+- Non-goals: the adjacent work it must not do
 - Role: select from \`.agents/roles/README.md\`
 - Owning Spec and Task: copy from the assigning Task
-- Read scope: the exact paths this unit may read
-- Change scope: the exact paths it may change; empty means read-only
+- Path scope, read: the exact paths this unit may read
+- Path scope, write: the exact paths it may change and the named writer; empty means read-only
+- Approval context: the current approving instruction reference, action and scope; this packet grants none
+- Redaction state: the named sender attestation that this content is secret-free
+- Source extent: edition or SHA-256, selected requirement IDs, and the sections read and not read; otherwise none
 - Success criteria: the observable result a reader can check without asking
-- Out of scope: the adjacent work it must not do
-- Budget: applicable iteration, invocation, retry, token and actual spend ceilings; technical timeout or cancellation purpose when present. No work deadline or verification reserve approval
+- Budget: actual enforced or authorized resource, API retry, token or spend ceilings and technical timeout purpose; otherwise none applicable
 - Stop conditions: as stated by the contract, plus any this assignment adds
 
 ## Required Reading
@@ -74,6 +77,7 @@ leaves nothing blank without stating why.
 - \`docs/00.workspace/04.quality/0001-approval-boundaries.md\`
 - \`.agents/prompts/scoped-task.md\`
 - Owning Spec Task and the target stage README
+- The selected role file and each further file this unit needs, by path
 
 ## Constraints
 
