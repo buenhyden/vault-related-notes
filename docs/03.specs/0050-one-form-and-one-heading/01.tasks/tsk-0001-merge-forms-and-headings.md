@@ -1,8 +1,8 @@
 ---
 title: "One Form and One Heading"
-version: "0.1.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "Docs Governance"
 updated: "2026-12-23"
 layer: "specs"
@@ -33,6 +33,7 @@ Docs Governance owns the work; the project owner accepts it.
 | --- | --- | --- |
 | Change kind | behavior | [Quality Standards](../../../00.workspace/04.quality/0005-quality-standards.md) |
 | Review risk | high | [Quality Standards](../../../00.workspace/04.quality/0005-quality-standards.md) |
+| Final candidate | `328730351d2ee049a742bde6b175a8121822d618` | The commit that this acceptance covers |
 | Plan authority and execution scope | Actual approved parent, authorization and identified input | Parent Plan and authenticated instruction |
 
 ###### Lifecycle Authorizations
@@ -54,6 +55,10 @@ Docs Governance owns the work; the project owner accepts it.
 
 2026-12-23, WU1: `test_environment_readiness` writes a file at the repository root and did not say so, so on the hosted run of the change before this one a parallel module saw the checkout change and failed. It now declares `MUTATES_LIVE_TREE`, and the runner runs it alone.
 
+2026-12-23, check on the pull request: the hosted run 51232664874, job 158249604477, ran the whole suite on the merge of the final candidate into `d3e9beb` and is EVD-0009. Pull request 46 is merged, and the merged tree equals the tree of the final candidate.
+
+2026-12-23, acceptance: the project owner instructed (translated from Korean) to approve the results of SPEC-0050, SPEC-0051 and SPEC-0052 and to complete the three Tasks. That accepts every criterion of this Task.
+
 ##### Blockers and Decisions
 
 No blocker is open.
@@ -72,12 +77,16 @@ No blocker is open.
 | EVD-0006 | AC-0001 | WU1 | review | The change on `ca70b3e` | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
 | EVD-0007 | AC-0002 | WU2 | review | The change on `ca70b3e` | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
 | EVD-0008 | AC-0003 | WU2 | review | The change on `ca70b3e` | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | EVD-0005 |
+| EVD-0009 | AC-0001 | WU1 | automated | The whole suite on the merge commit `90a5581`, 215 modules and 2591 tests | hosted `contract-tests` job, Linux, four parallel jobs instead of the default eight | `python3 scripts/qa/contract-shards.py --jobs 4` | 0 | PASS | [Work Performed](#work-performed) | true | none |
+| EVD-0010 | AC-0003 | WU2 | review | The resolution claims of this record for AC-0003 | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
 
 ##### Resolution Links
 
 EVD-0005 found one blocking point: a stop condition of the postflight policy became narrower when it moved, because it then named required checks only. The condition covers every nonzero exit and `NOT_RUN` again. The review also found two cases in which the new check refused real content, which are corrected and tested.
 
-EVD-0006 to EVD-0008 are one independent review of the whole change. It confirms that EVD-0004 resolves EVD-0003, because the same tests pass on the new contract, and that no rule became weaker. The hosted `contract-tests` job on the final revision runs the whole suite.
+EVD-0006 to EVD-0008 are one independent review of the whole change. It confirms that EVD-0004 resolves EVD-0003, because the same tests pass on the new contract, and that no rule became weaker. EVD-0009 is the hosted run of the whole suite. The reviewed change is the content of the final candidate.
+
+EVD-0010 is a separate independent review of this record. It confirms that EVD-0008 resolves EVD-0005, because the later review approved the change after the recorded corrections. The reviewer did not repeat the earlier reviews.
 
 #### Acceptance Decision
 
@@ -85,13 +94,13 @@ EVD-0006 to EVD-0008 are one independent review of the whole change. It confirms
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | none | Await the project owner's decision | none | Docs Governance | none |
-| AC-0002 | undecided | pending | none | Await the project owner's decision | none | Docs Governance | none |
-| AC-0003 | undecided | pending | none | Await the project owner's decision | none | Docs Governance | none |
+| AC-0001 | accept | accepted | EVD-0004; EVD-0006; EVD-0009 | EVD-0004 resolves EVD-0003 (independent review EVD-0006); accepted by the project owner's instruction (2026-12-23) | project owner | Docs Governance | none |
+| AC-0002 | accept | accepted | EVD-0001; EVD-0002; EVD-0007 | The document checks pass (independent review EVD-0007); accepted by the project owner's instruction (2026-12-23) | project owner | Docs Governance | none |
+| AC-0003 | accept | accepted | EVD-0008; EVD-0010 | EVD-0008 resolves EVD-0005 (independent review EVD-0010); accepted by the project owner's instruction (2026-12-23) | project owner | Docs Governance | none |
 
 ##### Remaining Conditions
 
-The project owner's acceptance. The TemplateDefinition 18.0.0 descriptor still lists the eight headings without marking the seven optional ones, as SPEC-0049 recorded. Two authoring comments went with the retired forms and no check ever enforced them: a decision names at least two alternatives, and a persistent document does not link to a file under `docs/03.specs/`.
+The TemplateDefinition 18.0.0 descriptor still lists the eight headings without marking the seven optional ones, as SPEC-0049 recorded. Two authoring comments went with the retired forms and no check ever enforced them: a decision names at least two alternatives, and a persistent document does not link to a file under `docs/03.specs/`.
 
 #### Handoff
 

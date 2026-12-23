@@ -271,8 +271,13 @@ def segments(command):
             if seg:
                 yield seg, depth
             seg = []
-            # -1 marks an unmatched `)`, which closes nothing.
-            depth = max(-1, depth + tok.count("(") - tok.count(")"))
+            for c in tok:
+                if c == "(":
+                    depth += 1
+                elif c == ")" and depth:
+                    depth -= 1
+                elif c == ")":
+                    yield [], -1  # an unmatched `)`, which closes nothing
         elif drop:
             drop = False
         else:

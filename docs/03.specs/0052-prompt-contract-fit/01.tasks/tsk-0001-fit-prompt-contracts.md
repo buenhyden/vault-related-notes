@@ -1,8 +1,8 @@
 ---
 title: "Prompt Contracts That Fit Their Use"
-version: "0.1.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "Governance Architect"
 updated: "2026-12-23"
 layer: "specs"
@@ -33,6 +33,7 @@ Governance Architect owns the work; the project owner accepts it.
 | --- | --- | --- |
 | Change kind | behavior | [Quality Standards](../../../00.workspace/04.quality/0005-quality-standards.md) |
 | Review risk | high | [Quality Standards](../../../00.workspace/04.quality/0005-quality-standards.md) |
+| Final candidate | `b4a25aa65754cdfa2d6a6ea907a6829a67ea3526` | The commit that this acceptance covers |
 | Plan authority and execution scope | Actual approved parent, authorization and identified input | Parent Plan and authenticated instruction |
 
 ###### Lifecycle Authorizations
@@ -50,6 +51,10 @@ Governance Architect owns the work; the project owner accepts it.
 
 2026-12-23, WU1: the intake hook told the agent on every request to read the whole handoff contract, about 14 KB. It now names the intake section, about 3 KB, which holds the whole procedure for an ordinary request. The handoff contract also states that `changed_paths` equals the changed files in the write list, that listed files exist, and that every checker command refuses to run on native Windows. The scoped task contract asks for the goal and the exclusions once. The commit message contract covers the pull request draft that its role already produces, and the Skill uses it for that. The dispatch draft gained the fields it lacked: non-goals, named writer, approval context, redaction state, source extent and unit-specific reads. `CLAUDE.md` gained the two notes; the first joins the existing bullet on the same subject, because the section may hold 20 lines.
 
+2026-12-23, check on the pull request: the hosted run 51246723954, job 158295983035, ran the whole suite on the merge of the final candidate into `6c96e94` and is EVD-0006. Pull request 48 is merged, and the merged tree equals the tree of the final candidate.
+
+2026-12-23, acceptance: the project owner instructed (translated from Korean) to approve the results of SPEC-0050, SPEC-0051 and SPEC-0052 and to complete the three Tasks. That accepts every criterion of this Task.
+
 ##### Blockers and Decisions
 
 No blocker is open.
@@ -65,12 +70,16 @@ No blocker is open.
 | EVD-0003 | AC-0002 | WU1 | review | The first version of the change | independent read-only reviewer | review | n/a | FAIL | [Resolution Links](#resolution-links) | true | none |
 | EVD-0004 | AC-0001 | WU1 | review | The change on `main` after SPEC-0051 | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
 | EVD-0005 | AC-0002 | WU1 | review | The change on `main` after SPEC-0051 | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | EVD-0003 |
+| EVD-0006 | AC-0001 | WU1 | automated | The whole suite on the merge commit `dcd2b91`, 215 modules and 2593 tests | hosted `contract-tests` job, Linux, four parallel jobs instead of the default eight | `python3 scripts/qa/contract-shards.py --jobs 4` | 0 | PASS | [Work Performed](#work-performed) | true | none |
+| EVD-0007 | AC-0002 | WU1 | review | The resolution claims of this record for AC-0002 | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
 
 ##### Resolution Links
 
-EVD-0003 found five points: a wrong rule on how a breaking change is marked, a weaker fallback for failed intake, a lost deadline for pending checks, fields described at the wrong level, and an intake section that was not enough on its own. A second pass found that `CLAUDE.md` exceeded its section limit. All are corrected.
+EVD-0003 found five points: a wrong rule on how a breaking change is marked, a weaker fallback for failed intake, a lost deadline for pending checks, fields described at the wrong level, and an intake section that was not enough on its own. A second pass of that review, before EVD-0004 and EVD-0005, found that `CLAUDE.md` exceeded its section limit. All are corrected.
 
-EVD-0004 and EVD-0005 are one independent review of the corrected change. It finds no lost or weaker rule and finds that the text matches the code and the roles. The hosted `contract-tests` job on the final revision runs the whole suite.
+EVD-0004 and EVD-0005 are one independent review of the corrected change. It finds no lost or weaker rule and finds that the text matches the code and the roles. EVD-0006 is the hosted run of the whole suite.
+
+EVD-0007 is a separate independent review of this record. It confirms that EVD-0005 resolves EVD-0003, because the later review approved the change after the recorded corrections. The reviewer did not repeat the earlier reviews.
 
 #### Acceptance Decision
 
@@ -78,12 +87,12 @@ EVD-0004 and EVD-0005 are one independent review of the corrected change. It fin
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | none | Await the project owner's decision | none | Governance Architect | none |
-| AC-0002 | undecided | pending | none | Await the project owner's decision | none | Governance Architect | none |
+| AC-0001 | accept | accepted | EVD-0001; EVD-0002; EVD-0004; EVD-0006 | The related tests and the router check pass (independent review EVD-0004); accepted by the project owner's instruction (2026-12-23) | project owner | Governance Architect | none |
+| AC-0002 | accept | accepted | EVD-0005; EVD-0007 | EVD-0005 resolves EVD-0003 (independent review EVD-0007); accepted by the project owner's instruction (2026-12-23) | project owner | Governance Architect | none |
 
 ##### Remaining Conditions
 
-The project owner's acceptance. How much the shorter intake changes an agent's behavior was not measured.
+How much the shorter intake changes an agent's behavior was not measured.
 
 #### Handoff
 

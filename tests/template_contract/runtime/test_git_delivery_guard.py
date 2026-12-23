@@ -688,7 +688,12 @@ class PowerShellTests(RepoCase):
                 self.assertIsNone(decide(command, self.repo))
 
     def test_an_unmatched_bracket_still_asks(self):
-        for command in ("git push) && cd ..", "cmd /c 'git push)docs/x'"):
+        for command in (
+            "git push) && cd ..",
+            "cmd /c 'git push)docs/x'",
+            'cmd /c "echo )) & ( git push origin docs/x )"',
+            "echo )) ; ( git push origin docs/x )",
+        ):
             with self.subTest(command=command):
                 self.assertEqual("ask", decide(command, self.repo))
 
