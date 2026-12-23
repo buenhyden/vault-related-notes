@@ -1,0 +1,102 @@
+---
+title: "Guard Reading of cmd Scripts"
+version: "0.1.0"
+type: "sdlc/task"
+status: "draft"
+owner: "Governance Architect"
+updated: "2026-12-23"
+layer: "specs"
+artifact_id: "SPEC-0051-TSK-0001"
+parent_ids: ["SPEC-0051-PLAN-0001"]
+scope: {"subject": "Vault Related Notes", "layer": "product"}
+lifecycle: "draft"
+---
+# Guard Reading of cmd Scripts
+
+## 내용 계약
+
+### 본문과 규칙
+
+#### Scope
+
+##### Objective and Parent
+
+Implement AC-0001 and AC-0002 through the Plan's Work Unit.
+
+##### Inputs and Authority
+
+###### Ownership
+
+Governance Architect owns the work; the project owner accepts it.
+
+| Input | Required state | Source |
+| --- | --- | --- |
+| Change kind | behavior | [Quality Standards](../../../00.workspace/04.quality/0005-quality-standards.md) |
+| Review risk | high | [Quality Standards](../../../00.workspace/04.quality/0005-quality-standards.md) |
+| Plan authority and execution scope | Actual approved parent, authorization and identified input | Parent Plan and authenticated instruction |
+
+###### Lifecycle Authorizations
+
+| Artifact | Path | Approving instruction | Authority | Evidence |
+| --- | --- | --- | --- | --- |
+| SPEC-0051 | draft->approved | Project owner, 2026-12-22 and 2026-12-23: check, improve and update the hooks, review and handle the PowerShell coverage of the guard, and carry the work through pull request and merge | docs/00.workspace/04.quality/0001-approval-boundaries.md | docs/03.specs/0051-guard-cmd-quoting/01.tasks/tsk-0001-read-cmd-quoting.md |
+| SPEC-0051-PLAN-0001 | draft->approved | Project owner, 2026-12-22 and 2026-12-23: check, improve and update the hooks, review and handle the PowerShell coverage of the guard, and carry the work through pull request and merge | docs/00.workspace/04.quality/0001-approval-boundaries.md | docs/03.specs/0051-guard-cmd-quoting/01.tasks/tsk-0001-read-cmd-quoting.md |
+
+#### Execution Log
+
+##### Work Performed
+
+2026-12-23, before-state: `main` at `c769d58`. Work branch `fix/guard-cmd-quoting`. An automated security review of an earlier push reported two forms that got no decision, and both were reproduced: a single-quoted operator, as in `echo 'x&git' push origin main` after `cmd /c`, and a comment sign before the operator, as in `cmd /c "echo # & git push origin main"`. The guard read both with the quoting rules of a POSIX shell. A revert commit restores that state.
+
+2026-12-23, WU1: the guard also reads the script with `'` and `^` dropped and `#` as a plain character, with each argument that holds a space in double quotes, and without one pair of quotes around the whole script. An unmatched `)` no longer stops the reading with an error; the line still asks unless something is denied. A `git commit` message that only names a push still gets no decision.
+
+##### Blockers and Decisions
+
+No blocker is open.
+
+#### Verification Evidence
+
+##### Results
+
+| Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| EVD-0001 | AC-0001 | WU1 | automated | The new test against the earlier guard | Python 3.12, WSL Ubuntu | `python3 -m unittest tests.template_contract.runtime.test_git_delivery_guard -k test_cmd_quotes` | 1 | FAIL | [Work Performed](#work-performed) | false | none |
+| EVD-0002 | AC-0001 | WU1 | automated | The change on `c769d58`, 44 tests | Python 3.12, WSL Ubuntu | `python3 -m unittest tests.template_contract.runtime.test_git_delivery_guard` | 0 | PASS | [Work Performed](#work-performed) | true | EVD-0001 |
+| EVD-0003 | AC-0002 | WU1 | review | The first version of the change | independent read-only reviewer | review | n/a | FAIL | [Resolution Links](#resolution-links) | true | none |
+| EVD-0004 | AC-0001 | WU1 | review | The change on `c769d58` | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
+| EVD-0005 | AC-0002 | WU1 | review | The change on `c769d58` | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | EVD-0003 |
+
+##### Resolution Links
+
+EVD-0002 resolves EVD-0001: the same test passes on the changed guard.
+
+EVD-0003 found that an unmatched `)` in an added reading stopped the guard with an error, so that a denied push only asked. It also named two more forms of the same class, an escaped double quote and quotes around the whole script. All three are corrected and tested.
+
+EVD-0004 and EVD-0005 are one independent review of the corrected change. It confirms that EVD-0002 resolves EVD-0001 and that no verdict became weaker for a command that Bash accepts. A comparison of about 59,000 random commands on the earlier and the changed guard found no denial and no question that became weaker. The reviewer compared 58,302 more lines with brackets: 88 lines, such as `)) ( git push`, no longer ask, and Bash refuses to parse every one of them. AC-0002 says "that a shell can run" for that reason. The hosted `contract-tests` job on the final revision runs the whole suite.
+
+#### Acceptance Decision
+
+##### Criterion Decisions
+
+| Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AC-0001 | undecided | pending | none | Await the project owner's decision | none | Governance Architect | none |
+| AC-0002 | undecided | pending | none | Await the project owner's decision | none | Governance Architect | none |
+
+##### Remaining Conditions
+
+The project owner's acceptance. The guard still reads plain forms only; its docstring lists the forms that it does not read.
+
+#### Handoff
+
+##### Promotion Receipt
+
+This Task promotes nothing.
+
+| Promotion ID | Durable contract | Promoted to | Where | Target Commit | Consumer Updated | Verification Result | Accepted By | Residual |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| none | none | none | none | none | not-needed | NOT_APPLICABLE | none | none |
+
+##### Next Owner
+
+None for this package. The package stays in Stage 03 until the project owner authorizes its removal.

@@ -653,6 +653,45 @@ class PowerShellTests(RepoCase):
             decide("cmd /c git commit -m 'x; git push origin main'", self.repo)
         )
 
+    def test_cmd_quotes_with_double_quotes_only(self):
+        # `'` and `#` are text for cmd and `^` escapes, so none of them hides
+        # the operator that follows. An unmatched `)` stops no reading.
+        for command in (
+            "cmd /c echo 'x&git' push origin main",
+            "cmd /c echo 'x&gh' pr merge 1 --admin",
+            'cmd /c "echo # & git push origin main"',
+            'cmd /c "echo it\'s & git push origin main"',
+            "cmd /c \"echo 'a & git push origin main & echo b'\"",
+            'cmd /c "echo a # b & gh pr merge 1 --admin"',
+            'cmd /c "g^it push origin main"',
+            "cmd /c \"echo '1) x'\" ; git push origin dev",
+            'cmd /c "echo #1) done" && git push origin main',
+            "cmd /c \"echo ':) & git push origin main'\"",
+            "cmd /c 'echo ^\"a & git push origin main ^\"'",
+            "cmd /c 'echo ^\"a & gh pr merge 1 --admin ^\"'",
+            "cmd /c '\"git push origin main\"'",
+            "cmd /s /c '\"git push origin main\"'",
+            'cmd /c "\\"C:/Program Files/Git/cmd/git.exe\\" push origin main"',
+        ):
+            with self.subTest(command=command):
+                self.assertEqual("deny", decide(command, self.repo))
+        for command in (
+            'cmd /c "echo it\'s fine"',
+            'cmd /c "npm run build # note"',
+            "cmd /c \"git commit -m 'a) git notes; push later'\"",
+            "cmd /c 'git push origin docs/x #main'",
+            "cmd /c echo 'a#b' git push origin docs/x",
+            "cmd /c git commit -m 'fix & git push origin main'",
+            'cmd /c "git commit -m \\"it\'s & git push origin main\\""',
+        ):
+            with self.subTest(command=command):
+                self.assertIsNone(decide(command, self.repo))
+
+    def test_an_unmatched_bracket_still_asks(self):
+        for command in ("git push) && cd ..", "cmd /c 'git push)docs/x'"):
+            with self.subTest(command=command):
+                self.assertEqual("ask", decide(command, self.repo))
+
     def test_program_names_ignore_case(self):
         # Windows and macOS file names do; a Linux miss costs nothing.
         for command in (

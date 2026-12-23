@@ -271,7 +271,8 @@ def segments(command):
             if seg:
                 yield seg, depth
             seg = []
-            depth += tok.count("(") - tok.count(")")
+            # -1 marks an unmatched `)`, which closes nothing.
+            depth = max(-1, depth + tok.count("(") - tok.count(")"))
         elif drop:
             drop = False
         else:
@@ -446,6 +447,8 @@ def check_lines(command, cwd, powershell):
     for seg, depth in segments(command):
         if powershell:
             depth = 0  # its parentheses are no subshell
+        if depth < 0:
+            broken, depth = ValueError("unmatched )"), 0
         while len(stack) > depth + 1:
             stack.pop()
         while len(stack) < depth + 1:
@@ -502,20 +505,37 @@ def check_lines(command, cwd, powershell):
                 ):
                     rest = cmd[j + 1 :]
                     scripts = [" ".join(rest)]  # PowerShell joins and reparses
+                    extra = []
                     if name == "cmd":
                         # A quoted first argument is a program path or loses the
                         # outer quotes of the line, so both readings count. A
                         # backslash is a path separator there.
                         if not re.search(r"[\s;&|()<>]", "".join(rest[:1])):
                             scripts = []
+                        # cmd quotes with double quotes only: `'` and `#` are text,
+                        # `^"` is a literal quote, and one pair of quotes around the
+                        # whole script goes. Dropping every other `^` over-reads `^&`.
+                        plain = str.maketrans("#", "_", "'^")
+                        line = " ".join(
+                            '"' + x.replace('"', "") + '"' if re.search(r"\s", x) else x
+                            for x in rest
+                        )
+                        joined = " ".join(rest).strip()
+                        outer = [joined[1:-1]] if re.fullmatch('".*"', joined) else []
+                        extra = [
+                            x.replace("\\", "/").replace('^"', "").translate(plain)
+                            for x in (line, *scripts, *outer)
+                        ]
                         scripts = [
                             x.replace("\\", "/") for x in (shlex.join(rest), *scripts)
                         ]
-                    for script in scripts:
+                    for n, script in enumerate((*scripts, *extra)):
                         try:
                             inner = check(script, here, name != "cmd")
                         except (Ask, ValueError) as e:
-                            broken = e
+                            # An added reading that cannot be parsed adds nothing.
+                            if n < len(scripts) or isinstance(e, Ask):
+                                broken = e
                             continue
                         if inner and inner[0] == "deny":
                             return inner
