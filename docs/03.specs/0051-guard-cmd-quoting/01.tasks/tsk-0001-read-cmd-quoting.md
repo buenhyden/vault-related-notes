@@ -1,6 +1,6 @@
 ---
 title: "Guard Reading of cmd Scripts"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "Governance Architect"
@@ -49,6 +49,8 @@ Governance Architect owns the work; the project owner accepts it.
 2026-12-23, before-state: `main` at `c769d58`. Work branch `fix/guard-cmd-quoting`. An automated security review of an earlier push reported two forms that got no decision, and both were reproduced: a single-quoted operator, as in `echo 'x&git' push origin main` after `cmd /c`, and a comment sign before the operator, as in `cmd /c "echo # & git push origin main"`. The guard read both with the quoting rules of a POSIX shell. A revert commit restores that state.
 
 2026-12-23, WU1: the guard also reads the script with `'` and `^` dropped and `#` as a plain character, with each argument that holds a space in double quotes, and without one pair of quotes around the whole script. An unmatched `)` no longer stops the reading with an error; the line still asks unless something is denied. A `git commit` message that only names a push still gets no decision.
+
+2026-12-23, WU1, correction after the merge: the review of the completion record found that `cmd /c "echo )) & ( git push origin docs/x )"` no longer asked, although a shell can run it. A bracket that opened after the unmatched one hid the mark. The guard now marks every unmatched `)` where it stands, so such a line asks again unless something is denied. A push to `main` in that form was denied before and after the correction.
 
 ##### Blockers and Decisions
 
