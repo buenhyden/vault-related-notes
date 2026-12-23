@@ -1,29 +1,15 @@
 ---
 title: "Project Test Surface"
-version: "1.1.1"
+version: "1.1.7"
 type: "common/readme"
 status: "active"
 owner: "QA Inspector"
-updated: "2026-12-19"
+updated: "2026-12-23"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Project Test Surface
 
-## 문서 개요
-
-### 목적과 독자
-
-문서: Project Test Surface. 목적과 독자: [Audience](#audience).
-
-### 책임과 적용 범위
-
-소유자: QA Inspector. 대상: Vault Related Notes. 책임 계층: `workspace`.
-
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제: [Inputs and Outputs](#inputs-and-outputs).
 
 ### 본문과 규칙
 
@@ -32,8 +18,7 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ##### Purpose and Readers
 
 이 디렉터리는 저장소가 소유하는 템플릿 계약 테스트를 파생 애플리케이션의 선언된 스택이
-소유하는 테스트로부터 분리합니다. 베이스 템플릿은 자신의 계약 스위트(suite)와, 애플리케이션
-동작을 선언하지 않으므로 애플리케이션 테스트에 대해서는 README 경계만 함께 배포합니다.
+소유하는 테스트로부터 분리합니다. 이 저장소는 계약 스위트(suite)와 Obsidian 플러그인 애플리케이션 테스트를 함께 유지합니다.
 
 ###### Audience
 테스트를 배치하는 파생 프로젝트의 관리자, 그리고 실패한 검사가 어느 트리에 속하는지
@@ -79,8 +64,9 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 애플리케이션 테스트를 실행 가능하게 만드는 스택 매니페스트와 함께 `application/`
 아래에 추가하고, `.github/checks/prepare-coverage.sh`가 커버리지 검사가 읽는
-아티팩트를 산출하도록 둡니다. 저장소 계약 테스트는 `contract-tests` 리프(leaf)를 통해
-실행하거나, `tests/template_contract/`를 기준으로 unittest discovery를 실행합니다.
+아티팩트를 산출하도록 둡니다. 이 파생 저장소의 계약 테스트는 Linux나 WSL에서
+`python3 scripts/qa/contract-shards.py`로 실행하며, CI의 `contract-tests` 작업도 같은
+명령을 `--part parallel`과 `--part serial`로 나누어 두 runner에서 씁니다. 템플릿 모드에서는 `contract-tests` 리프(leaf)가 실행합니다.
 AI 에이전트의 검사 선택과 기록 절차는 [AGENTS.md](./AGENTS.md)가 안내합니다.
 
 | Family | Ownership |
@@ -97,13 +83,10 @@ AI 에이전트의 검사 선택과 기록 절차는 [AGENTS.md](./AGENTS.md)가
 | `support/` | 공유 테스트 전용 헬퍼; 발견 가능한 테스트 클래스 없음 |
 | `fixtures/` | 계약 테스트가 읽는 공유 픽스처 데이터; 발견 가능한 테스트 클래스 없음 |
 
-전체 저장소 계약 스위트는 다음으로 실행합니다(파생 저장소에서는 은퇴한 템플릿 전용 릴리스·RTD 테스트가 자동으로 스킵됩니다).
+전체 저장소 계약 스위트는 다음으로 실행합니다(파생 저장소에서는 템플릿 전용 릴리스·RTD 테스트를 건너뜁니다).
 
 ```bash
-python3 -m unittest discover \
-  --start-directory tests/template_contract \
-  --top-level-directory . \
-  --pattern 'test_*.py'
+python3 scripts/qa/contract-shards.py
 ```
 
 ###### Authority Boundary
@@ -120,7 +103,7 @@ python3 -m unittest discover \
 
 ##### Change and Retirement
 
-`application/`은 파생 프로젝트가 스택 매니페스트를 선언하면 예약 상태에서 활성 상태로 전환됩니다. 그 전까지는 이 디렉터리에서 전이할 항목이 없습니다.
+`application/`과 `template_contract/`는 모두 활성 트리입니다. 테스트를 추가하거나 제거하면 위 Documents 표와 해당 트리의 색인을 함께 갱신합니다.
 
 #### Related Documents
 
@@ -134,23 +117,3 @@ python3 -m unittest discover \
 - [Project Initialization Intake](../docs/00.workspace/03.process/0005-project-initialization-intake.md)
 - [CI/CD Workflow](../docs/00.workspace/03.process/0001-ci-cd-workflow.md)
 - [Scripts and Utilities](../scripts/README.md)
-
-## 적용과 확인
-
-### 적용 방법
-
-적용 방법: [Workflow](#workflow).
-
-### 확인 기준
-
-내용: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-관련 문서: [Related Documents](#related-documents).
-
-### 외부 근거
-
-내용: [본문과 규칙](#본문과-규칙).

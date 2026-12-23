@@ -1,29 +1,15 @@
 ---
 title: "Prompt Contracts Index"
-version: "3.0.1"
+version: "3.0.5"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2026-12-23"
+scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Prompt Contracts Index
 
-## 문서 개요
-
-### 목적과 독자
-
-문서: Prompt Contracts Index. 목적과 독자: [Purpose](#purpose), [Audience](#audience).
-
-### 책임과 적용 범위
-
-소유자: Governance Architect. 대상: Project-Template agent execution. 책임 계층: `agent`.
-
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제: [Inputs and Outputs](#inputs-and-outputs).
 
 ### 본문과 규칙
 
@@ -37,6 +23,7 @@ scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 때 무엇을 하는지. 프롬프트 계약은 요청의 형태이지, 정책의 내용이 아닙니다.
 
 ###### Audience
+
 작업을 subagent에게 위임하거나, 다른 런타임 또는 세션으로 작업을 넘기거나,
 초안 산출물(artifact)을 요청하는 모든 역할, 그리고 그러한 요청을 구성하는
 surface의 유지 관리자.
@@ -68,9 +55,9 @@ Registry 프로필을 명명합니다.
 
 | Path | Purpose |
 | --- | --- |
-| [agent-handoff.md](./agent-handoff.md) | Agent Handoff Contract |
-| [commit-message.md](./commit-message.md) | Commit Message Draft Contract |
-| [scoped-task.md](./scoped-task.md) | Scoped Task Contract |
+| [agent-handoff.md](./agent-handoff.md) | 매 요청의 접수와 이해 표시, 다른 런타임·세션으로의 인계 |
+| [commit-message.md](./commit-message.md) | 커밋 메시지와 PR 제목·본문의 초안 |
+| [scoped-task.md](./scoped-task.md) | subagent에 맡기는 한 단위 작업의 요청과 반환 |
 
 ##### Owners
 
@@ -100,23 +87,3 @@ Registry 프로필을 명명합니다.
 ###### Transition and Exit
 
 이 색인 자체에는 상태 전이가 없습니다. 프롬프트 계약은 소비자가 사라지면 철회하며, 그 기준은 [Agent Governance Hub](../README.md#areas-adopted-after-re-review)가 기록합니다.
-
-## 적용과 확인
-
-### 적용 방법
-
-적용 방법: [Usage](#usage).
-
-### 확인 기준
-
-확인 기준: [Checks](#checks).
-
-## 관계와 출처
-
-### 관련 문서
-
-내용: [본문과 규칙](#본문과-규칙).
-
-### 외부 근거
-
-내용: [본문과 규칙](#본문과-규칙).

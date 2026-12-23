@@ -111,7 +111,7 @@ class DocsStageLinkDirectionTests(unittest.TestCase):
         findings = self._findings(
             {
                 ".agents/blob.md": (
-                    "[ops](https://github.com/buenhyden/Vault Related Notes/blob/"
+                    "[ops](https://github.com/buenhyden/Project-Template/blob/"
                     "dev/docs/05.operations/01.guides/guide.md)\n"
                 )
             }
@@ -258,7 +258,7 @@ class DocsStageLinkDirectionTests(unittest.TestCase):
         findings = self._findings(
             {
                 ".agents/blob.md": (
-                    "[guide](https://github.com/buenhyden/Vault Related Notes/"
+                    "[guide](https://github.com/buenhyden/Project-Template/"
                     "blob/feature/docs-pass/docs/05.operations/01.guides/guide.md)\n"
                 )
             }

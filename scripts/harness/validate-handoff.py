@@ -612,7 +612,8 @@ def main() -> int:
                 "Structurally valid; receiver attested manual comparison with current human instruction. Scanner cannot prove secret-free content or authorization."
             )
         return 0
-    except (ValueError, OSError, UnicodeError) as exc:
+    # AttributeError: Windows Python lacks os.O_NOFOLLOW and os.O_DIRECTORY.
+    except (AttributeError, ValueError, OSError, UnicodeError) as exc:
         print(f"handoff incomplete: {exc}", file=sys.stderr)
         return 2
 

@@ -12,6 +12,7 @@ import re
 from dataclasses import replace
 import unittest
 
+from tests.template_contract.support.template_scope import first_document  # noqa: E402
 from tests.template_contract.support.diagnostic_emission_support import (  # noqa: F401
     DIAGNOSTIC_PLAN_PATH,
     DIAGNOSTIC_TASK_PATH,
@@ -34,7 +35,7 @@ SOURCE_TREES = ()
 
 SPEC = governed_spec_document()
 # A current Guide: its profile declares ordered, substantive sections.
-GUIDE = "docs/05.operations/01.guides/0001-workspace-onboarding.md"
+GUIDE = first_document("docs/05.operations/01.guides")
 
 
 def drop_closing_delimiter(text: str) -> str:
@@ -269,18 +270,16 @@ DOCUMENT_CASES = {
     "DOC_REQUIREMENT_INTERFACE_REFERENCE": Case(
         "document",
         lambda: (
-            "docs/01.requirements/0001-agentic-sdlc-template-governance.md",
+            first_document("docs/01.requirements"),
             append_role_document(
-                document(
-                    "docs/01.requirements/0001-agentic-sdlc-template-governance.md"
-                ),
+                document(first_document("docs/01.requirements")),
                 "\nA missing interface reference REQ-0001-IF-9999 needs an explicit owner.\n",
             ),
         ),
     ),
     "DOC_COMMON_DOCUMENT": Case(
         "document",
-        lambda: (SPEC, document(SPEC).replace("### 확인 기준\n", "### Missing\n", 1)),
+        lambda: (SPEC, document(SPEC).replace("### 본문과 규칙\n", "### Missing\n", 1)),
     ),
     "DOC_INVALID_OFFSET_DATETIME": Case(
         "document",
@@ -323,8 +322,11 @@ DOCUMENT_CASES = {
     "DOC_INVALID_RELATION_ARRAY": Case(
         "document",
         edit(
-            "docs/02.architecture/02.decisions/0022-form-generation-8-and-generation-7-projection.md",
-            ('supersedes: ["ADR-0016"]', 'supersedes: "ADR-0016"'),
+            first_document("docs/02.architecture/02.decisions"),
+            (
+                'layer: "architecture"\n',
+                'layer: "architecture"\nsupersedes: "ADR-0016"\n',
+            ),
         ),
     ),
     "DOC_INVALID_BOOLEAN": Case(
@@ -341,7 +343,11 @@ DOCUMENT_CASES = {
         drop_key(DIAGNOSTIC_TASK_PATH, "status"),
     ),
     "DOC_H1_TITLE_MISMATCH": Case(
-        "document", edit(GUIDE, ("\n# Workspace Onboarding", "\n# Onboarding"))
+        "document",
+        lambda: (
+            GUIDE,
+            re.sub(r"(?m)^# .+$", "# Another title", document(GUIDE), count=1),
+        ),
     ),
     # No live profile declares a conditional section; seed one on a copy.
     "DOC_CONDITIONAL_SECTION_MISSING": Case("codes", conditional_section_codes),

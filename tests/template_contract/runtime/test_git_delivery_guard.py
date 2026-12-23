@@ -6,6 +6,7 @@ Everything else, a force push to a work branch included, returns no decision.
 """
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -17,8 +18,8 @@ HOOK = (
 )
 
 
-def decide(command, cwd=None):
-    payload = {"tool_name": "Bash", "tool_input": {"command": command}}
+def decide(command, cwd=None, tool="Bash"):
+    payload = {"tool_name": tool, "tool_input": {"command": command}}
     if cwd:
         payload["cwd"] = str(cwd)
     r = subprocess.run(
@@ -417,21 +418,25 @@ class ConfirmationReviewFormsTests(RepoCase):
         )
 
     def test_cd_and_git_dir_are_followed(self):
-        other = self.repo.parent / "other"
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        other = Path(directory.name) / "other"
         git(self.repo.parent, "init", "-q", "-b", "main", str(other))
+        # POSIX separators: Bash drops the backslashes of an unquoted Windows path.
+        at = other.as_posix()
         git(other, "config", "user.email", "t@example.com")
         git(other, "config", "user.name", "t")
         git(other, "commit", "-q", "--allow-empty", "-m", "init")
         self.expect(
             "deny",
             [
-                f"cd {other} && git push",
-                f"(cd {other}; git push origin HEAD)",
-                f"git --git-dir={other}/.git push",
-                f"GIT_DIR={other}/.git git push",
+                f"cd {at} && git push",
+                f"(cd {at}; git push origin HEAD)",
+                f"git --git-dir={at}/.git push",
+                f"GIT_DIR={at}/.git git push",
             ],
         )
-        self.expect(None, [f"(cd {other}; git status); git push"])
+        self.expect(None, [f"(cd {at}; git status); git push"])
 
 
 class PushTargetConfigTests(RepoCase):
@@ -445,6 +450,275 @@ class PushTargetConfigTests(RepoCase):
         self.expect("deny", ["git push"])
         git(self.repo, "config", "--unset", "remote.pushDefault")
         self.expect("deny", ["git -c push.default=matching push"])
+
+
+class PlatformTests(unittest.TestCase):
+    def test_the_guard_decides_without_posix_alarm_signals(self):
+        # Windows Python has no signal.alarm; a crash there is a non-blocking
+        # hook error, so the command would run unguarded.
+        code = (
+            "import runpy, signal, sys\n"
+            "for name in ('alarm', 'SIGALRM', 'setitimer'):\n"
+            "    if hasattr(signal, name): delattr(signal, name)\n"
+            "runpy.run_path(sys.argv[1], run_name='__main__')\n"
+        )
+        payload = {"tool_input": {"command": "gh pr merge 1 --admin"}}
+        r = subprocess.run(
+            [sys.executable, "-I", "-c", code, str(HOOK)],
+            input=json.dumps(payload),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(0, r.returncode, r.stderr)
+        self.assertIn('"deny"', r.stdout)
+
+    def test_a_utf8_payload_is_read_in_any_locale(self):
+        command = "echo 한글 메시지 ✓ && git push origin HEAD:main"
+        payload = {"tool_input": {"command": command}}
+        r = subprocess.run(
+            [sys.executable, str(HOOK)],
+            input=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+            capture_output=True,
+            env={**os.environ, "PYTHONIOENCODING": "ascii:strict"},
+            check=False,
+        )
+        self.assertEqual(0, r.returncode, r.stderr)
+        self.assertIn(b'"deny"', r.stdout)
+
+    def test_a_byte_that_is_not_utf8_does_not_hide_the_command(self):
+        r = subprocess.run(
+            [sys.executable, "-I", str(HOOK)],
+            input=b'{"tool_input": {"command": "gh pr merge 1 --admin # \xff"}}',
+            capture_output=True,
+            check=False,
+        )
+        self.assertEqual(0, r.returncode, r.stderr)
+        self.assertIn(b'"deny"', r.stdout)
+
+    def test_windows_program_names_are_read(self):
+        for command in ("gh.exe pr merge 1 --admin", "git.exe push origin HEAD:main"):
+            with self.subTest(command=command):
+                r = subprocess.run(
+                    [sys.executable, "-I", str(HOOK)],
+                    input=json.dumps({"tool_input": {"command": command}}),
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(0, r.returncode, r.stderr)
+                self.assertIn('"deny"', r.stdout)
+
+
+class PowerShellTests(RepoCase):
+    """Claude's PowerShell tool meets the same two limits as Bash."""
+
+    def expect(self, level, commands):
+        for command in commands:
+            with self.subTest(command=command):
+                self.assertEqual(level, decide(command, self.repo, "PowerShell"))
+
+    def test_the_two_limits_are_denied(self):
+        self.expect(
+            "deny",
+            [
+                "gh pr merge 1 --admin",
+                "git push origin HEAD:main",
+                "GIT.EXE push origin main",
+                "& git push origin main",
+                "& 'C:\\Program Files\\Git\\cmd\\git.exe' push origin main",
+                "C:\\tools\\gh.exe pr merge 1 --admin",
+                "git status; git push origin main",
+                "git push `\n  origin `\r\n  main",
+                "if ($?) { git push origin main }",
+                "if ($LASTEXITCODE -eq 0) { gh pr merge 1 --admin }",
+                "git push origin main 2>&1 | Out-String",
+                "# don't stop\nif ($?) { git push origin main }",
+                "<# don't #> if ($?) { git push origin main }",
+                "git commit -m @'\nit's {done\n'@\ngit push origin main",
+                'git commit -m @"\n5" wide\n"@\nif ($?) { git push origin main }',
+                'pwsh -NoProfile -Command "git push origin main"',
+                "powershell.exe -c 'if ($?) { git push origin main }'",
+                "cmd /c git push origin main",
+                "bash -c 'git push origin main'",
+            ],
+        )
+
+    def test_other_commands_get_no_decision(self):
+        self.expect(
+            None,
+            [
+                "git status",
+                "git push -u origin docs/x",
+                "git push",
+                "gh pr merge 1 --merge",
+                "git commit -m @'\nnever git push origin main {here}\n'@",
+                "Write-Output 'git push origin main'",
+                "Get-ChildItem C:\\tmp | Where-Object { $_.Name -eq 'main' }",
+            ],
+        )
+
+    def test_a_directory_change_is_followed(self):
+        git(self.repo, "checkout", "-q", "-b", "main")
+        other = tempfile.TemporaryDirectory()
+        self.addCleanup(other.cleanup)
+        for verb in ("cd", "Set-Location", "Set-Location -Path", "Push-Location"):
+            command = f"{verb} '{self.repo}'; git push"
+            with self.subTest(verb=verb):
+                self.assertEqual("deny", decide(command, other.name, "PowerShell"))
+        # Parentheses are no subshell there, so the directory stays changed.
+        command = f"(cd '{self.repo}'); git push"
+        self.assertEqual("deny", decide(command, other.name, "PowerShell"))
+        for verb in ("Set-Location $dir", "Pop-Location", "popd"):
+            self.expect("ask", [f"{verb}; git push"])
+
+    def test_an_unparseable_push_asks(self):
+        self.expect("ask", ["git push origin 'main"])
+
+    def test_bash_does_not_take_powershell_names(self):
+        # None of these moves a POSIX shell, so the push still leaves from main.
+        git(self.repo, "checkout", "-q", "-b", "main")
+        with tempfile.TemporaryDirectory() as tmp:
+            git(tmp, "init", "-q", "-b", "docs/y")
+            git(tmp, "-c", "user.email=t@example.com", "-c", "user.name=t",
+                "commit", "-q", "--allow-empty", "-m", "init")  # fmt: skip
+            for verb in ("cd.exe", "CD", "sl", "chdir", "set-location"):
+                with self.subTest(verb=verb):
+                    command = f"{verb} '{Path(tmp).as_posix()}'; git push"
+                    self.assertEqual("deny", decide(command, self.repo))
+            self.assertEqual("deny", decide("pop-location; git push", self.repo))
+
+    def test_an_unreadable_inner_script_does_not_hide_a_later_command(self):
+        for command in (
+            'pwsh -c "it\'s"; git push origin main',
+            'cmd /c "echo it\'s"; git push origin main',
+            'bash.exe -c "it\'s"; git push origin main',
+            'bash -c "it\'s"; git push origin main',
+            'powershell -Command "Write-Host don\'t" && gh pr merge 1 --admin',
+        ):
+            with self.subTest(command=command):
+                self.assertEqual("deny", decide(command, self.repo))
+        self.assertEqual("ask", decide('bash -c "it\'s git push"; ls', self.repo))
+        self.assertIsNone(decide('bash -c "it\'s"; ls', self.repo))
+
+    def test_an_assigned_output_does_not_hide_the_command(self):
+        self.expect(
+            "deny",
+            [
+                "$out = git push origin main",
+                "$out=git push origin main",
+                "$out = gh pr merge 1 --admin",
+            ],
+        )
+        self.expect(None, ["$x = 1; ls", "$x", "$x = 'a b'"])
+
+    def test_every_assignment_form_leaves_the_command_visible(self):
+        self.expect(
+            "deny",
+            [
+                "$out = rtk git push origin main",
+                "$out += git push origin main",
+                "$out ??= git push origin main",
+                "[string]$out = git push origin main",
+                "[string] $out = git push origin main",
+                "$a = $b = git push origin main",
+                "$a, $b = git push origin main",
+                "$h['a=b'] = gh pr merge 1 --admin",
+            ],
+        )
+        self.expect(
+            None,
+            ["$x += 'git push origin main'", "$x = git status", "[int]$x = 1; ls"],
+        )
+
+    def test_an_inner_script_is_read_as_its_shell_joins_it(self):
+        for command in (
+            "pwsh -Command 'git push' 'origin main'",
+            "pwsh -c '$x = git push' origin main",
+            "pwsh -c git commit -m 'x; git push origin main'",
+            "cmd /c 'git push origin' main",
+            "cmd /c 'C:\\Git\\cmd\\git.exe push origin main'",
+            "cmd /c 'C:\\Program Files\\Git\\cmd\\git.exe' push origin main",
+            "cmd /c 'C:/Program Files/GitHub CLI/gh.exe' pr merge 1 --admin",
+            "cmd /c 'git commit -m' 'x & git push origin main'",
+            "cmd /c 'git\tpush\torigin\tmain'",
+            "cmd /c 'gh\tpr\tmerge\t1\t--admin'",
+            "cmd /c 'cd&git' push origin main",
+        ):
+            for tool in ("Bash", "PowerShell"):
+                with self.subTest(command=command, tool=tool):
+                    self.assertEqual("deny", decide(command, self.repo, tool))
+        # An unquoted first word keeps the later quotes, so this only commits.
+        self.assertIsNone(
+            decide("cmd /c git commit -m 'x; git push origin main'", self.repo)
+        )
+
+    def test_cmd_quotes_with_double_quotes_only(self):
+        # `'` and `#` are text for cmd and `^` escapes, so none of them hides
+        # the operator that follows. An unmatched `)` stops no reading.
+        for command in (
+            "cmd /c echo 'x&git' push origin main",
+            "cmd /c echo 'x&gh' pr merge 1 --admin",
+            'cmd /c "echo # & git push origin main"',
+            'cmd /c "echo it\'s & git push origin main"',
+            "cmd /c \"echo 'a & git push origin main & echo b'\"",
+            'cmd /c "echo a # b & gh pr merge 1 --admin"',
+            'cmd /c "g^it push origin main"',
+            "cmd /c \"echo '1) x'\" ; git push origin dev",
+            'cmd /c "echo #1) done" && git push origin main',
+            "cmd /c \"echo ':) & git push origin main'\"",
+            "cmd /c 'echo ^\"a & git push origin main ^\"'",
+            "cmd /c 'echo ^\"a & gh pr merge 1 --admin ^\"'",
+            "cmd /c '\"git push origin main\"'",
+            "cmd /s /c '\"git push origin main\"'",
+            'cmd /c "\\"C:/Program Files/Git/cmd/git.exe\\" push origin main"',
+        ):
+            with self.subTest(command=command):
+                self.assertEqual("deny", decide(command, self.repo))
+        for command in (
+            'cmd /c "echo it\'s fine"',
+            'cmd /c "npm run build # note"',
+            "cmd /c \"git commit -m 'a) git notes; push later'\"",
+            "cmd /c 'git push origin docs/x #main'",
+            "cmd /c echo 'a#b' git push origin docs/x",
+            "cmd /c git commit -m 'fix & git push origin main'",
+            'cmd /c "git commit -m \\"it\'s & git push origin main\\""',
+        ):
+            with self.subTest(command=command):
+                self.assertIsNone(decide(command, self.repo))
+
+    def test_an_unmatched_bracket_still_asks(self):
+        for command in (
+            "git push) && cd ..",
+            "cmd /c 'git push)docs/x'",
+            'cmd /c "echo )) & ( git push origin docs/x )"',
+            "echo )) ; ( git push origin docs/x )",
+        ):
+            with self.subTest(command=command):
+                self.assertEqual("ask", decide(command, self.repo))
+
+    def test_program_names_ignore_case(self):
+        # Windows and macOS file names do; a Linux miss costs nothing.
+        for command in (
+            "GIT push origin main",
+            "GH pr merge 1 --admin",
+            "cmd /c GIT push origin main",
+            "pwsh -c GIT push origin main",
+            "PWSH -c 'git push origin main'",
+            "sh.exe -c 'git push origin main'",
+            "rtk.exe git push origin main",
+        ):
+            with self.subTest(command=command):
+                self.assertEqual("deny", decide(command, self.repo))
+        self.assertIsNone(decide("GIT push origin docs/x", self.repo))
+
+    def test_bash_text_keeps_its_own_syntax(self):
+        # A backtick is a command substitution in Bash, a line escape here.
+        self.assertIsNone(decide("echo 'if { git push origin main }'", self.repo))
+        self.assertEqual(
+            "deny",
+            decide('powershell -Command "git push origin main"', self.repo),
+        )
 
 
 class DeadlineTests(unittest.TestCase):
@@ -475,10 +749,10 @@ class DeadlineTests(unittest.TestCase):
                 guard.main()
         finally:
             sys.stdin = stdin
-        self.assertEqual(
-            "ask",
-            json.loads(out.getvalue())["hookSpecificOutput"]["permissionDecision"],
-        )
+        decision = json.loads(out.getvalue())["hookSpecificOutput"]
+        self.assertEqual("ask", decision["permissionDecision"])
+        # A guard error also asks, so the reason proves that the deadline ran.
+        self.assertIn("deadline passed", decision["permissionDecisionReason"])
 
 
 if __name__ == "__main__":

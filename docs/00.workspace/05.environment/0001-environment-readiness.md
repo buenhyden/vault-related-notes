@@ -1,30 +1,16 @@
 ---
 title: "Environment Readiness"
-version: "4.4.7"
+version: "4.4.16"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
+updated: "2026-12-23"
 artifact_id: "WS-ENV-0001"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Environment Readiness
 
-## 문서 개요
-
-### 목적과 독자
-
-Document: Environment Readiness. Content: [본문과 규칙](#본문과-규칙).
-
-### 책임과 적용 범위
-
-Owner: Governance Architect. Subject: Vault Related Notes. Responsibility layer: `workspace`.
-
 ## 내용 계약
-
-### 입력과 전제
-
-Content: [본문과 규칙](#본문과-규칙).
 
 ### 본문과 규칙
 
@@ -34,7 +20,7 @@ Content: [본문과 규칙](#본문과-규칙).
 
 Defines the reusable workspace assets, local prerequisite classes, conditional stack profiles, and report-only checks needed before humans or agents execute repository workflows.
 
-Define the workspace assets and local prerequisites required for humans and AI agents to run this project template safely. This rule keeps environment checks report-only: agents may identify missing tools, but must not install tools, mutate local configuration, or assume stack-specific dependencies before project intake declares them.
+Define the workspace assets and local prerequisites required for humans and AI agents to run this project safely. This rule keeps environment checks report-only: agents may identify missing tools, but must not install tools, mutate local configuration, or assume stack-specific dependencies before project intake declares them.
 
 ###### Authority
 
@@ -86,7 +72,7 @@ The base template provides these reusable assets:
   `docs/00.workspace/**`; agent-execution and enforcement policies, machine
   contracts (`.agents/config/**`), roles, providers, and governed Skills under
   `.agents/**`.
-- Provider runtime surfaces: `.codex/README.md`, `.codex/hooks.json`, and
+- Provider runtime surfaces: `.codex/README.md`, `.codex/config.toml`, `.codex/hooks.json`, and
   `.codex/agents/*.toml` for Codex/GPT; `.claude/settings.json`,
   `.claude/agents/*.md`, and `.claude/hooks/**` for Claude; `.agents/hooks.json`,
   `.agents/rules/antigravity-workspace.md`, and `.agents/agents/code-reviewer.md`
@@ -229,9 +215,9 @@ Agents may mention these paths as local-only examples, but must not read credent
 ###### Workspace Validation Environment
 
 `scripts/setup/validation-env.py`, reached through `bash scripts/ws.sh env`,
-gives this workspace an installable toolset and an isolated validation run. The
-user approved it on 2026-11-18 with a hash-locked toolset in the Git-ignored
-`.workspace-env/` of the main worktree.
+gives this workspace an installable toolset and an isolated validation run. Its
+hash-locked toolset lives in the Git-ignored `.workspace-env/` of the main
+worktree.
 
 - `doctor` reports the host, whether bubblewrap can start an isolated child,
   the toolset and the owned runs. It changes nothing.
@@ -335,9 +321,10 @@ network sandbox merely from their role or worktree name.
 
 Native capability evidence may be reused only with matching binary version,
 permissions and execution boundary. [Provider Support](../../../.agents/governance/provider-support.md)
-records actual Codex parent/child read-only enforcement, approved Claude
-file-tool observations, and Antigravity runtime observation boundaries
-separately from shell isolation. Representative native runs enforce the
+owns that evidence boundary and the Antigravity runtime observation boundary,
+separately from shell isolation; it holds no Codex or Claude enforcement
+reading. Read an actual observation from its owning Task or Git history, and
+treat enforcement as unobserved where neither has one. Representative native runs enforce the
 selected existing account/model, at most 600 seconds, up to 6 turns where
 supported, at most 2 concurrent contexts and the stricter account allowance.
 No new subscription, billing change or repeated per-commit paid probe follows
@@ -369,7 +356,7 @@ Use the smallest applicable check:
 | Explicit pre-commit validation | `pre-commit run --all-files` | Requires `pre-commit` on `PATH`; this workflow remains separate from profile prerequisite discovery. |
 | Local Git hook activation report | `bash scripts/ws.sh setup` | Reports where hooks resolve, whether a `pre-commit` hook is installed, and whether a repository hook references a missing script. Report-only; it never changes user-owned hook or Git configuration. |
 | Repository formatting | `bash scripts/ws.sh format` | Runs mutating formatter/fixer hooks only with explicit intent; review the resulting diff before handoff. |
-| Parallel contract pre-check | `python3 scripts/qa/contract-shards.py [--jobs <n>]` | Runs the test set of the `regression` profile's `contract-tests` leaf in disjoint module groups, and runs alone after them every module that declares `MUTATES_LIVE_TREE = True`. A failing or killed group, a module that cannot be imported, an empty discovery or a count different from discovery fails it. Groups do not share one interpreter, so the leaf stays the authoritative gate. |
+| Parallel contract pre-check | `python3 scripts/qa/contract-shards.py [--jobs <n>] [--part parallel\|serial]` | Runs the test set of the `regression` profile's `contract-tests` leaf in disjoint module groups, and runs alone after them every module that declares `MUTATES_LIVE_TREE = True` or `USES_HOST_CAPACITY = True`. A group does not inherit `GITHUB_*` variables. A failing or killed group, a module that cannot be imported, an empty discovery or a count different from discovery fails it. Groups do not share one interpreter, so in template mode the leaf stays the authoritative gate. In this derived repository the leaf does not apply, and the `contract-tests` CI job runs this command as the gate, each part on its own runner; run it locally on Linux or WSL. |
 | Scoped security evidence | `bash scripts/qa/validate-security.sh` | Runs separately when security-sensitive scope requires it; it is not silently inserted into `ws validate`. |
 | Derived project after bootstrap | `bash scripts/ws.sh validate-derived` | Adds strict derived-project placeholder and metadata validation. |
 | Release-template skeleton | `bash scripts/ws.sh validate-distribution` | Must pass on prepared `main` release skeleton; branch-aware raw `dev` may report maintenance history as dev-only exclusions; the empty catalog router remains required. |
@@ -378,26 +365,20 @@ Use the smallest applicable check:
 
 ###### Enforcement Coverage of Provider-Native Paths
 
-The enforcement point no longer excludes `.claude/**` and `.codex/**` from its
-file list, so the filename-passing hooks receive provider-native paths like any
-other tracked file. A commit touching only those paths reaches the secret
-scanners directly, which is what the exclusion previously prevented.
-
-The exclusion existed to keep formatters away from generated adapters. It was
-removed only after every hook was run against the whole provider corpus in an
-isolated copy and none of them reported a defect or rewrote a file, so the two
-roots were being hidden from the scanners without protecting anything. The
-formatter boundary that still matters is declared per hook rather than globally,
-so a hook that must not rewrite a generated adapter names that path itself.
+The global file filter does not exclude `.claude/**` or `.codex/**`, so the
+filename-passing hooks, including the secret scanners, receive provider-native
+paths like any other tracked file. A hook that must not rewrite a generated
+adapter names that path itself.
 
 `validate-docs-schema` keeps `always_run: true` and passes no filenames, so the
 document and governance checks still observe the whole workspace on a
-provider-only commit. What changed is that the whole-workspace secret read no
-longer has to run there to give that commit any secret coverage at all. Record a
-provider-native change as covered by the staged secret scanners plus the
-always-run document and governance check.
+provider-only commit. Record a provider-native change as covered by the staged
+secret scanners plus the always-run document and governance check.
 
 ###### Hard Stops
+
+Never treat an unverified OS or isolation boundary, or an unobserved runtime
+feature, as passing; it fails closed.
 
 Stop and resolve before closing the task when any of these conditions apply:
 
@@ -433,7 +414,8 @@ Stop and resolve before closing the task when any of these conditions apply:
 - Keep each common policy in its one owner: workspace (W) policies under
   `docs/00.workspace/**`, and agent-execution (A) and enforcement (I)
   policies, roles and Skills under `.agents/**` (SDLC Responsibility Layers).
-  Each provider's native runtime folder (`.claude/**`, `.codex/**`) must route
+  Each provider's native runtime surface (`.claude/**`, `.codex/**`, and the
+  Antigravity `.agents/hooks.json`, `.agents/rules/**` and `.agents/agents/**`) must route
   to these owners without copying them.
 - Update this rule, `scripts/setup/setup-environment.sh`, and `scripts/README.md` together when the prerequisite classes change.
 
@@ -497,39 +479,3 @@ policy's current revision. An amendment updates its affected consumers under the
 - [Scripts & Utilities](../../../scripts/README.md)
 - [Workspace Router](../../../AGENTS.md)
 - [Claude root adapter](../../../CLAUDE.md)
-
-#### 지원 OS 및 툴체인 매트릭스
-
-Windows and Linux supported toolchains, prerequisite classes, and the hash-locked validation environment (`scripts/setup/validation-env.lock`) follow [Local Prerequisite Classes](#local-prerequisite-classes).
-
-#### AI Agent 샌드박스 및 권한 경계
-
-Codex, Claude, and Antigravity runtime assets and sandbox/permission boundaries follow [Built-In Workspace Assets](#built-in-workspace-assets) and [Provider Support](../../../.agents/governance/provider-support.md).
-
-#### 러너(Runner) 및 시크릿 경계
-
-GitHub-hosted isolated jobs and secret/credential boundaries follow [Rules](#rules) and [Data Handling](../04.quality/0002-data-handling.md).
-
-#### 미지원·미관측 경계
-
-Unverified OS/isolation boundaries and unobserved runtime features are never treated as passing and fail closed ([Readiness Checks](#readiness-checks)).
-
-## 적용과 확인
-
-### 적용 방법
-
-Application: [Rules](#rules), [Procedure](#procedure).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Related documents: [Related Documents](#related-documents).
-
-### 외부 근거
-
-Content: [본문과 규칙](#본문과-규칙).

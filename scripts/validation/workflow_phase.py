@@ -85,7 +85,7 @@ def validate_ci_skip_substitutes(
             "working-directory"
         ) not in (None, "."):
             fail(path, f"{detail} must execute Bash in the repository root")
-        if path == ci_path:
+        if path in (ci_path, security_path):
             effective_env: dict = {}
             for parent in (data, job, step):
                 values = parent.get("env", {})
@@ -291,14 +291,56 @@ def validate_ci_skip_substitutes(
     if (
         not isinstance(aggregate, dict)
         or aggregate.get("if") != "${{ always() }}"
-        or aggregate.get("needs")
-        not in (["pre-commit", "test-coverage"], ["test-coverage", "pre-commit"])
+        or not isinstance(aggregate.get("needs"), list)
+        or sorted(aggregate["needs"])
+        != ["contract-tests", "pre-commit", "test-coverage"]
         or aggregate.get("continue-on-error") not in (None, False, "false")
     ):
         fail(
             ci_path,
-            "selected-result aggregate must always account for validation and coverage",
+            "selected-result aggregate must always account for validation, contract tests and coverage",
         )
+    elif [
+        step.get("env")
+        if isinstance(step, dict) and not {"if", "continue-on-error"} & step.keys()
+        else None
+        for step in aggregate.get("steps") or []
+    ] != [
+        {
+            "PR_RESULT": "${{ needs.pre-commit.result }}",
+            "CONTRACT_RESULT": "${{ needs.contract-tests.result }}",
+            "APPLICATION_REQUIRED": "${{ needs.pre-commit.outputs.application_required }}",
+            "COVERAGE_RESULT": "${{ needs.test-coverage.result }}",
+        }
+    ]:
+        fail(ci_path, "selected-result aggregate must read the actual job results")
+    else:
+        reachable_run(
+            ci_path, ci, aggregate, aggregate["steps"][0], "selected-result aggregate"
+        )
+    contract = ci_jobs.get("contract-tests") if isinstance(ci_jobs, dict) else None
+    contract = contract if isinstance(contract, dict) else {}
+    contract_steps = [s for s in contract.get("steps") or [] if isinstance(s, dict)]
+    if (
+        any(key in contract for key in ("if", "needs", "continue-on-error"))
+        or contract.get("strategy")
+        != {"fail-fast": False, "matrix": {"part": ["parallel", "serial"]}}
+        or any("continue-on-error" in step for step in contract_steps)
+        or [
+            "if" not in step and step.get("env") == {"PART": "${{ matrix.part }}"}
+            for step in contract_steps
+            if str(step.get("run", "")).strip()
+            == 'python3 scripts/qa/contract-shards.py --jobs 4 --part "$PART"'
+        ]
+        != [True]
+    ):
+        fail(
+            ci_path,
+            "contract-tests must run the whole contract suite and propagate its failure",
+        )
+    for step in contract_steps:
+        if "contract-shards.py" in str(step.get("run", "")):
+            reachable_run(ci_path, ci, contract, step, "contract-tests suite")
     coverage_candidate = (
         ci_jobs.get("test-coverage") if isinstance(ci_jobs, dict) else None
     )
@@ -474,6 +516,51 @@ def validate_ci_skip_substitutes(
         or scanners[0].get("continue-on-error") not in (None, False, "false")
     ):
         fail(security_path, "PR Gitleaks scanner must run once and propagate failure")
+    if [
+        isinstance(step.get("with"), dict)
+        and not {"ref", "repository", "path"} & step["with"].keys()
+        for step in audit_steps
+        if isinstance(step, dict)
+        and workflow_shape.step_uses_action(step, "actions/checkout")
+    ] != [True]:
+        fail(
+            security_path,
+            "PR workflow and Python scan must check out the pull request itself",
+        )
+    static_scans = [
+        step
+        for step in audit_steps
+        if isinstance(step, dict) and step.get("id") == "static_scan"
+    ]
+    if (
+        len(static_scans) != 1
+        or any(key in static_scans[0] for key in ("if", "continue-on-error"))
+        or static_scans[0].get("env")
+        != {"BASE_SHA": "${{ github.event.pull_request.base.sha }}"}
+        or shell_commands(static_scans[0].get("run"))
+        != [
+            "set -euo pipefail",
+            "python3 -m pip install --disable-pip-version-check --quiet pre-commit==4.6.2",
+            "scope=(--all-files)",
+            'if [[ -n "$BASE_SHA" ]] && git diff --quiet "$BASE_SHA...HEAD" -- \\',
+            ".pre-commit-config.yaml .github/zizmor.yml .github/actionlint.yaml bandit.yaml; then",
+            'scope=(--from-ref "$BASE_SHA" --to-ref HEAD)',
+            "fi",
+            'pre-commit run zizmor "${scope[@]}"',
+            'pre-commit run actionlint "${scope[@]}"',
+            'if [[ -n "$BASE_SHA" ]]; then',
+            'pre-commit run bandit --hook-stage pre-push "${scope[@]}"',
+            "fi",
+        ]
+    ):
+        fail(
+            security_path,
+            "PR workflow and Python scan must run zizmor, actionlint and bandit and propagate failure",
+        )
+    for step in static_scans:
+        reachable_run(
+            security_path, security, audit, step, "PR workflow and Python scan"
+        )
     deep = (
         security_jobs.get("security-deep", {})
         if isinstance(security_jobs, dict)

@@ -24,6 +24,7 @@ from scripts.lib import document_contracts as contracts  # noqa: E402
 from scripts.lib import form_generations  # noqa: E402
 from scripts.lib import document_lifecycle as lifecycle  # noqa: E402, F401
 from scripts.validation import root_router_contracts as routers  # noqa: E402
+from scripts.lib.project_template_identity import load_identity  # noqa: E402
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ("scripts/lib", "scripts/validation")
@@ -314,13 +315,9 @@ def append_role_document(text: str, addition: str) -> str:
 
     if not is_enveloped(text):
         return text + addition
-    marker = "## 적용과 확인\n"
-    if text.count(marker) != 1:
-        raise AssertionError(
-            "diagnostic source needs one complete common role boundary"
-        )
+    payload, marker, rest = text.partition("## 적용과 확인\n")
     physical = re.sub(r"(?m)^( {0,3})(#{2,4})(?= )", r"\1##\2", addition)
-    return text.replace(marker, physical + "\n" + marker, 1)
+    return payload + physical + "\n" + marker + rest
 
 
 def document(relative: str) -> str:
@@ -337,7 +334,10 @@ def document(relative: str) -> str:
             scope={"subject": "Synthetic diagnostic package", "layer": "product"},
             lifecycle="draft" if kind == "task" else None,
         )
-    return (ROOT / relative).read_text(encoding="utf-8")
+    path = ROOT / relative
+    if not path.exists() and load_identity(ROOT).workspace_mode == "derived":
+        raise unittest.SkipTest(f"template-only: needs {relative}")
+    return path.read_text(encoding="utf-8")
 
 
 def loaded_registry():

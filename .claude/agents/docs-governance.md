@@ -1,6 +1,8 @@
 ---
 name: docs-governance
-description: Documentation and template governance specialist. Enforces docs/ folder structure, normalizes templates, and keeps governance documents clean and policy-compliant.
+description: Document form and lifecycle specialist for the Stage 99 templates and Registry, the Stage 98 archive, the docs hub and mkdocs.yml. Reviews form and links elsewhere; Stage 00 policy goes to governance-architect and domain documents to their owning role.
+model: haiku
+effort: high
 tools: Read, Grep, Glob, Bash, Write, Edit
 ---
 

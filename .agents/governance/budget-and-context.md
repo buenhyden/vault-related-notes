@@ -1,29 +1,15 @@
 ---
 title: "Budget and Context Control"
-version: "5.0.2"
+version: "5.0.7"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2026-12-23"
+scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Budget and Context Control
 
-## 문서 개요
-
-### 목적과 독자
-
-Document: Budget and Context Control. Content: [본문과 규칙](#본문과-규칙).
-
-### 책임과 적용 범위
-
-Owner: Governance Architect. Subject: Project-Template agent execution. Responsibility layer: `agent`.
-
 ## 내용 계약
-
-### 입력과 전제
-
-Content: [본문과 규칙](#본문과-규칙).
 
 ### 본문과 규칙
 
@@ -102,8 +88,10 @@ native runtime applied it. The existing mechanisms are:
 | --- | --- | --- |
 | Workflow job wall-clock | `timeout-minutes` required by `scripts/validation/workflow_shape.py` | Static declaration; hosted job enforcement requires a run receipt. |
 | Concurrent workflow runs | top-level `concurrency` with cancellation required for qualifying triggers by the workflow shape check | Static workflow/ref declaration; a hosted observation establishes cancellation. |
-| Provider hook wall-clock | hook `timeout` in `.claude/settings.json` | Configured per invocation; direct caller-deadline tests do not prove native timeout enforcement. |
+| Provider hook wall-clock | hook `timeout` in `.claude/settings.json`, `.codex/hooks.json` and `.agents/hooks.json` | Configured per invocation; direct caller-deadline tests do not prove native timeout enforcement. |
 | Correction-loop stopping conditions | `scripts/harness/correction-loop.py` and its local tests | Observed only for iterations executed through that helper; it is not a wall-clock timeout engine. |
+| Local execution pool | `scripts/lib/execution_resources.py` through systemd scopes: execution places, CPU, memory and wall-clock | Linux only; applies to runs started through the dispatcher or the validation environment. |
+| Provider CLI spend | `--max-budget-usd` passed by `scripts/lib/provider_workers.py` and the scheduled session analysis | Applied by the Claude CLI and no billing guarantee; the Codex CLI has no spend cap. |
 
 Adding a control requires an existing mechanism and scoped evidence. Name a
 configured but unobserved control as such instead of promoting it to enforced.
@@ -118,8 +106,8 @@ must not evade either boundary.
 
 ###### 3. A limit without a repository mechanism is advisory
 
-Subscription usage, API cost, output tokens, context-window occupancy, and
-total task resource consumption have no enforcement point in this repository. They are
+Outside the mechanisms in section 2, subscription usage, API cost, output
+tokens, context-window occupancy, and total task resource consumption have no enforcement point in this repository. They are
 recorded as advisory, and the advisory record names the provider account or
 runtime that could enforce them. Writing an advisory limit as enforced is a
 defect in the document, not a control.
@@ -266,23 +254,3 @@ policy's current revision. An amendment updates its affected consumers under the
 - [Memory and Context](./memory-and-context.md)
 - [Harness Governance](./harness-library.md)
 - [CI/CD Workflow](../../docs/00.workspace/03.process/0001-ci-cd-workflow.md)
-
-## 적용과 확인
-
-### 적용 방법
-
-Application: [Rules](#rules).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Related documents: [Related Documents](#related-documents).
-
-### 외부 근거
-
-Content: [본문과 규칙](#본문과-규칙).

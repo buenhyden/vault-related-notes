@@ -1,29 +1,15 @@
 ---
 title: "Model Policy & Reasoning Effort"
-version: "5.0.1"
+version: "5.1.4"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2026-12-23"
+scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Model Policy & Reasoning Effort
 
-## 문서 개요
-
-### 목적과 독자
-
-Document: Model Policy & Reasoning Effort. Content: [본문과 규칙](#본문과-규칙).
-
-### 책임과 적용 범위
-
-Owner: Governance Architect. Subject: Project-Template agent execution. Responsibility layer: `agent`.
-
 ## 내용 계약
-
-### 입력과 전제
-
-Content: [본문과 규칙](#본문과-규칙).
 
 ### 본문과 규칙
 
@@ -53,6 +39,9 @@ Native mappings live in the
 [Claude source](../../.claude/role-projections.json) and
 [Codex source](../../.codex/role-projections.json). Those files are the single
 native authors; generated adapters and native notes do not own another catalog.
+Antigravity has no repository field for a model name, so
+[Provider Support](./provider-support.md) states its model for each class and is
+the only place that names them for current use.
 
 #### Rules
 
@@ -116,6 +105,9 @@ runtime support for its exact fields, then record dated evidence in the Task.
 Preserve configured choices until a scoped change approves a replacement.
 
 ###### Derived-project intake
+
+The Antigravity models that Provider Support names are this repository's
+choice; a derived project replaces or removes them at intake.
 
 Maintenance-source choices are not destination account access or project
 approval. Generated release and derived intake preserve canonical roles, native
@@ -217,23 +209,3 @@ recorded checks are those under Verification.
 - [Approval Boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md)
 - [Budget and Context](./budget-and-context.md)
 - [Standards](../../docs/00.workspace/01.project/0001-standards.md)
-
-## 적용과 확인
-
-### 적용 방법
-
-Application: [Rules](#rules).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Related documents: [Related Documents](#related-documents).
-
-### 외부 근거
-
-Content: [본문과 규칙](#본문과-규칙).

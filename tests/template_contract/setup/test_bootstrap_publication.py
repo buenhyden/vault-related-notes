@@ -16,6 +16,7 @@ from tests.template_contract.support.workspace_support import (  # noqa: F401
     _build_workspace,
     _fixture_inventory,
 )
+from tests.template_contract.support.template_scope import template_only  # noqa: E402
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()
@@ -153,7 +154,7 @@ class BootstrapTransformPublicationTests(unittest.TestCase):
             copy_release_workspace(root)
             self.stub_derived_validation(root)
             readme = root / "README.md"
-            readme.write_bytes(b"# Vault Related Notes\r\nliteral tail")
+            readme.write_bytes(b"# Project-Template\r\nliteral tail")
             readme.chmod(0o640)
             design = root / "DESIGN.md"
             design.write_bytes(
@@ -192,6 +193,7 @@ class BootstrapTransformPublicationTests(unittest.TestCase):
             )
             self.assertEqual([], list(root.rglob(".*.bootstrap-*.tmp")))
 
+    @template_only("the DESIGN.md that bootstrap has not initialized")
     def test_shipped_design_carries_the_exact_lines_bootstrap_initializes(
         self,
     ) -> None:
@@ -267,7 +269,7 @@ class BootstrapTransformPublicationTests(unittest.TestCase):
             outside_parent = container / "outside-github"
             outside_parent.mkdir()
             outside_target = outside_parent / target.name
-            outside_content = b"# Vault Related Notes external sentinel\n"
+            outside_content = b"# Project-Template external sentinel\n"
             outside_target.write_bytes(outside_content)
             entered, environment = self.install_targeted_python_wrapper(
                 container,

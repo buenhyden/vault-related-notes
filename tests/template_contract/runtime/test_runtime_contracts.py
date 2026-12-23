@@ -390,15 +390,21 @@ class NativeProviderBoundaryTests(unittest.TestCase):
             {"SessionStart", "PreToolUse", *RUNTIME_CONTRACTS.CLAUDE_CAPTURE_EVENTS},
             set(settings["hooks"]),
         )
-        self.assertEqual("Bash", settings["hooks"]["PreToolUse"][0]["matcher"])
+        self.assertEqual(
+            "Bash|PowerShell", settings["hooks"]["PreToolUse"][0]["matcher"]
+        )
         guards = RUNTIME_CONTRACTS.event_commands(settings["hooks"], "PreToolUse")
         self.assertEqual(
-            [RUNTIME_CONTRACTS.CLAUDE_GIT_GUARD_COMMAND],
+            list(RUNTIME_CONTRACTS.CLAUDE_PRE_TOOL_USE.values()),
             [RUNTIME_CONTRACTS.normalized_shell_command(c) for c in guards],
         )
         for mutate in (
             lambda h: h.pop("PreToolUse"),
             lambda h: h["PreToolUse"][0].__setitem__("matcher", "*"),
+            lambda h: h["PreToolUse"][1].__setitem__("matcher", "*"),
+            lambda h: h["PreToolUse"].pop(),
+            lambda h: h["PreToolUse"].append(h["PreToolUse"][1]),
+            lambda h: h["PreToolUse"].reverse(),
             lambda h: h["PreToolUse"][0]["hooks"][0].__setitem__(
                 "command", "python3 other.py"
             ),
@@ -503,6 +509,9 @@ class NativeProviderBoundaryTests(unittest.TestCase):
             "delivery-to-ask": move("Bash(gh pr merge:*)", "allow", "ask"),
             "qualified-main-ref-deny": lambda p: p["deny"].remove(
                 "Bash(git push * refs/heads/main*)"
+            ),
+            "powershell-push-deny": lambda p: p["deny"].remove(
+                "PowerShell(git push *:main)"
             ),
             "extra-ask": lambda p: p["ask"].append("Bash(gh workflow disable:*)"),
             "extra-deny": lambda p: p["deny"].append("Bash(git push --force:*)"),
@@ -875,10 +884,19 @@ class ClaudeSessionHookTests(unittest.TestCase):
             root, environment = self.fixture(directory)
             foreign = Path(directory) / "foreign"
             subprocess.run(["git", "init", "-q", str(foreign)], check=True)
-            for target in (str(Path(directory) / "missing"), str(foreign)):
+            # A project directory inside another repository owns the hook but not
+            # the Git root.
+            nested = foreign / "nested"
+            shutil.copytree(root / ".claude", nested / ".claude")
+            for target in (
+                str(Path(directory) / "missing"),
+                str(foreign),
+                str(nested),
+            ):
+                owner = nested if target == str(nested) else root
                 with self.subTest(target=target):
                     result = subprocess.run(
-                        ["bash", str(root / ".claude/hooks/session-start.sh")],
+                        ["bash", str(owner / ".claude/hooks/session-start.sh")],
                         env={**environment, "CLAUDE_PROJECT_DIR": target},
                         capture_output=True,
                         text=True,

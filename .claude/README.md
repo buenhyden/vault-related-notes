@@ -1,29 +1,15 @@
 ---
 title: "Claude Runtime Surface"
-version: "2.2.2"
+version: "2.3.4"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
+updated: "2026-12-23"
 scope: {"subject": "Vault Related Notes provider support", "layer": "provider"}
 ---
 # Claude Runtime Surface
 
-## 문서 개요
-
-### 목적과 독자
-
-문서: Claude Runtime Surface. 목적과 독자: [Audience](#audience).
-
-### 책임과 적용 범위
-
-소유자: Governance Architect. 대상: Vault Related Notes provider support. 책임 계층: `provider`.
-
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제: [Inputs and Outputs](#inputs-and-outputs).
 
 ### 본문과 규칙
 
@@ -45,8 +31,9 @@ Claude-native 동작을 변경하는 유지 관리자, 그리고 Claude 런타�
 `settings.json`, `hooks/**`, `agents/*.md`, 그리고
 생성된 `skills/*/SKILL.md` entrypoint입니다. 루트 `CLAUDE.md`는 공통 진입점 `AGENTS.md`,
 bootstrap과 승인 정책을 직접 import합니다. `AGENTS.md`에는 provider 전용 문법이 없습니다.
-Claude는 폴더별 `AGENTS.md`를 자동으로 읽지 않으며, 루트 `AGENTS.md`의
-규칙에 따라 작업 폴더에 가장 가까운 것을 읽습니다.
+Claude는 폴더별 `AGENTS.md`를 스스로 읽지 않습니다. 같은 폴더의 `CLAUDE.md`가 그것을
+import하며, 그 폴더의 파일을 다룰 때 전달됩니다. 전달되지 않았으면 루트 `AGENTS.md`의
+규칙에 따라 가장 가까운 것을 직접 읽습니다.
 네이티브 원본은 모델·effort·도구·Skill 설정과 선택 제한을 소유합니다.
 생성된 역할 메타데이터는 이름, 설명과 하나의 정규 역할 경로를 가지며 모든
 역할에 `tools` allowlist를 유지합니다. 그 allowlist를 생략하면
@@ -66,7 +53,7 @@ projected(투영) 됩니다. Skill은 명시적인 사용자 invocation을 요�
 | --- | --- |
 | [role-projections.json](./role-projections.json) | 모델·effort·권한·Skill 설정과 선택 제한의 단일 네이티브 원본 |
 | [settings.json](./settings.json) | Claude-native 권한(파괴적 명령·secret 파일 거부, Git 전달 상시 위임과 그 제외 범위는 [Approval Boundaries](../docs/00.workspace/04.quality/0001-approval-boundaries.md), 집행 한계는 [Provider Support](../.agents/governance/provider-support.md), bypass 모드 비활성화), lifecycle wiring, native auto memory 비활성화 |
-| [hooks/](./hooks/) | 세션 시작과 Git 전달 가드. 별도 UserPromptSubmit intake와 기존 수집은 공용 scripts를 호출합니다. 사건과 관측 경계는 [Provider Support](../.agents/governance/provider-support.md)가 소유하며 폴더 router는 CLAUDE.md import로 전달합니다. |
+| [hooks/](./hooks/) | 세션 시작과 Git 전달 가드. 별도 UserPromptSubmit intake와 기존 수집, `AskUserQuestion`의 질문 횟수 제한은 공용 scripts를 호출합니다. 사건과 관측 경계는 [Provider Support](../.agents/governance/provider-support.md)가 소유하며 폴더 router는 CLAUDE.md import로 전달합니다. |
 | [agents/](./agents/) | 정규 역할별 하나의 네이티브 어댑터 |
 | [skills/](./skills/) | 공통 Skill을 읽는 explicit-call entrypoint |
 
@@ -81,7 +68,8 @@ projected(투영) 됩니다. Skill은 명시적인 사용자 invocation을 요�
 있습니다. 역할의 동작, 승인, 모델 정책, SDLC는 이 어댑터에서 비롯되지 않습니다.
 provider가 생성한 컨텍스트는 일시적(transient)으로 남으며, 소유하는 Spec
 Package가 현재 범위, 승인, 실패, 실행 증거를 보유합니다.
-이 surface에 의해 활성화되는 provider 메모리, MCP 서버, 새 모델 매핑은 없습니다.
+이 surface는 provider 메모리나 MCP 서버를 활성화하지 않습니다. 역할별 모델 매핑은
+[role-projections.json](./role-projections.json)만 소유합니다.
 
 #### Workflow
 
@@ -125,9 +113,11 @@ context·ready는 사용자 표시 증거가 아니며, 모델은 첫 변경 전
 
 ##### Change and Retirement
 
-원본의 `configured` 상태는 유지보수용 선택입니다. 생성 release와 파생 intake는
+이 저장소의 원본은 `configured` 상태입니다. 생성 release와 새 파생 프로젝트의 intake는
 class 모델·effort와 eligibility를 비우고 `intake`로 표시합니다. 역할 발견 경로와
 기존 도구 allowlist는 유지하며, 실제 모델 상속·계정 접근은 별도 관측합니다.
+class는 `opus`·`sonnet`·`haiku` 별칭을 사용하므로 구독에서 제공하는 각 계열의 최신 모델을
+따라갑니다. 특정 버전을 고정하려면 전체 모델 ID를 씁니다.
 목적지 선택은 [Model Policy](../.agents/governance/model-policy.md)를 따릅니다.
 
 ###### Restricted Native Review Invocation
@@ -148,7 +138,7 @@ native deny 규칙 아래 소유한 dummy source만 대상으로 쓰기 도구�
 제한할 수 없으면 failed 또는 unobserved로 남깁니다. file-tool 규칙만으로
 전체 프로세스의 OS 격리를 주장하지 않습니다.
 
-기존 계정과 지원되는 유한한 print-mode turn/budget 제한을 사용하고 시간 초과나
+기존 계정과 지원되는 print-mode budget 제한을 사용하고 시간 초과나
 취소 시 process group을 중단합니다. 금액은 관측된 값만 보고하며 절대적인 청구
 보장으로 해석하지 않습니다. 권한 결과, 실제 child의 검토 범위·판정과 사용자
 인수는 소유 Task에서 각각 구분합니다.
@@ -165,23 +155,3 @@ native deny 규칙 아래 소유한 dummy source만 대상으로 쓰기 도구�
 - [Provider Support Matrix](../.agents/governance/provider-support.md)
 - [Harness Governance](../.agents/governance/harness-library.md)
 - [Role Routing](../.agents/governance/role-routing.md)
-
-## 적용과 확인
-
-### 적용 방법
-
-적용 방법: [Workflow](#workflow).
-
-### 확인 기준
-
-내용: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-관련 문서: [Related Documents](#related-documents).
-
-### 외부 근거
-
-내용: [본문과 규칙](#본문과-규칙).

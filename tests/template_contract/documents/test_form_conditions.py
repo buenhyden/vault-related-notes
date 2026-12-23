@@ -19,9 +19,10 @@ from scripts.lib.document_contracts import load_registry  # noqa: E402
 from tests.template_contract.documents.test_form_contract import current_document  # noqa: E402
 from scripts.lib.document_validation import validate_document  # noqa: E402
 from scripts.lib.registry_profile_parsing import Rejection, profile_from_data  # noqa: E402
+from tests.template_contract.support.template_scope import first_document  # noqa: E402
 
 REGISTRY = ROOT / "docs/99.templates/registry.json"
-ADR = "docs/02.architecture/02.decisions/0022-form-generation-8-and-generation-7-projection.md"
+ADR = first_document("docs/02.architecture/02.decisions")
 FOLLOW_UP = "##### Follow-up\n"
 CONDITION = {
     "section_id": "decision.consequences.2",
@@ -65,6 +66,13 @@ class FormConditionTests(unittest.TestCase):
         )
         cls.adr = current_document(
             (ROOT / ADR).read_text(encoding="utf-8"), "sdlc:architecture-decision", ADR
+        )
+        cls.adr = re.sub(r"(?m)^supersede[^\n]*\n", "", cls.adr)
+        cls.adr = re.sub(
+            r"(?m)^(artifact_id: .*\n)",
+            r'\1supersedes: ["ADR-0016"]\n',
+            cls.adr,
+            count=1,
         )
 
     def codes(self, text: str, path: str = ADR) -> list[str]:

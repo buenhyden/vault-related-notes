@@ -1,6 +1,8 @@
 ---
 name: ops-manager
 description: Operations procedure owner for product SOPs, first-response protocols, runbooks, and current workspace maintenance within approved scope.
+model: sonnet
+effort: high
 tools: Read, Grep, Glob, Bash, Write, Edit
 ---
 

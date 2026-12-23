@@ -1,29 +1,15 @@
 ---
 title: "Spec Packages"
-version: "8.0.12"
+version: "8.0.23"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
+updated: "2026-12-23"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Spec Packages
 
-## 문서 개요
-
-### 목적과 독자
-
-문서: Spec Packages. 목적과 독자: [Purpose](#purpose), [Audience](#audience).
-
-### 책임과 적용 범위
-
-소유자: Governance Architect. 대상: Vault Related Notes. 책임 계층: `workspace`.
-
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제: [Inputs and Outputs](#inputs-and-outputs).
 
 ### 본문과 규칙
 
@@ -41,7 +27,7 @@ Stage 03은 현재 governed된 구현 단위인 Spec Package를 담습니다. �
 
 ###### Inputs and Outputs
 
-Stage 03은 현재 Spec Package를 담습니다. 각 package는 `spec.md`, `plan.md`, `tasks/`와 선택적 native contract를 포함합니다. Plan은 직접 Spec을, Task는 직접 Plan을 `parent_ids`로 명명합니다. 현재 상태와 완료 증거는 [SDLC](../00.workspace/03.process/0007-sdlc.md)가 정의합니다.
+Stage 03은 현재 Spec Package를 담습니다. 각 package는 `spec.md`, `plan.md`, `01.tasks/`와 선택적 native contract를 포함합니다. Plan은 직접 Spec을, Task는 직접 Plan을 `parent_ids`로 명명합니다. 현재 상태와 완료 증거는 [SDLC](../00.workspace/03.process/0007-sdlc.md)가 정의합니다.
 
 ##### Excluded Responsibilities
 
@@ -58,6 +44,16 @@ Stage 03은 현재 Spec Package를 담습니다. 각 package는 `spec.md`, `plan
 | Path | Purpose |
 | --- | --- |
 | [0042-vault-related-notes-plugin](./0042-vault-related-notes-plugin/) | Vault Related Notes Plugin Migration |
+| [0045-derived-contract-suite](./0045-derived-contract-suite/) | Derived Contract Suite Cleanup |
+| [0046-agent-surface-refresh](./0046-agent-surface-refresh/) | Agent Surface Refresh |
+| [0047-contract-suite-in-ci](./0047-contract-suite-in-ci/) | Contract Suite in CI and Open Policy Conflicts |
+| [0048-hook-portability-and-model-parity](./0048-hook-portability-and-model-parity/) | Hook Portability and Model Parity |
+| [0049-document-form-deduplication](./0049-document-form-deduplication/) | Document Form Deduplication |
+| [0050-one-form-and-one-heading](./0050-one-form-and-one-heading/) | One Form and One Heading |
+| [0051-guard-cmd-quoting](./0051-guard-cmd-quoting/) | Guard Reading of cmd Scripts |
+| [0052-prompt-contract-fit](./0052-prompt-contract-fit/) | Prompt Contracts That Fit Their Use |
+| [0053-question-budget-hook](./0053-question-budget-hook/) | Question Budget Enforced by Hooks |
+| [0054-qa-cicd-optimization](./0054-qa-cicd-optimization/) | QA and CI/CD Without Gaps or Repeats |
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
 
@@ -98,23 +94,3 @@ AI 에이전트의 작성 절차는 [AGENTS.md](./AGENTS.md)가, 규칙은 [Docu
 Task, 지속 문서로의 promotion, current-link 복구, 검증 통과가 필요합니다.
 
 완료된 package는 promotion 뒤에도 Task가 기록한 유지 사유(현행 소비자, 보존 보류, 제거 승인 대기)가 있는 동안만 트리에 둡니다. 별도 제거 승인을 받고 처분 시점 검증을 마친 경우에만 제거하며, Git 이력이 복구를 맡습니다(`git-history-only`).
-
-## 적용과 확인
-
-### 적용 방법
-
-적용 방법: [Usage](#usage).
-
-### 확인 기준
-
-확인 기준: [Checks](#checks).
-
-## 관계와 출처
-
-### 관련 문서
-
-내용: [본문과 규칙](#본문과-규칙).
-
-### 외부 근거
-
-내용: [본문과 규칙](#본문과-규칙).

@@ -34,7 +34,35 @@ class ProviderNeutralBoundaryTests(unittest.TestCase):
             destination = self.root / relative
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / relative, destination)
+        self.configure_models()
         self.renderer = load_renderer()
+
+    def configure_models(self) -> None:
+        """Give the fixture its own models, whatever the live source selects."""
+
+        for provider, entries in {
+            "claude": {"reasoning": {"model": "fable"}},
+            "codex": {
+                "reasoning": {"model": "gpt-6-astra", "reasoning_effort": "high"}
+            },
+        }.items():
+            path = self.root / f".{provider}/role-projections.json"
+            data = json.loads(path.read_text(encoding="utf-8"))
+            other = (
+                {"model": "sonnet"}
+                if provider == "claude"
+                else {"model": "gpt-6-astra", "reasoning_effort": "medium"}
+            )
+            data["model_selection"] = "configured"
+            data["classes"] = {
+                name: entries.get(name, other) for name in data["classes"]
+            }
+            data["model_policy"] = {
+                "eligible_alternatives": {name: [] for name in data["classes"]},
+                "excluded_models": [],
+                "usage_restrictions": {},
+            }
+            path.write_text(json.dumps(data), encoding="utf-8")
 
     def load(self):
         return self.renderer.load_projection_manifests(self.root)
@@ -382,7 +410,7 @@ class ProviderNeutralBoundaryTests(unittest.TestCase):
 
         preview = (
             Path(self.temporary.name)
-            / "_workspace/repo-support/previews/release-template"
+            / ".workspace/repo-support/previews/release-template"
         )
         copy_workspace(preview)
         shutil.rmtree(preview / ".git")
@@ -414,7 +442,7 @@ class ProviderNeutralBoundaryTests(unittest.TestCase):
     def test_intake_derivation_writes_prettier_layout(self) -> None:
         preview = (
             Path(self.temporary.name)
-            / "_workspace/repo-support/previews/release-template"
+            / ".workspace/repo-support/previews/release-template"
         )
         copy_workspace(preview)
         shutil.rmtree(preview / ".git")

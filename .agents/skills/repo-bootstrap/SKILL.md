@@ -3,11 +3,11 @@ name: "repo-bootstrap"
 description: "Initialize a clean released Project-Template clone from explicit intake, or diagnose incomplete clone setup while preserving inherited governance. Use for the template-to-derived transition; opening or resuming an approved change package belongs to spec-driven-sdlc."
 metadata:
   title: "Repo Bootstrap"
-  version: "4.0.4"
+  version: "4.0.5"
   type: "governance/skill"
   status: "active"
   owner: "Governance Architect"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # Repo Bootstrap
@@ -45,9 +45,10 @@ Do not use this Skill for later package lifecycle changes; they use
    directories are provider-native surfaces.
 5. Run the personalizer with the intake from step 1 when automated
    personalization is wanted. It refuses to guess: `bash scripts/ws.sh bootstrap`
-   with no argument exits 1 on `--name`, so pass at least
-   `--name "<project name>"`, and pass `--intake-file <path>` to supply the rest
-   of step 1 rather than a long flag list. Add `--dry-run` first to see what it
+   with no argument exits 1 on `--name`, so pass
+   `--name "<project name>"`, `--intake-file <path>`, `--github-owner <owner>` or
+   `--github-url <url>`, and `--security-email <address>`; without an intake file
+   every intake flag is required. Add `--dry-run` first to see what it
    would rewrite. Apply only the already authorized target, then verify its
    identity transition and the intake-backed fields; deferred optional choices
    remain explicit rather than becoming guessed values.

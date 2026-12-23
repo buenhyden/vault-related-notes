@@ -32,6 +32,7 @@ from scripts.validation import spec_evidence  # noqa: E402
 from scripts.validation.documents import lifecycle_snapshot  # noqa: E402
 from tests.template_contract.support.current_registry import current_registry
 from tests.template_contract.support.workspace_support import copy_workspace
+from tests.template_contract.support.template_scope import first_document  # noqa: E402
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()
@@ -403,8 +404,9 @@ class SpecTraceabilityCoherenceTests(unittest.TestCase):
     def test_declared_identifier_set_is_read_from_current_documents(self) -> None:
         declared = spec_evidence.stage12_declared_identifiers()
 
-        self.assertIn("REQ-0001-FR-0019", declared)
-        self.assertIn("ADR-0024", declared)
+        decision = Path(first_document("docs/02.architecture/02.decisions")).name[:4]
+        self.assertIn("REQ-0001-FR-0001", declared)
+        self.assertIn(f"ADR-{decision}", declared)
         self.assertNotIn("ADR-9999", declared)
         self.assertNotIn("REQ-0001-FR-0404", declared)
 

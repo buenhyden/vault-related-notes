@@ -87,7 +87,31 @@
       "Bash(git push * refs/heads/main*)",
       "Bash(rtk git push * refs/heads/main*)",
       "Bash(git push * refs/heads/dev*)",
-      "Bash(rtk git push * refs/heads/dev*)"
+      "Bash(rtk git push * refs/heads/dev*)",
+      "PowerShell(gh pr merge --admin:*)",
+      "PowerShell(rtk gh pr merge --admin:*)",
+      "PowerShell(gh pr merge * --admin*)",
+      "PowerShell(rtk gh pr merge * --admin*)",
+      "PowerShell(git push *:main)",
+      "PowerShell(rtk git push *:main)",
+      "PowerShell(git push *:main *)",
+      "PowerShell(rtk git push *:main *)",
+      "PowerShell(git push *:refs/heads/main)",
+      "PowerShell(rtk git push *:refs/heads/main)",
+      "PowerShell(git push *:refs/heads/main *)",
+      "PowerShell(rtk git push *:refs/heads/main *)",
+      "PowerShell(git push *:dev)",
+      "PowerShell(rtk git push *:dev)",
+      "PowerShell(git push *:dev *)",
+      "PowerShell(rtk git push *:dev *)",
+      "PowerShell(git push *:refs/heads/dev)",
+      "PowerShell(rtk git push *:refs/heads/dev)",
+      "PowerShell(git push *:refs/heads/dev *)",
+      "PowerShell(rtk git push *:refs/heads/dev *)",
+      "PowerShell(git push * refs/heads/main*)",
+      "PowerShell(rtk git push * refs/heads/main*)",
+      "PowerShell(git push * refs/heads/dev*)",
+      "PowerShell(rtk git push * refs/heads/dev*)"
     ],
     "disableBypassPermissionsMode": "disable"
   },
@@ -116,11 +140,21 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Bash",
+        "matcher": "Bash|PowerShell",
         "hooks": [
           {
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/git-delivery-guard.py\"",
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "AskUserQuestion",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/harness/runtime-guard.py\" question --provider claude",
             "timeout": 15
           }
         ]

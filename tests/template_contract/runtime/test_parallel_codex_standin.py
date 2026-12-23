@@ -14,6 +14,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+# It reserves host-wide execution places, so a parallel runner must run it alone.
+USES_HOST_CAPACITY = True
 SCRIPT = ROOT / "scripts/harness/parallel-dispatch.py"
 sys.path.insert(0, str(ROOT / "scripts/lib"))
 
@@ -48,7 +50,7 @@ for event in events:
 REQUEST_REF = f"native:codex:{'f' * 64}:1"
 REQUEST_DIGEST = "0" * 64
 REQUEST_PATH = (
-    f"_workspace/repo-support/dispatch/native-brief/{'f' * 64}/current-request.json"
+    f".workspace/repo-support/dispatch/native-brief/{'f' * 64}/current-request.json"
 )
 
 
@@ -71,7 +73,7 @@ class ProviderCodexStandInTests(unittest.TestCase):
         ):
             self.git(*args)
         (self.repo / "seed.txt").write_text("seed\n", encoding="utf-8")
-        (self.repo / ".gitignore").write_text("_workspace/\n", encoding="utf-8")
+        (self.repo / ".gitignore").write_text(".workspace/\n", encoding="utf-8")
         self.git("add", "-A")
         self.git("commit", "-qm", "seed")
 

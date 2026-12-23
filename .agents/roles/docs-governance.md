@@ -1,29 +1,15 @@
 ---
 title: "Docs Governance"
-version: "4.0.0"
+version: "4.0.4"
 type: "governance/role"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-11-20"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2026-12-23"
+scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Docs Governance
 
-## 문서 개요
-
-### 목적과 독자
-
-Document: Docs Governance. Content: [본문과 규칙](#본문과-규칙).
-
-### 책임과 적용 범위
-
-Owner: Governance Architect. Subject: Project-Template agent execution. Responsibility layer: `agent`.
-
 ## 내용 계약
-
-### 입력과 전제
-
-Inputs and assumptions: [Inputs](#inputs).
 
 ### 본문과 규칙
 
@@ -44,9 +30,8 @@ Keep the document topology, registry, forms, indexes, lifecycle, and cross-links
 #### Allowed Changes
 
 - `docs/99.templates/**`, `docs/98.archive/**`, `docs/README.md`,
-  documentation-owned Spec Package files, `mkdocs.yml`, `.readthedocs.yaml`,
-  and the transient-tree README indexes registered for the
-  `governance:readme-workspace` profile.
+  documentation-owned Spec Package files, and
+  `mkdocs.yml`.
 
 #### Prohibited Changes
 
@@ -65,23 +50,3 @@ Keep the document topology, registry, forms, indexes, lifecycle, and cross-links
 - Escalate policy and topology decisions to Governance Architect.
 - Return domain document and index findings to their owning role.
 - Hand audience-facing prose to Technical Writer and source-backed evidence to Researcher.
-
-## 적용과 확인
-
-### 적용 방법
-
-Content: [본문과 규칙](#본문과-규칙).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Content: [본문과 규칙](#본문과-규칙).
-
-### 외부 근거
-
-Content: [본문과 규칙](#본문과-규칙).

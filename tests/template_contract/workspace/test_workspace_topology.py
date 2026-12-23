@@ -23,15 +23,13 @@ from tests.template_contract.support.workspace_support import (  # noqa: F401
 SOURCE_TREES = ()
 
 
-# The one tracked filename admitted at the root of the transient tree. Read from
-# the declaration the validator reads, so a rename cannot leave this file
-# asserting a name the repository no longer uses.
+# The index filename the validator refuses at the root of the transient tree.
 PROBE_INDEX_NAME = workspace_constants.WORKSPACE_INDEX_NAME
 
 
 class WorkspaceTopologyTests(WorkspacePathTestCase):
     def input_package(self, root: Path, name: str = "incoming-data") -> Path:
-        package = root / "_workspace" / name
+        package = root / ".workspace" / name
         package.mkdir(parents=True)
         (package / "manifest.json").write_text(
             json.dumps({"package": "Synthetic input", "version": "42.6.8"}),
@@ -70,7 +68,7 @@ class WorkspaceTopologyTests(WorkspacePathTestCase):
                 root = Path(directory)
                 target = root / relative
                 target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_text("_workspace/\n", encoding="utf-8")
+                target.write_text(".workspace/\n", encoding="utf-8")
                 self.initialize_fixture_repository(root)
 
                 result = self.run_validator(root)
@@ -138,21 +136,21 @@ class WorkspaceTopologyTests(WorkspacePathTestCase):
             support_producer = root / "scripts/qa/generate-sbom.sh"
             support_producer.parent.mkdir(parents=True)
             support_producer.write_text(
-                "OUT=_workspace/repo-support/audit/sbom.json\n",
+                "OUT=.workspace/repo-support/audit/sbom.json\n",
                 encoding="utf-8",
             )
             diagnostic_producer = root / "scripts/harness/collect-context.sh"
             diagnostic_producer.parent.mkdir(parents=True)
             diagnostic_producer.write_text(
-                "DIAG=_workspace/diagnostics/ci/context.txt\n",
+                "DIAG=.workspace/diagnostics/ci/context.txt\n",
                 encoding="utf-8",
             )
             (root / "docs/policy.md").parent.mkdir(parents=True, exist_ok=True)
             (root / "docs/policy.md").write_text(
-                "`_workspace/**` is transient and non-authoritative.\n",
+                "`.workspace/**` is transient and non-authoritative.\n",
                 encoding="utf-8",
             )
-            workspace = root / "_workspace"
+            workspace = root / ".workspace"
             for relative in (
                 "repo-support/analysis/example/result.json",
                 "repo-support/dry-run/example.txt",
@@ -196,11 +194,11 @@ class WorkspaceTopologyTests(WorkspacePathTestCase):
                 "repo-support/analysis/example/result.json",
                 "diagnostics/ci/context.txt",
             ):
-                output = root / "_workspace" / relative
+                output = root / ".workspace" / relative
                 output.parent.mkdir(parents=True)
                 output.write_text("[REDACTED]\n", encoding="utf-8")
 
-            result = self.run_validator(root, workspace_root=root / "_workspace")
+            result = self.run_validator(root, workspace_root=root / ".workspace")
 
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
 
@@ -236,7 +234,7 @@ class WorkspaceTopologyTests(WorkspacePathTestCase):
                 else:
                     manifest.write_text(content, encoding="utf-8")
 
-                result = self.run_validator(root, workspace_root=root / "_workspace")
+                result = self.run_validator(root, workspace_root=root / ".workspace")
 
                 self.assertNotEqual(0, result.returncode)
                 self.assertIn("[ACTUAL_TOPOLOGY]", result.stdout + result.stderr)
@@ -262,7 +260,7 @@ class WorkspaceTopologyTests(WorkspacePathTestCase):
                         target.symlink_to(outside)
 
                     result = self.run_validator(
-                        root, workspace_root=root / "_workspace"
+                        root, workspace_root=root / ".workspace"
                     )
 
                     self.assertNotEqual(0, result.returncode)
@@ -273,16 +271,16 @@ class WorkspaceTopologyTests(WorkspacePathTestCase):
             root = Path(directory)
             self.initialize_fixture_repository(root)
             self.input_package(root)
-            rogue = root / "_workspace/rogue-sibling"
+            rogue = root / ".workspace/rogue-sibling"
             rogue.mkdir()
             (rogue / "data.txt").write_text("Unregistered data.\n", encoding="utf-8")
 
-            result = self.run_validator(root, workspace_root=root / "_workspace")
+            result = self.run_validator(root, workspace_root=root / ".workspace")
 
             output = result.stdout + result.stderr
             self.assertNotEqual(0, result.returncode)
-            self.assertIn("[ACTUAL_TOPOLOGY] _workspace/rogue-sibling", output)
-            self.assertNotIn("[ACTUAL_TOPOLOGY] _workspace/incoming-data", output)
+            self.assertIn("[ACTUAL_TOPOLOGY] .workspace/rogue-sibling", output)
+            self.assertNotIn("[ACTUAL_TOPOLOGY] .workspace/incoming-data", output)
 
     def test_input_markers_cannot_reclassify_registered_output_branches(self) -> None:
         for branch in ("repo-support", "diagnostics"):
@@ -297,11 +295,11 @@ class WorkspaceTopologyTests(WorkspacePathTestCase):
                 rogue.mkdir()
                 (rogue / "data.txt").write_text("[REDACTED]\n", encoding="utf-8")
 
-                result = self.run_validator(root, workspace_root=root / "_workspace")
+                result = self.run_validator(root, workspace_root=root / ".workspace")
 
                 self.assertNotEqual(0, result.returncode)
                 self.assertIn(
-                    f"[ACTUAL_TOPOLOGY] _workspace/{branch}/rogue-output",
+                    f"[ACTUAL_TOPOLOGY] .workspace/{branch}/rogue-output",
                     result.stdout + result.stderr,
                 )
 
@@ -312,7 +310,7 @@ class WorkspaceTopologyTests(WorkspacePathTestCase):
             document = root / relative
             document.parent.mkdir(parents=True)
             historical_line = (
-                "Historical evidence recorded `_workspace/legacy/result.json`."
+                "Historical evidence recorded `.workspace/legacy/result.json`."
             )
             document.write_text(f"{historical_line}\n", encoding="utf-8")
             self.initialize_fixture_repository(root)
@@ -331,7 +329,7 @@ class WorkspaceTopologyTests(WorkspacePathTestCase):
             root = Path(directory)
             (root / "README.md").write_text("fixture\n", encoding="utf-8")
             self.initialize_fixture_repository(root)
-            workspace = root / "_workspace"
+            workspace = root / ".workspace"
             workspace.mkdir()
             (workspace / "legacy").mkdir()
             (workspace / "root-file.txt").write_text("data\n", encoding="utf-8")
@@ -343,63 +341,40 @@ class WorkspaceTopologyTests(WorkspacePathTestCase):
             self.assertNotEqual(0, result.returncode)
             output = result.stdout + result.stderr
             for relative in (
-                "_workspace/legacy",
-                "_workspace/root-file.txt",
-                "_workspace/escape",
-                "_workspace/pipe",
+                ".workspace/legacy",
+                ".workspace/root-file.txt",
+                ".workspace/escape",
+                ".workspace/pipe",
             ):
                 self.assertIn(relative, output)
 
-    def test_the_transient_tree_ignores_everything_but_its_index(self) -> None:
-        """The retention rule holds in the repository, not only in prose.
+    def test_the_transient_tree_is_ignored_whole(self) -> None:
+        """Documentation Protocol section 7 admits no tracked README exception."""
 
-        Thirteen Stage 00 documents name this tree and several call it ignored.
-        Nothing enforced that: `.gitignore` carried no entry, so a file written
-        there could be committed, and an empty index file was sitting untracked
-        while the claim read as a rule. Both directions are asserted here
-        because a negation that also hid the index would satisfy one of them
-        and defeat the other.
-        """
-
-        index = f"_workspace/{PROBE_INDEX_NAME}"
-        siblings = (
-            "_workspace/diagnostics/ci/run.log",
-            "_workspace/repo-support/previews/release-template/x",
-            "_workspace/stray.txt",
-        )
-        self.assertFalse(
-            self.path_is_ignored(index),
-            "the tree's index must stay trackable",
-        )
-        for relative in siblings:
+        for relative in (
+            f".workspace/{PROBE_INDEX_NAME}",
+            ".workspace/diagnostics/ci/run.log",
+            ".workspace/repo-support/previews/release-template/x",
+            ".workspace/stray.txt",
+        ):
             with self.subTest(relative=relative):
-                self.assertTrue(
-                    self.path_is_ignored(relative),
-                    "every non-index path under the tree must be ignored",
-                )
+                self.assertTrue(self.path_is_ignored(relative))
 
-    def test_the_transient_tree_index_is_a_registered_root_entry(self) -> None:
-        """The index is admitted by the topology check, not by its filename."""
-
+    def test_the_transient_tree_admits_no_root_index(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "README.md").write_text("fixture\n", encoding="utf-8")
             self.initialize_fixture_repository(root)
-            workspace = root / "_workspace"
-            workspace.mkdir()
-            (workspace / PROBE_INDEX_NAME).write_text("index\n", encoding="utf-8")
-            (workspace / "diagnostics").mkdir()
-            (workspace / "diagnostics" / "ci").mkdir()
-
+            workspace = root / ".workspace"
+            (workspace / "diagnostics/ci").mkdir(parents=True)
             accepted = self.run_validator(root, workspace_root=workspace)
             self.assertEqual(0, accepted.returncode, accepted.stdout + accepted.stderr)
 
-            (workspace / PROBE_INDEX_NAME).unlink()
-            (workspace / PROBE_INDEX_NAME).mkdir()
+            (workspace / PROBE_INDEX_NAME).write_text("index\n", encoding="utf-8")
             rejected = self.run_validator(root, workspace_root=workspace)
             self.assertNotEqual(0, rejected.returncode)
             self.assertIn(
-                "the workspace index must be a file",
+                f"[ACTUAL_TOPOLOGY] .workspace/{PROBE_INDEX_NAME}: no workspace index",
                 rejected.stdout + rejected.stderr,
             )
 
@@ -413,13 +388,13 @@ class WorkspaceTopologyTests(WorkspacePathTestCase):
             allowed = outside / "repo-support/analysis/task/result.txt"
             allowed.parent.mkdir(parents=True)
             allowed.write_text("safe\n", encoding="utf-8")
-            workspace = root / "_workspace"
+            workspace = root / ".workspace"
             workspace.symlink_to(outside, target_is_directory=True)
 
             result = self.run_validator(root, workspace_root=workspace)
 
             self.assertNotEqual(0, result.returncode)
-            self.assertIn("[UNSAFE_ROOT] _workspace", result.stdout + result.stderr)
+            self.assertIn("[UNSAFE_ROOT] .workspace", result.stdout + result.stderr)
 
     def test_broken_workspace_root_symlink_is_rejected_without_following_it(
         self,
@@ -429,13 +404,13 @@ class WorkspaceTopologyTests(WorkspacePathTestCase):
             root.mkdir()
             (root / "README.md").write_text("fixture\n", encoding="utf-8")
             self.initialize_fixture_repository(root)
-            workspace = root / "_workspace"
+            workspace = root / ".workspace"
             workspace.symlink_to(Path(directory) / "missing", target_is_directory=True)
 
             result = self.run_validator(root, workspace_root=workspace)
 
             self.assertNotEqual(0, result.returncode)
-            self.assertIn("[UNSAFE_ROOT] _workspace", result.stdout + result.stderr)
+            self.assertIn("[UNSAFE_ROOT] .workspace", result.stdout + result.stderr)
 
     def test_workspace_root_outside_repository_is_rejected_without_scanning_it(
         self,
@@ -456,7 +431,7 @@ class WorkspaceTopologyTests(WorkspacePathTestCase):
 
             self.assertNotEqual(0, result.returncode)
             output = result.stdout + result.stderr
-            self.assertIn("[WORKSPACE_ROOT_SCOPE] _workspace", output)
+            self.assertIn("[WORKSPACE_ROOT_SCOPE] .workspace", output)
             self.assertNotIn(outside_marker, output)
 
     def test_plain_workspace_root_is_rejected_without_action_verb_allowlist(
@@ -468,7 +443,7 @@ class WorkspaceTopologyTests(WorkspacePathTestCase):
                 skill = root / "docs/skill.md"
                 skill.parent.mkdir(parents=True)
                 skill.write_text(
-                    f"{verb} the current report in `_workspace/`.\n",
+                    f"{verb} the current report in `.workspace/`.\n",
                     encoding="utf-8",
                 )
                 self.initialize_fixture_repository(root)
@@ -487,7 +462,7 @@ class WorkspaceTopologyTests(WorkspacePathTestCase):
                 skill = root / "docs/skill.md"
                 skill.parent.mkdir(parents=True)
                 skill.write_text(
-                    f"{verb} the current report in `_workspace`.\n",
+                    f"{verb} the current report in `.workspace`.\n",
                     encoding="utf-8",
                 )
                 self.initialize_fixture_repository(root)
@@ -506,7 +481,7 @@ class WorkspaceTopologyTests(WorkspacePathTestCase):
             document = root / relative
             document.parent.mkdir(parents=True)
             document.write_text(
-                "Historical command: write `_workspace/legacy/result.json`.\n",
+                "Historical command: write `.workspace/legacy/result.json`.\n",
                 encoding="utf-8",
             )
             self.initialize_fixture_repository(root)
@@ -523,7 +498,7 @@ class WorkspaceTopologyTests(WorkspacePathTestCase):
             document = root / relative
             document.parent.mkdir(parents=True)
             document.write_text(
-                "Current command: write `_workspace/legacy/result.json`.\n",
+                "Current command: write `.workspace/legacy/result.json`.\n",
                 encoding="utf-8",
             )
             self.initialize_fixture_repository(root)

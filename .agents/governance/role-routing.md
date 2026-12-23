@@ -1,29 +1,15 @@
 ---
 title: "Role Routing"
-version: "5.0.1"
+version: "5.1.3"
 type: "governance/control"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2026-12-23"
+scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Role Routing
 
-## 문서 개요
-
-### 목적과 독자
-
-Document: Role Routing. Content: [본문과 규칙](#본문과-규칙).
-
-### 책임과 적용 범위
-
-Owner: Governance Architect. Subject: Project-Template agent execution. Responsibility layer: `agent`.
-
 ## 내용 계약
-
-### 입력과 전제
-
-Content: [본문과 규칙](#본문과-규칙).
 
 ### 본문과 규칙
 
@@ -67,7 +53,7 @@ ownership scope of the actual executor.
 | R8 | Intake | It keeps model mappings empty without dropping permission restrictions (Mechanisms). | intake | none |
 | R9 | The role inventory | No TSV, count-only fixture, or document table owns it (Mechanisms). | none | none |
 | R10 | Verifying a role or adapter change | Run `python3 scripts/validation/runtime.py contracts` and `python3 scripts/validation/runtime.py skill-quality`, then inspect the changed role and adapter diff (Verification). | `scripts/validation/runtime.py` | Focused runtime validation records (Evidence). |
-| R11 | A role alias, addition, removal, or rename | There are no aliases; a role addition, removal, or rename changes the canonical role file, both provider adapters, indexes, and runtime tests in one approved logical change (Exceptions). | none | none |
+| R11 | A role alias, addition, removal, or rename | There are no aliases; a role addition, removal, or rename changes the canonical role file, its Claude and Codex adapters, its Antigravity projection where one exists, indexes, and runtime tests in one approved logical change (Exceptions). | none | none |
 
 The rule text below is canonical; this table is its index.
 
@@ -95,8 +81,9 @@ Task. Activation and its intake prerequisites belong to
 ##### Exceptions
 
 There are no aliases. A role addition, removal, or rename changes the canonical
-role file, both provider adapters, indexes, and runtime tests in one approved
-logical change.
+role file, its Claude and Codex adapters, its Antigravity projection
+(`.agents/agents/<id>.md`) where one exists, indexes, and runtime tests in one
+approved logical change.
 
 ###### Approval and Review
 
@@ -152,23 +139,3 @@ other migration or adoption step.
 - [Role Activation](./role-activation.md)
 - [Provider Support](./provider-support.md)
 - [Harness Governance](./harness-library.md)
-
-## 적용과 확인
-
-### 적용 방법
-
-Application: [Rules](#rules).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Related documents: [Related Documents](#related-documents).
-
-### 외부 근거
-
-Content: [본문과 규칙](#본문과-규칙).

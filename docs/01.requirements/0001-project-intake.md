@@ -1,37 +1,23 @@
 ---
 title: "Project Initialization Intake"
-version: "1.2.1"
+version: "1.3.2"
 type: "sdlc/requirement"
 status: "approved"
 owner: "Product Manager"
-updated: "2026-12-14"
+updated: "2026-12-23"
 layer: "requirements"
 artifact_id: "REQ-0001"
 scope: {"subject": "Vault Related Notes", "layer": "product"}
 ---
 # Project Initialization Intake
 
-## 문서 개요
-
-### 목적과 독자
-
-Document: Project Initialization Intake. Content: [본문과 규칙](#본문과-규칙).
-
-### 책임과 적용 범위
-
-Owner: Product Manager. Subject: Vault Related Notes. Responsibility layer: `product`.
-
 ## 내용 계약
-
-### 입력과 전제
-
-Inputs and assumptions: [Scope](#scope).
 
 ### 본문과 규칙
 
 #### Overview
 
-This Requirement Package records the reviewed initialization inputs for Vault Related Notes. The project owner approved it on 2026-12-09 by directing the Requirement, Spec and implementation sequence for the plugin migration.
+This Requirement Package records the reviewed initialization inputs for Vault Related Notes. The project owner approved it on 2026-12-09 by directing the Requirement, Spec and implementation sequence for the plugin migration. On 2026-12-22 the project owner directed that the plugin source get an owning role; the path rows under Constraints and Exclusions record it.
 
 Product purpose: Show notes related to the open Obsidian note from the vault's Qdrant index, read-only, and run semantic search through the vault's search CLI; behaviour equals blog-data vault-related-notes 0.4.0, now maintained in its own repository and installed through BRAT.
 
@@ -66,6 +52,9 @@ Problem: the Obsidian plugin vault-related-notes 0.4.0 lives inside the blog-dat
 | Stack | app=Obsidian desktop plugin, language=TypeScript, framework=Obsidian plugin API, runtime=Obsidian desktop (Electron); Node 26 for build and tests, package manager=npm, database=not selected; reads an external Qdrant collection | System Architect |
 | Integration | external services=The configured Qdrant (read-only) and the local search CLI started by the plugin; no other network access. | System Architect |
 | Delivery | deployment=GitHub Releases installed by BRAT, CI=GitHub Actions, release=Tagged GitHub Releases with main.js, manifest.json and styles.css | Delivery Lead |
+| Implementation paths | One writer, Frontend Engineer: `src/**`, `styles.css`, `manifest.json`, `package.json`, `package-lock.json`, `tsconfig.json`, `esbuild.config.mjs` | Product Manager |
+| Implementation-test paths | One writer, Frontend Engineer: `tests/application/**` except `tests/application/README.md` and `tests/application/triage-pr-review.unit.test.mjs` | Product Manager |
+| Independent verification paths | One writer, QA Inspector: `tests/application/README.md`, `tests/application/triage-pr-review.unit.test.mjs` and every path under `tests/` outside `tests/application/` | Product Manager |
 | Assumption | All bootstrap inputs remain draft until the owning review approves them. | Product Manager |
 | Non-goal | Treating bootstrap inputs as approved architecture, implementation, rollout, or operations decisions. | Product Manager |
 
@@ -108,6 +97,7 @@ The Product Manager judges each condition against the bootstrap output and the r
 No separate intake file was supplied.
 
 - [Requirements Guide](README.md)
+- [ADR-0029](../02.architecture/02.decisions/0029-plugin-build-and-delivery.md): the accepted build and delivery decision behind the Stack and Delivery constraints
 - [Project Initialization Intake Policy](../00.workspace/03.process/0005-project-initialization-intake.md)
 - [Template Document Lifecycle](../00.workspace/03.process/0008-template-document-lifecycle.md)
 - [Requirement Package Form](../99.templates/02.templates/01.requirements/requirement-package.template.md)
@@ -122,23 +112,3 @@ No separate intake file was supplied.
 | `REQ-0001-FR-0004` | Acceptance criterion `AC-004` | The CLI path tests pass |
 | `REQ-0001-FR-0005` | Acceptance criterion `AC-005` | A tagged release carries the three files |
 | Product outcome | Product review | Tests fix the 0.4.0 behaviour; a tag publishes a GitHub Release with main.js, manifest.json and styles.css; BRAT installs and updates the plugin; no write or admin key is read or passed on. |
-
-## 적용과 확인
-
-### 적용 방법
-
-Content: [본문과 규칙](#본문과-규칙).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Content: [본문과 규칙](#본문과-규칙).
-
-### 외부 근거
-
-Recorded sources: [Sources](#sources).

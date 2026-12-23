@@ -298,6 +298,55 @@ def _quiet(root: Path, *args: str) -> bool:
     )
 
 
+_PINNED: dict[tuple[Any, ...], subprocess.CompletedProcess[Any]] = {}
+_PINNED_READS = {
+    "show": re.compile(r"[0-9a-f]{40}:.+", re.DOTALL),
+    "ls-tree": re.compile(r"[0-9a-f]{40}"),
+}
+
+
+def _run_git(cmd: list[str], *args: Any, **kwargs: Any) -> Any:
+    """Run Git once per process for a read that a full commit SHA pins.
+
+    One evaluation asks for the same `show <sha>:<path>` or `ls-tree <sha>`
+    many times, and a commit's content cannot change. Only a success is kept,
+    in memory: a moving name (`HEAD`, a branch), any other subcommand and a
+    failed read always start Git again.
+    """
+
+    words = [word for word in cmd[1:] if word != "--no-optional-locks"]
+    if words[:1] == ["-C"]:
+        words = words[2:]
+    pinned = _PINNED_READS.get(words[0]) if words else None
+    names = [word for word in words[1:] if not word.startswith("-")]
+    if (
+        args
+        or pinned is None
+        or not names
+        or pinned.fullmatch(names[0]) is None
+        or (words[0] == "show" and len(words) != 2)
+        or kwargs.get("capture_output") is not True
+        or "input" in kwargs
+    ):
+        return subprocess.run(cmd, *args, **kwargs)
+    options = dict(kwargs)
+    environment = options.pop("env", None)
+    if environment is None:
+        environment = os.environ
+    key = (
+        os.path.abspath(options.pop("cwd", None) or "."),
+        tuple(cmd),
+        tuple(sorted(item for item in environment.items() if item[0][:4] == "GIT_")),
+        tuple(sorted(options.items())),
+    )
+    if key in _PINNED:
+        return _PINNED[key]
+    result = subprocess.run(cmd, **kwargs)
+    if result.returncode == 0:
+        _PINNED[key] = result
+    return result
+
+
 _BEFORE: dict[tuple[str, str, str], bool] = {}
 
 
@@ -394,7 +443,7 @@ def run(cmd: list[str], *args: Any, **kwargs: Any) -> subprocess.CompletedProces
         cmd = _with_folder_formers(root, list(cmd))
     active = generations(root) if root is not None else ()
     if not active:
-        return subprocess.run(cmd, *args, **kwargs)
+        return _run_git(cmd, *args, **kwargs)
     cmd = list(cmd)
     transforms = []
     blob_read = False
@@ -439,7 +488,7 @@ def run(cmd: list[str], *args: Any, **kwargs: Any) -> subprocess.CompletedProces
                     extra.append(former)
                     path = former
         cmd.extend(item for item in extra if item not in cmd[split + 1 :])
-    result = subprocess.run(cmd, *args, **kwargs)
+    result = _run_git(cmd, *args, **kwargs)
     if transforms:
         for transform in transforms:
             result = _converted(result, transform)

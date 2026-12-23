@@ -57,6 +57,12 @@ TEXT_FIELDS = {
     "SubagentStop": "last_assistant_message",
     "PostToolUseFailure": "error",  # Q-02: failed tool calls only; no tool input
 }
+# Antigravity names the same hook fields in camelCase.
+ANTIGRAVITY_FIELDS = {
+    "hookEventName": "hook_event_name",
+    "conversationId": "session_id",
+    "transcriptPath": "transcript_path",
+}
 PROMPT, ANSWERS = "UserPromptSubmit", ("Stop", "StopFailure")
 DETAIL_FIELDS = ("reason", "trigger", "source", "tool_name")
 # Bare credentials the assignment matcher cannot see in free text.
@@ -311,6 +317,8 @@ def hook(provider: str, data: bytes, cwd: Path) -> None:
     payload = json.loads(data.decode("utf-8"))
     if not isinstance(payload, dict):
         raise CaptureError("CAPTURE_INPUT", "hook input is not an object")
+    if provider == "antigravity":
+        payload = {ANTIGRAVITY_FIELDS.get(k, k): v for k, v in payload.items()}
     record = event_record(provider, payload, workspace)
     line = (json.dumps(record, ensure_ascii=False) + "\n").encode()
     try:
@@ -620,6 +628,8 @@ def session_status(db, provider: str, session: str) -> dict:
     for kind, turn, has_text, detail in events:
         if kind == "CaptureDegraded":
             gaps.append(f"capture_degraded:{detail}")
+        elif provider == "antigravity":
+            continue  # no prompt event, so its stops have nothing to pair with
         elif kind == PROMPT:
             if turn is None and open_turns:
                 gaps.append("turn_without_stop")

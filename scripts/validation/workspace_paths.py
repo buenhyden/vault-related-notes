@@ -504,17 +504,13 @@ def validate_actual_entry(
             else frozenset()
         )
     if f"{WORKSPACE_PREFIX}/{relative.as_posix()}" in WORKSPACE_INDEX_PATHS:
-        # The README indexes are the tracked files admitted here. Everything
-        # else under this root is transient and ignored, which is what the
-        # indexes exist to say.
+        # No README index is tracked today; an admitted one must be a file.
         if not stat.S_ISREG(mode):
             errors.append(
                 f"[ACTUAL_TOPOLOGY] {display}: the workspace index must be a file"
             )
     elif parts[0] == WORKSPACE_INDEX_NAME:
-        errors.append(
-            f"[ACTUAL_TOPOLOGY] {display}: the workspace index must be a file"
-        )
+        errors.append(f"[ACTUAL_TOPOLOGY] {display}: no workspace index is admitted")
     elif parts[0] not in REGISTERED_BRANCH_ROOTS:
         if parts[0] not in input_roots:
             errors.append(f"[ACTUAL_TOPOLOGY] {display}: unregistered root entry")

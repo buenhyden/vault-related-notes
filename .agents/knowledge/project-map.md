@@ -1,29 +1,15 @@
 ---
 title: "Project Map"
-version: "2.0.4"
+version: "2.0.8"
 type: "governance/knowledge"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
+updated: "2026-12-23"
 scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Project Map
 
-## 문서 개요
-
-### 목적과 독자
-
-Document: Project Map. Purpose and readers: [Purpose](#purpose).
-
-### 책임과 적용 범위
-
-Owner: Governance Architect. Subject: Vault Related Notes agent execution. Responsibility layer: `agent`.
-
 ## 내용 계약
-
-### 입력과 전제
-
-Inputs and assumptions: [Scope](#scope).
 
 ### 본문과 규칙
 
@@ -65,11 +51,19 @@ tested with Node.js; Python and Bash maintain the workspace governance and check
 | What does a provider actually support? | [Provider Support Matrix](../governance/provider-support.md) | Product support, adoption, and evidence kept separate |
 | Which model may a role use? | [Model Policy](../governance/model-policy.md) | Abstract class intent and routes to native model sources |
 | What is enforced versus advised? | [Budget and Context](../governance/budget-and-context.md) | An enforced row names its mechanism |
+| How do I branch, commit, open or merge a pull request? | [Git Workflow](../../docs/00.workspace/03.process/0003-git-workflow.md) | Read before a Git action |
+| What evidence completes work? | [Quality Standards](../../docs/00.workspace/04.quality/0005-quality-standards.md) and [Postflight](../../docs/00.workspace/04.quality/0004-postflight.md) | Review risk first, then final-input evidence |
+| How do I handle secrets or private data? | [Data Handling](../../docs/00.workspace/04.quality/0002-data-handling.md) | Read before touching real values |
+| How do I prepare or repair the environment? | [Environment Readiness](../../docs/00.workspace/05.environment/0001-environment-readiness.md) | Setup steps and tool versions |
+| What does CI run? | [CI/CD Workflow](../../docs/00.workspace/03.process/0001-ci-cd-workflow.md) | Checks and workflow security |
+| How do I run work in parallel? | [Role Activation](../governance/role-activation.md) | Delegation and worker bounds |
 | How do I hand off between runtimes? | [Agent Handoff](../prompts/agent-handoff.md) | Derived from the owning Task |
 
 ##### How the surfaces connect
 
-Common authority under `.agents/` is provider-neutral. `.claude/**` and
+Common authority under `.agents/` is provider-neutral, except the Antigravity
+native projections `.agents/hooks.json`, `.agents/rules/**` and
+`.agents/agents/**`, which are maintained by hand. `.claude/**` and
 `.codex/**` hold provider-owned native sources and generated adapters. Adapters
 combine the common role/class manifest, each native source and registered
 Stage 99 forms through
@@ -89,6 +83,7 @@ is ignored transient support and is never authority.
 | Current document profiles, relations, links and lifecycle; unknown scope expands within the selected stage | `bash scripts/ws.sh validate --profile changed --base HEAD --stage author` |
 | The complete applicable current-surface profile | `bash scripts/ws.sh validate --profile full` |
 | Adapter drift without writing | `python3 scripts/harness/render-provider-projections.py --check` |
+| The contract suite that CI runs on every pull request | `python3 scripts/qa/contract-shards.py` in a Linux or WSL login shell |
 | One focused runtime family | `python3 scripts/validation/runtime.py <contracts\|harness-contract\|skill-quality\|doc-governance>` |
 
 The full profile composes the registered current-surface checks; it does not
@@ -119,23 +114,3 @@ not an exception to the document.
 - [Agent Governance Hub](../README.md)
 - [Scripts Inventory](../../scripts/README.md)
 - [Repository README](../../README.md)
-
-## 적용과 확인
-
-### 적용 방법
-
-Content: [본문과 규칙](#본문과-규칙).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Related documents: [Related Documents](#related-documents).
-
-### 외부 근거
-
-Content: [본문과 규칙](#본문과-규칙).

@@ -1,30 +1,16 @@
 ---
 title: "AI Agent Standards"
-version: "6.0.4"
+version: "6.0.7"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
+updated: "2026-12-23"
 artifact_id: "WS-PRJ-0001"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # AI Agent Standards
 
-## 문서 개요
-
-### 목적과 독자
-
-Document: AI Agent Standards. Content: [본문과 규칙](#본문과-규칙).
-
-### 책임과 적용 범위
-
-Owner: Governance Architect. Subject: Vault Related Notes. Responsibility layer: `workspace`.
-
 ## 내용 계약
-
-### 입력과 전제
-
-Content: [본문과 규칙](#본문과-규칙).
 
 ### 본문과 규칙
 
@@ -150,7 +136,7 @@ must not be reintroduced into active authoring surfaces.
   and the checks to run, restating no policy. Every other folder
   keeps `README.md` alone, and a subfolder, such as each Spec Package, inherits
   its parent's `AGENTS.md` instead of carrying its own. A folder that gains or loses an owning role adds or
-  removes its `AGENTS.md` in the same change (ADR-0015).
+  removes its `AGENTS.md` in the same change.
 - `.claude/**` and `.codex/**` contain authored native metadata and generated
   adapters. Each native source owns its concrete model/effort/permission/Skill
   choices; common selection intent stays in Stage 00. They link to the common
@@ -313,35 +299,3 @@ recorded checks are those under Verification.
 - [Harness Governance](../../../.agents/governance/harness-library.md)
 - [Documentation Protocol](../03.process/0002-documentation-protocol.md)
 - [Memory and Context](../../../.agents/governance/memory-and-context.md)
-
-#### 프로젝트 정체성과 목적
-
-Canonical AI agent standards, instruction precedence, projection, and portability rules for the Vault Related Notes workspace ([Purpose and Scope](#purpose-and-scope)).
-
-#### 지원 범위와 비대상
-
-Applies to root routers, Stage 00 governance, provider adapters (`.claude/**`, `.codex/**`, Antigravity projections), canonical roles and Skills; excludes Stage 99 forms and Stage 03 execution state ([Applies To](#applies-to)).
-
-#### 디렉터리 및 책임 경계
-
-Workspace policies live in `docs/00.workspace/`, agent execution rules and machine contracts in `.agents/`, and document forms in `docs/99.templates/` ([Rules](#rules)).
-
-## 적용과 확인
-
-### 적용 방법
-
-Application: [Rules](#rules).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Related documents: [Related Documents](#related-documents).
-
-### 외부 근거
-
-Content: [본문과 규칙](#본문과-규칙).

@@ -17,6 +17,7 @@ from tests.template_contract.support.workspace_support import (  # noqa: F401
     _commit_fixture,
     _fixture_inventory,
 )
+from tests.template_contract.support.template_scope import template_only  # noqa: E402
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()
@@ -32,6 +33,7 @@ def _without_audit_packages(root: Path) -> None:
 
 
 class ReleasePreviewTests(unittest.TestCase):
+    @template_only("a template identity to build the release preview")
     def test_retained_path_owners_drop_only_omitted_task_authorization(self) -> None:
         from tests.template_contract.support.transition_support import (
             COMPLETED_PACKAGE,
@@ -92,7 +94,7 @@ class ReleasePreviewTests(unittest.TestCase):
             originals = {relative: (root / relative).read_bytes() for relative in paths}
             prepared = self.run_release_prep(root, dry_run=False)
             self.assertEqual(0, prepared.returncode, prepared.stdout + prepared.stderr)
-            preview = root / "_workspace/repo-support/previews/release-template"
+            preview = root / ".workspace/repo-support/previews/release-template"
             self.assertFalse((preview / task_path).exists())
             for relative, original in originals.items():
                 with self.subTest(path=relative):
@@ -117,6 +119,7 @@ class ReleasePreviewTests(unittest.TestCase):
             self.assertNotEqual(0, rejected.returncode)
             self.assertIn("authorization", rejected.stdout + rejected.stderr)
 
+    @template_only("a template identity to build the release preview")
     def test_changelog_ref_must_equal_actual_origin_main_commit(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory) / "fixture"
@@ -160,7 +163,7 @@ class ReleasePreviewTests(unittest.TestCase):
                     "bash",
                     "scripts/setup/prepare-release-template.sh",
                     "--output-dir",
-                    "_workspace/repo-support/previews/release-template",
+                    ".workspace/repo-support/previews/release-template",
                     "--changelog-ref",
                     wrong_reachable,
                 ],
@@ -169,6 +172,7 @@ class ReleasePreviewTests(unittest.TestCase):
             self.assertNotEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertIn("origin/main", result.stdout + result.stderr)
 
+    @template_only("a template identity to build the release preview")
     def test_strict_distribution_validates_native_versioned_changelog(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             preview = Path(directory) / "release"
@@ -248,11 +252,12 @@ class ReleasePreviewTests(unittest.TestCase):
         command.extend(
             [
                 "--output-dir",
-                "_workspace/repo-support/previews/release-template",
+                ".workspace/repo-support/previews/release-template",
             ]
         )
         return run(command, cwd=root)
 
+    @template_only("a template identity to build the release preview")
     def test_strict_release_leaf_rejects_forbidden_materialized_file(self) -> None:
         from scripts.validation import profiles
 
@@ -261,7 +266,7 @@ class ReleasePreviewTests(unittest.TestCase):
             copy_workspace(root)
             prepared = self.run_release_prep(root, dry_run=False)
             self.assertEqual(0, prepared.returncode, prepared.stdout + prepared.stderr)
-            preview = root / "_workspace/repo-support/previews/release-template"
+            preview = root / ".workspace/repo-support/previews/release-template"
             forbidden = preview / "docs/03.specs/forbidden.md"
             forbidden.write_text("must fail strict distribution\n", encoding="utf-8")
             leaf = profiles.LEAVES["template-distribution-strict"]
@@ -293,6 +298,7 @@ class ReleasePreviewTests(unittest.TestCase):
                     self.assertIn(relative, checked.stdout)
                     path.unlink()
 
+    @template_only("a template identity to build the release preview")
     def test_production_release_preview_and_distribution_contract_pass(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory) / "fixture"
@@ -302,7 +308,7 @@ class ReleasePreviewTests(unittest.TestCase):
                     "bash",
                     "scripts/setup/prepare-release-template.sh",
                     "--output-dir",
-                    "_workspace/repo-support/previews/release-template",
+                    ".workspace/repo-support/previews/release-template",
                 ],
                 cwd=root,
                 # Preparation itself must keep bytecode out of its candidate.
@@ -313,7 +319,7 @@ class ReleasePreviewTests(unittest.TestCase):
                 },
             )
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
-            preview = root / "_workspace/repo-support/previews/release-template"
+            preview = root / ".workspace/repo-support/previews/release-template"
             self.assertTrue((preview / "docs/98.archive/README.md").is_file())
             self.assertEqual(
                 [Path("README.md")],
@@ -466,6 +472,7 @@ class ReleasePreviewTests(unittest.TestCase):
             self.assertNotEqual(0, broken_link.returncode)
             self.assertIn("missing.md", broken_link.stdout + broken_link.stderr)
 
+    @template_only("a template identity to build the release preview")
     def test_release_prep_rejects_retired_namespace_before_copy(self) -> None:
         for tracked in (False, True):
             with (
@@ -488,7 +495,7 @@ class ReleasePreviewTests(unittest.TestCase):
                 self.assertIn("docs/00.agent-governance", result.stdout + result.stderr)
                 self.assertFalse(
                     (
-                        root / "_workspace/repo-support/previews/release-template"
+                        root / ".workspace/repo-support/previews/release-template"
                     ).exists()
                 )
 
@@ -670,6 +677,7 @@ class ReleasePreviewTests(unittest.TestCase):
                 [line for line in documents.splitlines() if line.startswith("|")],
             )
 
+    @template_only("a template identity to build the release preview")
     def test_release_restarts_renumbered_identity_allocators(self) -> None:
         """main predates the renumber, so its history floors do not apply."""
         import json
@@ -705,6 +713,7 @@ class ReleasePreviewTests(unittest.TestCase):
         self.assertIn("--reset-history", source)
         self.assertNotIn("03.changes", source)
 
+    @template_only("a template identity to build the release preview")
     def test_release_preflight_checks_example_admissions_once(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory) / "fixture"
@@ -732,7 +741,7 @@ class ReleasePreviewTests(unittest.TestCase):
                     "scripts/setup/prepare-release-template.sh",
                     "--dry-run",
                     "--output-dir",
-                    "_workspace/repo-support/previews/release-template",
+                    ".workspace/repo-support/previews/release-template",
                 ],
                 cwd=root,
                 env={
@@ -744,13 +753,14 @@ class ReleasePreviewTests(unittest.TestCase):
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertEqual(["call"], trace.read_text().splitlines())
 
+    @template_only("a template identity to build the release preview")
     def test_distribution_rejects_empty_retired_namespace(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory) / "fixture"
             copy_workspace(root)
             result = self.run_release_prep(root, dry_run=False)
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
-            preview = root / "_workspace/repo-support/previews/release-template"
+            preview = root / ".workspace/repo-support/previews/release-template"
             (preview / "docs/00.agent-governance").mkdir()
             result = run(
                 [
@@ -765,6 +775,7 @@ class ReleasePreviewTests(unittest.TestCase):
             self.assertEqual(1, result.returncode, result.stdout + result.stderr)
             self.assertIn("DISTRIBUTION_RETIRED", result.stdout)
 
+    @template_only("a template identity to build the release preview")
     def test_release_preview_uses_only_tracked_working_tree_inventory(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory) / "fixture"
@@ -783,19 +794,20 @@ class ReleasePreviewTests(unittest.TestCase):
                     "bash",
                     "scripts/setup/prepare-release-template.sh",
                     "--output-dir",
-                    "_workspace/repo-support/previews/release-template",
+                    ".workspace/repo-support/previews/release-template",
                 ],
                 cwd=root,
             )
 
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
-            preview = root / "_workspace/repo-support/previews/release-template"
+            preview = root / ".workspace/repo-support/previews/release-template"
             self.assertIn(
                 tracked_marker.strip(),
                 (preview / tracked.relative_to(root)).read_text(encoding="utf-8"),
             )
             self.assertFalse((preview / untracked.relative_to(root)).exists())
 
+    @template_only("a template identity to build the release preview")
     def test_release_prep_rejects_an_arbitrary_tracked_symlink_in_all_modes(
         self,
     ) -> None:
@@ -829,10 +841,11 @@ class ReleasePreviewTests(unittest.TestCase):
                 )
                 self.assertFalse(
                     (
-                        root / "_workspace/repo-support/previews/release-template"
+                        root / ".workspace/repo-support/previews/release-template"
                     ).exists()
                 )
 
+    @template_only("a template identity to build the release preview")
     def test_release_prep_rejects_a_symlinked_inventory_ancestor_in_all_modes(
         self,
     ) -> None:
@@ -869,10 +882,11 @@ class ReleasePreviewTests(unittest.TestCase):
                 )
                 self.assertFalse(
                     (
-                        root / "_workspace/repo-support/previews/release-template"
+                        root / ".workspace/repo-support/previews/release-template"
                     ).exists()
                 )
 
+    @template_only("a template identity to build the release preview")
     def test_release_prep_rejects_symlinked_executable_validators_before_execution(
         self,
     ) -> None:
@@ -922,10 +936,11 @@ class ReleasePreviewTests(unittest.TestCase):
                     self.assertFalse(marker.exists())
                     self.assertFalse(
                         (
-                            root / "_workspace/repo-support/previews/release-template"
+                            root / ".workspace/repo-support/previews/release-template"
                         ).exists()
                     )
 
+    @template_only("a template identity to build the release preview")
     def test_distribution_rejects_missing_selected_profile_dependency(self) -> None:
         relative = (
             "docs/99.templates/02.templates/93.common/readme-docs-stage.template.md"
@@ -935,7 +950,7 @@ class ReleasePreviewTests(unittest.TestCase):
             copy_workspace(root)
             prepared = self.run_release_prep(root, dry_run=False)
             self.assertEqual(0, prepared.returncode, prepared.stdout + prepared.stderr)
-            preview = root / "_workspace/repo-support/previews/release-template"
+            preview = root / ".workspace/repo-support/previews/release-template"
             command = [
                 "python3",
                 "scripts/validation/workspace.py",
@@ -954,9 +969,9 @@ class ReleasePreviewTests(unittest.TestCase):
         self,
     ) -> None:
         for symlink_relative in (
-            "_workspace",
-            "_workspace/repo-support",
-            "_workspace/repo-support/previews",
+            ".workspace",
+            ".workspace/repo-support",
+            ".workspace/repo-support/previews",
         ):
             for dry_run in (True, False):
                 with (
@@ -976,7 +991,7 @@ class ReleasePreviewTests(unittest.TestCase):
                     link = root / symlink_relative
                     link.parent.mkdir(parents=True, exist_ok=True)
                     # The transient tree carries a tracked index, so a copied
-                    # fixture already has `_workspace` as a real directory.
+                    # fixture already has `.workspace` as a real directory.
                     # Replacing it is what puts the symlink under test in place.
                     if link.is_dir() and not link.is_symlink():
                         shutil.rmtree(link)
@@ -990,7 +1005,7 @@ class ReleasePreviewTests(unittest.TestCase):
                     command.extend(
                         [
                             "--output-dir",
-                            "_workspace/repo-support/previews/release-template",
+                            ".workspace/repo-support/previews/release-template",
                         ]
                     )
 
@@ -1022,12 +1037,13 @@ class ReleasePreviewTests(unittest.TestCase):
                     "scripts/setup/prepare-release-template.sh",
                     "--dry-run",
                     "--output-dir",
-                    "_workspace/repo-support/previews/release-template",
+                    ".workspace/repo-support/previews/release-template",
                 ],
                 cwd=root,
             )
             self.assertNotEqual(0, result.returncode, result.stdout + result.stderr)
 
+    @template_only("a template identity to build the release preview")
     def test_release_prep_rejects_noncanonical_preview_identity(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory) / "fixture"
@@ -1061,14 +1077,14 @@ class ReleasePreviewTests(unittest.TestCase):
                     "bash",
                     "scripts/setup/prepare-release-template.sh",
                     "--output-dir",
-                    "_workspace/repo-support/previews/release-template",
+                    ".workspace/repo-support/previews/release-template",
                 ],
                 cwd=root,
             )
             self.assertNotEqual(0, result.returncode, result.stdout + result.stderr)
             preview_manifest = (
                 root
-                / "_workspace/repo-support/previews/release-template/.project-template.json"
+                / ".workspace/repo-support/previews/release-template/.project-template.json"
             )
             self.assertEqual(
                 "Arbitrary Preview",
@@ -1097,6 +1113,7 @@ class ReleasePreviewTests(unittest.TestCase):
                 result.stdout + result.stderr,
             )
 
+    @template_only("a template identity to build the release preview")
     def test_release_preview_carries_valid_template_identity(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory) / "fixture"
@@ -1118,18 +1135,18 @@ class ReleasePreviewTests(unittest.TestCase):
                     "bash",
                     "scripts/setup/prepare-release-template.sh",
                     "--output-dir",
-                    "_workspace/repo-support/previews/release-template",
+                    ".workspace/repo-support/previews/release-template",
                 ],
                 cwd=root,
             )
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
-            preview = root / "_workspace/repo-support/previews/release-template"
+            preview = root / ".workspace/repo-support/previews/release-template"
             preview_identity = load_module(
                 preview / "scripts/lib/project_template_identity.py",
                 "project_template_identity_release_fixture",
             ).load_identity(preview)
             self.assertEqual("template", preview_identity.workspace_mode)
-            self.assertEqual("Vault Related Notes", preview_identity.project_name)
+            self.assertEqual("Project-Template", preview_identity.project_name)
             self.assertFalse((preview / "examples").exists())
 
 

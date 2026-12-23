@@ -1,29 +1,15 @@
 ---
 title: "Architecture Hub"
-version: "4.0.5"
+version: "4.0.10"
 type: "common/readme"
 status: "active"
 owner: "System Architect"
-updated: "2026-12-14"
+updated: "2026-12-23"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Architecture Hub
 
-## 문서 개요
-
-### 목적과 독자
-
-문서: Architecture Hub. 목적과 독자: [Purpose](#purpose).
-
-### 책임과 적용 범위
-
-소유자: System Architect. 대상: Vault Related Notes. 책임 계층: `workspace`.
-
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제: [Inputs and Outputs](#inputs-and-outputs).
 
 ### 본문과 규칙
 
@@ -39,7 +25,7 @@ Stage 02는 배포되는 Vault Related Notes의 제공 기능·공개 인터페�
 
 ##### Excluded Responsibilities
 
-현재 dev의 설치·운영 binding은 [Workspace Architecture](../00.workspace/02.architecture/README.md)가, 유지 절차는 [Workspace Maintenance](../00.workspace/06.maintenance/README.md)가 소유합니다. 같은 하네스가 제품과 작업 도구로 사용돼도 각 설명은 자기 대상을 유지합니다.
+현재 작업환경의 설치·운영 binding은 [Workspace Architecture](../00.workspace/02.architecture/README.md)가, 유지 절차는 [Workspace Maintenance](../00.workspace/06.maintenance/README.md)가 소유합니다. 같은 하네스가 제품과 작업 도구로 사용돼도 각 설명은 자기 대상을 유지합니다.
 
 superseded된 ADR 본문은 active decision log에 남지 않으며, 그 이동은 Usage의 Checks에 있는 Transition and Exit가 기록합니다.
 
@@ -59,11 +45,11 @@ superseded된 ADR 본문은 active decision log에 남지 않으며, 그 이동�
 
 ##### Owners
 
-`decisions/`와 `descriptions/`의 소유 역할은 [System Architect](../../.agents/roles/system-architect.md)입니다.
+`02.decisions/`와 `01.descriptions/`의 소유 역할은 [System Architect](../../.agents/roles/system-architect.md)입니다.
 
 ###### Classification
 
-`descriptions/`는 현재 view와 requirement disposition을 소유하고, `decisions/`는 지속적인 선택을 소유합니다. `AGENTS.md`는 이 폴더에서 작업하는 agent에게 소유 role, 절차, 양식과 검증을 안내합니다.
+`01.descriptions/`는 현재 view와 requirement disposition을 소유하고, `02.decisions/`는 지속적인 선택을 소유합니다. 아직 Architecture Description이 없으므로 `01.descriptions/`는 그것이 필요한 첫 변경에서 만듭니다. `AGENTS.md`는 이 폴더에서 작업하는 agent에게 소유 role, 절차, 양식과 검증을 안내합니다.
 
 #### Usage
 
@@ -94,24 +80,4 @@ superseded된 ADR 본문은 active decision log에 남지 않으며, 그 이동�
 
 ###### Transition and Exit
 
-superseded된 ADR 본문은 `superseded_by`로 후속 decision을 가리키고 [Stage 98](../98.archive/README.md)의 `superseded/` 디렉터리로 이동하므로 active decision log에 남지 않습니다.
-
-## 적용과 확인
-
-### 적용 방법
-
-적용 방법: [Usage](#usage).
-
-### 확인 기준
-
-확인 기준: [Checks](#checks).
-
-## 관계와 출처
-
-### 관련 문서
-
-내용: [본문과 규칙](#본문과-규칙).
-
-### 외부 근거
-
-내용: [본문과 규칙](#본문과-규칙).
+superseded된 ADR 본문은 `superseded_by`로 후속 decision을 가리키고 [Stage 98](../98.archive/README.md)의 `01.superseded/` 디렉터리로 이동하므로 active decision log에 남지 않습니다.

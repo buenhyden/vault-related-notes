@@ -20,6 +20,7 @@ from unittest.mock import patch
 from scripts.lib.form_generations import CURRENT_GENERATION
 from tests.template_contract.support import generation_nine_package as package
 from tests.template_contract.support.workspace_support import copy_workspace
+from tests.template_contract.support.template_scope import template_only  # noqa: E402
 
 SPEC = "docs/03.specs/0990-synthetic-generation-nine/spec.md"
 TASK = "docs/03.specs/0990-synthetic-generation-nine/01.tasks/tsk-0001-synthetic.md"
@@ -73,6 +74,7 @@ class GenerationNinePackageTests(unittest.TestCase):
         package.build(self.root, final=self.final)
         commit(self.root, "completed")
 
+    @template_only("the retained template package 0097-w04-generation-nine")
     def test_completed_package_passes_execution(self) -> None:
         self.complete()
         result = documents(self.root, "execution", "--spec", SPEC)
@@ -80,11 +82,13 @@ class GenerationNinePackageTests(unittest.TestCase):
         self.assertIn(f"generation={CURRENT_GENERATION} form=9.0.0", result.stdout)
         self.assertIn("complete=True", result.stdout)
 
+    @template_only("the retained template package 0097-w04-generation-nine")
     def test_completed_package_passes_lifecycle(self) -> None:
         self.complete()
         result = documents(self.root, "lifecycle")
         self.assertNotIn("0990-synthetic", result.stdout + result.stderr)
 
+    @template_only("the retained template package 0097-w04-generation-nine")
     def test_lifecycle_reuses_matching_task_observation_for_cancellation(self) -> None:
         command = runpy.run_path(str(self.root / "scripts/validation/documents.py"))
         registry, errors = command["load_registry"](
@@ -142,6 +146,7 @@ class GenerationNinePackageTests(unittest.TestCase):
             self.assertEqual(stale_findings, findings(refreshed, root=self.root))
             observed.assert_not_called()
 
+    @template_only("the retained template package 0097-w04-generation-nine")
     def test_cancelled_package_requires_scoped_disposition_in_execution_view(
         self,
     ) -> None:
@@ -182,6 +187,7 @@ class GenerationNinePackageTests(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertIn("state=cancelled complete=False", result.stdout)
 
+    @template_only("the retained template package 0097-w04-generation-nine")
     def test_existing_parent_approval_requires_current_task_receipts(self) -> None:
         spec = self.root / SPEC
         plan = spec.with_name("plan.md")
@@ -254,6 +260,7 @@ class GenerationNinePackageTests(unittest.TestCase):
         result = transitions(self.root, "--base", base)
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
 
+    @template_only("the retained template package 0097-w04-generation-nine")
     def test_merge_approval_requires_a_declared_parent_edge_and_current_receipt(
         self,
     ) -> None:
@@ -331,6 +338,7 @@ class GenerationNinePackageTests(unittest.TestCase):
         self.assertNotEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertIn("no declared parent transition to approved", result.stdout)
 
+    @template_only("the retained template package 0097-w04-generation-nine")
     def test_resume_requires_a_new_blocker_resolution_note(self) -> None:
         task = self.root / TASK
         active = task.read_text(encoding="utf-8")
@@ -408,6 +416,7 @@ class GenerationNinePackageTests(unittest.TestCase):
         self.assertNotEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertIn("fresh resume evidence", result.stdout)
 
+    @template_only("the retained template package 0097-w04-generation-nine")
     def test_item_resume_requires_evidence_naming_the_affected_item(self) -> None:
         task = self.root / TASK
         source = task.read_text(encoding="utf-8").replace(
@@ -499,6 +508,7 @@ class GenerationNinePackageTests(unittest.TestCase):
         result = transitions(self.root, "--base", base)
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
 
+    @template_only("the retained template package 0097-w04-generation-nine")
     def test_changed_exit_of_a_retained_row_is_rejected(self) -> None:
         task = self.root / TASK
         text = task.read_text(encoding="utf-8")
@@ -516,6 +526,7 @@ class GenerationNinePackageTests(unittest.TestCase):
         self.assertNotEqual(0, result.returncode, result.stdout)
         self.assertIn("complete=False", result.stdout)
 
+    @template_only("the retained template package 0097-w04-generation-nine")
     def test_changed_tool_of_a_retained_row_is_rejected(self) -> None:
         task = self.root / TASK
         text = task.read_text(encoding="utf-8")
@@ -528,6 +539,7 @@ class GenerationNinePackageTests(unittest.TestCase):
         result = documents(self.root, "execution", "--spec", SPEC)
         self.assertNotEqual(0, result.returncode, result.stdout)
 
+    @template_only("the retained template package 0097-w04-generation-nine")
     def test_readiness_reads_tdd_phases_from_generation_nine_rows(self) -> None:
         """The readiness TDD check, the second consumer of the phases, reads
         the same generation-9 rows as completion does."""
@@ -557,6 +569,7 @@ class GenerationNinePackageTests(unittest.TestCase):
             check=False,
         )
 
+    @template_only("the retained template package 0097-w04-generation-nine")
     def test_evidence_summary_reads_generation_nine_documentation_checks(self) -> None:
         from task_generation9 import has_deterministic_completion_check
 
@@ -576,6 +589,7 @@ class GenerationNinePackageTests(unittest.TestCase):
         )
         self.assertIs(False, has_deterministic_completion_check(review_only))
 
+    @template_only("the retained template package 0097-w04-generation-nine")
     def test_evidence_summary_retains_tasks_without_approved_spec(self) -> None:
         spec = self.root / SPEC
         source = spec.read_text(encoding="utf-8")
@@ -618,6 +632,7 @@ class GenerationNinePackageTests(unittest.TestCase):
         self.assertEqual(1, missing.returncode, missing.stdout + missing.stderr)
         self.assertIn("Unavailable Tasks: 1", missing.stdout)
 
+    @template_only("the retained template package 0097-w04-generation-nine")
     def test_tdd_phases_are_read_from_generation_nine_rows(self) -> None:
         from task_generation9 import missing_tdd_phases
 
@@ -631,6 +646,7 @@ class GenerationNinePackageTests(unittest.TestCase):
         )
         self.assertEqual(["REFACTOR"], missing_tdd_phases(no_review))
 
+    @template_only("the retained template package 0097-w04-generation-nine")
     def test_an_expected_red_recorded_as_not_required_still_counts(self) -> None:
         """Quality Standards R45: RED is an expected FAIL; Required is not its mark."""
         from task_generation9 import missing_tdd_phases
@@ -708,6 +724,12 @@ class ExecutionFormTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory) / "workspace"
             copy_workspace(root)
+            registry = root / "docs/99.templates/registry.json"
+            data = json.loads(registry.read_text(encoding="utf-8"))
+            data["identity_controls"]["issued_high_water"]["SPEC"] = 95
+            registry.write_text(
+                json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+            )
             package = root / "docs/03.specs/0095-form-sample"
             package.mkdir(parents=True)
             (package / "spec.md").write_text(_FORM_SPEC, encoding="utf-8")

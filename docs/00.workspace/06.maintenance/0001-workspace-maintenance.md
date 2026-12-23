@@ -1,30 +1,16 @@
 ---
 title: "Workspace Maintenance"
-version: "2.3.3"
+version: "2.3.5"
 type: "governance/workspace-maintenance"
 status: "active"
 owner: "Ops Manager"
-updated: "2026-12-14"
+updated: "2026-12-23"
 artifact_id: "WS-MNT-0001"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Workspace Maintenance
 
-## 문서 개요
-
-### 목적과 독자
-
-Document: Workspace Maintenance. Content: [본문과 규칙](#본문과-규칙).
-
-### 책임과 적용 범위
-
-Owner: Ops Manager. Subject: Vault Related Notes. Responsibility layer: `workspace`.
-
 ## 내용 계약
-
-### 입력과 전제
-
-Inputs and assumptions: [Prerequisites](#prerequisites).
 
 ### 본문과 규칙
 
@@ -57,6 +43,9 @@ its actual target, result and remaining conditions.
   [Data Handling](../04.quality/0002-data-handling.md). Keep source text and private
   runtime files out of the maintenance receipt. Preserve active work, valid
   memory and input packages still required by later prompts.
+- Stop immediately on `ENV_FOREIGN`, `ENV_BUSY`, D16 `WRITE_FENCED` or
+  `STATE_DISALLOWED`, or an unresolved ownership or lock error, and escalate to
+  the owning role.
 
 #### Procedure
 
@@ -251,39 +240,3 @@ changes implemented behavior.
 - [Spec Packages hub](../../03.specs/README.md): navigation to the affected
   workspace's actual execution, checks and acceptance records.
 - [Registry hub](../../99.templates/README.md): current document-form owner.
-
-#### 대상 자산과 보존 기간(TTL)
-
-Validation environments (`.workspace-env/`), shared memory (`.workspace-memory/`), and session capture/analysis (`.workspace-capture/`, 30-day content, 90-day metadata, 30-day decided candidate TTL without pending-outbox extension) follow [Procedure](#procedure) step 8.
-
-#### 정기 점검 및 분석 절차
-
-`ws.sh setup`, `env doctor`, `memory-store.py usage`, `session-capture.py status`, and `session-analysis.py status --effects` inspection procedures follow [Procedure](#procedure) steps 1-5.
-
-#### 장애 복구 및 롤백 절차
-
-Environment recovery, schema cutover backup recovery, non-destructive D16 `workspace_memory_layout.py` migration, and `memory-store.py backup` follow [Procedure](#procedure) steps 6-7.
-
-#### 중단 조건(Stop Conditions)
-
-Stop immediately on `ENV_FOREIGN`, `ENV_BUSY`, D16 `WRITE_FENCED`/`STATE_DISALLOWED`, or unresolved ownership/lock errors and escalate to the owning role ([Prerequisites](#prerequisites)).
-
-## 적용과 확인
-
-### 적용 방법
-
-Application: [Procedure](#procedure).
-
-### 확인 기준
-
-Verification and decisions: [Validation](#validation).
-
-## 관계와 출처
-
-### 관련 문서
-
-Related documents: [References](#references).
-
-### 외부 근거
-
-Content: [본문과 규칙](#본문과-규칙).

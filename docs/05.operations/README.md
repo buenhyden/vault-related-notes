@@ -1,29 +1,15 @@
 ---
 title: "Operations Hub"
-version: "4.1.0"
+version: "4.1.4"
 type: "common/readme"
 status: "active"
 owner: "Ops Manager"
-updated: "2026-12-19"
+updated: "2026-12-23"
 scope: {"subject": "Vault Related Notes", "layer": "product"}
 ---
 # Operations Hub
 
-## 문서 개요
-
-### 목적과 독자
-
-문서: Operations Hub. 목적과 독자: [Purpose](#purpose).
-
-### 책임과 적용 범위
-
-소유자: Ops Manager. 대상: Vault Related Notes. 책임 계층: `product`.
-
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제: [Inputs and Outputs](#inputs-and-outputs).
 
 ### 본문과 규칙
 
@@ -31,7 +17,7 @@ scope: {"subject": "Vault Related Notes", "layer": "product"}
 
 ##### Purpose
 
-Stage 05는 템플릿 워크스페이스 또는 파생 프로젝트의 실제 운영 조건에 적용하는 가이드, 정책, 절차와 사건 기록의 현재 위치입니다. 기본 템플릿에는 배포된 애플리케이션이 없으므로 이곳의 실행 절차는 저장소·CI·러너·릴리스 템플릿 운영에 한정됩니다. 독자는 운영자와 서비스 소유자, 목표 지향 guidance를 따르는 사용자, incident 대응자, 보안 소유자와 배포 maintainer입니다.
+Stage 05는 템플릿 워크스페이스 또는 파생 프로젝트의 실제 운영 조건에 적용하는 가이드, 정책, 절차와 사건 기록의 현재 위치입니다. 이곳의 실행 절차는 플러그인의 QA·CI/CD·릴리스 운영을 다룹니다. 독자는 운영자와 서비스 소유자, 목표 지향 guidance를 따르는 사용자, incident 대응자, 보안 소유자와 배포 maintainer입니다.
 
 ###### Inputs and Outputs
 
@@ -58,17 +44,17 @@ Stage 05는 템플릿 워크스페이스 또는 파생 프로젝트의 실제 �
 
 ##### Owners
 
-Guide·Runbook과 이 README는 Ops Manager가, Policy와 Incident는 SRE Ops가 작성합니다. 각 문서의 `owner`는 그 내용에 책임지는 역할을 적으며, 자체 호스팅 러너처럼 실행을 Infra DevOps가 맡는 문서에서는 작성 역할과 다를 수 있습니다.
+Guide·Runbook과 이 README는 Ops Manager가, Policy와 Incident는 SRE Ops가 작성합니다. 각 문서의 `owner`는 그 내용에 책임지는 역할을 적으며, 작성 역할과 다를 수 있습니다.
 
 ###### Classification
 
 | Family | Owns | Does not own |
 | --- | --- | --- |
-| Guide (`guides/`) | 독자와 주 독자 의도(tutorial 또는 how-to), 사전 요구사항, 개념, 기대 결과가 있는 수행 경로, 한계와 문제 해결 | binding policy 또는 canonical emergency command sequence |
-| Policy (`policies/`) | 의무와 금지사항, 결정·승인 주체, 예외, 시행 검사 | 순서가 정해진 실행 명령이나 Stage 00 agent governance |
-| Runbook (`runbooks/`) | 트리거, 대상과 접근 권한, 명령과 기대 결과, 검증, 중단 조건, 복구와 escalation | 제품 근거나 상시 policy 산문 |
-| Incident (`incidents/`) | 사건 진행 중의 확인된 사실, 영향, 시각 기록, 대응 역할과 완화, 해소 증거, 후속 조치 | 미확인 근본 원인이나 사후 판단 |
-| Postmortem (`incidents/` 사건 폴더) | 안정화 이후의 blameless 원인 분석, 증거 한계, 추적되는 시정 조치, 학습 | 실시간 incident command나 미소유 checklist 항목 |
+| Guide (`01.guides/`) | 독자와 주 독자 의도(tutorial 또는 how-to), 사전 요구사항, 개념, 기대 결과가 있는 수행 경로, 한계와 문제 해결 | binding policy 또는 canonical emergency command sequence |
+| Policy (`02.policies/`) | 의무와 금지사항, 결정·승인 주체, 예외, 시행 검사 | 순서가 정해진 실행 명령이나 Stage 00 agent governance |
+| Runbook (`03.runbooks/`) | 트리거, 대상과 접근 권한, 명령과 기대 결과, 검증, 중단 조건, 복구와 escalation | 제품 근거나 상시 policy 산문 |
+| Incident (`04.incidents/`) | 사건 진행 중의 확인된 사실, 영향, 시각 기록, 대응 역할과 완화, 해소 증거, 후속 조치 | 미확인 근본 원인이나 사후 판단 |
+| Postmortem (`04.incidents/` 사건 폴더) | 안정화 이후의 blameless 원인 분석, 증거 한계, 추적되는 시정 조치, 학습 | 실시간 incident command나 미소유 checklist 항목 |
 
 #### Usage
 
@@ -104,23 +90,3 @@ Documents 표는 index generator(`scripts/docs/update-doc-readme-index.sh`)가 �
 ###### Transition and Exit
 
 release template과 bootstrap 초기화는 하위 폴더의 프로젝트 문서를 비우고 이 README, incidents README, 폴더 라우터 `AGENTS.md`와 Claude import `CLAUDE.md`를 남깁니다.
-
-## 적용과 확인
-
-### 적용 방법
-
-적용 방법: [Usage](#usage).
-
-### 확인 기준
-
-확인 기준: [Checks](#checks).
-
-## 관계와 출처
-
-### 관련 문서
-
-내용: [본문과 규칙](#본문과-규칙).
-
-### 외부 근거
-
-내용: [본문과 규칙](#본문과-규칙).

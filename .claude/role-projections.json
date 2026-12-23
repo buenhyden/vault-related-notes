@@ -2,16 +2,16 @@
   "$schema": "../docs/99.templates/01.contracts/claude-role-projections.schema.json",
   "schema_version": "1.0.0",
   "provider": "claude",
-  "model_selection": "intake",
+  "model_selection": "configured",
   "templates": {
     "role": "docs/99.templates/02.templates/92.runtime/claude-agent.template.md",
     "skill": "docs/99.templates/02.templates/92.runtime/claude-skill.template.md"
   },
   "classes": {
-    "reasoning": {},
-    "operations": {},
-    "implementation": {},
-    "bounded": {}
+    "reasoning": { "model": "opus", "effort": "high" },
+    "operations": { "model": "sonnet", "effort": "high" },
+    "implementation": { "model": "sonnet", "effort": "high" },
+    "bounded": { "model": "haiku", "effort": "high" }
   },
   "role_overrides": {
     "agent-evaluator": {
@@ -72,5 +72,14 @@
   "skill_policy": {
     "disable_model_invocation": true
   },
-  "model_policy": {}
+  "model_policy": {
+    "eligible_alternatives": {
+      "reasoning": [],
+      "operations": [],
+      "implementation": [],
+      "bounded": []
+    },
+    "excluded_models": [],
+    "usage_restrictions": {}
+  }
 }

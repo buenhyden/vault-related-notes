@@ -1,30 +1,16 @@
 ---
 title: "Git Workflow Governance"
-version: "8.3.1"
+version: "8.4.3"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-19"
+updated: "2026-12-23"
 artifact_id: "WS-PRC-0003"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Git Workflow Governance
 
-## 문서 개요
-
-### 목적과 독자
-
-Document: Git Workflow Governance. Content: [본문과 규칙](#본문과-규칙).
-
-### 책임과 적용 범위
-
-Owner: Governance Architect. Subject: Vault Related Notes. Responsibility layer: `workspace`.
-
 ## 내용 계약
-
-### 입력과 전제
-
-Content: [본문과 규칙](#본문과-규칙).
 
 ### 본문과 규칙
 
@@ -71,7 +57,7 @@ applies.
 | R13 | Semantic verification of a PR | Follows Quality Standards; its review, matched to the Task's Review risk, satisfies that review obligation with the applicable checks and is not the human authorization to merge (section 3). | manual review | none |
 | R14 | Before merge | At least one authorized human integration authorization is required: a per-PR instruction or the standing delegation in Approval Boundaries while it is in force; record which one applied, separately from the semantic-review verdict; an agent's approving review is neither that authorization nor the independent verdict on work it authored; self-approval through any account is prohibited (section 3). | manual review | Record of which authorization applied (section 3) |
 | R15 | Local checks, hosted observations and hosted-success exceptions | Remain distinct; an authenticated scoped exception may permit integration without hosted success; preserve actual failures and do not claim server-side enforcement or bypass protection (section 3). | none | none |
-| R16 | Merge method | Use squash merge for ordinary feature, fix, refactor, and documentation PRs and for a template release promotion PR; a PR whose commits carry a lifecycle-transition sequence or generation-9 Task evidence naming the branch's own commits merges with a merge commit; preserve hotfix identity with the repository-approved merge strategy and, in the template, open a focused PR carrying the reusable fix from `main` to `dev` (section 4). | none for the choice of merge method; for a merge-commit PR, the merge-commit check replays the branch's non-merge commits through `transitions.py` | none |
+| R16 | Merge method | Use squash merge for ordinary feature, fix, refactor, and documentation PRs and for a template release promotion PR; a PR whose commits carry a lifecycle-transition sequence or Task evidence naming the branch's own commits merges with a merge commit; preserve hotfix identity with the repository-approved merge strategy and, in the template, open a focused PR carrying the reusable fix from `main` to `dev` (section 4). | none for the choice of merge method; for a merge-commit PR, the merge-commit check replays the branch's non-merge commits through `transitions.py` | none |
 | R17 | An agent merging a PR | Only after the Pull request row checks of section 6 pass for the candidate head and the disposition of the review its Review risk requires is recorded (section 4). | none | Review disposition in the owning Task or the PR body (section 4) |
 | R18 | A forced merge (`gh pr merge --admin`) | Prohibited (section 4). | PreToolUse guard; Claude deny rules | none |
 | R19 | Merging with a failed, pending, cancelled or unavailable section 6 Pull request row check for the candidate head, or an open merge conflict or changes-requested review | Prohibited as an agent conduct rule; integration without hosted success under the section 3 exception needs its own per-action approval (section 4). | none (no tool enforces it where server-side protection is absent) | Per-action approval (section 4) |
@@ -85,7 +71,7 @@ applies.
 | R27 | Each point in the section 6 table | Run the required check that the table names for that point, from before execution through scheduled or manually invoked security (section 6). | the checks and profiles the table names | Owning Task record (section 6) |
 | R28 | Authoring acceptance and repeated suites | The authoring acceptance result belongs to the implementation change; relevant executable or contract changes invalidate affected evidence and the affected checks run again; a whole suite is not repeated merely because a commit, push or handoff occurred (section 6). | none | none |
 | R29 | A check that runs after an action has completed | Observes it, records evidence and can hold later delivery, but never claims to have blocked the completed action (section 6). | none | none |
-| R30 | Authoring regression | The direct route is `python3 scripts/validation/cli.py --profile regression`, whose members the profile registry owns; known ordinary document changes select their applicable document and common checks, known implementation changes use affected regressions and unknown authoring impact retains broader acceptance; commit and PR fallback does not schedule that suite; no cross-invocation PASS cache is created (section 6). | `regression` profile; profile registry | none |
+| R30 | Authoring regression | The direct route is `python3 scripts/validation/cli.py --profile regression`, whose members the profile registry owns; known ordinary document changes select their applicable document and common checks, known implementation changes use affected regressions and unknown authoring impact retains broader acceptance; commit and PR fallback does not schedule that suite; in this derived repository the `contract-tests` CI job runs the same test set on every pull request; no cross-invocation PASS cache is created (section 6). | `regression` profile; profile registry | none |
 | R31 | Commit and PR stage selection | Select the affected static or contract checks for current inputs; unknown classification expands to the complete applicable stage scope or reports a blocker and must not silently omit an obligation; an ordinary-document-only PR selects document content checks and common observations, with application verification and coverage reported not applicable; ambiguous, authority or implementation changes retain the conservative stage scope; an explicit generated release candidate retains strict release verification; the stage plan identifies its base, changed paths, selected checks and required tools before execution; local invocations consume no cross-invocation result cache; missing applicable link checks remain incomplete evidence, not an Actions-only N/A (section 6). | stage plan; repository-confined document-link validation | Stage plan (section 6) |
 | R32 | Final-input evidence across handoffs | The integrator applies Quality Standards' final-input evidence rule; neither final handoff nor a Task receipt alone requires a new aggregate; actual index, history or ref changes invalidate checks that consume them even when source bytes are unchanged, and those checks are refreshed rather than relabeled; unknown impact retains the broader applicable scope; generated release bytes and the materialized release tree require their own verification (section 6). | integrator | none |
 | R33 | A failed or unavailable required check | Remains incomplete unless the governing authority permits a scoped, prospectively recorded exception; preserve actual hosted outcomes; a local result supplies no hosted PASS or permission to bypass server protection; historical task-specific merge exceptions grant no standing exception to future work (section 6). | none | Prospectively recorded exception (section 6) |
@@ -179,8 +165,8 @@ Spec progress.
 
 - Use squash merge for ordinary feature, fix, refactor, and documentation PRs.
   A PR whose commits carry a lifecycle-transition sequence, such as a new
-  governed document's `draft → in-review → active`, or carry generation-9
-  Task evidence whose Candidate (generation 11: Input) cells name the branch's own commits, merges
+  governed document's `draft → in-review → active`, or carry
+  Task evidence whose Input cells (Candidate in generation 9) name the branch's own commits, merges
   with a merge commit instead, so those commits stay reachable from the target branch. Its check replays the branch's non-merge commits, each against its
   own parent, because `transitions.py` compares the working tree with HEAD
   only; the merge commit against its first parent, like a squash, shows the
@@ -231,8 +217,8 @@ Spec progress.
   `main`, and the deletion is recorded in the owning Task or PR with the
   branch, its tip SHA, the ancestry check and the restore command
   (`gh api -X POST repos/<owner>/<repo>/git/refs -f ref=refs/heads/<b> -f
-  sha=<sha>`). GitHub's `delete_branch_on_merge` repository setting is on, by the
-  user's approval of 2026-11-15: GitHub deletes a PR's head branch when the PR
+  sha=<sha>`). When GitHub's `delete_branch_on_merge` repository setting is on,
+  GitHub deletes a PR's head branch when the PR
   merges, and the merged PR page can restore it. A branch deleted by hand
   still follows this rule.
 - Do not blanket-merge `main` back into `dev` when doing so would restore
@@ -265,7 +251,7 @@ canonical profile registry owns exact leaf membership.
 | Commit | Always-run changed-impact check with `python3 scripts/validation/cli.py --profile changed --base HEAD --stage commit`; final-index lint/format is read-only on staged bytes/configuration, staged-hook-owned `yaml-lint`/`tracked-markdown-lint`/`shell-lint` leaves are not duplicated inside `validate-docs-schema`, derived plugin JS/TS commits run fast `plugin-lint` (`oxlint`) plus `final-index-style`, and changes require explicit writer then restaging |
 | Commit message | Existing Commitizen hook using `.cz.toml` (with `.gitmessage` available via `git config --local commit.template .gitmessage`), then the separate exact generated-exception guard on the actual message file |
 | Push | Protected-branch guard (`main`/`dev` direct push refusal), `bandit` on Python changes, and `plugin-pre-push` (`npm run typecheck && npm run test:unit`) on plugin JS/TS, `.github/scripts/`, or manifest changes; no unconditional heavy bundle or coverage suite on push |
-| Pull request to `dev` or `main` | Changed-impact verification, including selected read-only format/lint checks, using a validated PR-base-to-candidate comparison in an isolated ephemeral job, including repository-confined document links; in this derived plugin workspace, PR workflows target `main` only (`workspace_mode == "derived"`), plugin-only PRs select `code-style` (plus `version-drift` when package manifests or lockfiles change) and single-execution static (`oxlint`, `tsc`) and coverage/test (`test:coverage`, active unit+integration test suite, 90% threshold) checks while `.github/scripts/` PRs also activate application checks and non-app PRs skip them, plus the semantic review its Review risk requires and human integration authorization |
+| Pull request to `dev` or `main` | Changed-impact verification, including selected read-only format/lint checks, using a validated PR-base-to-candidate comparison in an isolated ephemeral job, including repository-confined document links; in this derived plugin workspace, PR workflows target `main` only (`workspace_mode == "derived"`), plugin-only PRs select `code-style` (plus `version-drift` when package manifests or lockfiles change) and single-execution static (`oxlint`, `tsc`) and coverage/test (`test:coverage`, active unit+integration test suite, 90% threshold) checks while `.github/scripts/` PRs also activate application checks and non-app PRs skip them; in this derived repository also the whole contract suite in the `contract-tests` job of `ci-global.yml` and, in the `security-audit` job of `ci-security.yml`, Gitleaks plus the `zizmor`, `actionlint` and `bandit` hooks on the changed files, plus the semantic review its Review risk requires and human integration authorization |
 | Integrated `dev` or `main` push | Operational metadata and authorized release/tag operations only; no repetition of authoring or PR QA |
 | Final handoff | Integrator reviews applicable final-input evidence and the review its Review risk requires, retains valid unchanged-input leaf results, and refreshes affected checks; unresolved impact selects the complete applicable `full` scope through `bash scripts/ws.sh validate` |
 | Release preparation and publication | Stage 05 procedure; strict generated-byte verification and the committed materialized candidate's `release` profile; publication runs the selected read-only `lint-format` profile on its exact candidate before publishing |
@@ -288,7 +274,10 @@ The direct authoring regression route is
 owns its members. Known ordinary document changes select their applicable
 document and common checks; known implementation changes use affected
 regressions, while unknown authoring impact retains broader acceptance. Commit and PR fallback remains bounded to those
-stages and does not schedule that suite. Current-surface final validation and
+stages and does not schedule that suite. In this derived repository the
+`contract-tests` CI job runs the same test set on every pull request,
+independently of that fallback, as [CI/CD Workflow](0001-ci-cd-workflow.md)
+states. Current-surface final validation and
 authoring regression answer separate questions; this allocation creates no
 cross-invocation PASS cache.
 
@@ -326,7 +315,7 @@ original Task and grant no standing exception to future work.
 
 ###### Generated release transition proof
 
-A main-based generated release is admitted by the normal transition hook only when explicit PROJECT_TEMPLATE_RELEASE_SOURCE identifies the current fetched origin/dev commit, HEAD matches current fetched origin/main, full history is readable and the entire candidate index exactly matches a regenerated strict release preview, including paths, bytes, modes and symlinks. The read-only check may use disposable temporary files, but must not change original documents, index, refs or worktree registrations. Its provenance result authenticates neither human consent nor source QA. The operator and separate reviewer bind the exact source/main/candidate to their actual approval and check evidence in the owning delivery Task. Without the explicit proof, ordinary type/status rules apply; malformed, stale or altered proof fails closed. No historical authoring admission or hook skip is restored. RUN-0002 owns producer invocation and the separate source, preview and committed-release validation phases.
+A main-based generated release is admitted by the normal transition hook only when explicit PROJECT_TEMPLATE_RELEASE_SOURCE identifies the current fetched origin/dev commit, HEAD matches current fetched origin/main, full history is readable and the entire candidate index exactly matches a regenerated strict release preview, including paths, bytes, modes and symlinks. The read-only check may use disposable temporary files, but must not change original documents, index, refs or worktree registrations. Its provenance result authenticates neither human consent nor source QA. The operator and separate reviewer bind the exact source/main/candidate to their actual approval and check evidence in the owning delivery Task. Without the explicit proof, ordinary type/status rules apply; malformed, stale or altered proof fails closed. No historical authoring admission or hook skip is restored. In the template, the Stage 05 release runbook owns producer invocation and the separate source, preview and committed-release validation phases.
 
 ##### Exceptions
 
@@ -389,35 +378,3 @@ policy's current revision. An amendment updates its affected consumers under the
 - [CI/CD Workflow](0001-ci-cd-workflow.md)
 - [Quality Standards](../04.quality/0005-quality-standards.md)
 - Operations procedures (`docs/05.operations/README.md`)
-
-#### 규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)
-
-Normative Git branch, commit, and PR rules are indexed in [Requirements](#requirements).
-
-#### 상태 전이 및 승인 절차
-
-Feature branch creation, commit hook checks, PR review, merge, and worktree cleanup follow [Rules](#rules).
-
-#### 예외 처리 및 만료 규칙
-
-Exceptions and protected-branch rules follow [Exceptions](#exceptions) and [Approval Boundaries](../04.quality/0001-approval-boundaries.md).
-
-## 적용과 확인
-
-### 적용 방법
-
-Application: [Rules](#rules).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Related documents: [Related Documents](#related-documents).
-
-### 외부 근거
-
-Content: [본문과 규칙](#본문과-규칙).

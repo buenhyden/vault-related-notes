@@ -18,7 +18,7 @@
     "parallel_dispatch": "scripts/harness/parallel-dispatch.py"
   },
   "runtime_state_files": {
-    "question_ledger": ".workspace-memory/runtime/question-ledger.json",
+    "question_ledger": ".workspace/diagnostics/hooks/question-ledger",
     "dispatch_leases": ".workspace-memory/runtime/dispatch-leases.json",
     "task_forecast": ".workspace-memory/runtime/task-forecast.json"
   }

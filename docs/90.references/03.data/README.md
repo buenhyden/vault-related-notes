@@ -1,29 +1,15 @@
 ---
 title: "Data Index"
-version: "1.0.1"
+version: "1.0.5"
 type: "common/readme"
 status: "active"
-owner: "Docs Governance"
-updated: "2026-12-09"
+owner: "Technical Writer"
+updated: "2026-12-23"
 scope: {"subject": "Vault Related Notes reference evidence", "layer": "reference"}
 ---
 # Data Index
 
-## 문서 개요
-
-### 목적과 독자
-
-문서: Data Index. 목적과 독자: [Purpose](#purpose).
-
-### 책임과 적용 범위
-
-소유자: Docs Governance. 대상: Vault Related Notes reference evidence. 책임 계층: `reference`.
-
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제: [Inputs and Outputs](#inputs-and-outputs).
 
 ### 본문과 규칙
 
@@ -63,7 +49,7 @@ scope: {"subject": "Vault Related Notes reference evidence", "layer": "reference
 
 ##### Owners
 
-구성원 작성·검증은 Technical Writer가, 색인 유지는 Docs Governance가 맡으며 그 역할 링크는 Usage의 Entry Points에 있습니다.
+구성원 작성·검증과 색인 유지는 Technical Writer가 맡으며 그 역할 링크는 Usage의 Entry Points에 있습니다.
 
 #### Usage
 
@@ -81,7 +67,7 @@ scope: {"subject": "Vault Related Notes reference evidence", "layer": "reference
 
 프로필, 식별, 라이프사이클, 섹션 형태는 오직 [Stage 99 registry](../../99.templates/registry.json)에 의해서만 정의됩니다.
 
-- 책임 역할: [Technical Writer](../../../.agents/roles/technical-writer.md)(작성·검증), [Docs Governance](../../../.agents/roles/docs-governance.md)(색인)
+- 책임 역할: [Technical Writer](../../../.agents/roles/technical-writer.md)(작성·검증·색인)
 - [Stage 99 registry](../../99.templates/registry.json)
 
 ##### Checks
@@ -90,28 +76,8 @@ scope: {"subject": "Vault Related Notes reference evidence", "layer": "reference
 
 각 Data 패키지의 멤버는 스키마, 출처, 생성 및 갱신 명령, 저장소 사실, 신선도 경계를 기록합니다.
 
-구성원 추가·수정과 참조 점검은 Technical Writer가 맡고, 색인 유지는 Docs Governance가 맡습니다. 색인 표는 `bash scripts/docs/update-doc-readme-index.sh 90.references/data`로 갱신합니다.
+구성원 추가·수정과 참조 점검, 색인 유지는 Technical Writer가 맡습니다. 색인 표는 `bash scripts/docs/update-doc-readme-index.sh 90.references/03.data`로 갱신합니다.
 
 ###### Transition and Exit
 
 패키지 제거는 별도로 승인된 Task에서만 하며, 제거된 패키지는 Git history로 남습니다.
-
-## 적용과 확인
-
-### 적용 방법
-
-적용 방법: [Usage](#usage).
-
-### 확인 기준
-
-확인 기준: [Checks](#checks).
-
-## 관계와 출처
-
-### 관련 문서
-
-내용: [본문과 규칙](#본문과-규칙).
-
-### 외부 근거
-
-내용: [본문과 규칙](#본문과-규칙).

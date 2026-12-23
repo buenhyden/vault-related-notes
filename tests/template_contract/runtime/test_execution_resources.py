@@ -103,7 +103,7 @@ class AdmissionTests(unittest.TestCase):
             },
         ):
             self.assertEqual(self.er.pool_path(), original)
-        self.assertNotIn("_workspace", original.parts)
+        self.assertNotIn(".workspace", original.parts)
 
     def rewrite(self, lease, **changes) -> None:
         state = json.loads(lease.state_path.read_text())
@@ -589,6 +589,24 @@ class HostResourceTests(unittest.TestCase):
         quota, period = map(int, limits["cpu.max"].split())
         self.assertEqual(quota / period, 0.5)
         self.assertEqual(int(limits["memory.max"]), 64 << 20)
+
+    def test_a_dollar_sign_reaches_the_payload_unexpanded(self) -> None:
+        text = "pid $$ ${HOME} $HOME"
+        lease = self.reserve()
+        real_spawn = self.er.subprocess.Popen
+        with mock.patch.object(
+            self.er.subprocess, "Popen", side_effect=real_spawn
+        ) as spawn:
+            process = lease.spawn(
+                [sys.executable, "-c", "import sys; print(sys.argv[1])", text],
+                self.owned,
+                stdout=subprocess.PIPE,
+            )
+        output, _ = process.communicate(timeout=20)
+        self.assertEqual(output.decode().strip(), text)
+        # Whether systemd-run expands `$` depends on its version, so none may reach it.
+        launched = json.loads(spawn.call_args_list[-1].args[0][-1])
+        self.assertFalse([part for part in launched if "$" in part])
 
     def test_owned_disk_watchdog_accepts_small_work_and_stops_overflow(self) -> None:
         lease = self.reserve(disk=4096)

@@ -1,30 +1,16 @@
 ---
 title: "Approval Boundaries"
-version: "5.0.2"
+version: "5.0.4"
 type: "governance/control"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
+updated: "2026-12-23"
 artifact_id: "WS-QUA-0001"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Approval Boundaries
 
-## 문서 개요
-
-### 목적과 독자
-
-Document: Approval Boundaries. Content: [본문과 규칙](#본문과-규칙).
-
-### 책임과 적용 범위
-
-Owner: Governance Architect. Subject: Vault Related Notes. Responsibility layer: `workspace`.
-
 ## 내용 계약
-
-### 입력과 전제
-
-Content: [본문과 규칙](#본문과-규칙).
 
 ### 본문과 규칙
 
@@ -181,7 +167,9 @@ subject, relevant revision or candidate state, and scope recorded in the owning
 Task. Confirm that approval has not been withdrawn and that no input or risk
 has expanded. A prior instruction still covering these inputs needs no repeat
 approval; a missing, mismatched, or withdrawn instruction blocks that operation
-while independent safe work continues. User/provider authentication is the
+while independent safe work continues. Stop an unauthorized state mutation
+immediately and record the blocker, required authority and recovery trigger in
+the owning Task. User/provider authentication is the
 approval source. Task tables, Git ancestry, hashes, and local validators check
 record structure and integrity; they cannot authenticate consent. If no
 automated authenticated route exists, retain this operator comparison and its
@@ -233,35 +221,3 @@ The front matter `version` and `updated` fields identify the current revision.
 - [Data Handling](0002-data-handling.md)
 - [Git Workflow](../03.process/0003-git-workflow.md)
 - Operations procedures (`docs/05.operations/README.md`)
-
-#### 품질 속성과 위험 등급
-
-Protected surfaces, risk classes, and required authorization scopes are defined in the approval boundary tables above.
-
-#### 단계별 검증 매트릭스 (Commit · Push · PR · Merge)
-
-Automated checks at commit, push, PR, and merge supply evidence only; protected mutations require authorization under [SDLC Gates](../03.process/0006-sdlc-gates.md) and this control.
-
-#### 실패 처리 및 예외 기준
-
-Unauthorized state mutations stop immediately and record the blocker, required authority, and recovery trigger in the owning Task.
-
-## 적용과 확인
-
-### 적용 방법
-
-Application: [Rules](#rules).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Related documents: [Related Documents](#related-documents).
-
-### 외부 근거
-
-Content: [본문과 규칙](#본문과-규칙).

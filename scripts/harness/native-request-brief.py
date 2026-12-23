@@ -20,7 +20,7 @@ from request_brief import _current_request, native_request
 SOURCE_TREES = ()
 MAX_INPUT = 1 << 20
 PRIVATE = Path(".workspace/repo-support/dispatch/native-brief")
-PROCEDURE = ".agents/prompts/agent-handoff.md"
+PROCEDURE = "the Native Request Intake section of .agents/prompts/agent-handoff.md"
 
 
 def _json_record(data: bytes) -> object:
@@ -226,6 +226,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         response = hook(args.provider, sys.stdin.buffer.read(MAX_INPUT + 1), Path.cwd())
     except (
+        AttributeError,  # Windows Python lacks os.O_NOFOLLOW and os.O_DIRECTORY
         OSError,
         ValueError,
         UnicodeError,

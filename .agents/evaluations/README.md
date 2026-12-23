@@ -1,29 +1,15 @@
 ---
 title: "Evaluation Surface"
-version: "2.0.1"
+version: "2.0.5"
 type: "common/readme"
 status: "active"
 owner: "Agent Evaluator"
-updated: "2026-12-14"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2026-12-23"
+scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Evaluation Surface
 
-## 문서 개요
-
-### 목적과 독자
-
-문서: Evaluation Surface. 목적과 독자: [Audience](#audience).
-
-### 책임과 적용 범위
-
-소유자: Agent Evaluator. 대상: Project-Template agent execution. 책임 계층: `agent`.
-
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제: [Inputs and Outputs](#inputs-and-outputs).
 
 ### 본문과 규칙
 
@@ -35,8 +21,7 @@ scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 프로바이더 어댑터 — 이 선언한 대로 동작하는지 판단하는 데 쓰이는 루브릭, 데이터셋, 실행
 기록을 보관합니다. 템플릿 자체의 에이전트 계약 평가가 여기의 첫 소비자이며, 파생 프로젝트는
 자신이 출시하는 모델 또는 에이전트 동작의 평가를 같은 서페이스에 추가합니다. 템플릿
-자체의 평가 기록은 유지보수 인스턴스이므로 dev 유지보수 표면에만 두고, 릴리스 템플릿은
-이 README만 배포합니다.
+자체의 평가 기록은 이 파생 저장소에 두지 않습니다.
 
 ###### Audience
 이 서페이스를 소유하는 Agent Evaluator, 이 서페이스가 채점하는 역할들, 평가 자료를 추가하는
@@ -122,23 +107,3 @@ Documents에 나열된 기록만 이 표면의 실제 평가 범위입니다. �
 - [Quality Standards](../../docs/00.workspace/04.quality/0005-quality-standards.md)
 - [Project Initialization Intake](../../docs/00.workspace/03.process/0005-project-initialization-intake.md)
 - [Documentation Protocol](../../docs/00.workspace/03.process/0002-documentation-protocol.md)
-
-## 적용과 확인
-
-### 적용 방법
-
-적용 방법: [Workflow](#workflow).
-
-### 확인 기준
-
-내용: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-관련 문서: [Related Documents](#related-documents).
-
-### 외부 근거
-
-내용: [본문과 규칙](#본문과-규칙).

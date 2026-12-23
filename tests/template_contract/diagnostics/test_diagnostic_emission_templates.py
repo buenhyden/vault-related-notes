@@ -21,6 +21,7 @@ from tests.template_contract.support.diagnostic_emission_support import (  # noq
     ROOT,
     edit_role_document,
 )
+from tests.template_contract.support.template_scope import first_document  # noqa: E402
 
 SPEC = governed_spec_document()
 SPEC_TEMPLATE = "docs/99.templates/02.templates/03.specs/spec.template.md"
@@ -64,7 +65,7 @@ CASES = {
         "template",
         lambda: (
             SPEC_TEMPLATE,
-            document(SPEC_TEMPLATE).replace("### 확인 기준\n", "### Missing\n", 1),
+            document(SPEC_TEMPLATE).replace("### 본문과 규칙\n", "### Missing\n", 1),
         ),
     ),
     "DOC_UNREGISTERED_TEMPLATE": Case(
@@ -135,10 +136,10 @@ CASES = {
     "DOC_MISSING_SUPERSEDED_BY": Case(
         "document",
         lambda: (
-            "docs/02.architecture/02.decisions/0001-registry-profile-authority.md",
-            document(
-                "docs/02.architecture/02.decisions/0001-registry-profile-authority.md"
-            ).replace('status: "accepted"', 'status: "superseded"', 1),
+            first_document("docs/02.architecture/02.decisions"),
+            document(first_document("docs/02.architecture/02.decisions")).replace(
+                'status: "accepted"', 'status: "superseded"', 1
+            ),
         ),
     ),
     "DOC_INVALID_STABLE_ARTIFACT_ID": Case(

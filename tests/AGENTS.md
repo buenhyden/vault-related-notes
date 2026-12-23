@@ -7,7 +7,8 @@
 ### Allowed Scope
 
 `tests/` holds the template contract tests that verify scripts and governed
-documents, grouped by area under `tests/template_contract/`. Agents add and
+documents, grouped by area under `tests/template_contract/`, and the plugin
+unit and integration tests under `tests/application/`. Agents add and
 maintain them. The owning role is named under Instruction Precedence.
 
 #### Non-goals
@@ -16,7 +17,9 @@ Work outside this folder routes to its own folder router or the root router.
 
 ### Instruction Precedence
 
-- Owner: [QA Inspector](../.agents/roles/qa-inspector.md)
+- Owner: [QA Inspector](../.agents/roles/qa-inspector.md); the plugin tests that
+  [the intake Requirement](../docs/01.requirements/README.md)
+  assigns belong to [Frontend Engineer](../.agents/roles/frontend-engineer.md)
 - Procedure: [CI Quality Check](../.agents/skills/ci-quality-check/SKILL.md) and
   [Quality Standards](../docs/00.workspace/04.quality/0005-quality-standards.md)
 - Claude: [agent](../.claude/agents/qa-inspector.md) and
@@ -35,13 +38,17 @@ Work outside this folder routes to its own folder router or the root router.
   by data such as the Registry, declares `SOURCE_TREES`, the
   `scripts/` and `tests/` trees whose file contents it reads, so the author
   route can select it (`scripts/lib/test_impact.py`); omit it when unsure.
-- A module that writes, renames or deletes a tracked file while it runs
+- A module that writes, renames or deletes a file in the checkout while it runs
   declares `MUTATES_LIVE_TREE = True`, so the parallel contract runner
-  (`scripts/qa/contract-shards.py`) runs it alone.
+  (`scripts/qa/contract-shards.py`) runs it alone. A module that reserves the
+  host-wide execution pool declares `USES_HOST_CAPACITY = True` for the same
+  reason.
 
 ### Execution
 
-Put a test beside its area as `tests/template_contract/<area>/test_*.py`.
+Put a contract test beside its area as
+`tests/template_contract/<area>/test_*.py`, and a plugin test under
+`tests/application/`.
 
 ## Boundaries
 
@@ -64,7 +71,7 @@ protected actions and the approval each needs.
 ### Checks
 
 - `python3 -m unittest tests.template_contract.<area>.<module>`
-- `python3 -m unittest discover -s tests/template_contract -t .`
+- `python3 scripts/qa/contract-shards.py` (whole contract suite; Linux or WSL)
 
 ### Reporting
 

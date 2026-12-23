@@ -1,29 +1,15 @@
 ---
 title: "Workspace Architecture"
-version: "1.0.1"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "System Architect"
-updated: "2026-12-09"
+updated: "2026-12-23"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Workspace Architecture
 
-## 문서 개요
-
-### 목적과 독자
-
-문서: Workspace Architecture. 목적과 독자: [Purpose](#purpose), [Audience](#audience).
-
-### 책임과 적용 범위
-
-소유자: System Architect. 대상: Vault Related Notes. 책임 계층: `workspace`.
-
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제: [Inputs and Outputs](#inputs-and-outputs).
 
 ### 본문과 규칙
 
@@ -47,7 +33,8 @@ Template 유지보수 모드에서는 dev 작업환경의 실제 도구와 proje
 ##### Excluded Responsibilities
 
 공통 용어 정의, 정책 본문, 제품 Requirement Disposition과 실행 일지는 각 정본이
-소유합니다. 새 결정이 실제로 필요한 경우에만 별도 decisions 문서를 둡니다.
+소유합니다. 작업환경 결정 문서의 양식은 아직 없으므로, 필요해지면 Registry에 먼저
+등록합니다.
 
 #### Current Contents
 
@@ -93,23 +80,3 @@ System Architect가 현재 구조 설명을 소유합니다. 유지 절차는
 
 구성원이 바뀌면 이 Documents 표와 실제 경로 소비자를 함께 갱신합니다. 현재
 구조 설명을 실행 성공이나 승인 근거로 사용하지 않습니다.
-
-## 적용과 확인
-
-### 적용 방법
-
-적용 방법: [Usage](#usage).
-
-### 확인 기준
-
-확인 기준: [Checks](#checks).
-
-## 관계와 출처
-
-### 관련 문서
-
-내용: [본문과 규칙](#본문과-규칙).
-
-### 외부 근거
-
-내용: [본문과 규칙](#본문과-규칙).

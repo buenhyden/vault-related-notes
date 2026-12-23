@@ -1,40 +1,27 @@
 ---
 title: "Provider Support Matrix"
-version: "8.3.2"
+version: "8.6.0"
 type: "governance/provider"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
-scope: {"subject": "Project-Template provider support", "layer": "provider"}
+updated: "2026-12-23"
+scope: {"subject": "Vault Related Notes provider support", "layer": "provider"}
 ---
 # Provider Support Matrix
 
-## 문서 개요
-
-### 목적과 독자
-
-Document: Provider Support Matrix. Purpose and readers: [Purpose](#purpose).
-
-### 책임과 적용 범위
-
-Owner: Governance Architect. Subject: Project-Template provider support. Responsibility layer: `provider`.
-
 ## 내용 계약
-
-### 입력과 전제
-
-Content: [본문과 규칙](#본문과-규칙).
 
 ### 본문과 규칙
 
 #### Purpose
 
 Separate product support, repository adoption and execution evidence for common
-governance capabilities in Claude and Codex.
+governance capabilities in Claude, Codex and Antigravity.
 
 #### Runtime Surface
 
-This matrix covers `.claude/**`, `.codex/**`, the two root routes, and common
+This matrix covers `.claude/**`, `.codex/**`, the Antigravity native files under
+`.agents/`, the two root routes, and common
 validation through `bash scripts/ws.sh validate`.
 
 The adopted Codex surface is `.codex/README.md`, the authored
@@ -54,7 +41,7 @@ configuration remains outside this surface and must be preserved.
 | Capability | Claude | Codex/GPT | Common authority |
 | --- | --- | --- | --- |
 | Root instruction | native `CLAUDE.md` imports the common `AGENTS.md` | native `AGENTS.md` hierarchy | Stage 00 bootstrap and policies |
-| Folder instruction | the root `AGENTS.md` routes to the closest folder `AGENTS.md`, read on entry | native `AGENTS.md` hierarchy loads it | ADR-0015 folder routers; links only to owners |
+| Folder instruction | a folder `CLAUDE.md` imports the folder `AGENTS.md`; the root rule to read the closest one also applies | native hierarchy down to the working directory; the advisory `PreToolUse` hook delivers the routers below it | folder routers; links only to owners |
 | Role adapter | generated native `.claude/agents/*.md`; static contract checked | generated native `.codex/agents/*.toml`; static contract checked | common role/class manifest, native sources, canonical roles and model policy |
 | Role permission | `tools` allowlist on every role; `code-reviewer` has Read, Grep and Glob | inherits the parent session sandbox and approvals; role files declare no session permissions | canonical `Allowed Changes`, projected through native sources |
 | Hooks | adopted advisory SessionStart, Git delivery guard, session capture and separate native request intake on UserPromptSubmit; folder routers arrive through folder `CLAUDE.md` imports | adopted folder router, session capture, SessionStart analysis notice and separate native request intake on UserPromptSubmit in `.codex/hooks.json`; project and exact hook trust still apply | native events route to the common [handoff procedure](../prompts/agent-handoff.md#native-request-intake); context delivery is not user display or authorization |
@@ -73,21 +60,21 @@ evidence named in Gaps and Fallbacks.
 
 | Provider | Path | Product support | Repository adoption |
 | --- | --- | --- | --- |
-| Claude | `CLAUDE.md` with `@path` imports | managed, user and project files concatenated from broadest to closest | adopted as the thin root shim importing `AGENTS.md`, and as a folder `CLAUDE.md` holding only a heading and `@AGENTS.md` beside each ADR-0015 router (ADR-0018) |
+| Claude | `CLAUDE.md` with `@path` imports | managed, user and project files concatenated from broadest to closest | adopted as the thin root shim importing `AGENTS.md`, and as a folder `CLAUDE.md` holding only a heading and `@AGENTS.md` beside each folder router |
 | Claude | `.claude/settings.json` | shared project settings: permissions, hooks, env | adopted |
 | Claude | `.claude/settings.local.json` | personal local overrides above project and user settings | ignored by Git; never authored here |
 | Claude | `.claude/rules/*.md` | modular instructions; only the `paths` frontmatter key is read | not adopted |
 | Claude | `.claude/skills/*/SKILL.md` | Skills; managed beats user beats project on a name clash | generated routes to `.agents/skills/` |
 | Claude | `.claude/agents/*.md` | subagents; `name` and `description` required | generated role adapters |
 | Claude | `.claude/commands/*.md` | legacy commands merged into Skills; a Skill wins on a name clash | not adopted |
-| Claude | hooks in settings | events merge across levels with no strict override order | advisory `SessionStart` (`.claude/hooks/session-start.sh`), the `PreToolUse` Bash guard `.claude/hooks/git-delivery-guard.py`, `scripts/harness/session-capture.py` on `SessionStart`, `UserPromptSubmit`, `Stop`, `StopFailure`, `PostToolUseFailure` (failed tool calls only), `SubagentStop`, `PreCompact` and `SessionEnd`, plus separate `native-request-brief.py hook --provider claude` on `UserPromptSubmit` |
+| Claude | hooks in settings | events merge across levels with no strict override order | advisory `SessionStart` (`.claude/hooks/session-start.sh`), the `PreToolUse` Bash and PowerShell guard `.claude/hooks/git-delivery-guard.py`, the `PreToolUse` question budget `scripts/harness/runtime-guard.py question` on `AskUserQuestion`, `scripts/harness/session-capture.py` on `SessionStart`, `UserPromptSubmit`, `Stop`, `StopFailure`, `PostToolUseFailure` (failed tool calls only), `SubagentStop`, `PreCompact` and `SessionEnd`, plus separate `native-request-brief.py hook --provider claude` on `UserPromptSubmit` |
 | Claude | `.claude/output-styles/` | custom response styles chosen by `outputStyle` | not adopted |
 | Claude | `.claude/agent-memory/`, `.claude/agent-memory-local/` | per-subagent memory selected by the `memory` field | not adopted; the shared memory store is the only memory |
-| Codex | `AGENTS.md` hierarchy | `AGENTS.override.md`, then `AGENTS.md`, per directory from root to working directory | adopted as the common entrypoint and the ADR-0015 folder routers; `AGENTS.override.md` not adopted |
+| Codex | `AGENTS.md` hierarchy | `AGENTS.override.md`, then `AGENTS.md`, per directory from root to working directory | adopted as the common entrypoint and the folder routers; `AGENTS.override.md` not adopted |
 | Codex | `.codex/config.toml` | project config, loaded only in a trusted project | adopted with `[memories]` off only |
 | Codex | `.codex/agents/*.toml` | one subagent per file; `name`, `description`, `developer_instructions` required | generated role adapters |
 | Codex | `.codex/rules/*.rules` | experimental Starlark command rules; most restrictive decision wins | not adopted |
-| Codex | `.codex/hooks.json` or `[hooks]` | hooks need review and trust; all matching hooks load | `.codex/hooks.json` adopted with the folder-router `PreToolUse` and `PostCompact`, `scripts/harness/session-capture.py` on `SessionStart`, `UserPromptSubmit`, `Stop`, `SubagentStop`, `PreCompact`, `PostCompact` and `SessionEnd`, the `SessionStart` analysis notice, plus separate `native-request-brief.py hook --provider codex` on `UserPromptSubmit`; `[hooks]` in config not adopted |
+| Codex | `.codex/hooks.json` or `[hooks]` | hooks need review and trust; all matching hooks load | `.codex/hooks.json` adopted with the folder-router `PreToolUse` and `PostCompact`, the `PreToolUse` question budget `scripts/harness/runtime-guard.py question` on `request_user_input` and `request_user_input_async`, `scripts/harness/session-capture.py` on `SessionStart`, `UserPromptSubmit`, `Stop`, `SubagentStop`, `PreCompact`, `PostCompact` and `SessionEnd`, the `SessionStart` analysis notice, plus separate `native-request-brief.py hook --provider codex` on `UserPromptSubmit`; `[hooks]` in config not adopted |
 | Codex | `hooks/*.py` | not documented as a hook location | not adopted |
 | Codex | `.agents/skills/*/SKILL.md` | Skills read from `.agents/skills` up to the repository root | adopted as the common Skill source |
 | Codex | `agents/openai.yaml` in a Skill | display and `allow_implicit_invocation` metadata | generated; implicit invocation off |
@@ -102,7 +89,10 @@ combines them through registered Stage 99 forms. Common model policy owns
 selection intent; validation compares source sets and deterministic bytes
 without treating either provider's generated adapter as the other's source.
 
-Maintenance sources are configured. Generated release and derived intake
+This repository's sources are configured. Claude classes use family aliases, so
+they follow the newest model of each family the subscription serves; Codex
+classes name the newest released model IDs, whether or not the current account
+can reach them. Generated release and new derived intake
 retain native discovery and permission metadata with `model_selection: intake`,
 four empty class mappings and an empty native model policy. Actual runtime
 inheritance and destination account/model selection require separate intake
@@ -148,7 +138,7 @@ no multiple-provider review is added to ordinary changes or CI events.
   folder router after a Read. Claude therefore reads each router through a
   folder `CLAUDE.md` holding only a heading and `@AGENTS.md`; nested memory loads on a
   Read, Write, Edit or single-file Bash read in that folder and again after
-  compaction (ADR-0018). Codex runs one advisory `PreToolUse` hook,
+  compaction. Codex runs one advisory `PreToolUse` hook,
   `scripts/harness/folder-router-context.py`, that returns the nearest tracked
   folder `AGENTS.md` of each touched path as `additionalContext` when first
   seen or when its contents change. Path discovery includes bounded literal
@@ -156,7 +146,7 @@ no multiple-provider review is added to ordinary changes or CI events.
   The hook performs no shell expansion or permission decision. It keeps
   its delivery record under ignored
   `.workspace/diagnostics/hooks/folder-routers/`; a `PostCompact` entry clears
-  that record so routers arrive again after compaction (ADR-0017). Codex runs
+  that record so routers arrive again after compaction. Codex runs
   these hooks only in a trusted project after the operator trusts them with
   `/hooks`; otherwise the root `AGENTS.md` closest-folder rule is its only
   route. Apart from these, the guards above and the session hooks below
@@ -197,8 +187,8 @@ no multiple-provider review is added to ordinary changes or CI events.
   A Claude subagent `permissionMode` is ignored while the parent session runs
   in auto, acceptEdits or bypass mode, and plan mode does not make Bash
   read-only, so the projection sets none. The project `deny` and `ask` rules
-  below also bind subagents. Claude's enforcing PreToolUse hook remains the
-  Git delivery guard. The Codex folder-router PreToolUse hook stays advisory. When
+  below also bind subagents. Claude's enforcing PreToolUse hooks are the
+  Git delivery guard and the question budget. The Codex folder-router PreToolUse hook stays advisory. When
   a Codex reviewer session cannot confirm an effective read-only sandbox, its
   native permission outcome stays unverified. A handoff or role label does not
   supply that permission. Record native enforcement separately from projection.
@@ -219,8 +209,9 @@ no multiple-provider review is added to ordinary changes or CI events.
   not a script that opens files itself; Bash rules match command text, so a
   reworded command is not caught; only the sandbox enforces at the OS level.
   For the two exclusions [Approval Boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md)
-  R10 names, `.claude/hooks/git-delivery-guard.py`, a PreToolUse hook on Bash, enforces
-  only those two limits. It strips comments, continuation lines and heredoc
+  R10 names, `.claude/hooks/git-delivery-guard.py`, a PreToolUse hook on Bash and PowerShell, enforces
+  only those two limits, and the settings deny both tools the same text forms. A
+  PowerShell command is first rewritten to the shell syntax the guard reads. It strips comments, continuation lines and heredoc
   bodies, splits each command into simple commands, drops redirects, looks
   past variable prefixes and the wrappers `env`, `sudo`, `nice`, `timeout`,
   `stdbuf`, `rtk` and the like (with their option values), into `bash -c`
@@ -241,7 +232,10 @@ no multiple-provider review is added to ordinary changes or CI events.
   one of them when no other line decided. Everything else gets no
   decision. It does not read, and so does not refuse: the dashed programs
   (`git-push`, `git-send-pack`), a branch that is a symbolic ref to `main`
-  or `dev`, `eval`, `if`/`then`/`while` and `{ }` bodies, variable,
+  or `dev`, `eval`, a Bash command written as the condition of `if` or
+  `while`, Bash `{ }` bodies, `Invoke-Expression`, `Start-Process`,
+  a PowerShell script passed without `-Command` or `-c`, `-EncodedCommand`,
+  dot-sourced programs, array arguments, curly quotes, `.cmd` shims, `wsl`, variable,
   expansion and substitution forms (`$x`, `$'…'`, `{a,b}`, `$(…)`), shell
   aliases (`gp`, `gpf!`), git config file aliases and `!` shell aliases
   (`-c alias.x='!…'`), `nocorrect`/`noglob`, commands in a script run by
@@ -252,8 +246,8 @@ no multiple-provider review is added to ordinary changes or CI events.
   another name (`hash`, `PATH`), a numeric word before a separated
   redirect, a redirect glued to a control operator, HEAD moves other than
   `checkout` and `switch`, an unknown global option in front of a
-  `checkout`, clients other than Claude, and the GitHub web interface and
-  API. The guard reads plain forms only, so this list is not exhaustive. `git send-pack` runs no
+  `checkout`, clients other than Claude, and the
+  GitHub web interface and API. The guard reads plain forms only, so this list is not exhaustive. `git send-pack` runs no
   pre-push hook, so its unread forms have no backstop. For pushes the native
   pre-push guard is the backstop once each clone runs
   `bash scripts/harness/install-push-guard.sh`. Check the effective hook chain
@@ -296,6 +290,10 @@ no multiple-provider review is added to ordinary changes or CI events.
   under [Memory and Context](./memory-and-context.md) Requirements item 11; it
   takes the visible text from the hook input and never parses a transcript. A
   missing, delayed or private transcript provides no completeness evidence.
+  Capture and native request intake open files with POSIX no-follow flags that
+  Windows Python lacks. On a Windows host capture reports `CAPTURE_FAILED` and
+  records nothing, and intake tells the session to use explicit
+  current-request intake; the session continues.
   Scheduled analysis of that archive runs from a systemd user timer that calls
   `scripts/harness/session-analysis.py` under Requirements item 12; its one
   model path is headless Claude Code with no tools, and both providers' session
@@ -309,37 +307,34 @@ Product format references: [Codex Skills](https://learn.chatgpt.com/docs/build-s
 [Codex Hooks](https://learn.chatgpt.com/docs/hooks),
 [Codex Subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents),
 [Codex Plugins](https://learn.chatgpt.com/docs/build-plugins),
-[Claude Subagents](https://code.claude.com/docs/en/sub-agents), and
-[Claude Hooks](https://code.claude.com/docs/en/hooks). Product documentation is
+[Claude Subagents](https://code.claude.com/docs/en/sub-agents),
+[Claude Hooks](https://code.claude.com/docs/en/hooks),
+[Antigravity Hooks](https://antigravity.google/docs/hooks) and
+[Antigravity Subagents](https://antigravity.google/docs/subagents). Product documentation is
 not repository activation or execution evidence.
 
-##### Native Brief Observation
+##### Native Brief Route
 
-The selected representative routes below were observed on 2026-11-20 in fresh
-derived public instances with independent Git directories. The owning
-[SPEC0130 Task listed in the Stage 03 index](../../docs/03.specs/README.md)
-retains actual inputs, failures, source hashes, message/order evidence and
-acceptance. These capability observations are not repeated on each CI event.
+Each surface proves its own brief route. A local CLI observation does not
+transfer to Desktop, SSH or Cloud; use explicit current-request intake there
+until the owning Task records an observation for that surface.
 
-| Provider / surface / host / installed version / worktree form | Configuration and trust | Event, intake and context | User display and mutation | Permission boundary and failure disposition |
-| --- | --- | --- | --- | --- |
-| Codex / local CLI exec / Linux / 0.169.0 / fresh derived independent checkout | observed: project hooks and exact two prompt definitions trusted through normal review; sessionFlags selects restricted public writer profile | observed: actual active request digest/session binding and current ref consumed by assistant; persisted hook-run detail unobserved | observed: complete assistant text at81.9546s before selected note mutation84.3739s; other files preserved | profile selection observed; previous P06 scoped capability retained; new writer-profile denied-read/network probes unobserved; startup option conflicts repaired |
-| Claude / local CLI print, initial text brief / Linux / 2.1.328 / fresh derived independent checkout | observed: explicitly reviewed project settings, restricted Read/Write, empty MCP configuration; CLI print's separate trust-dialog step not-applicable | observed: exactly two prompt hook calls, current request and actual hook ref in the initial response; sonnet/medium resolved claude-sonnet-5-5 | observed: complete provenance-qualified brief9.9405s, existing strict admission10.5225s, native note mutation14.8638s; other files preserved | restricted capability retained from P06; no new denied-operation probe; common current facts and pending receiver checks remain distinct |
-| Claude / local CLI print, implicit post-discovery text or candidate brief-tool mode / Linux / 2.1.328 / isolated derived checkout | settings discovered; help does not establish account entitlement to SendUserMessage | prompt intake observed | failed: missing complete preceding brief or absent note change; superseded by the selected initial-text route above | failed attempts remain evidence; no feature-cache, trust or entitlement bypass; tool invocation alone is not display |
-| Codex / Desktop / host-version-worktree unobserved | unobserved | unobserved | unobserved | explicit current-request intake; local CLI success does not transfer |
-| Claude / Desktop / host-version-worktree unobserved | unobserved | unobserved | unobserved | explicit current-request intake; local CLI success does not transfer |
-| Codex / SSH / host-version-worktree unobserved | unobserved | unobserved | unobserved | explicit current-request intake; local CLI success does not transfer |
-| Claude / SSH / host-version-worktree unobserved | unobserved | unobserved | unobserved | explicit current-request intake; local CLI success does not transfer |
-| Codex / Cloud / host-version-worktree unobserved | unobserved | unobserved | unobserved | explicit current-request intake; local CLI success does not transfer |
-| Claude / Cloud / host-version-worktree unobserved | unobserved | unobserved | unobserved | explicit current-request intake; local CLI success does not transfer |
+Local CLI routes were observed only on Linux in derived checkouts, with Claude
+2.1.328 and Codex 0.169.0; Git history keeps those readings. They are not
+current evidence for another version or host.
 
-The Claude selected route passes the current common Native Request Intake
-procedure through supported `--append-system-prompt`, then supplies genuinely
-verified current Task/source facts to the initial response. The receiver
-labels its pending checks and compares actual inputs before its own Write.
-The observation's presentation-pending marker was temporary instrumentation;
-it is not a production user-approval or screenshot gate. Native context,
-readiness, actual display and human acceptance remain different facts.
+- Claude: pass the current common
+  [Native Request Intake](../prompts/agent-handoff.md#native-request-intake)
+  procedure through supported `--append-system-prompt`, then supply genuinely
+  verified current Task/source facts to the initial response. The
+  `SendUserMessage` route is unproven here; use it only under the conditions
+  that procedure states.
+- Codex: the trusted project hooks deliver the intake, and the brief is the
+  assistant text that precedes the first change.
+
+The receiver labels its pending checks and compares
+actual inputs before its own Write. Native context, readiness, actual display
+and human acceptance remain different facts.
 
 ##### Antigravity Provider Surface and Task Question Budget
 
@@ -352,17 +347,62 @@ Antigravity readiness or acceptance.
   shared; provider-native hook, agent, and trigger-rule files under `.agents/`
   are owned per file as `native-asset` projections separate from common
   `.agents/governance/` and `.agents/roles/` policy owners. Native loading,
-  hook fail-closed timeout behavior, and sandbox isolation remain
+  hook delivery, and sandbox isolation remain
   `NOT_OBSERVED` until verified on an installed host runtime.
+- **Hooks**: `.agents/hooks.json` maps a hook name to its events. It runs
+  `scripts/harness/runtime-guard.py` on `PreToolUse`, its question budget on
+  `ask_question`, and
+  `scripts/harness/session-capture.py` on `SessionStart` and `Stop`. Antigravity
+  reads a decision only from a hook that exits 0 with JSON; a crash, timeout or
+  other exit lets the tool call through. The guard therefore turns its own
+  exceptions into a denial, but a missing interpreter or a timeout still lets the
+  call through. Its matcher covers every tool, so while an existing
+  shared memory identity is not `active` it denies reads too; without an identity
+  file it allows the call. Recover from outside Antigravity. A
+  linked worktree reads the main worktree's identity, and one whose `gitdir`
+  pointer does not resolve on the current system is denied. `PreToolUse` has no context output, so folder routers reach
+  Antigravity only through `.agents/rules/antigravity-workspace.md`. Hook input
+  carries no final assistant message, so capture keeps lifecycle markers only.
+- **Models**: every model class is meant to run at high effort, the same as in
+  the Claude and Codex role manifests; the user selects it, and the repository
+  cannot enforce it. The `reasoning`, `operations` and `implementation`
+  classes use Gemini 4 Neon, `gemini-4-neon-high`; the `bounded` class uses
+  Gemini Helium, `gemini-helium-high`, the newest fast model. Start a session
+  with `agy --model <name>`, or select the model and High in the App. An agent
+  file cannot name a model: its `model` field accepts only `inherit`, `flash` or
+  `pro`, which are selection rules and not model names. The projection uses
+  `inherit`, so the reviewer, a `reasoning` role, runs on its session's model;
+  start that session on Neon. `agy models` lists the current names.
 - **Subscription and parallel boundary**: Parallel execution uses the parent
   subscription session's native subagent mechanism; API keys, ADC/Vertex payg,
   or external CLI worker pools do not satisfy native parallel requirements.
 - **Task-wide question budget**: Machine values live solely in
-  `.agents/config/interaction-policy.json` (`2.0.0`) and are enforced by
-  `scripts/lib/question_budget.py`. Budget is scoped per task across parent,
-  child, resume, provider changes, and worktree handoffs, counts individual
-  question items, marks lost receipts as `unknown` without automatic refund,
-  and fails closed without plain-text bypass on store or policy errors.
+  `.agents/config/interaction-policy.json` (`2.0.0`). The limit binds every
+  agent across parent, child, resume, provider changes and worktree handoffs,
+  with no plain-text bypass. `scripts/lib/question_budget.py` validates the
+  policy and provides a per-task ledger that counts individual question items,
+  marks lost receipts as `unknown` without automatic refund, and refuses on
+  store or policy errors. `scripts/harness/runtime-guard.py question` calls that
+  ledger before each question tool call: Claude `AskUserQuestion`, Codex
+  `request_user_input` and `request_user_input_async`, and Antigravity
+  `ask_question`. It denies a call that would pass the limit, a call it cannot
+  read, a store it cannot use and any call while an existing memory identity is
+  not `active`. A denial approves nothing: an action that needs
+  the user's approval stays undone.
+  - A task is the work branch of the working directory that the provider reports,
+    so another provider, session or worktree on that branch shares its budget. When
+    that directory is unknown or outside this repository, the checkout that runs
+    the hook counts instead. On
+    `main`, `dev` or a detached head the session is the task. A new branch, a new
+    memory generation or a removed ledger starts a new budget.
+  - An identical question counts once. A question that the user dismisses counts.
+  - The ledger lies in the main worktree under `.workspace/diagnostics/hooks/question-ledger/`, one file
+    for each task, and holds hashes and times, no question or answer text.
+  - Questions in plain text pass no hook, so not asking them stays agent conduct.
+    A missing interpreter, a Python older than 3.11 or a hook timeout lets the
+    call through. Codex runs the
+    hook only after the operator trusts it, and that its hooks cover these tools
+    follows from its source, not from an observed run.
 
 #### Related Documents
 
@@ -373,23 +413,3 @@ Antigravity readiness or acceptance.
 - [Model policy](./model-policy.md)
 - [Harness governance](./harness-library.md)
 - Projection manifest schema (`docs/99.templates/01.contracts/provider-role-projections.schema.json`)
-
-## 적용과 확인
-
-### 적용 방법
-
-Content: [본문과 규칙](#본문과-규칙).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Related documents: [Related Documents](#related-documents).
-
-### 외부 근거
-
-Content: [본문과 규칙](#본문과-규칙).

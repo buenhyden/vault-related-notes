@@ -50,6 +50,7 @@ FULL_CHECKOUTS = tuple(
     entry
     for entry in (
         ("ci-global.yml", "pre-commit", None),
+        ("ci-global.yml", "contract-tests", None),
         ("ci-global.yml", "test-coverage", None),
         ("ci-security.yml", "security-audit", None),
         ("ci-security.yml", "security-deep", None),

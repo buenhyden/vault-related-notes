@@ -194,6 +194,11 @@ class A04AMemoryLayoutTests(unittest.TestCase):
                     memory_store.erase(repo, "m-1", expected_revision=1, apply=True)
                 self.assertEqual(erase_err.exception.code, "WRITE_FENCED")
 
+                # A preview writes nothing, so the fence does not refuse it.
+                with self.assertRaises(memory_store.StoreError) as preview_err:
+                    memory_store.erase(repo, "m-1", expected_revision=1)
+                self.assertNotEqual(preview_err.exception.code, "WRITE_FENCED")
+
             store.transition("verify_only")
             store.transition("active")
             active = layout.assert_memory_write_allowed_if_initialized(repo)

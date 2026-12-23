@@ -6,10 +6,11 @@
 
 ### Allowed Scope
 
-Stage 02 holds the Architecture Description (`descriptions/`) and the
-Architecture Decision Records (`decisions/`). Agents record structure, quality
+Stage 02 holds the Architecture Description (`01.descriptions/`) and the
+Architecture Decision Records (`02.decisions/`). Agents record structure, quality
 attributes and each architecturally significant decision that Stage 01
-requirements need. The owning role is named under Instruction Precedence.
+requirements need. No Architecture Description exists yet; the first change that
+needs one creates `01.descriptions/`. The owning role is named under Instruction Precedence.
 
 #### Non-goals
 
@@ -42,7 +43,7 @@ Requirement wording returns to the Product Manager; this stage cites it.
 One current decision per architectural concern; a new decision amends or
 supersedes an earlier one through `superseded_by` rather than rewriting it,
 and the superseded body moves to
-`docs/98.archive/01.superseded/02.architecture/02.decisions/` (ADR-0014).
+`docs/98.archive/01.superseded/02.architecture/02.decisions/`.
 
 ## Boundaries
 

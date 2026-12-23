@@ -23,6 +23,8 @@ from types import SimpleNamespace
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[3]
+# It reserves host-wide execution places, so a parallel runner must run it alone.
+USES_HOST_CAPACITY = True
 SCRIPT = ROOT / "scripts/harness/parallel-dispatch.py"
 sys.path.insert(0, str(ROOT / "scripts/lib"))
 
@@ -624,7 +626,7 @@ class ProviderDispatchTests(unittest.TestCase):
     )
 
     def prepare(self, error=False) -> dict:
-        (self.repo / ".gitignore").write_text("_workspace/\n", encoding="utf-8")
+        (self.repo / ".gitignore").write_text(".workspace/\n", encoding="utf-8")
         self.git("add", "-A")
         self.git("commit", "-qm", "ignore workspace")
         record = {
@@ -633,7 +635,7 @@ class ProviderDispatchTests(unittest.TestCase):
             "request_digest": "0" * 64,
             "state": "active",
         }
-        relative = f"_workspace/repo-support/dispatch/native-brief/{'f' * 64}/current-request.json"
+        relative = f".workspace/repo-support/dispatch/native-brief/{'f' * 64}/current-request.json"
         self.request = self.repo / relative
         self.request.parent.mkdir(parents=True)
         self.request.write_text(json.dumps(record), encoding="utf-8")

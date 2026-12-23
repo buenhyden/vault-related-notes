@@ -39,10 +39,20 @@ class GovernanceTopologyTests(GovernanceRuntimeContractTestsBase):
         directories = {path.name for path in stage.iterdir() if path.is_dir()}
         files = {path.name for path in stage.iterdir() if path.is_file()}
         self.assertEqual(
-            {"evaluations", "governance", "knowledge", "prompts", "roles", "skills"},
+            {
+                "agents",
+                "config",
+                "evaluations",
+                "governance",
+                "knowledge",
+                "prompts",
+                "roles",
+                "rules",
+                "skills",
+            },
             directories,
         )
-        self.assertEqual({"README.md"}, files)
+        self.assertEqual({"README.md", "hooks.json"}, files)
 
 
 class ReadmeIndexCoverageTests(unittest.TestCase):

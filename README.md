@@ -1,29 +1,15 @@
 ---
 title: "Vault Related Notes"
-version: "3.5.1"
+version: "3.5.7"
 type: "common/readme"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-12-19"
+updated: "2026-12-23"
 scope: {"subject": "Vault Related Notes", "layer": "product"}
 ---
 # Vault Related Notes
 
-## 문서 개요
-
-### 목적과 독자
-
-이 문서는 `Vault Related Notes` 저장소의 최상위 진입점으로, 플러그인의 목적과 경계, 설치·설정·개발·검증·릴리스의 첫 실행 경로, 그리고 저장소 디렉터리 지도와 주요 문서 링크를 제공합니다. 독자는 Obsidian 데스크톱 볼트 운영자, 플러그인을 수정·릴리스하는 maintainer, 그리고 저장소 진입점을 확인하는 AI 에이전트입니다.
-
-### 책임과 적용 범위
-
-소유자: Project Maintainers. 대상: Vault Related Notes(`workspace_mode: "derived"`, 현재 플러그인 버전 `0.5.1`). 이 README는 저장소 탐색과 사실 기반 안내를 소유하며, 정책 규범(`docs/00.workspace/README.md`, 진입점 [Documentation hub](./docs/README.md))이나 작업 승인·인수 책임을 대체하지 않습니다.
-
 ## 내용 계약
-
-### 입력과 전제
-
-이 안내서는 현재 저장소의 [manifest.json](./manifest.json), [package.json](./package.json), `src/`, `tests/application/`, [.pre-commit-config.yaml](./.pre-commit-config.yaml), [.github/repository-surface.md](./.github/repository-surface.md), 그리고 Stage 05 운영 가이드(`docs/05.operations/01.guides/0003-qa-cicd-workflow.md`)의 실제 구성과 계약을 전제로 합니다.
 
 ### 본문과 규칙
 
@@ -107,15 +93,15 @@ git config --local commit.template .gitmessage # 선택(권장): 로컬 커밋 �
 npm run dev              # esbuild 개발 번들 감시(watch) 모드
 npm run lint             # oxlint --deny-warnings (TS/JS 정적 린트, pre-commit 자동 실행)
 npm run typecheck        # tsc --noEmit (TypeScript 7 타입 검사, pre-push 자동 실행)
-npm run test:unit        # 순수 단위 시험 27건 (코어 23 + PR 트리아지 4, 빌드 없음, pre-push 자동 실행)
-npm run test:integration # esbuild 번들 후 main.js 통합 시험 7건
+npm run test:unit        # 순수 단위 시험 (코어 + PR 트리아지, 빌드 없음, pre-push 자동 실행)
+npm run test:integration # esbuild 번들 후 main.js 통합 시험
 npm run build            # typecheck 후 esbuild로 프로덕션 main.js 번들
-npm test                 # build:bundle + tests/application/ 전체 34건(단위 27 + 통합 7)
+npm test                 # build:bundle + tests/application/ 전체(단위 + 통합)
 npm run test:coverage    # build:bundle + LCOV 커버리지 측정 (src/core.ts 90% 이상)
 npm run check            # 단일 원샷 풀 검증 (lint + typecheck + test:coverage, 중복 실행 없음)
 ```
 
-- **거버넌스·CI/CD 검증**: 저장소 문서·계약·워크플로우 검사는 `bash scripts/ws.sh validate`(또는 변경 범위 기준 `bash scripts/ws.sh validate --profile changed --base HEAD --stage author`)로 실행합니다. PR CI(`main` 대상)에서는 앱 및 `.github/scripts/` 영향 변경에 한해 `pre-commit` job이 정적 검증(`lint`, `typecheck`)을, `test-coverage` job이 단일 빌드·테스트·90% 커버리지 검증을 담당합니다. 상세 절차는 Stage 05 운영 가이드(`docs/05.operations/01.guides/0003-qa-cicd-workflow.md`)와 [Workspace commands](./scripts/README.md)를 따릅니다.
+- **거버넌스·CI/CD 검증**: 저장소 문서·계약·워크플로우 검사는 `bash scripts/ws.sh validate`(또는 변경 범위 기준 `bash scripts/ws.sh validate --profile changed --base HEAD --stage author`)로 실행합니다. PR CI(`main` 대상)에서는 앱 및 `.github/scripts/` 영향 변경에 한해 `pre-commit` job이 정적 검증(`lint`, `typecheck`)을, `test-coverage` job이 단일 빌드·테스트·90% 커버리지 검증을 담당합니다. `contract-tests` job은 모든 PR에서 저장소 계약 테스트 전체를 실행합니다. 상세 절차는 Stage 05 운영 가이드(`docs/05.operations/01.guides/0003-qa-cicd-workflow.md`)와 [Workspace commands](./scripts/README.md)를 따릅니다.
 - **플러그인 릴리스**: `manifest.json`과 `package.json`의 `version`을 동일하게 올려 `main`에 병합한 뒤, `v` 접두사 없는 동일 버전 태그(예: `0.5.2`)를 push합니다. 이 저장소의 유일한 릴리스 워크플로우인 `.github/workflows/plugin-release.yml`이 `main` 조상 여부·버전 일치·`lint-format`·`npm run lint`·`npm run typecheck`·`npm test`를 무캐시 클린 환경에서 검증한 뒤 `main.js`, `manifest.json`, `styles.css` 세 자산을 Draft GitHub Release에 올려 바이트 대조 후 공개합니다.
 
 ###### Troubleshoot
@@ -137,21 +123,21 @@ npm run check            # 단일 원샷 풀 검증 (lint + typecheck + test:cov
 | Path | Purpose |
 | --- | --- |
 | `src/` | 플러그인 TypeScript 원본(`core.ts` 순수 로직·Qdrant/CLI 계약, `main.ts` Obsidian UI·설정·패널) |
-| `tests/` | 플러그인 단위·통합 시험(`tests/application/`, 34건: 단위 27 + 통합 7)과 워크스페이스·워크플로우 계약 시험(`tests/template_contract/`) |
+| `tests/` | 플러그인 단위·통합 시험(`tests/application/`)과 워크스페이스·워크플로우 계약 시험(`tests/template_contract/`) |
 | `manifest.json`, `styles.css` | Obsidian 플러그인 manifest(`0.5.1`)와 패널 스타일시트(릴리스 자산; `main.js`는 빌드 산출물로 gitignore) |
 | `package.json`, `package-lock.json`, `tsconfig.json`, `esbuild.config.mjs` | Node 26 npm 스크립트, 의존성 잠금(`esbuild`, `typescript`, `oxlint`, `obsidian`), 번들·타입 설정 |
 | `.pre-commit-config.yaml`, `.cz.toml`, `.yamllint`, `.markdownlint-cli2.yaml`, `.ruff.toml`, `.shellcheckrc`, `.gitleaks.toml`, `bandit.yaml` | 로컬·CI 린트, 포맷, 시크릿 스캔, 커밋 컨벤션 설정 |
-| `.github/` | 활성 GitHub Actions 워크플로우 7종(`ci-global`, `ci-security`, `pr-lint`, `plugin-release`, `ai-remediation`, `labeler`, `stale`), PR 트리아지 헬퍼(`scripts/triage-pr-review.mjs`), `CODEOWNERS`, `labeler.yml`, PR/Issue 양식, `repository-surface.md` |
-| `scripts/` | `ws.sh` 통합 진입점과 `validation/`, `harness/`, `docs/`, `lib/` 자동화 스크립트 |
+| `.github/` | 활성 GitHub Actions 워크플로우 6종(`ci-global`, `ci-security`, `pr-lint`, `plugin-release`, `labeler`, `stale`), PR 트리아지 헬퍼(`scripts/triage-pr-review.mjs`), `CODEOWNERS`, `labeler.yml`, PR/Issue 양식, `repository-surface.md` |
+| `scripts/` | `ws.sh` 통합 진입점과 `validation/`, `qa/`, `setup/`, `docs/`, `harness/`, `lib/` 자동화 스크립트 |
 | `AGENTS.md`, `CLAUDE.md`, 폴더별 `AGENTS.md` | 모든 AI provider용 루트 라우터 및 폴더별 역할 라우트 |
 | `.agents/`, `.claude/`, `.codex/` | 공통 agent governance·role·skill·rule·hook(`.agents/`)과 Claude·Codex provider-native 투영 |
 | `docs/00.workspace/` | 워크스페이스(W) 계층 공통 정책(CI/CD, Git 워크플로우, 문서 프로토콜, 품질·승인 경계), 제어 평면 아키텍처, 환경 준비 정본 |
 | `docs/01.requirements/` | 제품 요구사항 패키지(`0001-project-intake.md`) |
-| `docs/02.architecture/` | 현재 아키텍처 설명과 아키텍처 결정 기록(ADR) |
-| `docs/03.specs/` | Spec Package(`0042-vault-related-notes-plugin/` 등)와 Plan, Task, 검증 증거 |
-| `docs/05.operations/` | 운영 가이드(`01.guides/0003-qa-cicd-workflow.md`), 정책, 런북, 사건 기록(`04.incidents/`) |
+| `docs/02.architecture/` | 아키텍처 결정 기록(ADR) |
+| `docs/03.specs/` | Spec Package와 그 안의 Spec, Plan, Task, 검증 증거 (`0042-vault-related-notes-plugin/` 등) |
+| `docs/05.operations/` | 운영 가이드(`01.guides/0003-qa-cicd-workflow.md`), 사건 기록 색인(`04.incidents/`) |
 | `docs/90.references/` | research, audit, data 패키지의 비권위 참고 증거 |
-| `docs/98.archive/` | 공식 `deprecated` 문서 보관 및 disposition catalog |
+| `docs/98.archive/` | 공식 `deprecated` 문서 보관 및 disposition catalog; 이전 본문은 Git 이력으로 복구 |
 | `docs/99.templates/` | 문서 계약 정본(`registry.json`)과 재사용 문서 템플릿 |
 | `CONTRIBUTING.md`, `CHANGELOG.md`, `DESIGN.md`, `LICENSE`, `.env.example`, `.project-template.json` | 기여 안내, 릴리스 이력, 디자인 시스템, MIT 라이선스, 읽기 전용 환경변수 템플릿, 파생 저장소 모드 선언 |
 | `.workspace/**`, `.workspace-env/**` | repo-support 임시 작업 공간 및 로컬 고정 검증 도구 환경(gitignore) |
@@ -162,7 +148,7 @@ npm run check            # 단일 원샷 풀 검증 (lint + typecheck + test:cov
 
 ##### Owners
 
-각 디렉터리의 소유 역할은 해당 폴더의 `AGENTS.md` Instruction Precedence가 정하며, 위 Documents 표는 그 정본을 복제하지 않습니다. 이 README의 유지 책임은 front matter의 `owner`인 `Project Maintainers`에 있습니다.
+각 디렉터리의 소유 역할은 해당 폴더에 `AGENTS.md`가 있으면 그 Instruction Precedence가, 없으면 [정규 역할](./.agents/roles/README.md)의 Allowed Changes가 정하며, 위 Documents 표는 그 정본을 복제하지 않습니다. 이 README의 유지 책임은 front matter의 `owner`인 `Project Maintainers`에 있습니다.
 
 #### Support
 
@@ -171,6 +157,8 @@ npm run check            # 단일 원샷 풀 검증 (lint + typecheck + test:cov
 플러그인 오류, 개발·CI/CD 문제, 문서 개선 요청은 위 Troubleshoot와 Stage 05 운영 가이드(`docs/05.operations/01.guides/0003-qa-cicd-workflow.md`)를 먼저 확인한 뒤, 실제 입력과 관찰 결과를 포함해 소유 Spec Task 또는 GitHub Issue/PR로 전달합니다. 보안 취약점은 [SECURITY.md](./.github/SECURITY.md)의 비공개 보고 절차를 따릅니다.
 
 ##### Related Documentation
+
+이 README는 저장소를 안내할 뿐이며, 정책 규범(`docs/00.workspace/README.md`)이나 작업 승인·인수 책임을 대체하지 않습니다. 실제 로컬·CI 실행 결과는 PR 본문이나 소유 Spec Task에 기록합니다.
 
 - [Workspace agent router](./AGENTS.md)
 - [Contributing guide](./CONTRIBUTING.md)
@@ -187,30 +175,4 @@ npm run check            # 단일 원샷 풀 검증 (lint + typecheck + test:cov
 - [Test surface](./tests/README.md) (플러그인 시험: `tests/application/README.md`)
 - [Evaluation surface](./.agents/evaluations/README.md)
 - [Design system](./DESIGN.md)
-
-## 적용과 확인
-
-### 적용 방법
-
-신규 사용자와 볼트 운영자는 Getting Started를 따라 BRAT 설치·연결 확인을 수행하고, 기여자·maintainer·AI 에이전트는 Verify와 Repository Map을 통해 로컬 개발·검증·릴리스 경로와 정본 문서 위치로 이동합니다.
-
-### 확인 기준
-
-- 문서 계약: `python3 scripts/validation/documents.py contracts --mode paths --path README.md`가 `validated=1 diagnostics=0`을 반환해야 합니다.
-- 링크·전이·준비도: `documents.py cross-links`, `transitions.py`, `readiness.py doc-readiness`, `markdownlint-cli2 README.md`가 모두 0 diagnostics여야 합니다.
-- 실제 로컬·CI 실행 결과는 이 README가 아니라 PR 본문이나 소유 Spec Task에 별도로 기록합니다.
-
-## 관계와 출처
-
-### 관련 문서
-
-| Relation | Target | Purpose |
-| --- | --- | --- |
-| cites | [Documentation hub](./docs/README.md) | Stage 00 정책, 요구사항, 아키텍처, Spec, Stage 05 운영 가이드(`0003-qa-cicd-workflow.md`) 진입점 |
-| cites | [GitHub Repository Surface](./.github/repository-surface.md) | 활성 GitHub Actions 워크플로우 7종과 저장소 메타데이터 안내 |
-| cites | [Workspace Commands](./scripts/README.md) | `scripts/ws.sh` 및 검증·유지보수 스크립트 인벤토리 |
-| cites | [Contributing Guide](./CONTRIBUTING.md) | `main` 단일 브랜치 전략, 코드 리뷰 가이드라인, 커밋·PR·릴리스 절차 안내 |
-
-### 외부 근거
-
-- [Obsidian BRAT](https://github.com/TfTHacker/obsidian42-brat): 커뮤니티 플러그인 베타/릴리스 설치 및 업데이트 클라이언트 참조(실행·승인 권한 없음).
+- [Obsidian BRAT](https://github.com/TfTHacker/obsidian42-brat): 플러그인 설치와 업데이트에 쓰는 커뮤니티 클라이언트

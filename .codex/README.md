@@ -1,29 +1,15 @@
 ---
 title: "Codex Runtime Surface"
-version: "3.2.2"
+version: "3.3.3"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
+updated: "2026-12-23"
 scope: {"subject": "Vault Related Notes provider support", "layer": "provider"}
 ---
 # Codex Runtime Surface
 
-## 문서 개요
-
-### 목적과 독자
-
-문서: Codex Runtime Surface. 목적과 독자: [Audience](#audience).
-
-### 책임과 적용 범위
-
-소유자: Governance Architect. 대상: Vault Related Notes provider support. 책임 계층: `provider`.
-
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제: [Inputs and Outputs](#inputs-and-outputs).
 
 ### 본문과 규칙
 
@@ -41,7 +27,7 @@ Codex-native 동작을 변경하는 유지 관리자, 그리고 Codex 런타임 
 
 여기서 관리하는 파일은 이 안내 문서, 네이티브 원본
 [role-projections.json](./role-projections.json), 생성된 `agents/*.toml`,
-native 기억만 끄는 [config.toml](./config.toml), 폴더 router·세션 수집·요청 intake hook을 두는 [hooks.json](./hooks.json)입니다. 채택 범위와
+native 기억만 끄는 [config.toml](./config.toml), 폴더 router·질문 횟수 제한·세션 수집·요청 intake hook을 두는 [hooks.json](./hooks.json)입니다. 채택 범위와
 네이티브 역할의 모델·권한 경계는
 [Provider Support Matrix](../.agents/governance/provider-support.md)가 소유합니다.
 루트 `AGENTS.md`에서 공통 거버넌스로 진입하고, 저장소 루트에서 작업 디렉터리까지
@@ -69,7 +55,7 @@ native 기억만 끄는 [config.toml](./config.toml), 폴더 router·세션 수�
 | [role-projections.json](./role-projections.json) | 모델·effort·권한·Skill 설정과 선택 제한의 단일 네이티브 원본 |
 | [agents/](./agents/) | 정규 역할별 하나의 네이티브 어댑터 |
 | [config.toml](./config.toml) | `[memories]` 생성·사용을 끄는 프로젝트 설정. 다른 key는 검증에서 거부 |
-| [hooks.json](./hooks.json) | 폴더 router, 세션 수집, 분석 notice와 별도 UserPromptSubmit 요청 intake. 사건과 관측 경계는 [Provider Support](../.agents/governance/provider-support.md)가 소유하며 다른 hook은 검증에서 거부 |
+| [hooks.json](./hooks.json) | 폴더 router, 질문 횟수 제한, 세션 수집, 분석 notice와 별도 UserPromptSubmit 요청 intake. 사건과 관측 경계는 [Provider Support](../.agents/governance/provider-support.md)가 소유하며 다른 hook은 검증에서 거부 |
 
 ##### Classification
 
@@ -82,7 +68,8 @@ native 기억만 끄는 [config.toml](./config.toml), 폴더 router·세션 수�
 있습니다. 역할의 동작, 승인, 모델 정책, SDLC는 이 어댑터에서 비롯되지 않습니다.
 provider가 생성한 컨텍스트는 일시적(transient)으로 남으며, 소유하는 Spec
 Package가 현재 범위, 승인, 실패, 실행 증거를 보유합니다.
-이 surface에 의해 활성화되는 provider 메모리, MCP 서버, 새 모델 매핑은 없습니다.
+이 surface는 provider 메모리나 MCP 서버를 활성화하지 않습니다. 역할별 모델 매핑은
+[role-projections.json](./role-projections.json)만 소유합니다.
 
 #### Workflow
 
@@ -99,6 +86,7 @@ Codex는 작업 디렉터리 아래의 폴더 `AGENTS.md`를 스스로 읽지 �
 공용 `scripts/harness/folder-router-context.py`를 호출해 `apply_patch`나 shell
 명령이 건드리는 경로의 가장 가까운 폴더 `AGENTS.md`의 같은 내용을 세션에서 반복 전달하지 않습니다. 내용이 바뀌면 다시 전달하며,
 압축 뒤에는 `PostCompact` hook이 기록을 지워 다시 전달되게 합니다.
+질문 도구에는 `scripts/harness/runtime-guard.py question --provider codex`가 Task의 질문 횟수를 세고, 한도를 넘으면 거부합니다.
 세션 수집 hook은 `scripts/harness/session-capture.py hook --provider codex`를
 호출해 hook 입력의 `prompt`·`last_assistant_message`만 정제해 기록하고, stdout 없이
 항상 0으로 끝나므로 세션을 막지 않습니다. transcript 내용은 읽지 않습니다.
@@ -120,12 +108,14 @@ invocation, 권한 시행은 정적 파싱과는 다른 런타임 증거를 필�
 
 ##### Change and Retirement
 
-원본의 `configured` 상태는 유지보수용 선택입니다. 생성 release와 파생 intake는
+이 저장소의 원본은 `configured` 상태입니다. 생성 release와 새 파생 프로젝트의 intake는
 class 모델·effort와 eligibility를 비우고 `intake`로 표시합니다. 역할은 부모
 세션의 샌드박스와 승인 설정을 상속합니다. 파일 쓰기 차단이 필요한 검토는
 위임하기 전에 승인된 읽기 전용 부모 세션에서 실제 권한을 확인합니다.
 민감 파일 읽기 거부가 필요한 경우 해당 경로도 확인합니다. 실제 모델 상속과
 계정 접근은 별도 관측합니다.
+class는 구독 여부가 아니라 OpenAI가 실제로 출시한 최신 모델을 기준으로 정합니다. 계정에서
+쓸 수 없는 모델이면 해당 역할 호출이 실패하며 자동 대체는 없습니다.
 목적지 선택은 [Model Policy](../.agents/governance/model-policy.md)를 따릅니다.
 adapter나 hook을 제거할 때는 그 소비자인 `runtime.py contracts` 검사와 Provider
 Support의 Codex 행을 같은 변경에서 고치고, 제거 승인은 Approval Boundaries를 따릅니다.
@@ -167,23 +157,3 @@ Task에는 정확한 version, 설정 출처, 입력과 surface, 실제 읽기·�
 - [Provider Support Matrix](../.agents/governance/provider-support.md)
 - [Harness Governance](../.agents/governance/harness-library.md)
 - [Role Routing](../.agents/governance/role-routing.md)
-
-## 적용과 확인
-
-### 적용 방법
-
-적용 방법: [Workflow](#workflow).
-
-### 확인 기준
-
-내용: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-관련 문서: [Related Documents](#related-documents).
-
-### 외부 근거
-
-내용: [본문과 규칙](#본문과-규칙).

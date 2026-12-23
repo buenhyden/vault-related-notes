@@ -1,30 +1,16 @@
 ---
 title: "CI/CD Workflow Governance"
-version: "5.3.1"
+version: "5.4.3"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-19"
+updated: "2026-12-23"
 artifact_id: "WS-PRC-0001"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # CI/CD Workflow Governance
 
-## 문서 개요
-
-### 목적과 독자
-
-Document: CI/CD Workflow Governance. Content: [본문과 규칙](#본문과-규칙).
-
-### 책임과 적용 범위
-
-Owner: Governance Architect. Subject: Vault Related Notes. Responsibility layer: `workspace`.
-
 ## 내용 계약
-
-### 입력과 전제
-
-Content: [본문과 규칙](#본문과-규칙).
 
 ### 본문과 규칙
 
@@ -62,9 +48,9 @@ applies.
 | R3 | PR titles and commit messages | The PR-title producer reads the trusted base `.cz.toml` and applies its authored Unicode grammar without commit-only generated exceptions; local Commitizen and its separate exact exception guard inspect the actual commit message file; these inputs are not interchangeable proof; no historical-range rewrite or extra commit-range grammar producer is introduced (section 2). | PR-title producer; Commitizen; exception guard | none |
 | R4 | Document-link validation | Applies to local and isolated Actions candidates; source and target paths are checked before reads; network destinations are not fetched; Actions presence alone supplies no N/A (section 2). | repository-confined document-link validation | none |
 | R5 | PR verification | Selects changed-impact checks from a validated comparison between the PR base and candidate, including applicable read-only formatting and linting; in this derived plugin workspace, PR workflows target `main` only (`workspace_mode == "derived"`), `application_required` follows actual plugin or CI-wiring paths (plugin-only changes stay narrow with `code-style` plus active application verification, and non-app changes skip application checks and coverage); changed-impact readiness applies per-package Spec rules only to Spec packages the change touches, including on a global-impact fallback; the integrator's final full run and the release profile still check every package (section 2). | PR verification; final full run; `release` profile | none |
-| R6 | The repository's self-hosted execution boundary | Must use an isolated ephemeral worker with no persistent credentials, trusted workspace, host sockets or production connectivity exposed to untrusted PR code; if isolation is unavailable, report the hosted check unavailable and retain the blocker; PR code jobs target a dedicated self-hosted ephemeral worker label; runner-group restrictions, actual ephemeral teardown, host/network/credential separation and event trust require operator readback before activation (section 2). | operator readback | Operator readback (section 2) |
+| R6 | The execution boundary of PR code | In this derived repository every job runs on a GitHub-hosted runner, a new virtual machine for each job, and no self-hosted runner is registered; a self-hosted boundary, once adopted, must use an isolated ephemeral worker with no persistent credentials, trusted workspace, host sockets or production connectivity exposed to untrusted PR code; if isolation is unavailable, report the hosted check unavailable and retain the blocker; its PR code jobs target a dedicated self-hosted ephemeral worker label; runner-group restrictions, actual ephemeral teardown, host/network/credential separation and event trust require operator readback before activation (section 2). | operator readback | Operator readback (section 2) |
 | R7 | Ordinary PR jobs | Have read-only repository permissions and prepare the pinned validation runtime within the isolated job; the CI installer consumes the validated selected-tool plan; unrelated application tools are not a prerequisite for ordinary documents; selected checks fail when their required tool is unavailable or its required version is wrong; PR jobs do not publish releases, mutate branches or acquire deployment secrets (section 2). | CI installer; selected checks | none |
-| R8 | Stage ownership of QA | Implementation regression acceptance belongs to the authoring stage; PR verification checks its declared changed contracts; integrated `dev` and `main` push jobs perform operational metadata or authorized release work and do not repeat PR or application QA (section 2). | none | none |
+| R8 | Stage ownership of QA | Implementation regression acceptance belongs to the authoring stage; PR verification checks its declared changed contracts and, in this derived repository, runs the whole contract suite in the `contract-tests` job of `ci-global.yml`, whose failure fails `CI Result / selected checks`; integrated `dev` and `main` push jobs perform operational metadata or authorized release work and do not repeat PR or application QA (section 2). | none | none |
 | R9 | The canonical PR plan | One canonical PR plan owns base/candidate, changed paths, selected leaves, prerequisite tools and active affected application scope; workflows bind and consume that plan rather than reclassifying Markdown paths; actual producer failures/unavailable states reach stable outcome summaries (section 2). | canonical PR plan | Stable outcome summaries (section 2) |
 | R10 | A still-consumed PR check or artifact | Keep it until its consumers and required-check settings have a reviewed migration; a missing downloader alone does not prove it unused (section 2). | manual review | Reviewed migration (section 2) |
 | R11 | Local and release profiles | Workspace identity comes from `.project-template.json`; the complete local current-surface profile is `full` when Git Workflow requires that scope; final handoff does not itself require a new aggregate; the materialized template main skeleton uses `release`, which owns strict distribution verification; a source-tree PASS does not validate generated bytes; Stage 05 owns review and promotion from the `release-prep` preview; derived identity activation remains separately verified when applicable (section 2). | `full` and `release` profiles | none |
@@ -74,10 +60,10 @@ applies.
 | R15 | Third-party actions and checkout credentials | Actions are pinned to full immutable commit SHAs; checkout credentials use `persist-credentials: false` except in the narrowly approved generated-branch step that needs them (section 3). | `delivery.py workflows` (Verification) | none |
 | R16 | Cloud authentication and credentials | Prefer OIDC; do not place credentials in workflow files, fixtures, logs, or generated artifacts (section 3). | `validate-security.sh` (Verification) | none |
 | R17 | Each consuming job | Prepares the runtime, tools and dependencies its selected validation and security producers require; installs in another job do not establish availability; runtime required-tool and version failures remain blocking; actual security scanners and their failure propagation remain required; the CI stack installer verifies its CI trust boundary before mutation and refuses ordinary local execution (section 3). | CI stack installer; runtime required-tool checks | none |
-| R18 | Observations within a stage | One job owns each observation within its assigned stage; avoid repeating application lint, tests or measured coverage in a second job with identical purpose and inputs (in this plugin workspace, `pre-commit` runs static `oxlint` and `tsc --noEmit` via `verify-application` when plugin, `.github/checks/`, or `.github/scripts/` paths change, while `test-coverage` is the sole CI producer running `build:bundle`, the active application unit and integration test suite, LCOV generation and the 90% threshold check, both installing via `npm ci --ignore-scripts`); distinct scanner versions, trust boundaries and input scopes are not automatically equivalent; scheduled/manual security prepares its own dependencies and scanners (`validate-security.sh`, `security.py dependency-audit`, and CodeQL `actions, javascript-typescript`), and an application check from a different event cannot silently discharge that obligation (section 3). | manual review | none |
+| R18 | Observations within a stage | One job owns each observation within its assigned stage; avoid repeating application lint, tests or measured coverage in a second job with identical purpose and inputs (in this plugin workspace, `pre-commit` runs static `oxlint` and `tsc --noEmit` via `verify-application` when plugin, `.github/checks/`, or `.github/scripts/` paths change, while `test-coverage` is the sole CI producer running `build:bundle`, the active application unit and integration test suite, LCOV generation and the 90% threshold check, both installing via `npm ci --ignore-scripts`); distinct scanner versions, trust boundaries and input scopes are not automatically equivalent; scheduled/manual security prepares its own dependencies and scanners (`validate-security.sh`, `security.py dependency-audit`, and CodeQL `actions, javascript-typescript`), and an application check from a different event cannot silently discharge that obligation; the PR `security-audit` job runs Gitleaks and the pinned `zizmor`, `actionlint` and `bandit` hooks on changed files (section 3). | `delivery.py workflows` for the PR security scan; otherwise manual review | none |
 | R19 | A skipped hook | Names a replacement whose event, branch, path, prerequisite, job and step execution conditions preserve execution and failure propagation for the adopted validation inputs; hook existence or matching branches alone is insufficient (section 3). | production delivery validation; contract tests verify its detection | none |
 | R20 | `pull_request_target`, deployment writes, generated branches, and other elevated trust boundaries | Require explicit architecture and approval review (section 3). | manual review | none |
-| R21 | A `workflow_run` diagnostic | Consumes allowlisted run metadata only; does not check out or execute the completed run's head or download its artifacts (section 3). | `delivery.py workflows` (Verification) | none |
+| R21 | A `workflow_run` diagnostic | Consumes allowlisted run metadata only; does not check out or execute the completed run's head or download its artifacts; this repository has no such workflow, because GitHub Actions already shows a failed run (section 3). | manual review | none |
 | R22 | Named evidence artifacts and secret scanner reports | A named evidence artifact fails when its producer creates no file; secret scanner reports must be redacted by their producer and have bounded retention (section 3). | artifact producer | none |
 | R23 | The fixed PR coverage check and result aggregate | Coverage needs a runner only after a successful quality job declares canonical applicability true; canonical false is reported as not applicable; failed prerequisites and missing or invalid applicability schedule no coverage worker and fail the always-run result aggregate; selected coverage must succeed and retains its candidate-bound report producer and threshold (section 3). | quality job; coverage job; result aggregate | Summary records the non-applicability reason or failed result (section 3) |
 | R24 | Coverage reports | Coverage consumes only a report the current producer run generated; compare file identity and state with their values before the producer run and exclude unchanged candidates; automatic report discovery excludes the example, template and build output paths that stack discovery excludes; a report needed from such a path uses an explicit target path and confirmation that the same producer run generated it (section 3). | coverage consumer | File identity and state before the producer run (section 3) |
@@ -136,13 +122,15 @@ rewrite or extra commit-range grammar producer is introduced.
   Spec packages the change touches, including when a global-impact change falls
   back to the full check set; the integrator's final full run and the release
   profile still check every package, so a finding in an untouched package stays
-  visible there. The repository's self-hosted execution boundary must use an
-  isolated ephemeral
+  visible there.
+- In this derived repository every job runs on a GitHub-hosted runner, a new
+  virtual machine for each job, and no self-hosted runner is registered. A
+  self-hosted execution boundary, once adopted, must use an isolated ephemeral
   worker with no persistent credentials, trusted workspace, host sockets or
   production connectivity exposed to untrusted PR code. Read-only token
   permissions alone do not isolate a persistent runner. If isolation is
   unavailable, report the hosted check unavailable and retain the blocker.
-  PR code jobs target a dedicated self-hosted ephemeral worker label. The label
+  Its PR code jobs target a dedicated self-hosted ephemeral worker label. The label
   proves no isolation: runner-group restrictions, actual ephemeral teardown,
   host/network/credential separation and event trust require operator readback
   before activation. Configuration edits do not activate a worker.
@@ -155,7 +143,12 @@ rewrite or extra commit-range grammar producer is introduced.
   alone establish neither availability nor successful execution. PR jobs do not
   publish releases, mutate branches or acquire deployment secrets.
 - Implementation regression acceptance belongs to the authoring stage. PR
-  verification checks its declared changed contracts. Integrated `dev` and
+  verification checks its declared changed contracts. In this derived repository
+  it also runs the whole contract suite: the `contract-tests` job of
+  `ci-global.yml` runs `scripts/qa/contract-shards.py` on two runners, one for
+  the modules that run in parallel and one for those that must run alone, and a
+  failure of either fails `CI Result / selected checks`. The suite needs Linux, and the `regression`
+  profile stays a template-mode route. Integrated `dev` and
   `main` push jobs perform operational metadata or authorized release work;
   they do not repeat PR or application QA. This is declared stage ownership,
   not cross-run result reuse or an assertion that two trees are equivalent.
@@ -218,7 +211,11 @@ rewrite or extra commit-range grammar producer is introduced.
   its own applicable dependencies and scanners (`validate-security.sh`,
   `scripts/validation/security.py dependency-audit`, and CodeQL for
   `actions, javascript-typescript`); an application check from a different event
-  cannot silently discharge that obligation.
+  cannot silently discharge that obligation. On a pull request the
+  `security-audit` job scans for secrets and runs the `zizmor`, `actionlint` and
+  `bandit` hooks of `.pre-commit-config.yaml` on the changed files, or on all
+  files when a scanner's configuration changed, because a bot or web edit runs no
+  local hook.
 - A skipped hook names a replacement whose event, branch, path, prerequisite,
   job and step execution conditions preserve execution and failure propagation
   for the adopted validation inputs. Hook existence or matching branches alone is
@@ -230,6 +227,7 @@ rewrite or extra commit-range grammar producer is introduced.
   elevated trust boundaries require explicit architecture and approval review.
 - A `workflow_run` diagnostic consumes allowlisted run metadata only. It does
   not check out or execute the completed run's head or download its artifacts.
+  This repository has no such workflow: GitHub Actions already shows a failed run.
 - A named evidence artifact fails when its producer creates no file. Secret
   scanner reports must be redacted by their producer and have bounded retention.
 - The fixed PR coverage check needs a runner only after a successful quality
@@ -464,35 +462,3 @@ policy's current revision. An amendment updates its affected consumers under the
 - [Approval Boundaries](../04.quality/0001-approval-boundaries.md)
 - [GitHub Repository Governance](0004-github-repository-governance.md)
 - Operations procedures (`docs/05.operations/README.md`)
-
-#### 규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)
-
-Normative CI/CD workflow rules are indexed in [Requirements](#requirements).
-
-#### 상태 전이 및 승인 절차
-
-PR checks, release workflow execution, and merge authorization boundaries follow [Rules](#rules) and [Approval Boundaries](../04.quality/0001-approval-boundaries.md).
-
-#### 예외 처리 및 만료 규칙
-
-Exceptions and not-applicable (N/A) classifications follow [Exceptions](#exceptions) and the owning Spec Task record.
-
-## 적용과 확인
-
-### 적용 방법
-
-Application: [Rules](#rules).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Related documents: [Related Documents](#related-documents).
-
-### 외부 근거
-
-Content: [본문과 규칙](#본문과-규칙).

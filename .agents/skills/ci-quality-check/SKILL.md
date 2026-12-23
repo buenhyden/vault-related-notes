@@ -3,11 +3,11 @@ name: "ci-quality-check"
 description: "Diagnose workspace quality failures and specify the owning check change without creating a second workflow or hook inventory. Use when a CI failure must be traced to its contract or a proposed check needs reproducible evidence; executable changes go to Platform Engineer and workflow changes to Infra DevOps."
 metadata:
   title: "CI Quality Check"
-  version: "6.0.4"
+  version: "6.0.8"
   type: "governance/skill"
   status: "active"
   owner: "QA Inspector"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # CI Quality Check
@@ -36,8 +36,8 @@ to Infra DevOps, and independent regression tests to QA Inspector.
    validation profiles; thresholds are owned by Quality Standards.
 3. For a diagnosis, reproduce the failure with the narrowest local command the
    failing job runs, then widen only if the narrow command passes. Verification
-   below names how to obtain that command from the profile registry rather than
-   from memory.
+   below names how to obtain that command from the profile registry, or from
+   the job's `run` step when the job runs something else, rather than from memory.
 4. For a new or defective check, return the rule, failing fixture, expected
    result and affected profile to Platform Engineer. Hand workflow permission,
    timeout and branch-filter changes to Infra DevOps, and independent tests to
@@ -168,6 +168,12 @@ narrow check. A member with an adapter has no standalone command, so the
 smallest honest run is the smallest profile containing it; say which, rather
 than reporting a narrow result you did not get.
 
+The registry covers profile members only. For a job that runs something else,
+read that job's `run` step in `.github/workflows/`. In this derived repository
+the `contract-tests` job runs `python3 scripts/qa/contract-shards.py`; reproduce
+it on Linux or WSL. The registry member of the same name is template-only, so
+`--profile regression` reports it not applicable here, which is not a pass.
+
 When the change added or moved a check, two more commands settle whether it is
 actually registered rather than merely written:
 
@@ -181,12 +187,12 @@ Read the phase's current command, the actual hook entry where applicable, and
 the profile registry's current membership before executing it; a remembered
 profile name does not establish the required phase scope.
 
-The stack-absent question is the one most often handed to judgement when a
-command already answers it. This template declares no stack, so the aggregate
-runs on a stack-absent checkout by construction: read its stack lines,
-which report each language check as not required rather than failed. A new
-check that fails here has not skipped cleanly, whatever it does on a checkout
-that has a stack.
+Whether a language check applies is often handed to judgement when a command
+already answers it. This repository has an active Node.js/TypeScript stack, so a
+failing plugin check is a real failure. For a language with no active manifest,
+read that check's own output: a manifest-based check reports it as not required,
+while a source-based check such as Python SAST still runs on repository tooling,
+so its failure is real. The plan only shows which members were selected.
 
 ### Limits
 

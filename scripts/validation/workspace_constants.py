@@ -27,10 +27,8 @@ REGISTERED_SUPPORT = {
     "previews",
 }
 REGISTERED_DIAGNOSTICS = {"ci", "hooks", "validation"}
-# The two branch roots the transient tree may carry, plus the one tracked
-# file admitted at its root. `0002-documentation-protocol.md` section 7 (Runtime
-# output and context) states why a document declaring the tree transient is not
-# itself transient content.
+# The two branch roots the transient tree may carry; `0002-documentation-protocol.md`
+# section 7 (Runtime output and context) owns the rule.
 REGISTERED_BRANCH_ROOTS = {"repo-support", "diagnostics"}
 WORKSPACE_INDEX_NAME = "README.md"
 GENERIC_BOUNDARIES = {
@@ -121,7 +119,6 @@ PATH_REQUIREMENTS: dict[str, tuple[str, ...]] = {
     "scripts/lib/release_projection.py": (
         ".workspace/repo-support/previews/release-template",
     ),
-    ".github/workflows/ai-remediation.yml": (".workspace/diagnostics/ci",),
     ".github/workflows/release-template-pr.yml": (
         ".workspace/repo-support/previews/release-template",
     ),
@@ -140,8 +137,12 @@ PATH_ALLOWED_PREFIXES: dict[str, tuple[str, ...]] = {
     "scripts/harness/folder-router-context.py": (
         ".workspace/diagnostics/hooks/folder-routers",
     ),
+    ".agents/config/workspace-runtime-profile.json": (
+        ".workspace/diagnostics/hooks/question-ledger",
+    ),
     ".agents/governance/provider-support.md": (
         ".workspace/diagnostics/hooks/folder-routers",
+        ".workspace/diagnostics/hooks/question-ledger",
     ),
     "docs/02.architecture/02.decisions/0017-hook-delivered-folder-routers.md": (
         ".workspace/diagnostics/hooks/folder-routers",
@@ -169,7 +170,6 @@ PATH_ALLOWED_PREFIXES: dict[str, tuple[str, ...]] = {
     "scripts/lib/release_projection.py": (
         ".workspace/repo-support/previews/release-template",
     ),
-    ".github/workflows/ai-remediation.yml": (".workspace/diagnostics/ci",),
     ".github/workflows/release-template-pr.yml": (".workspace/repo-support/previews",),
     "docs/00.workspace/03.process/0001-ci-cd-workflow.md": (
         ".workspace/repo-support/previews",
@@ -203,6 +203,7 @@ PATH_ALLOWED_PREFIXES: dict[str, tuple[str, ...]] = {
         ".workspace/repo-support/previews",
         ".workspace/repo-support/dispatch",
         ".workspace/diagnostics/hooks/folder-routers",
+        ".workspace/diagnostics/hooks/question-ledger",
     ),
     ".agents/prompts/agent-handoff.md": (".workspace/repo-support/dispatch",),
     "scripts/validation/workflow_roles.py": (
@@ -210,7 +211,6 @@ PATH_ALLOWED_PREFIXES: dict[str, tuple[str, ...]] = {
         ".workspace/repo-support/intelligence/repository",
         ".workspace/repo-support/previews",
     ),
-    "scripts/validation/workflow_shape.py": (".workspace/diagnostics/ci",),
     "scripts/ws.sh": (".workspace/repo-support/previews",),
 }
 PYTHON_OUTPUT_CONTRACTS: dict[str, tuple[str, str, tuple[str, ...]]] = {

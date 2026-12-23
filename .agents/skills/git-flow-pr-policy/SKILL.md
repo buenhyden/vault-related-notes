@@ -1,13 +1,13 @@
 ---
 name: "git-flow-pr-policy"
-description: "Apply the current Git and pull-request rules to a concrete change without restating them. Use this Skill when preparing a commit or pull request, auditing branch or commit history against policy, or diagnosing a repository-policy validation failure."
+description: "Apply the current Git and pull-request rules to a concrete change without restating them. Use this Skill when preparing a commit or pull request, auditing branch or commit history against policy, or diagnosing a rejected commit message, pull-request title or target branch; other CI failures belong to ci-quality-check."
 metadata:
   title: "Git Flow / PR Policy"
-  version: "5.0.4"
+  version: "5.0.6"
   type: "governance/skill"
   status: "active"
   owner: "Git Commit"
-  updated: "2026-12-14"
+  updated: "2026-12-23"
 ---
 
 # Git Flow / PR Policy
@@ -18,8 +18,9 @@ metadata:
 
 Apply the current Git and pull-request rules to a concrete change without
 restating them. Use this Skill when preparing a commit or pull request, auditing
-branch or commit history against policy, or diagnosing a repository-policy
-validation failure.
+branch or commit history against policy, or diagnosing a rejected commit
+message, pull-request title or target branch. Other CI failures belong to
+[CI Quality Check](../ci-quality-check/SKILL.md).
 
 ### When Not to Use
 
@@ -37,17 +38,22 @@ those actions.
 2. Group the working tree so that one commit carries one logical change and
    leaves the repository reviewable. Split unrelated changes rather than
    combining them.
-3. Draft each commit message through the
+3. Return the grouping to the authorized executor, which stages one group at a
+   time under its existing approval. For each staged group, draft the commit
+   message through the
    [commit message contract](../../prompts/commit-message.md), which bounds the
    draft to the staged diff and separates drafting from committing, in the
    configured Conventional Commits form with the body that states why the change
    exists and how it was verified.
 4. Confirm the target branch against the branch roles in Git Workflow rather
-   than against a remembered branch list.
-5. Compose the pull-request body from `.github/PULL_REQUEST_TEMPLATE.md`,
+   than against a remembered branch list, and state the merge method its section 4
+   requires: a squash for an ordinary pull request, a merge commit when the branch
+   carries a lifecycle-transition sequence or Task evidence naming its own commits.
+5. Draft the pull-request title and body through the same contract, with the body
+   from `.github/PULL_REQUEST_TEMPLATE.md`,
    completing every section with the owning Spec file, the change summary, and
    the actual validation evidence.
-6. Return the grouped diff, draft messages, target branch and validation limits
+6. Return the draft messages, target branch, merge method and validation limits
    to the authorized executor. It checks existing approval for the exact action
    and obtains approval only if that scope is not already authorized.
 7. The executor records authorization, action and result in the owning Spec
@@ -79,7 +85,8 @@ those actions.
 
 ### Failure Handling
 
-- STOP when `--no-verify` or a force push to a protected branch is requested;
+- STOP when a history rewrite, any force push, deletion of remote history or a
+  hook bypass (`--no-verify`, `SKIP` or a `core.hooksPath` override) is requested;
   investigate and repair the underlying failure instead.
 - STOP when approval for the exact staging, commit, push, or pull-request scope
   is absent.
@@ -96,8 +103,8 @@ those actions.
 
 ### Artifacts
 
-This Skill produces drafts: the grouped diff, draft messages, target branch and
-validation limits that step 6 returns to the authorized executor, and the
+This Skill produces drafts: the grouping that step 3 returns, the draft messages,
+target branch, merge method and validation limits that step 6 returns to the authorized executor, and the
 pull-request body composed in step 5.
 
 ### Handoff

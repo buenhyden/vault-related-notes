@@ -1,29 +1,15 @@
 ---
 title: "References Hub"
-version: "5.0.2"
+version: "5.0.6"
 type: "common/readme"
 status: "active"
-owner: "Docs Governance"
-updated: "2026-12-14"
+owner: "Technical Writer"
+updated: "2026-12-23"
 scope: {"subject": "Vault Related Notes reference evidence", "layer": "reference"}
 ---
 # References Hub
 
-## 문서 개요
-
-### 목적과 독자
-
-문서: References Hub. 목적과 독자: [Purpose](#purpose).
-
-### 책임과 적용 범위
-
-소유자: Docs Governance. 대상: Vault Related Notes reference evidence. 책임 계층: `reference`.
-
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제: [Inputs and Outputs](#inputs-and-outputs).
 
 ### 본문과 규칙
 
@@ -69,18 +55,20 @@ Stage 00은 정책을, Stage 01은 요구사항을, Stage 02는 Architecture Des
 
 ```text
 90.references/
-├── audits/
+├── 01.research/
 │   └── README.md
-├── data/
+├── 02.audits/
 │   └── README.md
-├── research/
+├── 03.data/
 │   └── README.md
+├── AGENTS.md
+├── CLAUDE.md
 └── README.md
 ```
 
 ##### Owners
 
-색인 유지는 Docs Governance가 담당합니다.
+색인 유지는 Technical Writer가 담당하며, 양식과 생명주기 문제는 Docs Governance로 넘깁니다.
 
 ###### Classification
 
@@ -119,23 +107,3 @@ Research 갱신은 출처 식별, 조회 일자, 증거 등급, 한계, 요구�
 패키지 상태는 draft, in-review, published, superseded 순서로 옮겨 가며, 각 상태의 의미는 Registry lifecycle이 정합니다.
 
 정책 또는 구현 변경은 소유 Stage의 Spec으로 넘깁니다.
-
-## 적용과 확인
-
-### 적용 방법
-
-적용 방법: [Usage](#usage).
-
-### 확인 기준
-
-확인 기준: [Checks](#checks).
-
-## 관계와 출처
-
-### 관련 문서
-
-내용: [본문과 규칙](#본문과-규칙).
-
-### 외부 근거
-
-내용: [본문과 규칙](#본문과-규칙).

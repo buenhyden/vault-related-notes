@@ -26,11 +26,6 @@ VERSIONED_RELEASE_HELPER = "scripts/setup/versioned-release.py"
 RELEASE_PR_HELPER = "scripts/setup/render-release-pr-body.py"
 COVERAGE_CHECK = ".github/checks/check-coverage.sh"
 
-AI_DIAGNOSTIC_UPSTREAM_PATHS = (
-    WORKFLOW_DIR / "ci-global.yml",
-    WORKFLOW_DIR / "ci-security.yml",
-)
-
 # These lanes can be configured as required checks outside the repository, so
 # their identifiers and display names are stable integration contracts. This
 # is deliberately not an inventory of every workflow or every job.
@@ -409,35 +404,6 @@ def validate_workflow_roles(workflow_data: dict[Path, dict[str, Any]]) -> list[s
         ):
             errors.append(
                 f"{release_path}: release preparation must avoid blanket staging and mutable pip self-upgrade"
-            )
-
-    diagnostics_path = WORKFLOW_DIR / "ai-remediation.yml"
-    diagnostics = workflow_data.get(diagnostics_path)
-    if diagnostics is not None:
-        on_block = workflow_on(diagnostics)
-        workflow_run = (
-            on_block.get("workflow_run") if isinstance(on_block, dict) else None
-        )
-        if not isinstance(workflow_run, dict) or "branches" in workflow_run:
-            errors.append(
-                f"{diagnostics_path}: failed-run diagnostics must accept named upstream heads from every branch"
-            )
-        upstreams = (
-            workflow_run.get("workflows") if isinstance(workflow_run, dict) else None
-        )
-        expected_upstreams = [
-            workflow_data.get(path, {}).get("name")
-            for path in AI_DIAGNOSTIC_UPSTREAM_PATHS
-        ]
-        if (
-            not isinstance(upstreams, list)
-            or not all(isinstance(upstream, str) for upstream in upstreams)
-            or not all(isinstance(upstream, str) for upstream in expected_upstreams)
-            or len(upstreams) != len(expected_upstreams)
-            or set(upstreams) != set(expected_upstreams)
-        ):
-            errors.append(
-                f"{diagnostics_path}: failed-run diagnostics must name the approved upstream workflows"
             )
     return errors
 

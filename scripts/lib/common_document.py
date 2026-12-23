@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from functools import lru_cache
 import hashlib
 import json
 from pathlib import Path
@@ -21,77 +22,6 @@ NATIVE_END = "<!-- native-payload:end -->"
 SOURCE_TREES = ()
 _MARKERS = frozenset({"문서 개요", "내용 계약", "적용과 확인", "관계와 출처"})
 _HEADING = re.compile(r"^ {0,3}(#{1,6})[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$")
-
-
-_OUTER_ROUTES = {
-    "목적과 독자": (
-        "goal",
-        "consumers",
-        "intent",
-        "purpose",
-        "audience",
-        "objective and parent",
-        "question",
-    ),
-    "입력과 전제": (
-        "inputs and outputs",
-        "inputs and authority",
-        "inputs and authorization",
-        "inputs",
-        "prerequisites",
-        "scope",
-        "context",
-    ),
-    "적용 방법": (
-        "procedures",
-        "procedure",
-        "steps",
-        "workflow",
-        "work units",
-        "work performed",
-        "usage",
-        "decision",
-        "rules",
-        "terms",
-    ),
-    "확인 기준": (
-        "criteria",
-        "acceptance criteria",
-        "verification strategy",
-        "verification evidence",
-        "results",
-        "validation",
-        "checks",
-        "expected results",
-        "criterion decisions",
-        "remaining conditions",
-    ),
-    "관련 문서": (
-        "related documents",
-        "normative and evidence",
-        "historical and navigation",
-        "references",
-        "links",
-        "dependencies",
-    ),
-    "외부 근거": (
-        "sources",
-        "external sources",
-        "external evidence",
-        "normative and evidence",
-        "historical and navigation",
-    ),
-}
-
-
-_OUTER_LABELS = {
-    "목적과 독자": "Purpose and readers",
-    "입력과 전제": "Inputs and assumptions",
-    "적용 방법": "Application",
-    "확인 기준": "Verification and decisions",
-    "관련 문서": "Related documents",
-    "외부 근거": "Recorded sources",
-}
 
 
 def _json(root: Path, relative: str) -> dict:
@@ -139,11 +69,32 @@ def _layout(root: Path = ROOT) -> dict[str, list[str]]:
         or not all(isinstance(rule, str) and rule.strip() for rule in rules.values())
     ):
         raise ValueError(f"{CONTRACT}: common section rules must cover each H3")
+    optional = contract.get("optional_headings")
+    if not isinstance(optional, list) or not set(optional) < set(rules):
+        raise ValueError(f"{CONTRACT}: optional headings must be registered H3 titles")
     return value
 
 
-def _visible_lines(text: str) -> list[str]:
-    return _project_commonmark_blocks(text, for_sections=True).splitlines()
+def outer_order_findings(actual: list[tuple[int, str]], contract: dict) -> list[str]:
+    """Compare physical H2/H3 titles with the registered order.
+
+    An optional H3 may be absent; its H2 stays only while one H3 remains.
+    """
+    present = {title for level, title in actual if level == 3}
+    optional = set(contract["optional_headings"])
+    expected = []
+    for parent, children in contract["headings"].items():
+        kept = [c for c in children if c in present or c not in optional]
+        if kept:
+            expected += [(2, parent), *((3, child) for child in kept)]
+    if actual == expected:
+        return []
+    return ["common outer requires its registered H2/H3 headings in order"]
+
+
+@lru_cache(maxsize=256)
+def _visible_lines(text: str) -> tuple[str, ...]:
+    return tuple(_project_commonmark_blocks(text, for_sections=True).splitlines())
 
 
 def is_enveloped(text: str) -> bool:
@@ -159,25 +110,18 @@ def is_enveloped(text: str) -> bool:
 
 def envelope_findings(text: str, *, root: Path = ROOT) -> list[str]:
     try:
-        layout = _layout(root)
+        _layout(root)
+        contract = _json(root, CONTRACT)
     except (OSError, UnicodeError, ValueError) as error:
         return [str(error)]
-    expected = [(2, parent) for parent in layout]
-    expected = [
-        entry
-        for parent, children in layout.items()
-        for entry in [(2, parent), *((3, child) for child in children)]
-    ]
-    actual = [
-        (len(match[1]), match[2])
-        for line in _visible_lines(text)
-        if (match := _HEADING.fullmatch(line)) and len(match[1]) in {2, 3}
-    ]
-    if actual != expected:
-        return [
-            "common outer requires the registered four H2/eight H3 headings in order"
-        ]
-    return []
+    return outer_order_findings(
+        [
+            (len(match[1]), match[2])
+            for line in _visible_lines(text)
+            if (match := _HEADING.fullmatch(line)) and len(match[1]) in {2, 3}
+        ],
+        contract,
+    )
 
 
 def role_view(text: str) -> str:
@@ -391,94 +335,15 @@ def common_document_findings(
     return findings
 
 
-def _render_outer(prefix: str, payload: str, descriptions: Mapping[str, str]) -> str:
+def _render_outer(prefix: str, sections: Mapping[str, str]) -> str:
     output = prefix
     for parent, children in _layout().items():
-        output += f"## {parent}\n\n"
-        for child in children:
-            content = payload if child == "본문과 규칙" else descriptions.get(child, "")
-            output += f"### {child}\n\n{content}\n\n"
+        kept = [child for child in children if child in sections]
+        if kept:
+            output += f"## {parent}\n\n"
+        for child in kept:
+            output += f"### {child}\n\n{sections[child]}\n\n"
     return output.rstrip() + "\n"
-
-
-def _outer_navigation(text: str) -> tuple[dict[str, str], str]:
-    try:
-        from .markdown_links import heading_anchors
-    except ImportError:
-        from markdown_links import heading_anchors
-    logical = _visible_lines(role_view(text))
-    role_lines = {
-        i
-        for i, line in enumerate(logical)
-        if (match := _HEADING.fullmatch(line)) and len(match[1]) >= 2
-    }
-    anchors = heading_anchors(text)
-    role = [
-        (heading, anchor) for line, heading, anchor in anchors if line in role_lines
-    ]
-    fallback = next(
-        (
-            f"[{heading}](#{anchor})"
-            for line, heading, anchor in anchors
-            if heading == "본문과 규칙" and line not in role_lines
-        ),
-        None,
-    )
-    if fallback is None:
-        raise ValueError("outer descriptions have no actual role payload anchor")
-
-    references = {
-        key: ", ".join(
-            f"[{heading}](#{anchor})"
-            for heading, anchor in role
-            if re.sub(r"^[0-9]+[.)]?\s*", "", heading).casefold() in names
-        )
-        for key, names in _OUTER_ROUTES.items()
-    }
-    return references, fallback
-
-
-def outer_descriptions(
-    text: str, *, scope: Mapping[str, str], prose_language: str = "en-first"
-) -> dict[str, str]:
-    """Describe actual header facts and navigate the existing owned role sections."""
-    try:
-        from .frontmatter_parsing import parse_frontmatter
-    except ImportError:
-        from frontmatter_parsing import parse_frontmatter
-    if not is_enveloped(text) or envelope_findings(text):
-        raise ValueError("outer descriptions require the complete physical document")
-    parsed, errors = parse_frontmatter(text, path="common document")
-    if parsed is None or errors:
-        raise ValueError("outer descriptions require readable document metadata")
-    values = {key: value.value for key, value in parsed.fields.items()}
-    if not values.get("title") or not values.get("owner"):
-        raise ValueError("outer descriptions require the actual title and owner")
-    references, fallback = _outer_navigation(text)
-    labels = _OUTER_LABELS
-    title, owner = values["title"], values["owner"]
-    responsibility = f"Owner: {owner}. Subject: {scope['subject']}. Responsibility layer: `{scope['layer']}`."
-    if prose_language == "ko-first":
-        labels = {key: key for key in _OUTER_ROUTES}
-        responsibility = (
-            f"소유자: {owner}. 대상: {scope['subject']}. 책임 계층: `{scope['layer']}`."
-        )
-    descriptions = {}
-    for key, reference in references.items():
-        label = (
-            labels[key]
-            if reference
-            else ("내용" if prose_language == "ko-first" else "Content")
-        )
-        descriptions[key] = f"{label}: {reference or fallback}."
-    prefix = (
-        f"문서: {title}. " if prose_language == "ko-first" else f"Document: {title}. "
-    )
-    return {
-        **descriptions,
-        "목적과 독자": prefix + descriptions["목적과 독자"],
-        "책임과 적용 범위": responsibility,
-    }
 
 
 def wrap_document(
@@ -488,15 +353,12 @@ def wrap_document(
     scope: Mapping[str, str],
     lifecycle: str | None = None,
     overview: str | None = None,
-    prose_language: str = "en-first",
 ) -> str:
     """Move existing authored meaning into the role payload; never infer approval."""
     if is_enveloped(text):
         if envelope_findings(text):
             raise ValueError("cannot reuse a malformed common outer")
         return text
-    if prose_language not in {"en-first", "ko-first", "native", "owner-defined"}:
-        raise ValueError("common wrapper prose language is unregistered")
     contract = _json(ROOT, CONTRACT)
     if kind not in contract["payload_profiles"]:
         raise ValueError(f"unknown common document kind: {kind}")
@@ -534,15 +396,20 @@ def wrap_document(
         elif match and len(match[1]) > 4:
             raise ValueError("role payload exceeds the supported H4 source depth")
         shifted.append(line)
-    prefix = "".join(header) + "---\n" + title.group() + "\n"
-    payload = "".join(shifted).rstrip()
-    skeleton = _render_outer(prefix, payload, {})
-    descriptions = outer_descriptions(
-        skeleton, scope=scope, prose_language=prose_language
-    )
+    try:
+        from .frontmatter_parsing import parse_frontmatter
+    except ImportError:
+        from frontmatter_parsing import parse_frontmatter
+    parsed, errors = parse_frontmatter(text, path="common document")
+    if parsed is None or errors:
+        raise ValueError("common wrapper requires readable document metadata")
+    owner = parsed.fields.get("owner")
+    if owner is None or not owner.value:
+        raise ValueError("common wrapper requires the actual owner")
+    sections = {"본문과 규칙": "".join(shifted).rstrip()}
     if overview is not None:
-        descriptions = {**descriptions, "목적과 독자": overview}
-    return _render_outer(prefix, payload, descriptions)
+        sections["목적과 독자"] = overview
+    return _render_outer("".join(header) + "---\n" + title.group() + "\n", sections)
 
 
 def native_payload(
@@ -636,46 +503,3 @@ def validate_common_document(registry, profile, *, text, path, root, add) -> Non
             fixable=False,
             message=issue,
         )
-
-
-def a02b_allowed_h4(
-    path: str, fields: dict, root: Path | None = None
-) -> frozenset[str]:
-    """Return registered A02B required H4 titles for a migrated WS-*-#### Stage 00 doc."""
-    if not path.startswith("docs/00.workspace/"):
-        return frozenset()
-    identity = fields.get("artifact_id")
-    value = identity.value if hasattr(identity, "value") else identity
-    if not (isinstance(value, str) and value.startswith("WS-")):
-        return frozenset()
-    kind: str | None = None
-    if path.endswith("/0002-glossary.md") or path.endswith("/glossary.md"):
-        kind = "workspace-glossary"
-    else:
-        for folder, mapped in (
-            (
-                "docs/00.workspace/02.architecture/01.descriptions/",
-                "workspace-architecture-description",
-            ),
-            (
-                "docs/00.workspace/02.architecture/02.decisions/",
-                "workspace-architecture-decision",
-            ),
-            ("docs/00.workspace/01.project/", "workspace-project"),
-            ("docs/00.workspace/03.process/", "workspace-process-policy"),
-            ("docs/00.workspace/04.quality/", "workspace-quality-standard"),
-            ("docs/00.workspace/05.environment/", "workspace-environment-spec"),
-            ("docs/00.workspace/06.maintenance/", "workspace-maintenance-guide"),
-        ):
-            if path.startswith(folder):
-                kind = mapped
-                break
-    if kind is None:
-        return frozenset()
-    try:
-        contract = _json(root or ROOT, CONTRACT)
-        return frozenset(
-            contract.get("payload_profiles", {}).get(kind, {}).get("required_h4", ())
-        )
-    except (OSError, ValueError, KeyError):
-        return frozenset()

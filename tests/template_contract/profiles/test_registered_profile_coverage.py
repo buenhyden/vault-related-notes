@@ -10,6 +10,7 @@ _sys.path.insert(0, str(_Path(__file__).resolve().parents[3]))
 
 import unittest
 
+from scripts.lib import common_document
 from tests.template_contract.support.document_contract_support import *  # noqa: F401,F403
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
@@ -230,6 +231,15 @@ class RegisteredProfileSynthesisTests(unittest.TestCase):
             "Exit": "n/a",
             "Current Owner": "Docs Governance",
         }
+        # The interface reader needs a declared owner and a typed legacy cell.
+        requirement_sample = {
+            "Requirement ID": f"REQ-{cls.PACKAGE_NUMBER}-FR-0001",
+            "Legacy reference": "None",
+        }
+        if profile.id != "sdlc:task":
+            sample = enum_sample | (
+                requirement_sample if profile.id == "sdlc:requirement" else {}
+            )
 
         def table(section_id: str) -> str:
             return "".join(
@@ -238,10 +248,7 @@ class RegisteredProfileSynthesisTests(unittest.TestCase):
                 + " |\n|"
                 + " --- |" * len(columns)
                 + "\n|"
-                + "".join(
-                    f" {sample.get(c, 'Synthetic') if profile.id == 'sdlc:task' else enum_sample.get(c, 'Synthetic')} |"
-                    for c in columns
-                )
+                + "".join(f" {sample.get(c, 'Synthetic')} |" for c in columns)
                 for columns in tables.get(section_id, [])
             )
 
@@ -301,7 +308,16 @@ class RegisteredProfileSynthesisTests(unittest.TestCase):
                 "| NOT_RUN | draft synthetic work |",
                 "| PASS | synthetic retained terminal shape, not authorization |",
             )
-        return path, f"---\n{frontmatter}\n---\n\n# Synthetic Document\n\n{body}\n"
+        text = f"---\n{frontmatter}\n---\n\n# Synthetic Document\n\n{body}\n"
+        binding = common_document.profile_binding(ROOT, profile.id, path)
+        if not binding["native_payload"]:
+            text = common_document.wrap_document(
+                text,
+                kind=binding["kind"],
+                scope={"subject": "Synthetic", "layer": binding["scope_layer"]},
+                lifecycle=None if binding["status_mapping"] else "active",
+            )
+        return path, text
 
     # A profile that serves one stage pins its layer. Decision D4 merged the
     # three Stage 01-03 stage-README profiles into one, whose targets sit in
@@ -439,7 +455,9 @@ class RegisteredNativeFormTests(unittest.TestCase):
     def test_every_native_form_validates_at_its_target(self) -> None:
         self.assertTrue(self.native)
         for profile in self.native:
-            text = (ROOT / profile.template).read_text(encoding="utf-8")
+            text = common_document.native_payload(
+                (ROOT / profile.template).read_text(encoding="utf-8")
+            )
             for target in profile.targets:
                 path = RegisteredProfileSynthesisTests.concrete_path(target)
                 if profile.id in {"governance:claude-skill", "governance:codex-skill"}:

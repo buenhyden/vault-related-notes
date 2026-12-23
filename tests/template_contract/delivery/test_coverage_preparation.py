@@ -126,7 +126,7 @@ class CoveragePreparationTests(unittest.TestCase):
             invocations = [
                 line for line in calls.read_text("utf-8").splitlines() if line.strip()
             ]
-            self.assertEqual(["ci", "run test:coverage"], invocations)
+            self.assertEqual(["ci --ignore-scripts", "run test:coverage"], invocations)
 
     def test_several_generated_reports_are_refused_rather_than_ranked(self) -> None:
         """Traversal order is not a ranking.

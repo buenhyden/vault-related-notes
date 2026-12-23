@@ -1,30 +1,16 @@
 ---
 title: "Workspace Control Plane"
-version: "1.0.4"
+version: "1.0.8"
 type: "governance/workspace-architecture"
 status: "active"
 owner: "System Architect"
-updated: "2026-12-14"
+updated: "2026-12-23"
 artifact_id: "WS-AD-0001"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Workspace Control Plane
 
-## 문서 개요
-
-### 목적과 독자
-
-Document: Workspace Control Plane. Content: [본문과 규칙](#본문과-규칙).
-
-### 책임과 적용 범위
-
-Owner: System Architect. Subject: Vault Related Notes. Responsibility layer: `workspace`.
-
 ## 내용 계약
-
-### 입력과 전제
-
-Inputs and assumptions: [Context](#context).
 
 ### 본문과 규칙
 
@@ -66,8 +52,8 @@ machine-specific paths, live-host measurements or Task progress.
 | Native provider metadata | Independent Claude (`.claude/**`), Codex (`.codex/**`) and Antigravity (`.agents/hooks.json`, `.agents/rules/antigravity-workspace.md`, `.agents/agents/code-reviewer.md`) adapters | Provider Support and native source owners; configured output is not runtime observation |
 | Current product and execution records | Requirement, product architecture, Spec Tasks and operations documents | Their assigned stage roles; the owning Task alone records execution evidence |
 | Validation toolset | Hash lock in `scripts/setup/validation-env.lock`; workspace-owned `.workspace-env/venv` | Environment Readiness and the existing explicit environment manager |
-| Shared memory bodies, identity and write guard | Main-worktree `.workspace-memory/` (`identity.json` 5-state machine, `memory.sqlite3`, `sessions.sqlite3`, `analysis.sqlite3`), `scripts/lib/workspace_memory_layout.py`, `scripts/harness/runtime-guard.py` and `scripts/harness/memory-store.py` | Memory and Context; D16 write fencing blocks non-`active` mutations; state remains outside product distribution |
-| Legacy session archive and analysis | Main-worktree `.workspace-capture/` spool, capture database and `analysis.sqlite3` (non-destructively migratable via `workspace_memory_layout.py`) | Capture/analyzer consumers and the maintenance owner; no raw content is reproduced here |
+| Shared memory bodies, identity and write guard | Main-worktree `.workspace-memory/` (`identity.json` 5-state machine, `memory.sqlite3`; `sessions.sqlite3` and `analysis.sqlite3` only after the layout migration), `scripts/lib/workspace_memory_layout.py`, `scripts/harness/runtime-guard.py` and `scripts/harness/memory-store.py` | Memory and Context; D16 write fencing blocks non-`active` mutations; state remains outside product distribution |
+| Session capture and analysis | Main-worktree `.workspace-capture/` spool, capture database and `analysis.sqlite3` (non-destructively migratable via `workspace_memory_layout.py`) | Capture/analyzer consumers and the maintenance owner; no raw content is reproduced here |
 | Temporary candidate and diagnostic state | Invocation-owned temporary directories and ignored `.workspace/**` support | The creating operation; these paths are not durable authority |
 
 ##### Components and Flows
@@ -128,7 +114,8 @@ paths.
 
 ##### Provider and CI Binding
 
-Claude's native settings, Codex's native hooks and Antigravity's native
+Claude's native settings, Codex's native hooks (both wire the question tool to
+`scripts/harness/runtime-guard.py question`) and Antigravity's native
 projections (`.agents/hooks.json` wiring `PreToolUse` to
 `scripts/harness/runtime-guard.py`, `.agents/rules/antigravity-workspace.md`,
 and `.agents/agents/code-reviewer.md`) carry their own event routes. All three
@@ -172,43 +159,3 @@ private archives or changing a provider's credentials.
 - [Workspace Maintenance](../../06.maintenance/0001-workspace-maintenance.md)
 - [Product architecture and decision navigation](../../../02.architecture/README.md)
 - [Document forms navigation](../../../99.templates/README.md)
-
-#### 이해관계자와 관심사
-
-Maintainers, architects, QA, and AI agents use this view to locate development, validation, provider, and memory ownership ([Audience and Boundary](#audience-and-boundary)).
-
-#### 제어 평면 및 시스템 경계
-
-Defines the boundary across Stage 00 policy, `.agents/` execution/machine contracts, native provider projections, and shared state (`.workspace-memory/`, `.workspace-capture/`) ([Context](#context)).
-
-#### 구성 요소와 인터페이스
-
-Ownership bindings and component flows are defined in [Ownership and State](#ownership-and-state) and [Components and Flows](#components-and-flows).
-
-#### 실행·수명주기 관점
-
-Authoring, commit, push, PR, memory, session capture, and provider hook flows are defined in [Runtime](#runtime).
-
-#### 품질 속성 및 제약
-
-Link/profile consistency, D16 write fencing, and runtime observation boundaries are owned by [Verification](#verification).
-
-## 적용과 확인
-
-### 적용 방법
-
-Content: [본문과 규칙](#본문과-규칙).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Related documents: [References](#references).
-
-### 외부 근거
-
-Content: [본문과 규칙](#본문과-규칙).

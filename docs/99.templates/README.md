@@ -1,29 +1,15 @@
 ---
 title: "Template Catalog"
-version: "7.1.3"
+version: "7.1.8"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
-updated: "2026-12-14"
-scope: {"subject": "Project-Template document templates", "layer": "template"}
+updated: "2026-12-23"
+scope: {"subject": "Vault Related Notes document templates", "layer": "template"}
 ---
 # Template Catalog
 
-## 문서 개요
-
-### 목적과 독자
-
-문서: Template Catalog. 목적과 독자: [Purpose](#purpose), [Audience](#audience).
-
-### 책임과 적용 범위
-
-소유자: Docs Governance. 대상: Project-Template document templates. 책임 계층: `template`.
-
 ## 내용 계약
-
-### 입력과 전제
-
-입력과 전제: [Inputs and Outputs](#inputs-and-outputs).
 
 ### 본문과 규칙
 
@@ -67,12 +53,12 @@ Registry는 family, profile, path, stable identity, 기존 상태·보존·paylo
 양식 선택을 소유합니다. common-document-bindings는 실제 profile/target의 kind,
 scope와 상태 대응을 명시하며 미지원 의미를 자동 추론하지 않습니다.
 
-현재 Registry는 Project-Template의 지역 채택판입니다. 공동 WGOV-CORE 새
+현재 Registry는 Vault Related Notes의 지역 채택판입니다. 공동 WGOV-CORE 새
 판본의 승인이나 다른 저장소 채택을 뜻하지 않습니다. 이 registry가 유일한 현재
 document-contract generation입니다. Generation 7 Spec·Plan·Task 본문은
 `identity_controls.form_generations` 수령 기록의 역투영으로만 읽으며, 완료 Task와
 승인 Spec을 전환 전후로 비교할 때만 쓰고 현재 문서로 검증하지 않습니다. 그 밖의
-이전 generation reader와 채택 marker는 남아 있지 않습니다.
+이전 generation 본문은 아래 Spec Package Records가 정한 방식으로만 읽습니다.
 
 ##### Excluded Responsibilities
 
@@ -105,7 +91,13 @@ Stage 00은 policy의 의미를 소유하며, validator는 두 번째 document-c
 ###### Registry-Owned Contracts
 
 WORKSPACE-DOCUMENT-CORE의 네 H2와 여덟 H3가 현재 비-native 문서와 Markdown
-정의의 물리적 외피입니다. 역할별 section ID·표·조건은 `내용 계약 > 본문과 규칙`
+정의의 물리적 외피입니다. `본문과 규칙`만 필수이고, 나머지 일곱 H3는 본문과
+metadata가 이미 말하지 않는 내용이 있을 때만 등록된 순서로 둡니다. 본문을 가리키는
+링크만 있는 H3, front matter의 owner와 scope만 되풀이하는 `책임과 적용 범위`, 본문에
+같은 뜻의 제목이 있는 H3(계약의 `same_meaning_payload_headings`)는 두지 않으며
+`scripts/validation/docs_a02b.py`가 거절합니다. H3가 없는 H2는
+`scripts/validation/documents.py contracts`가 거절합니다. 한 문서 종류의 양식은
+Registry profile이 정한 template 하나입니다. 역할별 section ID·표·조건은 `내용 계약 > 본문과 규칙`
 안의 payload에서 유지합니다. 아래의 기존 영어 H2/H3 명칭은 그 역할 payload의
 논리 위치이며, 물리 문서에서는 H4/H5로 배치됩니다. `common_document.role_view`
 가 물리 행 위치를 보존하면서 실제 소비자에게 이 payload를 제공합니다.
@@ -223,8 +215,8 @@ Document Frontmatter schema는 공통 scalar envelope을 정의합니다. Docume
 schema는 Registry top-level object와 각 `$defs.profile` object를 모두 닫습니다.
 cross-field graph와 filesystem invariant는 여전히 fail-closed Registry loader의
 책임입니다. 현재 Registry에는 `archive_controls`가 없습니다. 과거 revision이 이 키를
-담고 있으면 loader는 읽되 무시하며, Stage 98 보존 본문과 catalog 항목은 검증하지
-않습니다.
+담고 있으면 loader는 읽되 무시합니다. Stage 98 보존 문서는 archive 필드 네 개만
+검증하고, 본문 형식과 catalog 항목은 검증하지 않습니다.
 
 ###### Artifact Identifier Grammar
 
@@ -340,11 +332,11 @@ Native profile은 `frontmatter.mode: absent`를 명시합니다. 이는 governed
 README는 공통 역할 core의 `root-readme`
 네 H2(`Purpose`, `Getting Started`, `Repository Map`, `Support`)를, 문서 stage와
 package의 navigation README는 같은 core `stage-readme`의 세 H2(`Responsibility`,
-`Current Contents`, `Usage`)를 사용합니다. `scripts/`, `tests/`, provider, evaluation,
-workspace와 `.github` 표면 README는 문서 stage가 아니므로 로컬 양식
+`Current Contents`, `Usage`)를 사용합니다. `scripts/`, `tests/`, provider, evaluation과
+`.github` 표면 README는 문서 stage가 아니므로 로컬 양식
 README-SURFACE-FORM-1의 네 H2(`Surface Responsibility`, `Contents`, `Workflow`,
 `Related Documents`)를 따르며, `Workflow` 아래 H3는 `Create and Review`와
-`Change and Retirement`입니다. Archive catalog는 FU70-13에 따라 자기
+`Change and Retirement`입니다. Archive catalog는 자기
 profile-local 양식(`Overview`, `Scope`, `Access and Recovery`,
 `Related Documents`)을 유지하며 색인은 `Scope > Members` 아래에 둡니다.
 `common:readme-service`는 같은 core의 `service-readme` 양식(`Service`, `Usage`,
@@ -376,12 +368,12 @@ TemplateDefinition, QA-STAGES-1)의 범위는 profile 대신 실제 저장소 �
 
 | Contract | Edition | State | Approved | Scope |
 | --- | --- | --- | --- | --- |
-| README-SURFACE-FORM-1 | 1.0.0 | adopted | 2026-11-13 | 4 |
-| repository-vocabulary | 4.0.0 | adopted | 2026-11-20 | 1 |
+| README-SURFACE-FORM-1 | 1.0.0 | adopted | 2026-11-13 | 3 |
+| repository-vocabulary | 4.0.1 | adopted | 2026-12-22 | 1 |
 | TemplateDefinition | 18.0.0 | adopted | 2026-11-20 | 2 |
 | QA-STAGES-1 | 1.0.0 | approved | 2026-11-12 | 1 |
 | workspace-document-role-design | 4.0.0 | adopted | 2026-11-17 | 32 |
-| WORKSPACE-DOCUMENT-CORE | 1.1.1 | adopted | 2026-12-13 | 4 |
+| WORKSPACE-DOCUMENT-CORE | 2.0.0 | adopted | 2026-12-23 | 4 |
 
 공통 문서 양식을 따르는 역할들은 조건부 H2를 두지 않으며, 이전 조건부 절과 관련 문서 링크는 등록된 H3로 옮깁니다. 검사는 H2와
 H3의 누락, 순서, 중복, 미등록 제목, 빈 내용과 선언된 표의 열 순서를 확인하고,
@@ -551,7 +543,7 @@ Stage 01–03에는 `superseded`, `deprecated`, `retired`, `rejected`, `cancelle
 Postmortem은 `draft`→`in-review`→`published`를 거칩니다. 같은 원인 범위를 다시
 분석해 열린 시정 조치를 모두 넘겨받은 다른 Incident 묶음의 게시 Postmortem이 있을
 때만 `published`→`superseded`로 이동하며, 대체는 양쪽의 `superseded_by`·`supersedes`로
-기록합니다. 이전 묶음이 `resolved/`로 이동한 뒤에는 그 본문을 바꾸지 않고 새
+기록합니다. 이전 묶음이 `03.resolved/`로 이동한 뒤에는 그 본문을 바꾸지 않고 새
 Postmortem의 `supersedes`만 기록하며, 옮긴 묶음은 Git 이력으로 복구합니다. 현재
 Postmortem 양식은 `Corrective Actions` 아래 `Actions`에 시정 Task의
 링크, 책임자와 기대 검증을 기록하고, 게시 검사는 `Summary`, `Root Cause`와
@@ -564,23 +556,3 @@ Incident는 두 종결 필드를 그대로 유지하고 재발 이유·범위를
 
 `current_allowed_statuses`는 대체 문서가 현재 권한으로 기능할 수 있는 상태를
 프로필별로 좁힙니다.
-
-## 적용과 확인
-
-### 적용 방법
-
-적용 방법: [Usage](#usage).
-
-### 확인 기준
-
-확인 기준: [Checks](#checks).
-
-## 관계와 출처
-
-### 관련 문서
-
-내용: [본문과 규칙](#본문과-규칙).
-
-### 외부 근거
-
-내용: [본문과 규칙](#본문과-규칙).

@@ -61,6 +61,7 @@ from tests.template_contract.support.transition_support import (
 from tests.template_contract.support.workspace_support import (
     validation_profile_members,
 )
+from tests.template_contract.support.template_scope import template_only  # noqa: E402
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()
@@ -95,12 +96,13 @@ class RetiredAdmissionTests(unittest.TestCase):
                 registry,
                 Path("/tmp"),
                 selected,
-                "_workspace/README.md",
+                ".workspace/README.md",
                 "draft",
                 "active",
             )
         self.assertIsNotNone(finding)
 
+    @template_only("the template's profile migration history")
     def test_completed_profile_migration_cannot_replay_as_current_type_change(self):
         from tests.template_contract.support.profile_migration_support import (
             retained_migration_row,
@@ -174,9 +176,7 @@ class TransitionCheckTests(unittest.TestCase):
             root = Path(directory)
             source = _Path(__file__).resolve().parents[3]
             registry_path = Path("docs/99.templates/registry.json")
-            document = Path(
-                "docs/05.operations/02.policies/0003-self-hosted-pr-runner.md"
-            )
+            document = Path("docs/00.workspace/04.quality/0002-data-handling.md")
             registry, errors = _parse_registry_text(
                 (source / registry_path).read_text(encoding="utf-8"),
                 source_path=registry_path.as_posix(),

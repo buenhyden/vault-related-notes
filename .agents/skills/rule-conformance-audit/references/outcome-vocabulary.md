@@ -1,37 +1,24 @@
 ---
 title: "Conformance Outcome Vocabulary"
-version: "2.0.1"
+version: "2.0.5"
 type: "governance/skill-reference"
 status: "active"
 owner: "QA Inspector"
-updated: "2026-12-14"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2026-12-23"
+scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Conformance Outcome Vocabulary
 
-## 문서 개요
-
-### 목적과 독자
-
-Document: Conformance Outcome Vocabulary. Purpose and readers: [Purpose](#purpose).
-
-### 책임과 적용 범위
-
-Owner: QA Inspector. Subject: Project-Template agent execution. Responsibility layer: `agent`.
-
 ## 내용 계약
-
-### 입력과 전제
-
-Content: [본문과 규칙](#본문과-규칙).
 
 ### 본문과 규칙
 
 #### Purpose
 
-Step 4 of [Rule Conformance Audit](../SKILL.md) asks which of four outcomes a
-rule landed in, and the whole audit reduces to that one word. The procedure
-names the four and stops there on purpose: choosing between them is a reading,
+[Rule Conformance Audit](../SKILL.md) records one of four outcomes for a rule,
+and the whole audit reduces to that one word: Step 4 chooses between three for a
+measurable rule, and a rule with no predicate is `unmeasurable`. The procedure
+names them and stops there on purpose: choosing between them is a reading,
 and a reading needs worked cases rather than definitions. Those cases are here
 so the procedure stays short and the auditor still has something to compare
 against mid-task.
@@ -44,19 +31,22 @@ rule holds.
 
 ##### enforced
 
-The predicate was measured over a population wider than the check reads, the
-population conforms, and a deliberate break was seen to report.
+The population was listed without the check and conforms, the check's reach
+covers that population, and a deliberate break was seen to report.
 
-All three conditions are load-bearing. Without the wider population the audit
-measured the check against itself. Without the seeded break the check has never
+All three conditions are load-bearing. A population copied from the check
+measures the check against itself. A reach that leaves part of the population
+out is `narrower_than_claimed`. Without the seeded break the check has never
 been observed to fail, and a check that only ever passes is indistinguishable
 from a check that reads nothing.
 
-*Worked case.* Commit messages were required to follow a configured grammar and
-the hook reported green. The population was every commit on the branch, wider
-than the hook's own view; a deliberately malformed message was rejected and a
-conforming one accepted. Both directions were seen, so the outcome was
-`enforced`.
+*Illustrative case.* Commit messages must follow a configured grammar, and a CI
+job reads every commit of a branch. The population is every commit on the
+branch, listed from history and not from the job. All of them conform, and the
+job's log names the same commits, so nothing lies outside its reach. The job
+rejects a deliberately malformed message and accepts a conforming one, so the
+outcome is `enforced`. With only a local commit hook the outcome would be
+`narrower_than_claimed`: the hook sees no commit made where it is not installed.
 
 ##### unenforced
 
@@ -114,7 +104,7 @@ refactor.
 | Violations exist and no check reports them, whether none reads the predicate or one reports green | `unenforced` |
 | The predicate has no representation in tracked evidence | `unmeasurable` |
 | A check passes and its reach is smaller than the predicate | `narrower_than_claimed` |
-| A check passes, reach covers the predicate, and a seeded break reported | `enforced` |
+| The population, listed without the check, conforms, the reach covers it, and a seeded break reported | `enforced` |
 | A check passes and no break was seeded | not yet an outcome; seed one |
 
 The last row is the one to hold. An audit that stops at a green run has
@@ -126,23 +116,3 @@ recorded a belief.
 - [Quality Standards](../../../../docs/00.workspace/04.quality/0005-quality-standards.md)
 - [CI Quality Check](../../ci-quality-check/SKILL.md)
 - [QA Inspector](../../../roles/qa-inspector.md)
-
-## 적용과 확인
-
-### 적용 방법
-
-Content: [본문과 규칙](#본문과-규칙).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Related documents: [Related Documents](#related-documents).
-
-### 외부 근거
-
-Content: [본문과 규칙](#본문과-규칙).

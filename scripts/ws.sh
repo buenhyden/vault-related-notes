@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SOURCE_TREES:
 # ws.sh (Workspace CLI)
-# Unified entry point for all Project-Template operations.
+# Unified entry point for all Vault Related Notes workspace operations.
 
 set -euo pipefail
 

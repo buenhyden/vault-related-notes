@@ -70,15 +70,43 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-      - name: Summarize secret scan evidence
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      # The hooks and versions of .pre-commit-config.yaml, for changes that no local
+      # hook saw (Dependabot, web edits). Only changed files are scanned, or all of
+      # them when a scanner's own configuration changed. Without a PR base the
+      # weekly run scans all workflows; security-deep owns its Bandit run.
+      - name: Scan workflows and Python
+        id: static_scan
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check --quiet pre-commit==4.6.2
+          scope=(--all-files)
+          if [[ -n "$BASE_SHA" ]] && git diff --quiet "$BASE_SHA...HEAD" -- \
+            .pre-commit-config.yaml .github/zizmor.yml .github/actionlint.yaml bandit.yaml; then
+            scope=(--from-ref "$BASE_SHA" --to-ref HEAD)
+          fi
+          pre-commit run zizmor "${scope[@]}"
+          pre-commit run actionlint "${scope[@]}"
+          if [[ -n "$BASE_SHA" ]]; then
+            pre-commit run bandit --hook-stage pre-push "${scope[@]}"
+          fi
+
+      - name: Summarize security evidence
         if: ${{ always() }}
         env:
+          STATIC_RESULT: ${{ steps.static_scan.outcome }}
           SCAN_RESULT: ${{ steps.secret_scan.outcome }}
           ARTIFACT_RESULT: ${{ steps.report_artifact.outcome }}
         run: |
           set -euo pipefail
-          printf 'Gitleaks scan: %s\nRedacted report artifact: %s\n' "$SCAN_RESULT" "$ARTIFACT_RESULT" >> "$GITHUB_STEP_SUMMARY"
-          [[ "$SCAN_RESULT" == success && "$ARTIFACT_RESULT" == success ]]
+          printf 'Gitleaks scan: %s\nRedacted report artifact: %s\nWorkflow and Python scan: %s\n' "$SCAN_RESULT" "$ARTIFACT_RESULT" "$STATIC_RESULT" >> "$GITHUB_STEP_SUMMARY"
+          [[ "$SCAN_RESULT" == success && "$ARTIFACT_RESULT" == success && "$STATIC_RESULT" == success ]]
 
   security-deep:
     if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}

@@ -66,3 +66,7 @@ CLAUDE_DELIVERY_DENY = _bash("gh pr merge --admin") + _bash(
     *("git push * refs/heads/main*", "git push * refs/heads/dev*"),
     suffix="",
 )
+# Claude's PowerShell tool has rules of its own in the same shape.
+CLAUDE_DELIVERY_DENY += tuple(
+    rule.replace("Bash(", "PowerShell(", 1) for rule in CLAUDE_DELIVERY_DENY
+)

@@ -11,11 +11,12 @@ _sys.path.insert(0, str(_Path(__file__).resolve().parents[3]))
 import unittest
 
 from tests.template_contract.support.document_identity_support import *  # noqa: F401,F403
+from tests.template_contract.support.template_scope import first_document, template_only  # noqa: E402
 
 
 class IdentityConsumerParityTests(DocumentIdentityTestsBase):
     def test_malformed_requirement_candidates_reach_every_consumer(self) -> None:
-        path = "docs/01.requirements/0001-agentic-sdlc-template-governance.md"
+        path = first_document("docs/01.requirements")
         text = (ROOT / path).read_text(encoding="utf-8")
         for prefix in ("REQ", "ALT"):
             registry = self.registry_with_requirement_prefix(prefix)
@@ -35,28 +36,10 @@ class IdentityConsumerParityTests(DocumentIdentityTestsBase):
                     parsed.body + "\nFR, NFR, and IF denote requirement kinds.\n",
                 ),
             )
-            aliases, interface_issues = (
-                document_identity_module.requirement_interface_data(prefixed_text)
+            _, interface_issues = document_identity_module.requirement_interface_data(
+                prefixed_text
             )
             self.assertEqual((), interface_issues)
-            self.assertEqual(
-                f"{prefix}-0001-FR-0001", aliases.get(f"{prefix}-0001-IF-0001")
-            )
-            for before, after in (
-                (
-                    f"| {prefix}-0001-FR-0001 | agent-entry |",
-                    f"| {prefix}-0002-FR-0001 | agent-entry |",
-                ),
-                (f"| {prefix}-0001-IF-0001 |", f"| {prefix}-0002-IF-0001 |"),
-            ):
-                with self.subTest(prefix=prefix, foreign=after):
-                    changed = prefixed_text.replace(before, after, 1)
-                    self.assertNotEqual(prefixed_text, changed)
-                    aliases, interface_issues = (
-                        document_identity_module.requirement_interface_data(changed)
-                    )
-                    self.assertEqual({}, aliases)
-                    self.assertTrue(interface_issues)
             for invalid_id in (f"{prefix}-0001-FR", f"{prefix}-1.2-FR-0001"):
                 candidate_text = prefixed_text.replace(
                     f"{prefix}-0001-FR-0001", invalid_id, 1
@@ -79,6 +62,35 @@ class IdentityConsumerParityTests(DocumentIdentityTestsBase):
                     self.assertIn(
                         "DOC_IDENTITY_MISMATCH", [item.code for item in diagnostics]
                     )
+
+    @template_only("a requirement that declares an interface identifier")
+    def test_interface_aliases_follow_the_requirement_prefix(self) -> None:
+        path = first_document("docs/01.requirements")
+        text = (ROOT / path).read_text(encoding="utf-8")
+        for prefix in ("REQ", "ALT"):
+            prefixed_text = text.replace("REQ-0001", f"{prefix}-0001")
+            aliases, interface_issues = (
+                document_identity_module.requirement_interface_data(prefixed_text)
+            )
+            self.assertEqual((), interface_issues)
+            self.assertEqual(
+                f"{prefix}-0001-FR-0001", aliases.get(f"{prefix}-0001-IF-0001")
+            )
+            for before, after in (
+                (
+                    f"| {prefix}-0001-FR-0001 | agent-entry |",
+                    f"| {prefix}-0002-FR-0001 | agent-entry |",
+                ),
+                (f"| {prefix}-0001-IF-0001 |", f"| {prefix}-0002-IF-0001 |"),
+            ):
+                with self.subTest(prefix=prefix, foreign=after):
+                    changed = prefixed_text.replace(before, after, 1)
+                    self.assertNotEqual(prefixed_text, changed)
+                    aliases, interface_issues = (
+                        document_identity_module.requirement_interface_data(changed)
+                    )
+                    self.assertEqual({}, aliases)
+                    self.assertTrue(interface_issues)
 
     def test_fallback_skips_module_without_file_before_resolving(self) -> None:
         original_import = builtins.__import__

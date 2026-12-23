@@ -1,25 +1,15 @@
 ---
 title: "Plugin Build and Delivery"
-version: "1.1.0"
+version: "1.1.1"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "System Architect"
-updated: "2026-12-19"
+updated: "2026-12-23"
 layer: "architecture"
 artifact_id: "ADR-0029"
 scope: {"subject": "Vault Related Notes", "layer": "product"}
 ---
 # Plugin Build and Delivery
-
-## 문서 개요
-
-### 목적과 독자
-
-This decision records how the Vault Related Notes plugin is built, where its read-only boundary sits and how it reaches the vault. The project owner and the agents that change the plugin read it.
-
-### 책임과 적용 범위
-
-It covers the source language, the bundle, the plugin's external boundary and the release route. Feature behaviour belongs to the Spec Packages under `docs/03.specs/`.
 
 ## 내용 계약
 
@@ -37,7 +27,7 @@ Version 0.4.0 is one hand-written CommonJS `main.js` inside another repository, 
 
 ##### Decision Scope
 
-The plugin's source layout, build, external boundary and delivery. Consumers are the vault operator and the vault's search CLI.
+The plugin's source language and layout, build, external boundary and delivery. Consumers are the vault operator and the vault's search CLI. Feature behaviour belongs to the Spec Packages under `docs/03.specs/`.
 
 #### Options
 

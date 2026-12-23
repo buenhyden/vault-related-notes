@@ -1,30 +1,16 @@
 ---
 title: "GitHub Repository Governance"
-version: "5.1.1"
+version: "5.1.4"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-19"
+updated: "2026-12-23"
 artifact_id: "WS-PRC-0004"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # GitHub Repository Governance
 
-## 문서 개요
-
-### 목적과 독자
-
-Document: GitHub Repository Governance. Content: [본문과 규칙](#본문과-규칙).
-
-### 책임과 적용 범위
-
-Owner: Governance Architect. Subject: Vault Related Notes. Responsibility layer: `workspace`.
-
 ## 내용 계약
-
-### 입력과 전제
-
-Content: [본문과 규칙](#본문과-규칙).
 
 ### 본문과 규칙
 
@@ -137,7 +123,8 @@ App permissions and sync behavior require separate actual readback; unavailable
 scope or HTTP errors remain unknown.
 
 Common agent governance lives in Stage 00 and provider-native adapters live in
-`.claude/**` and `.codex/**`. GitHub-native agent instruction copies are
+`.claude/**`, `.codex/**` and the Antigravity files
+`.agents/hooks.json`, `.agents/rules/**` and `.agents/agents/**`. GitHub-native agent instruction copies are
 prohibited unless a future approved architecture explicitly changes this
 boundary.
 
@@ -249,35 +236,3 @@ recorded checks are those under Verification.
 - [Quality Standards](../04.quality/0005-quality-standards.md)
 - Operations procedures (`docs/05.operations/README.md`)
 - [GitHub Repository Surface](../../../.github/repository-surface.md)
-
-#### 규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)
-
-Normative GitHub repository governance rules are indexed in [Requirements](#requirements).
-
-#### 상태 전이 및 승인 절차
-
-Branch protection, label, issue, and PR governance approval rules follow [Rules](#rules).
-
-#### 예외 처리 및 만료 규칙
-
-Exception boundaries and hosted setting observation rules follow [Exceptions](#exceptions).
-
-## 적용과 확인
-
-### 적용 방법
-
-Application: [Rules](#rules).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Related documents: [Related Documents](#related-documents).
-
-### 외부 근거
-
-Content: [본문과 규칙](#본문과-규칙).

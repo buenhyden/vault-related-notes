@@ -18,6 +18,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import yaml
+from tests.template_contract.support.template_scope import template_only  # noqa: E402
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()
@@ -541,6 +542,7 @@ class VersionedReleaseTests(unittest.TestCase):
         self.assertFalse(checkout["with"]["persist-credentials"])
         self.assertIn("gh auth setup-git", source)
 
+    @template_only("the template delivery workflows")
     def test_review_branch_divergence_refuses_update_and_equal_tree_is_noop(
         self,
     ) -> None:
@@ -908,8 +910,8 @@ class VersionedReleaseTests(unittest.TestCase):
             with tarfile.open(fileobj=io.BytesIO(body), mode="r:gz") as archive:
                 self.assertEqual(
                     [
-                        "Vault Related Notes-v1.2.3",
-                        "Vault Related Notes-v1.2.3/README.md",
+                        "Project-Template-v1.2.3",
+                        "Project-Template-v1.2.3/README.md",
                     ],
                     archive.getnames(),
                 )

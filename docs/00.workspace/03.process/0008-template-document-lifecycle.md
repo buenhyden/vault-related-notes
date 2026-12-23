@@ -1,30 +1,16 @@
 ---
 title: "Template Document Lifecycle and Ownership"
-version: "11.2.2"
+version: "11.2.6"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
+updated: "2026-12-23"
 artifact_id: "WS-PRC-0008"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Template Document Lifecycle and Ownership
 
-## 문서 개요
-
-### 목적과 독자
-
-Document: Template Document Lifecycle and Ownership. Content: [본문과 규칙](#본문과-규칙).
-
-### 책임과 적용 범위
-
-Owner: Governance Architect. Subject: Vault Related Notes. Responsibility layer: `workspace`.
-
 ## 내용 계약
-
-### 입력과 전제
-
-Content: [본문과 규칙](#본문과-규칙).
 
 ### 본문과 규칙
 
@@ -67,17 +53,17 @@ document's lifecycle states and transitions, and the
 | R4 | Spec Package identity and execution | A Spec declares `SPEC-####` in `artifact_id`; its Plan and Tasks reference the direct owner through one-element `parent_ids`, Plan to Spec and Task to Plan; Tasks own execution input; under the authority-only contract, Spec and Plan retain authority status and the shared read-only view derives execution and completion [Requirements] | Registry/document validation | none |
 | R5 | Package completion | Completion requires Task evidence, full acceptance coverage, review and the sole Promotion receipt carrying durable meaning to its current Stage 00, 01, 02 or 05 owner [Requirements] | none | Task evidence and the Promotion receipt |
 | R6 | Lifecycle state and disposition | They are separate contracts; the Documentation Protocol owns disposition meaning, movement, citation, and current-authority boundaries [Requirements] | none | none |
-| R7 | Retention | Every profile selects one registered retention mode; Git history owns provenance for a former Stage 98 body under ADR-0014 [Requirements] | none | none |
+| R7 | Retention | Every profile selects one registered retention mode; Git history owns provenance for a former Stage 98 body [Requirements] | none | none |
 | R8 | Historical-evidence citation and current-link repair | They follow the Documentation Protocol; no lifecycle state creates a redirect, compatibility copy, or current authority dependency by itself [Requirements] | current-link validation | compatibility copies and redirects are absent |
 | R9 | Maintenance surface, release projection and generated evidence | The maintenance surface retains its selected current Stage 90 evidence; the release-template projection keeps the registered empty routing structure; generated evidence remains transient under `.workspace/**` unless a registered profile and approved owner explicitly promote it [Requirements] | strict distribution checks | the release output retains only the skeleton admitted by the distribution validator |
 | R10 | Runtime caches, diagnostics, previews, auth material, personal notes, and provider memory | They are never document authority [Requirements] | none | none |
 | R11 | Derived-project bootstrap | It creates only the smallest current seed required by intake; template-maintenance Stage 90 bodies are omitted from the release projection and are not copied into a derived project [Requirements] | strict distribution checks | none |
 | R12 | Completed Stage 03 packages | They stay only for a reason a Task records and leave only by explicitly authorized removal to Git history [Verification] | none | the Task-recorded reason |
-| R13 | Common Stage 98 archive contract and `P17` cutover | `docs/98.archive/` retains only officially `deprecated` persistent documents needed for audit or security provenance (requiring `lifecycle: "deprecated"`, `archived_at`, `archive_reason`, and `superseded_by`); temporary `docs/02.architecture/`, `docs/03.specs/`, and one-off `.workspace/**` outputs whose durable facts are promoted are retired directly at `P17` rather than archived; archived files are read-only and persistent documents under `docs/00.workspace/`, `docs/05.operations/`, and `.agents/` must never cite existing `docs/02.architecture/` or `docs/98.archive/` payload files as normative authority; `P17-FINAL-CUTOVER` resets Stage 98 to `docs/98.archive/README.md` only [Requirements] | document contract and reference-boundary validation | `docs/98.archive/README.md` baseline at `P17` |
+| R13 | Common Stage 98 archive contract and `P17` cutover | `docs/98.archive/` retains only officially `deprecated` persistent documents needed for audit or security provenance (requiring `lifecycle: "deprecated"`, `archived_at`, `archive_reason`, and `superseded_by`); a superseded or withdrawn registered Architecture Description or ADR is such a document and moves as Documentation Protocol section 5 states; unregistered Stage 02 working drafts, `docs/03.specs/`, and one-off `.workspace/**` outputs whose durable facts are promoted are retired directly at `P17` rather than archived; archived files are read-only and persistent documents under `docs/00.workspace/`, `docs/05.operations/`, and `.agents/` must never cite existing `docs/02.architecture/` or `docs/98.archive/` payload files as normative authority; `P17-FINAL-CUTOVER` resets Stage 98 to `docs/98.archive/README.md` only [Requirements] | document contract and reference-boundary validation | `docs/98.archive/README.md` baseline at `P17` |
 | R14 | Stage 90 reference initialization contract | After `P17`, `docs/90.references/` retains only `docs/90.references/README.md`, `docs/90.references/01.research/README.md`, `docs/90.references/02.audits/README.md`, and `docs/90.references/03.data/README.md` (with their standing folder routers); any operational facts in Stage 90 are promoted to `docs/00.workspace/` or `docs/05.operations/` before cutover, while temporary cutover evidence is marked `DELETE_AT_P17` until `P17` removes it [Requirements] | strict distribution and readiness checks | initialized Stage 90 skeleton |
 | R15 | A standing Incident or Postmortem | It may remain when law, audit, or operations policy defines a current retention need; the owning Operations policy must name that need; no exception creates a redirect or SHA-based recovery contract [Exceptions] | none | the owning Operations policy naming the need |
 | R16 | Acceptance-record-only update or merge | Updating or merging an acceptance record alone never automatically spawns a new acceptance obligation, product full check, or repeated independent review unless the accepted target's behavior, scope, verdict, or evidence changed [Requirements] | selective gate and lifecycle validation | existing acceptance scope and exclusions preserved |
-| R17 | Provider native-asset projections under `.agents/` | Provider-native hook, agent, and rule files under `.agents/` (including Antigravity native assets) are owned per file as `native-asset` projections distinct from common `.agents/governance/` and `.agents/roles/` owners, and are not forced into the 4-H2/8-H3 common document envelope; presence of a provider file never proves native loading or enforcement [Requirements] | provider contract and readiness checks | per-file ownership binding and actual runtime observation |
+| R17 | Provider native-asset projections under `.agents/` | Provider-native hook, agent, and rule files under `.agents/` (including Antigravity native assets) are owned per file as `native-asset` projections distinct from common `.agents/governance/` and `.agents/roles/` owners, and are not forced into the common document envelope; presence of a provider file never proves native loading or enforcement [Requirements] | provider contract and readiness checks | per-file ownership binding and actual runtime observation |
 
 The rule text below is canonical; this table is its index.
 
@@ -105,7 +91,7 @@ The rule text below is canonical; this table is its index.
    [Documentation Protocol](0002-documentation-protocol.md) owns disposition
    meaning, movement, citation, and current-authority boundaries.
 6. Every profile selects one registered retention mode. Git history owns
-   provenance for a former Stage 98 body under ADR-0014.
+   provenance for a former Stage 98 body.
 7. Historical-evidence citation and current-link repair follow the Documentation
    Protocol. No lifecycle state creates a redirect, compatibility copy, or
    current authority dependency by itself.
@@ -119,7 +105,9 @@ The rule text below is canonical; this table is its index.
 10. Under the `A02B` common archive contract, `docs/98.archive/` stores only
     officially `deprecated` persistent documents that require audit or security
     retention (`lifecycle: "deprecated"`, `archived_at`, `archive_reason`, and
-    `superseded_by`). Ephemeral `docs/02.architecture/` design artifacts,
+    `superseded_by`). A superseded or withdrawn registered Architecture
+    Description or ADR is such a document and moves as Documentation Protocol
+    section 5 states. Unregistered Stage 02 working drafts,
     `docs/03.specs/` packages, and one-off `.workspace/**`
     outputs whose durable knowledge has been promoted to persistent owners are
     never archived as ROT data and are retired at `P17`. Archived bodies are
@@ -145,7 +133,7 @@ The rule text below is canonical; this table is its index.
     hook, agent, and trigger-rule files) are owned per file as native
     projections separate from common `.agents/governance/` and `.agents/roles/`
     policy owners. Their native loader format takes precedence over the
-    4-H2/8-H3 document envelope, and static file presence is never reported as
+    common document envelope, and static file presence is never reported as
     observed native loading or enforcement.
 
 Derived-project bootstrap creates only the smallest current seed required by
@@ -200,35 +188,3 @@ This policy records no separate migration or adoption step.
 - [Documentation Protocol](0002-documentation-protocol.md)
 - Project Architecture (`docs/02.architecture/README.md`)
 - Document Registry (`docs/99.templates/registry.json`)
-
-#### 규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)
-
-Template document lifecycle and A02B (R13-R17) normative rules are indexed in [Requirements](#requirements).
-
-#### 상태 전이 및 승인 절차
-
-Document lifecycle transitions, Stage 98 archive rules, and Stage 90 reference initialization follow [Rules](#rules).
-
-#### 예외 처리 및 만료 규칙
-
-Migration boundaries and exception rules follow [Exceptions](#exceptions).
-
-## 적용과 확인
-
-### 적용 방법
-
-Application: [Rules](#rules).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Related documents: [Related Documents](#related-documents).
-
-### 외부 근거
-
-Content: [본문과 규칙](#본문과-규칙).

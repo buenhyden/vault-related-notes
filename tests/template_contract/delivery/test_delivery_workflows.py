@@ -16,6 +16,7 @@ from contextlib import redirect_stdout
 from io import StringIO
 from unittest.mock import patch
 
+from tests.template_contract.support.template_scope import template_only  # noqa: E402
 from tests.template_contract.support.workspace_support import *  # noqa: F401,F403
 from tests.template_contract.support.workspace_support import (  # noqa: F401
     WorkspacePathTestCase,
@@ -313,6 +314,7 @@ class ReleaseTemplatePullRequestBodyTests(unittest.TestCase):
             rollback=("Close the pull request or delete the generated branch.",),
         )
 
+    @template_only("the template's pull request form, which its release workflow fills")
     def test_generated_body_tracks_pull_request_template_contract(self) -> None:
         template = (ROOT / ".github/PULL_REQUEST_TEMPLATE.md").read_text(
             encoding="utf-8"
@@ -331,6 +333,7 @@ class ReleaseTemplatePullRequestBodyTests(unittest.TestCase):
         ):
             self.assertIn(item, body)
 
+    @template_only("the template's pull request form, which its release workflow fills")
     def test_generated_body_excludes_unobserved_outcome_claims(self) -> None:
         template = (ROOT / ".github/PULL_REQUEST_TEMPLATE.md").read_text(
             encoding="utf-8"
@@ -347,6 +350,7 @@ class ReleaseTemplatePullRequestBodyTests(unittest.TestCase):
             with self.subTest(literal=literal):
                 self.assertNotIn(literal.casefold(), body.casefold())
 
+    @template_only("the template's pull request form, which its release workflow fills")
     def test_explicit_context_is_the_only_source_of_outcome_claims(self) -> None:
         template = (ROOT / ".github/PULL_REQUEST_TEMPLATE.md").read_text(
             encoding="utf-8"
@@ -420,6 +424,7 @@ class ReleaseTemplatePullRequestBodyTests(unittest.TestCase):
             errors,
         )
 
+    @template_only("the template's pull request form, which its release workflow fills")
     def test_output_command_writes_only_the_selected_body_path(self) -> None:
         template = ROOT / ".github/PULL_REQUEST_TEMPLATE.md"
         before = template.read_bytes()

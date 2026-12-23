@@ -187,23 +187,83 @@ jobs:
           printf 'Coverage producer: %s\nCoverage threshold: %s\n' "$PRODUCER_RESULT" "$THRESHOLD_RESULT" >> "$GITHUB_STEP_SUMMARY"
           [[ "$PRODUCER_RESULT" == success && "$THRESHOLD_RESULT" == success ]]
 
+  contract-tests:
+    name: Contract Tests / repository contracts (${{ matrix.part }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # Modules that must run alone get their own runner instead of waiting for the pool.
+        part: [parallel, serial]
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Materialize full checkout
+        run: |
+          set -euo pipefail
+          [[ "${GITHUB_SHA:-}" =~ ^[0-9a-f]{40}$ && "$(git rev-parse --verify 'HEAD^{commit}')" == "$GITHUB_SHA" ]] || {
+            echo 'PR verification checkout does not match the event candidate.' >&2
+            exit 1
+          }
+          git sparse-checkout disable
+          if [ "$(git config --bool --get core.sparseCheckout 2>/dev/null || true)" = true ]; then
+            echo "Full checkout still has sparse mode enabled." >&2
+            exit 1
+          fi
+          test -f scripts/ws.sh || { echo "Missing workspace validation entrypoint." >&2; exit 1; }
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: .github/checks/install-validation-toolchain.sh
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+
+      - name: Prepare contract test tools
+        run: bash .github/checks/install-validation-toolchain.sh
+
+      - name: Set the Git identity that fixture merges need
+        run: |
+          git config --global user.name "contract-tests"
+          git config --global user.email "contract-tests@example.invalid"
+
+      - name: Run contract tests
+        env:
+          PART: ${{ matrix.part }}
+        run: python3 scripts/qa/contract-shards.py --jobs 4 --part "$PART"
+
   ci-result:
     name: CI Result / selected checks
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
-    needs: [pre-commit, test-coverage]
+    needs: [pre-commit, contract-tests, test-coverage]
     if: ${{ always() }}
     steps:
       - name: Aggregate selected results
         env:
           PR_RESULT: ${{ needs.pre-commit.result }}
+          CONTRACT_RESULT: ${{ needs.contract-tests.result }}
           APPLICATION_REQUIRED: ${{ needs.pre-commit.outputs.application_required }}
           COVERAGE_RESULT: ${{ needs.test-coverage.result }}
         run: |
           set -euo pipefail
-          printf 'Selected validation: %s\nCoverage job: %s\n' "$PR_RESULT" "$COVERAGE_RESULT" >> "$GITHUB_STEP_SUMMARY"
+          printf 'Selected validation: %s\nContract tests: %s\nCoverage job: %s\n' "$PR_RESULT" "$CONTRACT_RESULT" "$COVERAGE_RESULT" >> "$GITHUB_STEP_SUMMARY"
           [[ "$PR_RESULT" == success ]] || exit 1
+          [[ "$CONTRACT_RESULT" == success ]] || exit 1
           case "$APPLICATION_REQUIRED" in
             true) [[ "$COVERAGE_RESULT" == success ]] || exit 1 ;;
             false)

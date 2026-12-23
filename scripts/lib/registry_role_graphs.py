@@ -218,6 +218,14 @@ CONTRACT_SOURCES = {
         "1.1.1",
     ): "sha256:570cc0915bea7747d125ea3b601efb96d3c3bffad4b58f7baf82fa2fb93fcef2",
     (
+        "WORKSPACE-DOCUMENT-CORE",
+        "1.2.0",
+    ): "sha256:7dc01805ce16639f9c2f6e4c6b3a5fde90a6366d799ca9b0c28b59fb7d4d75ca",
+    (
+        "WORKSPACE-DOCUMENT-CORE",
+        "2.0.0",
+    ): "sha256:e9250731f0cbf78d8bfcd5332785ed2b78cb0bbdd95e7153a8b9da32b2ebe499",
+    (
         "TemplateDefinition",
         "18.0.0",
     ): "sha256:8b6ad1be5e2647a5806720a006ca14896ed695f33e2d8041dfd542134b0b9f89",
@@ -229,6 +237,10 @@ CONTRACT_SOURCES = {
         "repository-vocabulary",
         "4.0.0",
     ): "sha256:12e80a01dd5f64e0d783bdb4ff6b60c1f80bd4deb9335674e355e2179d5e60a4",
+    (
+        "repository-vocabulary",
+        "4.0.1",
+    ): "sha256:58831dc6425dd627eee2527324442d0d4477eb76a9dfc3021c7e4d353e5f6e44",
     (
         "TemplateDefinition",
         "16.0.0",
@@ -414,11 +426,6 @@ FORM_PINS = {
         CORE_FORM,
         "stage-readme",
         "sha256:fffbb4b44c4c4f05fe01bb28c5d18f31e7944edebacadc1cc1abb7b20865bfff",
-    ),
-    "governance:readme-workspace": (
-        SURFACE_FORM,
-        "surface-readme",
-        "sha256:cfe41a66e66075f4397f47c7c619cfdb051239451f3b31a82dc80f4e66f02fbd",
     ),
     "governance:agents-root": (
         CORE_FORM,

@@ -29,7 +29,6 @@ LOCAL_DOMAIN_ROLES = {
     "governance:readme-repository-surface": "surface-readme",
     "governance:readme-scripts-surface": "surface-readme",
     "governance:readme-github-surface": "surface-readme",
-    "governance:readme-workspace": "surface-readme",
     "governance:role": "role-definition",
     "governance:provider": "provider-support",
     "governance:skill-reference": "skill-reference",

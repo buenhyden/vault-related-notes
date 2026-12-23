@@ -481,16 +481,20 @@ class Lease:
             "TasksMax=512",
             f"RuntimeMaxSec={math.ceil(remaining)}",
         ]
-        supervisor = [
-            sys.executable,
-            str(Path(__file__).resolve()),
-            "--supervise",
+        arguments = [
             str(self.pool),
             self.token,
             str(record["phase"]),
             json.dumps(argv),
             str(cwd),
             str(record["created_monotonic"] + record["timeout"]),
+        ]
+        supervisor = [
+            sys.executable,
+            str(Path(__file__).resolve()),
+            "--supervise",
+            # systemd 258 and later expand `$` in the arguments of a scope.
+            json.dumps(arguments).replace("$", "\\u0024"),
         ]
         command = [
             "systemd-run",
@@ -671,4 +675,4 @@ if __name__ == "__main__":
             # Structured internal argv uses no shell; exec preserves the bound PID.
             os.execvpe(payload[0], payload, os.environ)  # nosec B606
         sys.exit(126)
-    sys.exit(_supervise(sys.argv[2:]))
+    sys.exit(_supervise(json.loads(sys.argv[2])))

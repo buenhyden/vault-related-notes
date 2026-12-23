@@ -1,30 +1,16 @@
 ---
 title: "Project Initialization Intake"
-version: "4.0.3"
+version: "4.0.6"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
+updated: "2026-12-23"
 artifact_id: "WS-PRC-0005"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Project Initialization Intake
 
-## 문서 개요
-
-### 목적과 독자
-
-Document: Project Initialization Intake. Content: [본문과 규칙](#본문과-규칙).
-
-### 책임과 적용 범위
-
-Owner: Governance Architect. Subject: Vault Related Notes. Responsibility layer: `workspace`.
-
 ## 내용 계약
-
-### 입력과 전제
-
-Content: [본문과 규칙](#본문과-규칙).
 
 ### 본문과 규칙
 
@@ -77,7 +63,7 @@ without an application stack. Model and account selection follows
 | R14 | Work without an application stack | Template release, validation, documentation, security, and operations work remains available without an application stack [4. Conditional stack activation] | none | none |
 | R15 | Once a stack is active | The derived project must align source and test structure; deterministic dependency installation and lock strategy; lint, format, type, build, test, and project-declared coverage evidence with measured scope, risk, baseline, environment and explicit threshold; data and secret handling; stack-specific CI jobs and deployment approvals; root README, `.env.example` placeholder names, and `DESIGN.md` when UI is in scope; current Stage 05 release, rollback, incident, and service procedures required by the operating model [4. Conditional stack activation] | none | none |
 | R16 | Base template | It remains stack-neutral and must not fail because optional application tooling is absent [4. Conditional stack activation] | none | none |
-| R17 | Runtime surfaces during bootstrap | `.claude/**` and `.codex/**` remain provider-native adapters subordinate to Stage 00; do not create cross-provider hook stores, a tracked default MCP server, or a parallel policy tree; `.workspace/**` and `.agent-work/**` remain local, transient, and untracked [5. Runtime surfaces] | none | none |
+| R17 | Runtime surfaces during bootstrap | `.claude/**`, `.codex/**` and the Antigravity files `.agents/hooks.json`, `.agents/rules/**` and `.agents/agents/**` remain provider-native adapters subordinate to Stage 00; do not create cross-provider hook stores, a tracked default MCP server, or a parallel policy tree; `.workspace/**` and `.agent-work/**` remain local, transient, and untracked [5. Runtime surfaces] | none | none |
 | R18 | After the identity transition | Use the Stage 99 Registry and forms in canonical SDLC order: Requirement, Architecture, Spec Package, then Operations; a new stage artifact is authored only when the upstream authority is sufficient or an approved exception records the missing input and risk [6. Authoring sequence] | none | the approved exception record when used |
 | R19 | Deferring an intake item | An optional intake item may be deferred when its owner, decision trigger, and affected downstream work are recorded; project purpose, authority ownership, security contact, protected-action boundaries, and any runtime required for the next stage cannot be inferred or silently deferred [Exceptions] | none | the recorded owner, decision trigger and affected downstream work |
 
@@ -165,7 +151,8 @@ application tooling is absent.
 
 ###### 5. Runtime surfaces
 
-`.claude/**` and `.codex/**` remain provider-native adapters subordinate to
+`.claude/**`, `.codex/**` and the Antigravity files
+`.agents/hooks.json`, `.agents/rules/**` and `.agents/agents/**` remain provider-native adapters subordinate to
 Stage 00. Do not create cross-provider hook stores, a tracked default MCP
 server, or a parallel policy tree during bootstrap. `.workspace/**` and
 `.agent-work/**` remain local, transient, and untracked.
@@ -230,35 +217,3 @@ recorded checks are those under Verification.
 - [Template Document Lifecycle](0008-template-document-lifecycle.md)
 - Stage 99 Templates (`docs/99.templates/README.md`)
 - Project Operations guides (`docs/05.operations/README.md`)
-
-#### 규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)
-
-Normative project initialization and intake rules are indexed in [Requirements](#requirements).
-
-#### 상태 전이 및 승인 절차
-
-Template-to-derived (`workspace_mode: derived`) transition and approval procedures follow [Rules](#rules).
-
-#### 예외 처리 및 만료 규칙
-
-Undeclared stack and initialization exception rules follow [Exceptions](#exceptions).
-
-## 적용과 확인
-
-### 적용 방법
-
-Application: [Rules](#rules).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Related documents: [Related Documents](#related-documents).
-
-### 외부 근거
-
-Content: [본문과 규칙](#본문과-규칙).

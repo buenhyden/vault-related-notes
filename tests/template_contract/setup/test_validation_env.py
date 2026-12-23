@@ -28,6 +28,8 @@ from pathlib import Path, PurePosixPath
 SOURCE_TREES = ()
 
 ROOT = Path(__file__).resolve().parents[3]
+# It reserves host-wide execution places, so a parallel runner must run it alone.
+USES_HOST_CAPACITY = True
 SCRIPT = ROOT / "scripts/setup/validation-env.py"
 _SPEC = importlib.util.spec_from_file_location("validation_env", SCRIPT)
 assert _SPEC is not None and _SPEC.loader is not None

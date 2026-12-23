@@ -2,7 +2,7 @@
 """Deliver folder AGENTS.md routers to provider PreToolUse and PostCompact hooks.
 
 Codex (`.codex/hooks.json`) calls this script; Claude reads routers through
-folder `CLAUDE.md` imports instead (ADR-0018). It reads the hook's JSON event
+folder `CLAUDE.md` imports instead. It reads the hook's JSON event
 on stdin, finds the paths the tool is about to touch, and returns each touched
 folder's AGENTS.md as
 `additionalContext`. It is advisory: it never blocks a tool, never edits a

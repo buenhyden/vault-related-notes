@@ -1,30 +1,16 @@
 ---
 title: "Postflight"
-version: "6.1.2"
+version: "6.1.4"
 type: "governance/control"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-14"
+updated: "2026-12-23"
 artifact_id: "WS-QUA-0004"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Postflight
 
-## 문서 개요
-
-### 목적과 독자
-
-Document: Postflight. Content: [본문과 규칙](#본문과-규칙).
-
-### 책임과 적용 범위
-
-Owner: Governance Architect. Subject: Vault Related Notes. Responsibility layer: `workspace`.
-
 ## 내용 계약
-
-### 입력과 전제
-
-Content: [본문과 규칙](#본문과-규칙).
 
 ### 본문과 규칙
 
@@ -110,6 +96,8 @@ states, and this policy records no separate review or withdrawal step.
 ##### Mechanisms
 
 Broken links, failed required validation, unexplained scope drift, missing evidence, or unresolved protected-action state blocks completion.
+So does any nonzero exit or `NOT_RUN`. Never report a check that was not run as
+passing.
 
 ###### Evidence
 
@@ -165,35 +153,3 @@ This policy records no separate migration or adoption step.
 - [Approval boundaries](0001-approval-boundaries.md)
 - [Documentation Protocol](../03.process/0002-documentation-protocol.md)
 - [Memory and context](../../../.agents/governance/memory-and-context.md)
-
-#### 품질 속성과 위험 등급
-
-Completion blocking conditions and evidence integrity risks are defined in the postflight control above.
-
-#### 단계별 검증 매트릭스 (Commit · Push · PR · Merge)
-
-Commit hook, hosted PR CI, and final handoff verification requirements follow this control and [Quality Standards](0005-quality-standards.md).
-
-#### 실패 처리 및 예외 기준
-
-Any nonzero exit or `NOT_RUN` blocks completion; reporting an unrun check as passing is strictly forbidden.
-
-## 적용과 확인
-
-### 적용 방법
-
-Application: [Rules](#rules).
-
-### 확인 기준
-
-Content: [본문과 규칙](#본문과-규칙).
-
-## 관계와 출처
-
-### 관련 문서
-
-Related documents: [Related Documents](#related-documents).
-
-### 외부 근거
-
-Content: [본문과 규칙](#본문과-규칙).
