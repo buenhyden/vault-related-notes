@@ -1,10 +1,10 @@
 ---
 title: "Hook Portability and Model Parity"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/plan"
 status: "approved"
 owner: "Governance Architect"
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "specs"
 artifact_id: "SPEC-0048-PLAN-0001"
 parent_ids: ["SPEC-0048"]
@@ -39,7 +39,7 @@ Repair the guard first, because it protects the delivery of everything after it;
 
 ###### Scope
 
-`.claude/**`, `.codex/**`, `.agents/**`, `scripts/harness/**`, `scripts/validation/**`, `tests/template_contract/**`, the intake Requirement, the READMEs, folder routers, the root `CLAUDE.md` and `CONTRIBUTING.md`, the issued Spec number in the Registry and this package.
+`.claude/**`, `.codex/**`, `.agents/**`, `scripts/harness/**`, `scripts/validation/**`, `tests/template_contract/**`, the intake Requirement, the READMEs, folder routers, the root `CLAUDE.md` and `CONTRIBUTING.md`, the scope labels and wording in `docs/99.templates/**`, `docs/00.workspace/05.environment/0001-environment-readiness.md`, `scripts/ws.sh` and `scripts/qa/validate-security.sh`, the issued Spec number in the Registry and this package.
 
 ##### Constraints
 
@@ -70,7 +70,7 @@ The issued Spec number in the Registry.
 | --- | --- | --- | --- | --- | --- | --- |
 | WU1 | The Claude hooks work on Windows and Linux | none | Governance Architect | `.claude/hooks/**`, `.claude/settings.json`, `scripts/harness/**`, `scripts/validation/**`, `tests/**` | AC-0001 | SPEC-0048-PLAN-0001-CHK-0001 |
 | WU2 | Tiers and effort agree across the providers | none | Governance Architect | `.claude/**`, `.agents/governance/provider-support.md` | AC-0002 | SPEC-0048-PLAN-0001-CHK-0002 |
-| WU3 | The agent documents match the repository | WU1, WU2 | Governance Architect | `.agents/**`, `.claude/**`, `.codex/**`, `docs/01.requirements/0001-project-intake.md`, READMEs, folder routers, root `CLAUDE.md`, `CONTRIBUTING.md` | AC-0003 | SPEC-0048-PLAN-0001-CHK-0003 |
+| WU3 | The agent documents match the repository | WU1, WU2 | Governance Architect | `.agents/**`, `.claude/**`, `.codex/**`, `docs/01.requirements/0001-project-intake.md`, READMEs, folder routers, root `CLAUDE.md`, `CONTRIBUTING.md`, the scope labels and wording in `docs/99.templates/**`, `docs/00.workspace/05.environment/0001-environment-readiness.md`, `scripts/ws.sh`, `scripts/qa/validate-security.sh` | AC-0003 | SPEC-0048-PLAN-0001-CHK-0003 |
 
 ##### Work Units
 

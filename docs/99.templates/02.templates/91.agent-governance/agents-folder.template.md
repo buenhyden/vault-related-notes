@@ -1,10 +1,10 @@
 ---
 title: "Agent Instructions Template Definition"
-version: "1.0.0"
+version: "1.0.1"
 kind: "agent-guide"
 owner: "Docs Governance"
-updated: "2026-11-20"
-scope: {"subject": "Project-Template template definitions", "layer": "template"}
+updated: "2026-12-23"
+scope: {"subject": "Vault Related Notes template definitions", "layer": "template"}
 lifecycle: "active"
 ---
 # Agent Instructions Template Definition

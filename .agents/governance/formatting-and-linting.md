@@ -1,11 +1,11 @@
 ---
 title: "Formatting and Linting Ownership"
-version: "3.1.5"
+version: "3.1.6"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-22"
-scope: {"subject": "Project-Template agent execution", "layer": "agent"}
+updated: "2026-12-23"
+scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Formatting and Linting Ownership
 
@@ -13,7 +13,7 @@ scope: {"subject": "Project-Template agent execution", "layer": "agent"}
 
 ### 책임과 적용 범위
 
-Owner: Governance Architect. Subject: Project-Template agent execution. Responsibility layer: `agent`.
+Owner: Governance Architect. Subject: Vault Related Notes agent execution. Responsibility layer: `agent`.
 
 ## 내용 계약
 

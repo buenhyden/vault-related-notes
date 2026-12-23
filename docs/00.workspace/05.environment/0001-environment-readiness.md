@@ -1,10 +1,10 @@
 ---
 title: "Environment Readiness"
-version: "4.4.13"
+version: "4.4.14"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-ENV-0001"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -26,7 +26,7 @@ Owner: Governance Architect. Subject: Vault Related Notes. Responsibility layer:
 
 Defines the reusable workspace assets, local prerequisite classes, conditional stack profiles, and report-only checks needed before humans or agents execute repository workflows.
 
-Define the workspace assets and local prerequisites required for humans and AI agents to run this project template safely. This rule keeps environment checks report-only: agents may identify missing tools, but must not install tools, mutate local configuration, or assume stack-specific dependencies before project intake declares them.
+Define the workspace assets and local prerequisites required for humans and AI agents to run this project safely. This rule keeps environment checks report-only: agents may identify missing tools, but must not install tools, mutate local configuration, or assume stack-specific dependencies before project intake declares them.
 
 ###### Authority
 

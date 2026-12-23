@@ -1,10 +1,10 @@
 ---
 title: "Hook Portability and Model Parity"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/spec"
 status: "approved"
 owner: "Governance Architect"
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "specs"
 artifact_id: "SPEC-0048"
 initial_authorization: "SPEC-0048-TSK-0001"
@@ -54,10 +54,11 @@ Claude, Codex and Antigravity sessions in this repository, and the maintainers w
 - The writer of the plugin source and its tests in the intake Requirement, and the reviewer that the Change Review Skill asks for.
 - What Provider Support says about these hooks and models.
 - Statements in the Skills, rules, roles, governance, agent projections, prompts, knowledge and READMEs that differ from the repository or from each other.
+- By the project owner's instruction of 2026-12-23: the old project name in the scope labels, including those of the Stage 99 files; the `enforced` criterion of `rule-conformance-audit`; and a stated reason why session capture stays off on Windows.
 
 ##### Out of Scope
 
-The two limits the guard enforces, any permission that would become wider, approval gates and Stage 99 forms. Session capture on Windows: turning it on would start to record conversations on that host, which the project owner decides.
+The two limits the guard enforces, any permission that would become wider, approval gates and the structure of Stage 99 forms. Session capture on Windows: turning it on would start to record conversations on that host, which the project owner decides.
 
 #### Behavior Contract
 

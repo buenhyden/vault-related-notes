@@ -1,8 +1,8 @@
 ---
 title: "Hook Portability and Model Parity"
-version: "0.1.1"
+version: "0.2.0"
 type: "sdlc/task"
-status: "draft"
+status: "ready"
 owner: "Governance Architect"
 updated: "2026-12-23"
 layer: "specs"
@@ -82,6 +82,12 @@ Governance Architect owns the work; the project owner accepts it.
 
 2026-12-23, guard forms after the merge: an automated security review of the pushed change named three ways past the guard, and all three were reproduced on `4333797`: PowerShell assignments other than a plain `$x =`, separate words after `pwsh -Command`, and program names in another case or with `.exe`. The guard now reads them. Of the new tests, 31 cases fail on the merged guard (EVD-0019) and all 42 tests of the module pass on the corrected one (EVD-0022). Work branch `fix/guard-powershell-forms`; a revert commit restores the earlier guard. Verdicts that became weaker belong to text that runs no push, such as `$x='git push origin main'`, or to a script with an unclosed quote, which now asks. The gaps that stay are in the guard's docstring.
 
+2026-12-23, open points: the project owner instructed (translated from Korean): approve SPEC-0048 and SPEC-0049, review session capture, review and correct the `rule-conformance-audit` Skill, and tidy the old name. That accepts this Task and settles three of its points. Before-state: `main` at `f2dc9d0`. Work branch `docs/accept-and-tidy-agent-surface`; a revert commit restores the earlier text.
+
+- Old name: 47 files under `.agents` and `docs/99.templates` said "Project-Template" in their scope label and now say "Vault Related Notes", as do two script comments, one sentence of the Template Catalog and one of Environment Readiness. Text that names the upstream template itself is unchanged.
+- `rule-conformance-audit`: the Skill rejected a population equal to the check's reach, and its reference table accepted it. Both now ask for a population listed without the check, a reach that covers it, and a seeded break that reports.
+- Session capture: it stays off on Windows. Capture promises owner-only files and refuses symlinks. Windows Python lacks the no-follow open, so the hook reports a failure and records nothing; the missing file modes are a further reason not to enable it. Memory and Context now says so. No capture code or hook changed.
+
 ##### Blockers and Decisions
 
 No blocker is open.
@@ -140,13 +146,7 @@ EVD-0020 found one blocking point: `cmd /c` with a quoted program path that has 
 
 ##### Remaining Conditions
 
-For the project owner:
-
-- Session capture records nothing on Windows; turning it on would start to record conversations there.
-- The question budget has a ledger that no provider hook calls.
-- `rule-conformance-audit` treats a check that reads the whole population as unproven, while its reference table can call it `enforced`.
-- The governance policies, roles and prompts still name the subject "Project-Template agent execution".
-- The duplicated sections of the document forms are a separate change.
+One point stays open: the question budget has a ledger that no provider hook calls. Owner: Governance Architect. Session capture on Windows stays off until an equal protection exists and the project owner approves it. SPEC-0049 settled the duplicated sections of the document forms.
 
 #### Handoff
 

@@ -1,10 +1,10 @@
 ---
 title: "Document Form Deduplication"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "draft"
+status: "ready"
 owner: "Docs Governance"
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "specs"
 artifact_id: "SPEC-0049-TSK-0001"
 parent_ids: ["SPEC-0049-PLAN-0001"]
