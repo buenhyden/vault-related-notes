@@ -1,6 +1,6 @@
 ---
 title: "Spec Packages"
-version: "8.0.20"
+version: "8.0.21"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
@@ -51,6 +51,7 @@ Stage 03은 현재 Spec Package를 담습니다. 각 package는 `spec.md`, `plan
 | [0049-document-form-deduplication](./0049-document-form-deduplication/) | Document Form Deduplication |
 | [0050-one-form-and-one-heading](./0050-one-form-and-one-heading/) | One Form and One Heading |
 | [0051-guard-cmd-quoting](./0051-guard-cmd-quoting/) | Guard Reading of cmd Scripts |
+| [0052-prompt-contract-fit](./0052-prompt-contract-fit/) | Prompt Contracts That Fit Their Use |
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
 
