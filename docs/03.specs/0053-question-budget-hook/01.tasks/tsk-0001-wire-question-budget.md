@@ -1,8 +1,8 @@
 ---
 title: "Question Budget Enforced by Hooks"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
-status: "ready"
+status: "in-progress"
 owner: "Governance Architect"
 updated: "2026-12-23"
 layer: "specs"
