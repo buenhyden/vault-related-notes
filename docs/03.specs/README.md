@@ -1,10 +1,10 @@
 ---
 title: "Spec Packages"
-version: "8.0.23"
+version: "8.0.24"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-23"
+updated: "2026-12-25"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Spec Packages
@@ -54,6 +54,7 @@ Stage 03은 현재 Spec Package를 담습니다. 각 package는 `spec.md`, `plan
 | [0052-prompt-contract-fit](./0052-prompt-contract-fit/) | Prompt Contracts That Fit Their Use |
 | [0053-question-budget-hook](./0053-question-budget-hook/) | Question Budget Enforced by Hooks |
 | [0054-qa-cicd-optimization](./0054-qa-cicd-optimization/) | QA and CI/CD Without Gaps or Repeats |
+| [0055-commit-stage-and-bundle-coverage](./0055-commit-stage-and-bundle-coverage/) | Faster Commit Checks and Bundle Coverage |
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
 
