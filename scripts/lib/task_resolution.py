@@ -47,22 +47,28 @@ def historical_regular_blob(root: Path, revision: str, relative: str) -> bool:
     )
 
 
-def _git(root: Path, *args: str) -> bytes | None:
-    """Read only the selected worktree without ambient Git redirects or replacements."""
+_GIT = ["git", "--no-optional-locks"]
 
+
+def _options(root: Path) -> dict[str, object]:
     environment = {
         key: value for key, value in os.environ.items() if not key.startswith("GIT_")
     }
     environment["GIT_NO_REPLACE_OBJECTS"] = "1"
+    return {
+        "cwd": root,
+        "env": environment,
+        "capture_output": True,
+        "check": False,
+        "timeout": 30,
+    }
+
+
+def _git(root: Path, *args: str) -> bytes | None:
+    """Read only the selected worktree without ambient Git redirects or replacements."""
+
     try:
-        result = git_lineage.run(
-            ["git", "--no-optional-locks", *args],
-            cwd=root,
-            env=environment,
-            capture_output=True,
-            check=False,
-            timeout=30,
-        )
+        result = git_lineage.run([*_GIT, *args], **_options(root))
     except (OSError, subprocess.TimeoutExpired):
         return None
     return (
@@ -88,46 +94,15 @@ def _same_root(reported: bytes, base: Path) -> bool:
         return False
 
 
-def _history_rows(
-    root: Path | None,
-    path: Path | None,
-    revision: str | None,
-) -> HistoryRows | None:
-    if root is None or path is None or not path.is_relative_to(root):
-        return None
-    try:
-        base = root.resolve(strict=True)
-        relative = path.relative_to(root).as_posix()
-        if root.absolute() != base or any(
-            parent.is_symlink() for parent in (path, *path.parents) if parent != root
-        ):
-            return None
-    except (OSError, ValueError):
-        return None
-    top = _git(base, "rev-parse", "--show-toplevel")
-    shallow = _git(base, "rev-parse", "--is-shallow-repository")
-    horizon = _git(
-        base,
-        "rev-parse",
-        "--verify",
-        "--end-of-options",
-        f"{_horizon_revision(base, path, revision)}^{{commit}}",
-    )
-    if (
-        top is None
-        or not _same_root(top.strip(), base)
-        or shallow is None
-        or shallow.strip() != b"false"
-        or horizon is None
-        or re.fullmatch(rb"[0-9a-f]{40}", horizon.strip()) is None
-    ):
-        return None
+def _history_rows(base: Path, relative: str, horizon: str) -> HistoryRows | None:
+    """Read one path's retained rows up to a horizon `_history_state` proved."""
+
     history = _git(
         base,
         "rev-list",
         "--reverse",
         "--max-count=513",
-        horizon.strip().decode(),
+        horizon,
         "--",
         relative,
     )
@@ -144,6 +119,9 @@ def _history_rows(
         from .frontmatter_parsing import parse_frontmatter
     except ImportError:  # direct scripts/lib import mode
         from frontmatter_parsing import parse_frontmatter
+    git_lineage.prime_shows(
+        _GIT, [oid.decode() for oid in commits], relative, **_options(base)
+    )
     retained: list[tuple[str, ...]] = []
     first_seen: dict[tuple[str, ...], int] = {}
     for commit_index, oid in enumerate(commits):
@@ -219,16 +197,18 @@ def _history_state(
     context = _git(
         base, "rev-parse", "--show-toplevel", "--is-shallow-repository", "HEAD"
     )
-    horizon = _git(
-        base,
-        "rev-parse",
-        "--verify",
-        "--end-of-options",
-        f"{_horizon_revision(base, path, revision)}^{{commit}}",
+    lines = context.splitlines() if context is not None else []
+    name = _horizon_revision(base, path, revision)
+    # The context line above already resolved HEAD.
+    horizon = (
+        lines[2]
+        if name == "HEAD" and len(lines) == 3
+        else _git(
+            base, "rev-parse", "--verify", "--end-of-options", f"{name}^{{commit}}"
+        )
     )
-    if context is None or horizon is None:
+    if horizon is None:
         return None
-    lines = context.splitlines()
     if (
         len(lines) != 3
         or not _same_root(lines[0], base)
@@ -262,7 +242,8 @@ def invocation_history_reader() -> HistoryReader:
         if state is None or (first_state is not None and state != first_state):
             return None
         if first_state is None:
-            history = _history_rows(root, path, revision)
+            base, relative, _, horizon = state
+            history = _history_rows(base, relative, horizon.decode())
             if history is None or _history_state(root, path, revision) != state:
                 return None
             first_state = state

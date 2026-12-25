@@ -112,6 +112,15 @@ def _first_task_evidence_revision(
     if history.returncode:
         return None
     revisions = history.stdout.splitlines()
+    git_lineage.prime_shows(
+        ["git"],
+        revisions,
+        relative,
+        cwd=root,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
     for revision in reversed(revisions):
         version = git_lineage.run(
             ["git", "show", f"{revision}:{relative}"],

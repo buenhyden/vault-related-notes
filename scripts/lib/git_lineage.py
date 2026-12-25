@@ -302,63 +302,152 @@ _PINNED: dict[tuple[Any, ...], subprocess.CompletedProcess[Any]] = {}
 _PINNED_READS = {
     "show": re.compile(r"[0-9a-f]{40}:.+", re.DOTALL),
     "ls-tree": re.compile(r"[0-9a-f]{40}"),
+    "rev-list": re.compile(r"[0-9a-f]{40}"),
+    "rev-parse": re.compile(r"[0-9a-f]{40}\^\{(?:commit|tree)\}"),
+    "merge-base": re.compile(r"[0-9a-f]{40}"),
 }
+# These read every name before `--`, so each one must be pinned.
+_NAME_COUNT = {"rev-list": 1, "rev-parse": 1, "merge-base": 2}
 
 
 def _run_git(cmd: list[str], *args: Any, **kwargs: Any) -> Any:
     """Run Git once per process for a read that a full commit SHA pins.
 
-    One evaluation asks for the same `show <sha>:<path>` or `ls-tree <sha>`
-    many times, and a commit's content cannot change. Only a success is kept,
-    in memory: a moving name (`HEAD`, a branch), any other subcommand and a
-    failed read always start Git again.
+    One evaluation asks for the same `show <sha>:<path>`, `ls-tree <sha>`,
+    `rev-list <sha>`, `rev-parse <sha>^{commit}` or `merge-base <sha> <sha>`
+    many times, and a commit's content and ancestry cannot change. Only an
+    answer is kept, in memory: a moving name (`HEAD`, a branch), any other
+    subcommand and a failed read always start Git again. Callers ask separately
+    whether history is shallow.
     """
 
     words = [word for word in cmd[1:] if word != "--no-optional-locks"]
     if words[:1] == ["-C"]:
         words = words[2:]
     pinned = _PINNED_READS.get(words[0]) if words else None
-    names = [word for word in words[1:] if not word.startswith("-")]
+    split = words.index("--") if "--" in words else len(words)
+    names = [word for word in words[1:split] if not word.startswith("-")]
     if (
         args
         or pinned is None
         or not names
         or pinned.fullmatch(names[0]) is None
         or (words[0] == "show" and len(words) != 2)
+        or (
+            words[0] in _NAME_COUNT
+            and (
+                len(names) != _NAME_COUNT[words[0]]
+                or not all(pinned.fullmatch(name) for name in names)
+            )
+        )
         or kwargs.get("capture_output") is not True
         or "input" in kwargs
     ):
         return subprocess.run(cmd, *args, **kwargs)
+    key = _pinned_key(cmd, kwargs)
+    if key in _PINNED:
+        return _PINNED[key]
+    result = subprocess.run(cmd, **kwargs)
+    # `merge-base --is-ancestor` answers "no" with 1.
+    if result.returncode == 0 or (words[0] == "merge-base" and result.returncode == 1):
+        _PINNED[key] = result
+    return result
+
+
+def _pinned_key(cmd: list[str], kwargs: dict[str, Any]) -> tuple[Any, ...]:
     options = dict(kwargs)
     environment = options.pop("env", None)
     if environment is None:
         environment = os.environ
-    key = (
+    return (
         os.path.abspath(options.pop("cwd", None) or "."),
         tuple(cmd),
         tuple(sorted(item for item in environment.items() if item[0][:4] == "GIT_")),
         tuple(sorted(options.items())),
     )
-    if key in _PINNED:
-        return _PINNED[key]
-    result = subprocess.run(cmd, **kwargs)
-    if result.returncode == 0:
-        _PINNED[key] = result
-    return result
 
 
-_BEFORE: dict[tuple[str, str, str], bool] = {}
+def prime_shows(
+    prefix: list[str], revisions: list[str], path: str, **kwargs: Any
+) -> None:
+    """Read `<sha>:<path>` for many commits with one Git process.
+
+    Each regular answer is kept as the `show` that `run` would start. Anything
+    else (an absent path, a tree, an odd name) is left for that `show`.
+    """
+
+    text = bool(kwargs.get("text"))
+    if text:
+        kwargs = {"encoding": "utf-8", **kwargs}
+    wanted = {
+        name: _pinned_key([*prefix, "show", name], kwargs)
+        for name in (f"{revision}:{path}" for revision in revisions)
+        if _PINNED_READS["show"].fullmatch(name) and "\n" not in name
+    }
+    names = [name for name, key in wanted.items() if key not in _PINNED]
+    if len(names) < 2:
+        return
+    batch = {key: kwargs[key] for key in ("cwd", "env", "timeout") if key in kwargs}
+    try:
+        output = subprocess.run(
+            [*prefix, "cat-file", "--batch"],
+            input="".join(f"{name}\n" for name in names).encode("utf-8"),
+            capture_output=True,
+            check=True,
+            **batch,
+        ).stdout
+    except (OSError, subprocess.SubprocessError):
+        return
+    offset = 0
+    for name in names:
+        end = output.index(b"\n", offset)
+        header = output[offset:end].split(b" ")
+        offset = end + 1
+        if len(header) != 3 or not header[2].isdigit():
+            continue
+        content = output[offset : offset + int(header[2])]
+        offset += len(content) + 1
+        if header[1] != b"blob":
+            continue
+        if text:
+            try:
+                decoded = content.decode(kwargs["encoding"])
+            except UnicodeError:
+                continue
+            content = decoded.replace("\r\n", "\n").replace("\r", "\n")
+        _PINNED[wanted[name]] = subprocess.CompletedProcess(
+            [*prefix, "show", name], 0, content, "" if text else b""
+        )
+
+
+_BASE_HISTORY: dict[tuple[str, str], frozenset[str]] = {}
 
 
 def _before_conversion(root: Path, generation: Generation, revision: str) -> bool:
-    """Report whether a revision is the conversion base or one of its ancestors."""
+    """Report whether a revision is the conversion base or one of its ancestors.
 
-    key = (str(root), generation.base_revision, revision)
-    if key not in _BEFORE:
-        _BEFORE[key] = _quiet(
-            root, "merge-base", "--is-ancestor", revision, generation.base_revision
+    One listing of the base's history answers every full commit SHA. Any other
+    name can move, so Git resolves it each time. A derived repository can lack
+    the base commit; then no revision precedes the conversion.
+    """
+
+    base = generation.base_revision
+    key = (str(root), base)
+    if key not in _BASE_HISTORY:
+        listed = subprocess.run(
+            ["git", "rev-list", base],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=False,
         )
-    return _BEFORE[key]
+        _BASE_HISTORY[key] = frozenset(
+            () if listed.returncode else listed.stdout.split()
+        )
+    history = _BASE_HISTORY[key]
+    if not history or re.fullmatch(r"[0-9a-f]{40}", revision):
+        return revision in history
+    return _quiet(root, "merge-base", "--is-ancestor", revision, base)
 
 
 def _converted(
