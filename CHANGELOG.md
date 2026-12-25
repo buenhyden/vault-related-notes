@@ -5,6 +5,9 @@ Plugin releases are published as GitHub Releases via `.github/workflows/plugin-r
 
 ## [Unreleased]
 
+### Changed
+- **panel:** Vectors are requested only for the notes that are shown, so the Qdrant server sends much less data for each note
+
 ## [0.5.3] - 2026-12-25
 
 ### Added
