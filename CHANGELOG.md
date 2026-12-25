@@ -5,11 +5,14 @@ Plugin releases are published as GitHub Releases via `.github/workflows/plugin-r
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-25
+
 ### Fixed
 - **graph:** A right or middle click on a node, or a press that the system cancels, no longer opens the note
 - **links:** A refused clipboard now shows a notice instead of failing silently
 
 ### Changed
+- **tests:** The integration tests run the plugin's views on a fake DOM, and `main.js` has its own coverage floor of 90% (`coverageFloors` in `package.json`)
 - **qa/ci:** Eliminated redundant `tsc --noEmit` in `npm test` (with explicit `npm run typecheck` in `plugin-release.yml`), added single-pass `npm run check`, included `.github/scripts/` in `validation_impact.py` and `plugin-pre-push`, preserved `version-drift` on derived manifest/lockfile changes, tightened `ci-global.yml` `pre-commit` timeout (`90m` → `20m`), aligned `.github/SECURITY.md` and `repo_metadata.py` to derived `main`-only support, and fixed Windows `.workspace-env` detection plus `commit.template` guidance in `setup-environment.sh`
 - **review/tests:** Expanded `triage-pr-review.mjs` high-risk surfaces (including `src/core.ts`, `styles.css`, `package*.json`, `esbuild.config.mjs`, security configs, `.agents/**`, `.claude/`, `.codex/`, `docs/00.workspace/`, and `previous_filename` rename detection), migrated PR triage tests to native Node 26 `tests/application/triage-pr-review.unit.test.mjs`, added unit tests for `isVaultMarkdownPath`, `isSearchRow`, HTTP 404/missing-SHA handling, and `manifest.json`↔`package.json` version sync (34 total tests, 100% `src/core.ts` line coverage), deduplicated `PULL_REQUEST_TEMPLATE.md` risk/verification sections, and removed deprecated `reviewers` from `.github/dependabot.yml` (routed via `CODEOWNERS`)
 - **review:** Added automated PR size (`size/XS`–`size/XL`, excluding lockfiles) and `review/high-risk` triage to `.github/workflows/labeler.yml` via trusted-base `.github/scripts/triage-pr-review.mjs`, expanded `.github/CODEOWNERS` with plugin product paths, added Code Review Focus and plugin security invariants to `.github/PULL_REQUEST_TEMPLATE.md`, and documented Code Review Guidelines in `CONTRIBUTING.md`
