@@ -5,6 +5,8 @@ Plugin releases are published as GitHub Releases via `.github/workflows/plugin-r
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-25
+
 ### Added
 - **settings:** The `의미 검색 확인` button runs one search through the CLI, Ollama and Qdrant
 - **settings:** A field shows when an environment variable supplies its value
