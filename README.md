@@ -1,6 +1,6 @@
 ---
 title: "Vault Related Notes"
-version: "3.5.9"
+version: "3.6.0"
 type: "common/readme"
 status: "active"
 owner: "Project Maintainers"
@@ -32,7 +32,7 @@ Vault Related Notes는 열린 마크다운 노트의 저장된 chunk를 기준�
 - **관련 노트 사이드바 패널**: 리본 아이콘(`network`) 또는 명령으로 열며, 목록과 SVG 포스 그래프 모드를 전환할 수 있습니다. hover preview, drag-to-link, 일치 구절 한 줄 요약 토글, 파일·설정 변경 시 캐시 무효화를 지원합니다.
 - **의미 검색 모달**: 볼트 검색 CLI의 `query --json`을 자식 프로세스로 실행해 현재 로컬 파일 해시(`file_sha256`)가 일치하는 검색 결과만 표시합니다.
 - **Obsidian 명령 4종**: `관련 노트 열기`, `관련 노트 새로 고침`, `의미 검색`, `관련 노트 링크 복사`
-- **보안 설정 탭**: Qdrant HTTPS 주소, Basic 계정, 읽기 전용 키를 Obsidian `SecretStorage`(암호화 저장소) 또는 사용자 환경변수로 관리하며, 컬렉션·제외 패턴·검색 CLI 경로·로컬 Ollama 주소·Node 실행 파일 설정과 `연결 확인` 버튼을 제공합니다.
+- **보안 설정 탭**: Qdrant HTTPS 주소, Basic 계정, 읽기 전용 키를 Obsidian `SecretStorage`(암호화 저장소) 또는 사용자 환경변수로 관리하며, 컬렉션·제외 패턴·검색 CLI 경로·로컬 Ollama 주소·Node 실행 파일 설정을 제공합니다. `연결 확인`은 Qdrant 읽기와 벡터 검색을, `의미 검색 확인`은 검색 CLI·Ollama·Qdrant를 함께 시험합니다.
 
 ###### Boundaries
 
@@ -83,7 +83,7 @@ CLI는 `VAULT_SEARCH_QDRANT_URL`, `VAULT_SEARCH_COLLECTION`, 선택적인 `VAULT
 
 ###### Verify
 
-- **플러그인 동작 확인**: 설정의 `연결 확인` 버튼이 "연결됨"을 표시하고, 색인된 마크다운 노트를 열었을 때 관련 노트 패널(리본의 `network` 아이콘)이 목록·그래프를 보여 주면 정상입니다.
+- **플러그인 동작 확인**: 설정의 `연결 확인` 버튼이 "연결됨: 읽기와 벡터 검색이 정상입니다"를, `의미 검색 확인` 버튼이 "의미 검색 정상"을 표시하고, 색인된 마크다운 노트를 열었을 때 관련 노트 패널(리본의 `network` 아이콘)이 목록·그래프를 보여 주면 정상입니다.
 - **로컬 개발·검증(Node 26)**:
 
 ```bash
@@ -107,6 +107,7 @@ npm run check            # 단일 원샷 풀 검증 (lint + typecheck + test:cov
 ###### Troubleshoot
 
 - "현재 노트와 일치하는 색인이 없습니다": 아직 색인되지 않았거나 색인 뒤 수정되었거나 색인 범위 밖·제외 대상입니다. 운영자가 검색 CLI의 `index`로 갱신해야 합니다.
+- "서버가 제한 시간 안에 요청을 끝내지 못했습니다": Qdrant 서버가 느린 상태입니다. 서버의 디스크와 부하를 확인하고, 컬렉션에 `embed_contract` 키워드 색인이 있는지 확인합니다.
 - "로그인 페이지가 돌아왔습니다": Qdrant 주소가 사람용 로그인 경로입니다. 기계 접근 API 경로와 Basic 계정을 입력합니다.
 - 의미 검색이 "…가 없습니다"로 실패: `검색 CLI 경로`가 가리키는 스크립트가 존재하지 않습니다.
 - "Node를 실행하지 못했습니다": `Node 실행 파일` 설정에 `node` 실행 파일의 전체 경로를 입력합니다.

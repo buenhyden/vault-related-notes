@@ -119,6 +119,7 @@ export function loadBuiltPlugin() {
   const bundle = readFileSync(bundlePath, "utf8");
   const mod = { exports: {} };
   const handlers = {};
+  const workspaceHandlers = {};
   let viewFactory;
   let layoutReady;
   let modal;
@@ -227,6 +228,7 @@ export function loadBuiltPlugin() {
     constructor() {
       this.containerEl = { empty: () => fields.splice(0), createEl() {} };
     }
+    hide() {}
   }
   // Records each control so a test can type into it or click it.
   class Setting {
@@ -258,6 +260,7 @@ export function loadBuiltPlugin() {
         addEventListener: (_name, fn) => {
           field.type = async (value) => {
             field.inputEl.value = value;
+            await field.change?.(value);
             await fn();
           };
         },
@@ -337,7 +340,9 @@ export function loadBuiltPlugin() {
       readBinary: async () => bytes,
     },
     workspace: {
-      on: () => ({}),
+      on: (name, fn) => {
+        workspaceHandlers[name] = fn;
+      },
       getLeavesOfType: () => [],
       onLayoutReady: (fn) => {
         layoutReady = fn;
@@ -360,6 +365,7 @@ export function loadBuiltPlugin() {
     app,
     file,
     handlers,
+    workspaceHandlers,
     deleted,
     readSecrets,
     spawns,

@@ -50,7 +50,7 @@ export interface SendRequest {
 export interface SendResponse {
   status: number;
   headers?: Record<string, string>;
-  json?: { result?: unknown };
+  json?: { result?: unknown; status?: unknown };
 }
 
 export type Send = (request: SendRequest) => Promise<SendResponse>;
@@ -262,11 +262,45 @@ export const core = {
         throw: false,
       });
       const type = response.headers?.["content-type"] || response.headers?.["Content-Type"] || "";
-      if (type.includes("text/html")) throw new Error("로그인 페이지가 돌아왔습니다. 기계 접근 경로가 아닙니다");
+      if (type.includes("text/html") && response.status < 500) throw new Error("로그인 페이지가 돌아왔습니다. 기계 접근 경로가 아닙니다");
       if (response.status === 404) return null;
-      if (response.status < 200 || response.status >= 300) throw new Error(`Qdrant HTTP ${response.status}`);
+      if (response.status < 200 || response.status >= 300) throw new Error(`Qdrant HTTP ${response.status}${core.failureReason(response, config)}`);
       return response.json?.result;
     };
+  },
+
+  // The server's own reason for a failed request, short and without the credentials we sent.
+  failureReason(response: SendResponse, config: Config): string {
+    let text: unknown;
+    try {
+      // Obsidian parses the body in this getter, so a page that is not JSON throws here.
+      text = (response.json?.status as { error?: unknown } | undefined)?.error;
+    } catch {
+      return "";
+    }
+    if (typeof text !== "string" || !text.trim()) return "";
+    if (/timed? ?out/iu.test(text)) return ": 서버가 제한 시간 안에 요청을 끝내지 못했습니다. 서버의 디스크와 부하를 확인하세요";
+    const basic = config.headers.authorization?.slice("Basic ".length) ?? "";
+    const pair = Buffer.from(basic, "base64").toString("utf8");
+    for (const secret of [config.headers["api-key"], basic, pair, pair.slice(pair.indexOf(":") + 1)]) {
+      if (secret) text = (text as string).replaceAll(secret, "***");
+    }
+    return `: ${(text as string).replace(/\s+/gu, " ").trim().slice(0, 200)}`;
+  },
+
+  // Sends the panel's own requests for any stored note: a read alone can work while the
+  // vector search fails.
+  async checkSearch(call: Call): Promise<"missing" | "empty" | "unusable" | "ok"> {
+    const page = await call("/points/scroll", { limit: 1, with_payload: ["path"], with_vector: false });
+    if (!page) return "missing";
+    const notePath: string | undefined = page.points?.[0]?.payload?.path;
+    if (!notePath) return "empty";
+    const result = await core.related(async (route, body) => {
+      const answer = await call(route, body);
+      if (!answer) throw new Error("검색 경로가 없습니다 (HTTP 404)");
+      return answer;
+    }, notePath, LIMIT, [], async () => true);
+    return result ? "ok" : "unusable";
   },
 
   // null: the note is not indexed. Otherwise { items, edges }: up to `limit` other notes

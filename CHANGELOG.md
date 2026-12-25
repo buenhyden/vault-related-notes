@@ -5,6 +5,19 @@ Plugin releases are published as GitHub Releases via `.github/workflows/plugin-r
 
 ## [Unreleased]
 
+### Added
+- **settings:** The `의미 검색 확인` button runs one search through the CLI, Ollama and Qdrant
+- **settings:** A field shows when an environment variable supplies its value
+
+### Changed
+- **settings:** `연결 확인` also runs the vector search that the panel needs, not only a read, and fails when the collection is absent
+- **settings:** Typed text is saved on leaving the field or closing the settings, not on every keystroke
+- **settings:** The descriptions no longer use private server names
+
+### Fixed
+- **settings:** A failed save shows a notice and is tried again on closing the settings
+- **errors:** A failed Qdrant request shows the server's reason, without credentials, and explains a timeout
+
 ## [0.5.2] - 2026-12-25
 
 ### Fixed

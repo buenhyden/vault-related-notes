@@ -348,12 +348,38 @@ test("settings edits are stored and applied", async () => {
     saved = { ...settings };
   };
   h.getSettingTab().display();
-  await h.field("검색 CLI 경로").change("  tools/search.mjs ");
+  await h.field("검색 CLI 경로").type("  tools/search.mjs ");
   assert.equal(saved.cliPath, "tools/search.mjs");
-  await h.field("제외할 폴더·파일").change("AGENTS.md\n");
+  await h.field("제외할 폴더·파일").type("AGENTS.md\n");
   assert.equal(saved.exclude, "AGENTS.md\n");
   await h.field("일치한 부분 보이기").change(false);
   assert.equal(saved.showExcerpt, false);
+});
+
+test("typing in a setting saves once, on leaving the field or closing the tab", async () => {
+  const { h, plugin } = await openPanel();
+  let saves = 0;
+  plugin.saveData = async () => {
+    saves++;
+  };
+  let refreshes = 0;
+  plugin.refresh = async () => {
+    refreshes++;
+  };
+  const tab = h.getSettingTab();
+  tab.display();
+  const field = h.field("컬렉션");
+  for (const text of ["v", "va", "vault"]) await field.change(text);
+  assert.deepEqual([saves, refreshes], [0, 0], "a keystroke neither saves nor refreshes the panel");
+  await field.type("vault-notes");
+  assert.equal(saves, 1);
+  tab.hide();
+  assert.equal(saves, 1, "nothing is left to save");
+  await h.field("제외할 폴더·파일").change("private");
+  tab.hide();
+  await new Promise(setImmediate);
+  assert.equal(saves, 2, "closing the tab keeps the typed text");
+  assert.equal(plugin.settings.exclude, "private");
 });
 
 test("unloading closes the search window and ignores a late layout", async () => {
