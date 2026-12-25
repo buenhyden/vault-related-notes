@@ -1,6 +1,6 @@
 ---
 title: "Vault Related Notes"
-version: "3.6.0"
+version: "3.6.1"
 type: "common/readme"
 status: "active"
 owner: "Project Maintainers"
@@ -25,7 +25,7 @@ scope: {"subject": "Vault Related Notes", "layer": "product"}
 
 ##### Outcome
 
-Vault Related Notes는 열린 마크다운 노트의 저장된 chunk를 기준으로 Qdrant에서 가장 가까운 노트를 찾아 사이드바 패널의 목록과 그래프로 보여 주고, 볼트의 검색 CLI(`query`)를 호출해 의미 검색 모달을 제공합니다. 동작은 blog-data의 `vault-related-notes 0.4.0`을 계승하며, `0.5.0`부터 이 독립 저장소에서 TypeScript(`esbuild`)로 관리하고 `0.5.2` 현재 버전 기준으로 GitHub Release와 BRAT을 통해 배포합니다.
+Vault Related Notes는 열린 마크다운 노트의 저장된 chunk를 기준으로 Qdrant에서 가장 가까운 노트를 찾아 사이드바 패널의 목록과 그래프로 보여 주고, 볼트의 검색 CLI(`query`)를 호출해 의미 검색 모달을 제공합니다. 동작은 blog-data의 `vault-related-notes 0.4.0`을 계승하며, `0.5.0`부터 이 독립 저장소에서 TypeScript(`esbuild`)로 관리하고 `0.5.3` 현재 버전 기준으로 GitHub Release와 BRAT을 통해 배포합니다.
 
 ###### 주요 기능
 
@@ -125,7 +125,7 @@ npm run check            # 단일 원샷 풀 검증 (lint + typecheck + test:cov
 | --- | --- |
 | `src/` | 플러그인 TypeScript 원본(`core.ts` 순수 로직·Qdrant/CLI 계약, `main.ts` Obsidian UI·설정·패널) |
 | `tests/` | 플러그인 단위·통합 시험(`tests/application/`)과 워크스페이스·워크플로우 계약 시험(`tests/template_contract/`) |
-| `manifest.json`, `styles.css` | Obsidian 플러그인 manifest(`0.5.2`)와 패널 스타일시트(릴리스 자산; `main.js`는 빌드 산출물로 gitignore) |
+| `manifest.json`, `styles.css` | Obsidian 플러그인 manifest(`0.5.3`)와 패널 스타일시트(릴리스 자산; `main.js`는 빌드 산출물로 gitignore) |
 | `package.json`, `package-lock.json`, `tsconfig.json`, `esbuild.config.mjs` | Node 26 npm 스크립트, 의존성 잠금(`esbuild`, `typescript`, `oxlint`, `obsidian`), 번들·타입 설정 |
 | `.pre-commit-config.yaml`, `.cz.toml`, `.yamllint`, `.markdownlint-cli2.yaml`, `.ruff.toml`, `.shellcheckrc`, `.gitleaks.toml`, `bandit.yaml` | 로컬·CI 린트, 포맷, 시크릿 스캔, 커밋 컨벤션 설정 |
 | `.github/` | 활성 GitHub Actions 워크플로우 6종(`ci-global`, `ci-security`, `pr-lint`, `plugin-release`, `labeler`, `stale`), PR 트리아지 헬퍼(`scripts/triage-pr-review.mjs`), `CODEOWNERS`, `labeler.yml`, PR/Issue 양식, `repository-surface.md` |
