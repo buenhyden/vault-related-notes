@@ -1,10 +1,10 @@
 ---
 title: "GitHub Repository Surface"
-version: "1.5.6"
+version: "1.5.7"
 type: "common/readme"
 status: "active"
 owner: "Infra DevOps"
-updated: "2026-12-23"
+updated: "2026-12-25"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # GitHub Repository Surface
@@ -99,8 +99,8 @@ evidence와 조건부 application coverage를 소유합니다. validation profil
 
 | Workflow | Classification | Purpose |
 | :--- | :--- | :--- |
-| `ci-global.yml` | CI/CD workflow | `main` 대상 PR의 base SHA와 실제 candidate에 묶인 canonical `changed --stage pr` 계획을 한 controller에서 한 번 선택하고 변경 경로에 맞는 도구와 leaf만 실행합니다. 앱·`.github/scripts/` 영향 PR에서는 `pre-commit`이 정적 검증(`lint`, `typecheck`)을, `test-coverage`가 단일 빌드·테스트·커버리지(`test:coverage`, 활성 단위+통합 테스트 및 90% 임계값)를 `npm ci --ignore-scripts` 기반으로 담당하며 `contract-tests`는 모든 PR에서 `scripts/qa/contract-shards.py`로 계약 테스트 전체를 실행하되 병렬 묶음과 단독 실행 묶음을 두 runner에 나누고, `ci-result`가 세 작업의 결과를 필수 검사 하나로 집계합니다. 통합 push에서는 동일 QA를 반복하지 않습니다. |
-| `ci-security.yml` | Security workflow | GitHub-hosted `ubuntu-latest` `main` 대상 PR 실행에서 독립 Gitleaks secret scan을 실행하고 redacted SARIF를 하루 동안 보존하며, 변경된 workflow와 Python 파일을 `.pre-commit-config.yaml`이 고정한 `zizmor`·`actionlint`·`bandit`으로 검사합니다(로컬 훅을 거치지 않는 Dependabot·웹 편집 대응). schedule/manual에서는 trusted main의 전체 보안 검증(`validate-security.sh`), 의존성 감사(`security.py dependency-audit`), 그리고 CodeQL(`actions, javascript-typescript`) 분석을 실행합니다. 통합 push의 중복 검사는 없습니다. |
+| `ci-global.yml` | CI/CD workflow | `main` 대상 PR의 base SHA와 실제 candidate에 묶인 canonical `changed --stage pr` 계획을 한 controller에서 한 번 선택하고 변경 경로에 맞는 도구와 leaf만 실행합니다. 앱·`.github/scripts/` 영향 PR에서는 `pre-commit`이 정적 검증(`lint`, `typecheck`)을, `test-coverage`가 단일 빌드·테스트·커버리지(`test:coverage`, 활성 단위+통합 테스트, 90% 임계값과 `package.json`의 `coverageFloors`)를 `npm ci --ignore-scripts` 기반으로 담당하며 `contract-tests`는 모든 PR에서 `scripts/qa/contract-shards.py`로 계약 테스트 전체를 실행하되 병렬 묶음과 단독 실행 묶음을 두 runner에 나누고, `ci-result`가 세 작업의 결과를 필수 검사 하나로 집계합니다. 통합 push에서는 동일 QA를 반복하지 않습니다. |
+| `ci-security.yml` | Security workflow | GitHub-hosted `ubuntu-latest` `main` 대상 PR 실행에서 독립 Gitleaks secret scan을 실행하고 redacted SARIF를 하루 동안 보존하며, 변경된 workflow와 Python 파일을 `.pre-commit-config.yaml`이 고정한 `zizmor`·`actionlint`·`bandit`으로 검사합니다(로컬 훅을 거치지 않는 Dependabot·웹 편집 대응). schedule/manual에서는 trusted main의 전체 보안 검증(`validate-security.sh`), 의존성 감사(`security.py dependency-audit`), 그리고 CodeQL(`actions, javascript-typescript, python`) 분석을 실행합니다. 통합 push의 중복 검사는 없습니다. |
 | `pr-lint.yml` | CI/CD workflow | GitHub-hosted `ubuntu-latest` `main` 대상 PR 실행에서 base revision의 `.cz.toml` commit schema로 Pull Request 제목 형식을 검증합니다. |
 | `plugin-release.yml` | Release automation | `manifest.json`·`package.json`의 버전과 같은 태그가 push되면 `main` 조상 확인, 버전 일치, `lint-format`, `npm run lint`, `npm run typecheck`, 빌드·시험 뒤 `main.js`, `manifest.json`, `styles.css`를 Draft GitHub Release에 올리고 바이트 대조 후 공개합니다. BRAT이 이 Release로 설치·업데이트합니다. |
 | `labeler.yml` | Repository automation | 저장소 metadata(`.github/labeler.yml`)와 trusted base의 `.github/scripts/triage-pr-review.mjs`를 사용해 `main` 대상 PR에 경로 라벨(`plugin`, `documentation`, `governance`, `cicd`, `scripts`, `tests`, `template`), 크기 라벨(`size/XS`~`size/XL`, lockfile 제외), 고위험 리뷰 라벨(`review/high-risk`) 및 Job Summary를 자동 부여합니다. PR head를 checkout하거나 실행하지 않습니다. |
@@ -111,7 +111,7 @@ evidence와 조건부 application coverage를 소유합니다. validation profil
 - `bash scripts/ws.sh validate`, workflow validator, metadata validator, security validation, harness replay의 로컬 명령 출력은 해당 checkout에서 저장소 로컬 명령이 어떻게 동작했는지만 증명합니다.
 - hosted workflow evidence에는 GitHub Actions run/check 식별 정보가 있어야 합니다. server-side 강제를 주장하려면 저장소 설정 또는 API evidence가 있어야 합니다.
 - derived project의 엄격한 검사는 placeholder가 교체되고 `DERIVED_PROJECT_REQUIRED=true`나 활성 stack manifest 같은 활성화 설정이 갖춰진 뒤에만 시작됩니다.
-- 활성 stack의 coverage 기준은 프로젝트가 위험·baseline·측정 환경에 맞게 `COVERAGE_THRESHOLD`로 선언합니다. workflow의 `vars.COVERAGE_THRESHOLD` 참조는 구성 경로일 뿐 GitHub 변수 설정이나 hosted 실행의 증거가 아닙니다.
+- 활성 stack의 coverage 기준은 프로젝트가 위험·baseline·측정 환경에 맞게 `COVERAGE_THRESHOLD`로 선언합니다. workflow의 `vars.COVERAGE_THRESHOLD` 참조는 구성 경로일 뿐 GitHub 변수 설정이나 hosted 실행의 증거가 아닙니다. `package.json`의 `coverageFloors`에 적은 파일은 전체 합계에서 빼고 자기 바닥값으로 따로 판정합니다.
 - coverage 자동 탐색은 예제·템플릿·빌드 출력 경로를 제외합니다. 그 위치의 보고서를 의도적으로 사용할 때는 `COVERAGE_FILE`을 명시하며, producer가 이번 실행에서 생성한 보고서여야 합니다.
 - 모든 job은 GitHub-hosted `ubuntu-latest` runner에서 실행합니다. 이 저장소는 self-hosted runner를 등록하지 않습니다. 활성 스택 검증·커버리지·보안 감사 job은 Node 26과 의존성 캐시(`npm`, `pip`)를 사용하며, 플러그인 릴리스 job(`plugin-release.yml`)은 캐시 포이즈닝 방지를 위해 캐시 없이 클린 설치로 실행됩니다.
 - 이 파생 플러그인 저장소의 유일한 릴리스 경로는 `plugin-release.yml`입니다.

@@ -3,11 +3,11 @@ name: "git-flow-pr-policy"
 description: "Apply the current Git and pull-request rules to a concrete change without restating them. Use this Skill when preparing a commit or pull request, auditing branch or commit history against policy, or diagnosing a rejected commit message, pull-request title or target branch; other CI failures belong to ci-quality-check."
 metadata:
   title: "Git Flow / PR Policy"
-  version: "5.0.6"
+  version: "5.0.7"
   type: "governance/skill"
   status: "active"
   owner: "Git Commit"
-  updated: "2026-12-23"
+  updated: "2026-12-25"
 ---
 
 # Git Flow / PR Policy
@@ -47,8 +47,8 @@ those actions.
    exists and how it was verified.
 4. Confirm the target branch against the branch roles in Git Workflow rather
    than against a remembered branch list, and state the merge method its section 4
-   requires: a squash for an ordinary pull request, a merge commit when the branch
-   carries a lifecycle-transition sequence or Task evidence naming its own commits.
+   requires: a merge commit when the pull request changes a Spec Package, carries a
+   lifecycle-transition sequence or has commits a Task names, otherwise a squash.
 5. Draft the pull-request title and body through the same contract, with the body
    from `.github/PULL_REQUEST_TEMPLATE.md`,
    completing every section with the owning Spec file, the change summary, and

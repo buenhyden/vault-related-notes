@@ -1,10 +1,10 @@
 ---
 title: "Agent Quality and Safety Standards"
-version: "8.1.5"
+version: "8.2.0"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-23"
+updated: "2026-12-25"
 artifact_id: "WS-QUA-0005"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -86,7 +86,7 @@ role-document evidence rule record these boundaries.
 | R37 | Validators, full validation and final handoff | Canonical validators remain read-only; `bash scripts/ws.sh validate` remains the direct complete applicable `full` profile; final handoff requires applicable final-input evidence and the required review, not a newly executed aggregate solely because of handoff or a changed receipt; retain valid leaf evidence, refresh affected checks, and use the complete applicable scope when impact cannot be bounded; prerequisites derive from selected leaves; generated release trees, committed publication candidates and hosted observations retain their distinct required verification, for which source evidence cannot substitute (section 5). | `bash scripts/ws.sh validate`; `regression` profile | Final-input evidence (section 5) |
 | R38 | Check latency targets | Hosted required checks are held to DORA's few-minutes feedback with an upper limit of about 10 minutes; local targets are a direction, not an enforced threshold: the commit path should stay in seconds, the work-unit path in tens of seconds, and the handoff path may take minutes (section 6). | none | none |
 | R39 | A measured latency regression | Recorded in the owning Spec Task with the command, the input, and the environment (section 6). | none | Owning Spec Task record (section 6) |
-| R40 | Speed versus correctness | Correctness is never traded for speed; a check is not narrowed, skipped, or moved to a later stage to meet a latency figure, and is narrowed only when the narrower input still answers the same question (section 6). | none | none |
+| R40 | Speed versus correctness | Correctness is never traded for speed; a check is not narrowed, skipped, or moved to a later stage to meet a latency figure, and is narrowed only when the narrower input still answers the same question; the one exception is a commit hook that leaves the evaluation of every Spec Package to the required PR stage (section 6). | none | none |
 | R41 | Completing a work unit | Complete only when the final diff remains within approved scope and current authority; required focused checks pass and their results are recorded; no broken link, unresolved contradiction, deprecated compatibility surface, tracked secret, or temporary artifact remains; durable conclusions are incorporated into their owning current documents; the owning Spec Task, risks, rollback, and handoff state reflect the result; and the applicable postflight control passes (section 7). | postflight control | Recorded check results; owning Spec Task (section 7) |
 | R42 | Acceptance decisions and blocking observations | The Task's Criterion Decisions table owns the single decision for each AC; evidence stays apart from the decision, approval and deployment; contributions from several Tasks link as qualified evidence and create no competing decision; a required FAIL, ERROR, NOT_RUN or CANCELLED observation, or a material review finding, blocks completion until resolved; NOT_APPLICABLE and not-required rest on an actual applicability or scope decision (Current role-document evidence). | manual review | Criterion Decisions table (Current role-document evidence) |
 | R43 | A later PASS and Task meaning changes | A later PASS names the earlier observation in Resolves, and the required review confirms it observed the same criterion, work unit and guarantee again, with actual input/dependency identity and any command difference explained, without a universal separate SHA/corpus pin for common-envelope observations; every earlier cell, its order and the actual inputs and results are preserved; a full suite whose raw result is FAIL is never written as PASS on a baseline comparison or partial refresh; when a current Task's meaning changes, the related verification and review run again (Current role-document evidence). | the review its Review risk requires | Resolves reference (Current role-document evidence) |
@@ -486,6 +486,11 @@ contended host is not comparable to one that is not.
 Correctness is never traded for speed. A check is not narrowed, skipped, or
 moved to a later stage to meet a latency figure; it is narrowed only when the
 narrower input still answers the same question.
+
+One exception applies. The commit hook may leave a check that evaluates every
+Spec Package to the PR stage, because that evaluation is acceptance work and not
+feedback on one commit. The PR stage must be required, and must select the check
+whenever the commit stage would have selected it for the PR's net change.
 
 ###### 7. Completion
 

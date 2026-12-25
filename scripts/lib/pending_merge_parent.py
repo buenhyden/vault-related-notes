@@ -42,14 +42,22 @@ def _git(root: Path, *args: str) -> bytes | None:
     return result.stdout if result.returncode == 0 else None
 
 
+_MARKER: dict[str, Path] = {}
+
+
 def merge_marker(root: Path) -> tuple[Path, bytes | None] | None:
-    """Return the exact live marker path and bytes; reject unsafe markers."""
-    location = _git(
-        root, "rev-parse", "--path-format=absolute", "--git-path", "MERGE_HEAD"
-    )
-    if location is None:
-        return None
-    path = Path(os.fsdecode(location.strip()))
+    """Return the exact live marker path and bytes; reject unsafe markers.
+
+    Git names the marker's place once per checkout; the marker is read each time.
+    """
+    path = _MARKER.get(str(root))
+    if path is None or not path.parent.is_dir():
+        location = _git(
+            root, "rev-parse", "--path-format=absolute", "--git-path", "MERGE_HEAD"
+        )
+        if location is None:
+            return None
+        path = _MARKER[str(root)] = Path(os.fsdecode(location.strip()))
     try:
         if path.is_symlink():
             return None

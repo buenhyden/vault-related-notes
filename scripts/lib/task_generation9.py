@@ -15,11 +15,13 @@ import subprocess
 from pathlib import Path
 
 try:
+    from . import git_lineage
     from .form_generation_nine import generation_of_body, GENERATION9_COLUMNS
     from .form_generations import GENERATION9, _leaves, profile_of
     from .frontmatter_parsing import parse_frontmatter
     from .task_generation7_rows import _cells, criterion_rows_v7
 except ImportError:  # pragma: no cover - direct scripts/lib import mode
+    import git_lineage
     from form_generation_nine import generation_of_body, GENERATION9_COLUMNS
     from form_generations import GENERATION9, _leaves, profile_of
     from frontmatter_parsing import parse_frontmatter
@@ -81,7 +83,7 @@ def _final_candidate(body: str) -> str | None:
 
 def _git(root: Path, *args: str) -> int | None:
     try:
-        return subprocess.run(
+        return git_lineage.run(
             ["git", "-C", str(root), *args], capture_output=True, timeout=30
         ).returncode
     except (OSError, subprocess.SubprocessError):

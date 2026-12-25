@@ -9,11 +9,19 @@ import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import test from "node:test";
+import { pathToFileURL } from "node:url";
+import vm from "node:vm";
 import { core } from "../../src/core.ts";
 import { DEFAULT_ENV as env, fakeSend, KEY, point } from "./helpers.mjs";
 
 const repoRoot = path.resolve(import.meta.dirname, "../..");
 const bundlePath = path.join(repoRoot, "main.js");
+
+// The file URL lets V8 coverage attribute the evaluated bundle to main.js.
+function runBundle(bundle, ...args) {
+  const filename = pathToFileURL(bundlePath).href;
+  return vm.compileFunction(bundle, ["require", "module", "exports"], { filename })(...args);
+}
 
 function loadBuiltPlugin() {
   assert.ok(existsSync(bundlePath), "main.js is missing — run `npm run build:bundle` first");
@@ -28,6 +36,11 @@ function loadBuiltPlugin() {
     throw new Error("sendPanel not configured");
   };
   const spawns = [];
+  const notices = [];
+  const fields = [];
+  let settingTab;
+  // What the next CLI process does; a test replaces it to fail in one way.
+  let cli = { stdout: "[]", stderr: "", code: 0 };
 
   class File {
     constructor(filePath) {
@@ -42,7 +55,9 @@ function loadBuiltPlugin() {
     async loadData() {
       return {};
     }
-    addSettingTab() {}
+    addSettingTab(tab) {
+      settingTab = tab;
+    }
     registerView(_type, factory) {
       viewFactory = factory;
     }
@@ -93,9 +108,74 @@ function loadBuiltPlugin() {
     showAtMouseEvent() {}
   }
 
+  class Notice {
+    constructor(message) {
+      notices.push(message);
+    }
+  }
+  class PluginSettingTab {
+    constructor() {
+      this.containerEl = { empty: () => fields.splice(0), createEl() {} };
+    }
+  }
+  // Records each control so a test can type into it or click it.
+  class Setting {
+    constructor() {
+      this.field = {};
+      fields.push(this.field);
+    }
+    setName(name) {
+      this.field.name = name;
+      return this;
+    }
+    setDesc(desc) {
+      this.field.desc = desc;
+      return this;
+    }
+    setHeading() {
+      return this;
+    }
+    control(define) {
+      const { field } = this;
+      const keep = (key) =>
+        function (value) {
+          field[key] = value;
+          return this;
+        };
+      // One row can hold a text field and a button; both share its input.
+      field.inputEl ??= {
+        value: "",
+        addEventListener: (_name, fn) => {
+          field.type = async (value) => {
+            field.inputEl.value = value;
+            await fn();
+          };
+        },
+      };
+      define({
+        inputEl: field.inputEl,
+        setPlaceholder: keep("placeholder"),
+        setValue: keep("value"),
+        setDisabled: keep("disabled"),
+        setButtonText: keep("label"),
+        setIcon: keep("icon"),
+        setTooltip: keep("tooltip"),
+        onChange: keep("change"),
+        onClick: keep("click"),
+      });
+      return this;
+    }
+  }
+  for (const add of ["addText", "addTextArea", "addToggle", "addButton", "addExtraButton"]) {
+    Setting.prototype[add] = Setting.prototype.control;
+  }
+
   const stub = new Proxy(
     {
       Plugin,
+      Notice,
+      PluginSettingTab,
+      Setting,
       Modal,
       Menu,
       ItemView,
@@ -106,7 +186,8 @@ function loadBuiltPlugin() {
     { get: (target, name) => target[name] || class {} },
   );
 
-  new Function("require", "module", "exports", bundle)(
+  runBundle(
+    bundle,
     (id) => {
       if (id === "obsidian") return stub;
       if (id === "node:child_process") {
@@ -118,8 +199,10 @@ function loadBuiltPlugin() {
               stderr: new EventEmitter(),
             });
             queueMicrotask(() => {
-              child.stdout.emit("data", "[]");
-              child.emit("close", 0);
+              if (cli.error) return child.emit("error", cli.error);
+              child.stdout.emit("data", cli.stdout);
+              if (cli.stderr) child.stderr.emit("data", cli.stderr);
+              child.emit("close", cli.code);
             });
             return child;
           },
@@ -170,6 +253,12 @@ function loadBuiltPlugin() {
     deleted,
     readSecrets,
     spawns,
+    notices,
+    getSettingTab: () => settingTab,
+    field: (name) => fields.find((item) => item.name === name),
+    setCli: (next) => {
+      cli = { stdout: "[]", stderr: "", code: 0, ...next };
+    },
     getBytes: () => bytes,
     setBytes: (next) => {
       bytes = next;
@@ -184,6 +273,18 @@ function loadBuiltPlugin() {
   };
 }
 
+// A developer's own Qdrant variables must not satisfy a missing-setting test.
+async function withoutQdrantEnv(run) {
+  const names = Object.keys(process.env).filter((name) => /^VAULT_(?:SEARCH|RELATED)_/iu.test(name));
+  const saved = names.map((name) => [name, process.env[name]]);
+  for (const name of names) delete process.env[name];
+  try {
+    await run();
+  } finally {
+    for (const [name, value] of saved) process.env[name] = value;
+  }
+}
+
 // The bundle Obsidian loads: CommonJS that needs only `obsidian` and Node built-ins.
 test("the built main.js loads with a stub obsidian module", () => {
   assert.ok(existsSync(bundlePath), "main.js is missing — run `npm run build:bundle` first");
@@ -194,7 +295,8 @@ test("the built main.js loads with a stub obsidian module", () => {
     { get: (_, name) => (name === "requestUrl" ? () => {} : class {}) },
   );
   const required = [];
-  new Function("require", "module", "exports", bundle)(
+  runBundle(
+    bundle,
     (id) => {
       required.push(id);
       return id === "obsidian" ? stub : createRequire(import.meta.url)(id);
@@ -248,6 +350,196 @@ test("runCli enforces query-only execution, HTTPS URLs, and read-only CLI argume
     "-term",
   ]);
   assert.equal(h.spawns[0].options.env.VAULT_SEARCH_QDRANT_READ_KEY, KEY);
+});
+
+test("runCli reports a missing vault, CLI, key or address before it starts a process", async () => {
+  const h = loadBuiltPlugin();
+  const plugin = new h.PluginClass(h.app);
+  await plugin.onload();
+  await assert.rejects(plugin.runCli("query", "x"), /데스크톱 볼트/u);
+  h.app.vault.adapter = new h.Adapter();
+  plugin.settings.cliPath = "no/such/cli.mjs";
+  await assert.rejects(plugin.runCli("query", "x"), /no\/such\/cli\.mjs가 없습니다/u);
+  plugin.settings.cliPath = path.join(repoRoot, "package.json");
+  await withoutQdrantEnv(async () => {
+    plugin.saved = () => ({ url: "https://qdrant.example", key: "" });
+    await assert.rejects(plugin.runCli("query", "x"), /읽기 전용 키가 필요/u);
+    plugin.saved = () => ({ url: "", key: KEY });
+    await assert.rejects(plugin.runCli("query", "x"), /HTTPS 주소가 필요/u);
+  });
+  assert.equal(h.spawns.length, 0);
+});
+
+test("runCli turns each CLI failure into one short message", async () => {
+  const h = loadBuiltPlugin();
+  const plugin = new h.PluginClass(h.app);
+  await plugin.onload();
+  h.app.vault.adapter = new h.Adapter();
+  plugin.settings.cliPath = path.join(repoRoot, "package.json");
+  plugin.saved = () => ({ url: "https://qdrant.example", key: KEY });
+  const failure = async (outcome) => {
+    h.setCli(outcome);
+    return plugin.runCli("query", "x").then(
+      () => assert.fail("the CLI failure was not reported"),
+      (error) => error.message,
+    );
+  };
+  assert.equal(
+    await failure({ error: Object.assign(new Error("spawn node"), { code: "ENOENT" }) }),
+    "Node를 실행하지 못했습니다: ENOENT",
+  );
+  assert.equal(await failure({ code: 2, stderr: "\nfirst line\nsecond line\n" }), "first line");
+  assert.equal(await failure({ code: 3 }), "종료 코드 3");
+  assert.equal(await failure({ stdout: "not json" }), "CLI 출력을 읽지 못했습니다");
+  assert.deepEqual(h.notices, []);
+
+  h.setCli({ stdout: '[{"path":"a.md"}]', stderr: "partial index" });
+  assert.deepEqual(await plugin.runCli("query", "x"), [{ path: "a.md" }]);
+  assert.equal(h.notices.length, 1);
+  assert.match(h.notices[0], /경고/u);
+});
+
+test("secrets are neither read nor written without encryption, and a throwing store reads as empty", async () => {
+  const h = loadBuiltPlugin();
+  const plugin = new h.PluginClass(h.app);
+  await plugin.onload();
+  const store = h.app.secretStorage;
+  const written = [];
+  store.setSecret = (id, value) => written.push([id, value]);
+  store.getSecret = () => KEY;
+  assert.equal(plugin.saved().key, KEY);
+
+  store.isEncryptionAvailable = () => false;
+  h.deleted.length = 0;
+  assert.equal(plugin.saved().key, "");
+  plugin.setSecret("id", "value");
+  plugin.setSecret("id", "");
+  assert.deepEqual([written, h.deleted], [[], []]);
+
+  store.isEncryptionAvailable = () => {
+    throw new Error("keyring locked");
+  };
+  assert.equal(plugin.saved().key, "");
+  store.isEncryptionAvailable = () => true;
+  store.getSecret = () => {
+    throw new Error("keyring locked");
+  };
+  assert.equal(plugin.saved().key, "");
+});
+
+test("the settings tab stores secrets only in SecretStorage and never shows them", async () => {
+  const h = loadBuiltPlugin();
+  const secrets = new Map();
+  Object.assign(h.app.secretStorage, {
+    getSecret: (id) => secrets.get(id) ?? null,
+    setSecret: (id, value) => secrets.set(id, value),
+    deleteSecret: (id) => secrets.delete(id),
+  });
+  const plugin = new h.PluginClass(h.app);
+  let persisted;
+  plugin.saveData = async (settings) => {
+    persisted = JSON.stringify(settings);
+  };
+  await plugin.onload();
+  const tab = h.getSettingTab();
+  tab.display();
+
+  const url = h.field("Qdrant HTTPS 주소");
+  await url.type("http://qdrant.example");
+  assert.equal(secrets.size, 0, "an address without HTTPS is refused");
+  assert.match(h.notices.at(-1), /HTTPS/u);
+  await url.type("https://qdrant.example");
+  const key = h.field("Qdrant 읽기 전용 키");
+  assert.equal(key.inputEl.type, "password");
+  await key.type(` ${KEY} `);
+  assert.equal(key.inputEl.value, "", "the field does not keep the typed secret");
+  await key.type("   ");
+  assert.equal(plugin.saved().key, KEY, "blank input keeps the saved key");
+  assert.ok(!persisted.includes(KEY) && !persisted.includes("qdrant.example"));
+
+  tab.display();
+  const shown = h.field("Qdrant 읽기 전용 키");
+  assert.match(shown.placeholder, /저장됨/u);
+  assert.equal(shown.value, undefined);
+  shown.click();
+  assert.equal(plugin.saved().key, "", "the trash button deletes the secret");
+
+  h.app.secretStorage.isEncryptionAvailable = () => false;
+  tab.display();
+  assert.equal(h.field("Qdrant 읽기 전용 키").disabled, true);
+  assert.match(h.field("Qdrant 읽기 전용 키").desc, /환경변수만/u);
+});
+
+test("the connection check needs credentials and reports each outcome", async () => {
+  const h = loadBuiltPlugin();
+  const plugin = new h.PluginClass(h.app);
+  await plugin.onload();
+  h.getSettingTab().display();
+  const check = h.field("연결 확인").click;
+  plugin.config = () => core.readConfig({});
+  await check();
+  assert.match(h.notices.at(-1), /필요합니다/u);
+
+  plugin.config = () => core.readConfig(env);
+  const reply = (status, json) => async () => ({
+    status,
+    headers: { "content-type": "application/json" },
+    json,
+  });
+  h.setSendPanel(reply(200, { result: { points: [] } }));
+  await check();
+  assert.match(h.notices.at(-1), /읽었습니다/u);
+  h.setSendPanel(reply(404, {}));
+  await check();
+  assert.match(h.notices.at(-1), /아직 없습니다/u);
+  h.setSendPanel(reply(403, {}));
+  await check();
+  assert.match(h.notices.at(-1), /연결 실패/u);
+  assert.ok(!h.notices.join().includes(KEY));
+});
+
+test("refresh explains missing settings and a failed request, and drops a superseded failure", async () => {
+  const h = loadBuiltPlugin();
+  const plugin = new h.PluginClass(h.app);
+  await plugin.onload();
+  const view = h.getViewFactory()({ app: h.app });
+  let message;
+  view.render = (text) => {
+    message = text;
+  };
+  h.app.workspace.getLeavesOfType = () => [{ view }];
+  h.app.workspace.getActiveFile = () => h.file;
+  plugin.config = () => core.readConfig({});
+  await plugin.refresh();
+  assert.match(message, /읽기 전용 키를 넣으세요/u);
+
+  plugin.config = () => core.readConfig(env);
+  h.setSendPanel(async () => {
+    throw new Error("net::ERR_CONNECTION_REFUSED");
+  });
+  await plugin.refresh();
+  assert.match(message, /^불러오지 못했습니다/u);
+  assert.ok(!message.includes(KEY));
+  assert.equal(h.notices.length, 1);
+
+  let fail;
+  h.setSendPanel(
+    () =>
+      new Promise((_, reject) => {
+        fail = reject;
+      }),
+  );
+  plugin.cache.clear();
+  const slow = plugin.refresh();
+  for (let turn = 0; !fail && turn < 50; turn++) await new Promise(setImmediate);
+  assert.ok(fail, "refresh sent no request");
+  h.app.workspace.getActiveFile = () => null;
+  await plugin.refresh();
+  const latest = message;
+  fail(new Error("too late"));
+  await slow;
+  assert.equal(message, latest, "a superseded failure does not replace the current message");
+  assert.equal(h.notices.length, 1);
 });
 
 test("legacy data.json Qdrant URL migrates safely to SecretStorage or env without data loss", async () => {
