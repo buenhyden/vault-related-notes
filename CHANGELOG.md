@@ -10,6 +10,7 @@ Plugin releases are published as GitHub Releases via `.github/workflows/plugin-r
 - **settings:** A field shows when an environment variable supplies its value
 
 ### Changed
+- **panel:** Vectors are requested only for the notes that are shown, so the Qdrant server sends much less data for each note
 - **settings:** `연결 확인` also runs the vector search that the panel needs, not only a read, and fails when the collection is absent
 - **settings:** Typed text is saved on leaving the field or closing the settings, not on every keystroke
 - **settings:** The descriptions no longer use private server names

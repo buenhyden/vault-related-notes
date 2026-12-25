@@ -95,7 +95,7 @@ export interface XY {
   y: number;
 }
 
-type Grouped = Item & { vector: number[] | null };
+type Grouped = Item & { id: Point["id"] };
 
 // A clear invalidates pending writes as well as already cached entries.
 export class RevisionCache<T> {
@@ -340,7 +340,7 @@ export const core = {
       filter: { must, must_not: [{ key: "path", match: { value: notePath } }] },
       limit: limit * 8,
       with_payload: ["path", "title", "heading", "text", "file_sha256"],
-      with_vector: true,
+      with_vector: false,
     });
     const candidates = ((found?.points || []) as Point[]).filter((p) => !core.excluded(p.payload?.path || "", exclude));
     const validity = new Map<string, Promise<boolean>>();
@@ -354,11 +354,18 @@ export const core = {
     }))).filter((p): p is Point => p !== null) : candidates;
     const grouped = core.groupByNote(kept, notePath, limit);
     const floor = Math.max(EDGE_MIN, grouped[0]?.score ?? EDGE_MIN);
+    // Vectors are most of the response, so they are read only for the notes that are shown.
+    const shown: Point[] = grouped.length < 2 ? [] : (await call("/points", {
+      ids: grouped.map((g) => g.id),
+      with_payload: false,
+      with_vector: true,
+    })) || [];
+    const vectors = new Map(shown.map((p) => [p.id, p.vector]));
     const edges = core.edges(
-      grouped.map((g) => g.vector),
+      grouped.map((g) => vectors.get(g.id) ?? null),
       floor,
     );
-    return { items: grouped.map(({ vector: _vector, ...item }) => item), edges, withheld: candidates.length - kept.length };
+    return { items: grouped.map(({ id: _id, ...item }) => item), edges, withheld: candidates.length - kept.length };
   },
 
   groupByNote(points: Point[], notePath: string, limit: number): Grouped[] {
@@ -380,7 +387,7 @@ export const core = {
         heading: p.payload?.heading || "",
         excerpt,
         score: p.score,
-        vector: Array.isArray(p.vector) ? p.vector : null,
+        id: p.id,
       });
     }
     return [...best.values()].sort((a, b) => b.score - a.score).slice(0, limit);

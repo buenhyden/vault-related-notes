@@ -16,12 +16,28 @@ export function fakeSend(points, calls) {
   return async (request) => {
     calls.push(request);
     const body = JSON.parse(request.body);
+    // Like Qdrant, only the vectors and payload fields that a request asks for come back.
+    const pick = ({ vector, payload, ...p }) => ({
+      ...p,
+      ...(body.with_payload
+        ? { payload: Object.fromEntries(Object.entries(payload).filter(([k]) => body.with_payload.includes(k))) }
+        : {}),
+      ...(body.with_vector ? { vector } : {}),
+    });
     if (request.url.endsWith("/points/scroll")) {
       const own = points.filter((p) => p.payload.path === body.filter.must[0].match.value);
       return {
         status: 200,
         headers: { "content-type": "application/json" },
-        json: { result: { points: own } },
+        json: { result: { points: own.map(pick) } },
+      };
+    }
+    if (request.url.endsWith("/points")) {
+      return {
+        status: 200,
+        headers: { "content-type": "application/json" },
+        // Qdrant does not promise the order of the ids.
+        json: { result: points.filter((p) => body.ids.includes(p.id)).reverse().map(pick) },
       };
     }
     // Only routes on the gateway's qdrant-api path list are used.
@@ -31,7 +47,7 @@ export function fakeSend(points, calls) {
     return {
       status: 200,
       headers: { "content-type": "application/json" },
-      json: { result: { points: scored } },
+      json: { result: { points: scored.map(pick) } },
     };
   };
 }

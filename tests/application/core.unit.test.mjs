@@ -115,8 +115,8 @@ test("related notes come from the note's own chunks, one row per other note", as
     ],
   );
   assert.ok(
-    items.every((i) => !("vector" in i)),
-    "vectors are not kept after the edges",
+    items.every((i) => !("vector" in i) && !("id" in i)),
+    "vectors and point ids are not kept after the edges",
   );
   // b's best chunk [1, 0.1] is close to c [1, 0]; d [0, 1] is close to neither.
   assert.deepEqual(
@@ -124,12 +124,45 @@ test("related notes come from the note's own chunks, one row per other note", as
     [[0, 1]],
   );
   const query = JSON.parse(calls[1].body);
-  assert.equal(query.with_vector, true);
+  assert.equal(query.with_vector, false, "80 chunks come without their vectors");
+  assert.equal(calls.length, 3);
+  assert.ok(calls[2].url.endsWith("/collections/vault-notes/points"));
+  assert.deepEqual(JSON.parse(calls[2].body), {
+    ids: ["b1", "c0", "d0"],
+    with_payload: false,
+    with_vector: true,
+  });
   assert.deepEqual(query.query.recommend.positive, ["a0", "a1"]);
   assert.ok(
     calls.every((c) => c.url.startsWith("https://qdrant.example/collections/vault-notes/")),
   );
   assert.ok(calls.every((c) => !JSON.stringify(c).includes("fake-write-key")));
+});
+
+test("a graph line needs two notes, and a point that is gone only loses its line", async () => {
+  const own = point("a0", "20_ZK/a.md", 1);
+  const one = [];
+  const single = core.client(core.readConfig(env), fakeSend([own, point("b0", "20_ZK/b.md", 0.9)], one));
+  assert.equal((await core.related(single, "20_ZK/a.md", 10)).items.length, 1);
+  assert.equal(one.length, 2, "one note has no lines, so no vector is read");
+  const points = [own, point("b0", "20_ZK/b.md", 0.9), point("c0", "20_ZK/c.md", 0.8), point("d0", "20_ZK/d.md", 0.7)];
+  for (const [gone, lines] of [[(r) => r.slice(1), 1], [() => null, 0]]) {
+    const call = core.client(core.readConfig(env), fakeSend(points, []));
+    const result = await core.related(async (route, body) => {
+      const answer = await call(route, body);
+      return route === "/points" ? gone(answer) : answer;
+    }, "20_ZK/a.md", 10);
+    assert.equal(result.items.length, 3);
+    assert.equal(result.edges.length, lines);
+  }
+});
+
+test("a refused vector request fails the lookup", async () => {
+  const points = ["a", "b", "c"].map((name) => point(name, `20_ZK/${name}.md`, 0.9));
+  const send = fakeSend(points, []);
+  const call = core.client(core.readConfig(env), async (request) =>
+    request.url.endsWith("/points") ? { status: 403, headers: {}, json: {} } : send(request));
+  await assert.rejects(core.related(call, "20_ZK/a.md", 10), /HTTP 403/u);
 });
 
 test("an unindexed note returns null without a query", async () => {
@@ -541,6 +574,8 @@ test("the search check sends the panel's own requests for a stored note", async 
   const noHash = { points: [{ id: 7, payload: { path: "a.md", embed_contract: "c1" } }] };
   assert.equal((await run(core.checkSearch, noHash, noHash)).result, "unusable", "the panel hides notes without a hash");
   await assert.rejects(run(core.checkSearch, page, page, null), /404/u);
+  const found = { points: ["b.md", "c.md"].map((path, id) => ({ id, score: 1, payload: { path, file_sha256: "s" } })) };
+  await assert.rejects(run(core.checkSearch, page, page, found), /404/u, "the vectors of the shown notes are read too");
 });
 
 test("no user-visible text names a private server", () => {
