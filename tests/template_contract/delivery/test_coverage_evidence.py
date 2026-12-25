@@ -21,6 +21,7 @@ class CoverageEvidenceTests(unittest.TestCase):
         *,
         active: bool = True,
         threshold: str | None = "90",
+        manifest: str = "{}",
     ) -> subprocess.CompletedProcess[str]:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -28,7 +29,7 @@ class CoverageEvidenceTests(unittest.TestCase):
             helper.parent.mkdir(parents=True)
             shutil.copyfile(ROOT / "scripts/lib/stack-discovery.sh", helper)
             if active:
-                (root / "package.json").write_text("{}\n", encoding="utf-8")
+                (root / "package.json").write_text(f"{manifest}\n", encoding="utf-8")
             report = root / "coverage.xml"
             if evidence is not None:
                 report.write_text(evidence, encoding="utf-8")
@@ -159,6 +160,48 @@ class CoverageEvidenceTests(unittest.TestCase):
         valid = self.run_check("LF:10\nLH:8\nend_of_record\nLF:10\nLH:10\n")
         self.assertEqual(0, valid.returncode, valid.stdout + valid.stderr)
         self.assertIn("Actual Coverage:   90.00%", valid.stdout)
+
+    def test_a_file_with_a_floor_is_judged_apart_from_the_total(self) -> None:
+        def report(core: int, bundle: int, name: str = "main.js") -> str:
+            return (
+                f"SF:src\\core.ts\nLF:100\nLH:{core}\nend_of_record\n"
+                f"SF:{name}\nLF:100\nLH:{bundle}\nend_of_record\n"
+            )
+
+        floor = '{"coverageFloors": {"main.js": 60}}'
+        passing = self.run_check(report(90, 60), manifest=floor)
+        self.assertEqual(0, passing.returncode, passing.stdout + passing.stderr)
+        self.assertIn("Actual Coverage:   90.00%", passing.stdout)
+        for evidence, diagnostic in (
+            (report(90, 59), "main.js is below its 60% coverage floor."),
+            # A well covered bundle cannot lift the other files.
+            (report(89, 100), "Code coverage is below the 90% minimum threshold."),
+            (
+                report(90, 60, "other.js"),
+                "main.js has a coverage floor but no measured lines.",
+            ),
+            (
+                report(90, 60) + "SF:main.js\nLF:1\nLH:1\nend_of_record\n",
+                "main.js must have one LCOV record.",
+            ),
+            (
+                '<coverage lines-valid="10" lines-covered="10"/>',
+                "coverageFloors needs an LCOV report.",
+            ),
+        ):
+            with self.subTest(diagnostic=diagnostic):
+                self.assert_failure(
+                    self.run_check(evidence, manifest=floor), diagnostic
+                )
+        for value in ('"60"', "101", "-1", "null", "NaN"):
+            with self.subTest(value=value):
+                self.assert_failure(
+                    self.run_check(
+                        report(90, 90),
+                        manifest=f'{{"coverageFloors": {{"main.js": {value}}}}}',
+                    ),
+                    "coverageFloors must map file paths to numbers within 0..100.",
+                )
 
     def test_lcov_source_record_without_counts_is_not_discarded(self) -> None:
         evidence = (

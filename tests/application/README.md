@@ -1,10 +1,10 @@
 ---
 title: "Application Test Surface"
-version: "1.4.5"
+version: "1.4.6"
 type: "common/readme"
 status: "active"
 owner: "QA Inspector"
-updated: "2026-12-23"
+updated: "2026-12-25"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Application Test Surface
@@ -22,9 +22,11 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 고정된 합성 픽스처(fixture)를 보유합니다. 로컬에서는 `pre-commit`이 `oxlint`(`plugin-lint`)를,
 `pre-push`가 `tsc --noEmit` + 순수 단위 테스트(`test:unit`)를 실행하며, CI에서는 `pre-commit` 잡의
 `verify-application`이 정적 검사(`npm run lint`, `npm run typecheck`)를, `test-coverage` 잡이
-`npm run test:coverage`와 `src/core.ts` 90% 커버리지 기준 검사를 단 한 번 실행해 중복 테스트를
-방지합니다. (`src/main.ts`는 Obsidian 외부 모듈 스텁 환경에서 빌드된 `main.js` 번들 통합 테스트로
-검증하며 V8 라인 커버리지는 `src/core.ts` 기준으로 집계합니다.)
+`npm run test:coverage`와 커버리지 기준 검사를 단 한 번 실행해 중복 테스트를 방지합니다.
+기준은 두 가지입니다. `src/core.ts`는 90%이고, `src/main.ts`는 Obsidian 스텁 환경에서 빌드된
+번들 `main.js`로 재며 `package.json`의 `coverageFloors`가 바닥값을 정합니다. 번들에는 `core.ts`
+코드도 들어 있으므로 `main.js` 수치는 `main.ts`만의 값이 아닙니다. 테스트를 추가해 수치가 오르면
+바닥값도 함께 올립니다.
 
 ###### Audience
 애플리케이션 동작을 추가하는 파생 프로젝트 관리자, 그리고 어떤 테스트가 재사용 가능한
@@ -50,7 +52,7 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 | --- | --- |
 | [core.unit.test.mjs](./core.unit.test.mjs) | 빌드 없이 `src/core.ts`를 직접 로드해 Qdrant 읽기 전용 클라이언트, 임베딩 계약, 제외 규칙, 경로/검색 계약 검증(`isVaultMarkdownPath`, `isSearchRow`), HTTP 404/SHA 누락 필터링, `manifest.json`↔`package.json` 버전 동기화, 레이아웃, 캐시 최신성, CLI 환경 격리를 검증하는 순수 단위 테스트(`npm run test:unit`) |
 | [triage-pr-review.unit.test.mjs](./triage-pr-review.unit.test.mjs) | 빌드 없이 `.github/scripts/triage-pr-review.mjs`를 직접 로드해 PR 크기 분류(lockfile 제외), 고위험 표면·이름 변경 감지, Job Summary 렌더링 및 `labeler.yml` trusted-base 체크아웃 경계를 검증하는 순수 단위 테스트(`npm run test:unit`) |
-| [plugin.integration.test.mjs](./plugin.integration.test.mjs) | 빌드된 `main.js`와 Obsidian 스텁 환경에서 번들 로딩, `onload`/시크릿 마이그레이션, `runCli`, `isCurrent`, `SearchModal`, `RelatedView` 동작을 검증하는 격리 통합 테스트(`npm run test:integration`) |
+| [plugin.integration.test.mjs](./plugin.integration.test.mjs) | 빌드된 `main.js`와 Obsidian 스텁 환경에서 번들 로딩, `onload`/시크릿 마이그레이션, 설정 탭의 시크릿 저장·연결 확인, `runCli`와 그 실패 경로, `isCurrent`, `SearchModal`, `RelatedView` 동작을 검증하는 격리 통합 테스트(`npm run test:integration`) |
 | [helpers.mjs](./helpers.mjs) | 단위·통합 테스트 공용 Qdrant 스텁 및 픽스처 헬퍼 |
 | [fixtures](./fixtures/) | 고정된 blog-data CLI 제외·소비 계약 합성 픽스처 |
 

@@ -31,9 +31,10 @@ if [[ ! -f "$COVERAGE_FILE" ]]; then
   exit 1
 fi
 
-python3 - "$COVERAGE_FILE" "$COVERAGE_THRESHOLD" <<'PY'
+python3 - "$COVERAGE_FILE" "$COVERAGE_THRESHOLD" "$REPO_ROOT/package.json" <<'PY'
 from __future__ import annotations
 
+import json
 import re
 import sys
 import xml.etree.ElementTree as ET
@@ -73,9 +74,28 @@ def xml_counts(text: str) -> tuple[int, int]:
     return int(found), int(hit)
 
 
-def lcov_counts(text: str) -> tuple[int, int]:
+def coverage_floors(manifest: Path) -> dict[str, Decimal]:
+    """Read the files that `coverageFloors` in package.json judges on their own."""
+    if not manifest.is_file():
+        return {}
+    try:
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        fail("package.json could not be read as JSON.")
+    floors = data.get("coverageFloors", {}) if isinstance(data, dict) else {}
+    message = "coverageFloors must map file paths to numbers within 0..100."
+    if not isinstance(floors, dict):
+        fail(message)
+    return {
+        path: bounded_decimal(json.dumps(floor), 100, message)
+        for path, floor in floors.items()
+    }
+
+
+def lcov_counts(text: str, floors: dict[str, Decimal]) -> tuple[int, int]:
     found = hit = 0
     records = 0
+    measured: dict[str, tuple[int, int]] = {}
     for record in re.split(r"(?m)^end_of_record\s*$", text):
         counts: dict[str, int] = {}
         lines = record.splitlines()
@@ -95,12 +115,26 @@ def lcov_counts(text: str) -> tuple[int, int]:
         if counts["LH"] > counts["LF"]:
             fail("LCOV line counts must satisfy 0 <= LH <= LF.")
         records += 1
+        source = next((line[3:] for line in lines if line.startswith("SF:")), "")
+        source = source.strip().replace("\\", "/")
+        if source in floors:
+            if source in measured:
+                fail(f"{source} must have one LCOV record.")
+            measured[source] = (counts["LF"], counts["LH"])
+            continue
         found += counts["LF"]
         hit += counts["LH"]
     if not records:
         fail("coverage evidence must be measured XML or LCOV.")
     if not found:
         fail("LCOV must contain a positive number of measured lines.")
+    for path, floor in floors.items():
+        file_found, file_hit = measured.get(path, (0, 0))
+        if not file_found:
+            fail(f"{path} has a coverage floor but no measured lines.")
+        print(f"{path}: {Decimal(file_hit) * 100 / file_found:.2f}% (floor {floor:g}%)")
+        if Decimal(file_hit) * 100 < floor * file_found:
+            fail(f"{path} is below its {floor:g}% coverage floor.")
     return found, hit
 
 
@@ -112,7 +146,13 @@ try:
 except (OSError, UnicodeError):
     fail("coverage report could not be read as UTF-8.")
 
-found, hit = xml_counts(text) if text.lstrip().startswith("<") else lcov_counts(text)
+floors = coverage_floors(Path(sys.argv[3]))
+if text.lstrip().startswith("<"):
+    if floors:
+        fail("coverageFloors needs an LCOV report.")
+    found, hit = xml_counts(text)
+else:
+    found, hit = lcov_counts(text, floors)
 actual = Decimal(hit) * 100 / found
 print(f"Required Coverage: {minimum:g}%")
 print(f"Actual Coverage:   {actual:.2f}%")

@@ -18,7 +18,10 @@
     "test:unit": "node --test tests/application/core.unit.test.mjs tests/application/triage-pr-review.unit.test.mjs",
     "test:integration": "npm run build:bundle && node --test tests/application/plugin.integration.test.mjs",
     "test": "npm run build:bundle && node --test tests/application/",
-    "test:coverage": "npm run build:bundle && node -e \"require('fs').mkdirSync('coverage',{recursive:true})\" && node --test --experimental-test-coverage --test-coverage-include=src/** --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info tests/application/"
+    "test:coverage": "npm run build:bundle && node -e \"require('fs').mkdirSync('coverage',{recursive:true})\" && node --test --experimental-test-coverage --test-coverage-include=src/** --test-coverage-include=main.js --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info tests/application/"
+  },
+  "coverageFloors": {
+    "main.js": 60
   },
   "devDependencies": {
     "@types/node": "26.6.12",
