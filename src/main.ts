@@ -297,6 +297,7 @@ class RelatedView extends ItemView {
       (g as unknown as HTMLElement).draggable = false; // pointer drag moves the node; links are dragged from the list
       g.addEventListener("pointerdown", (event) => {
         event.stopPropagation();
+        if (event.button !== 0) return;
         g.setPointerCapture(event.pointerId);
         drag = { kind: "node", i, start: toWorld(event), moved: false };
       });
@@ -330,7 +331,7 @@ class RelatedView extends ItemView {
       drag = null;
       if (was.kind === "node") {
         focus(null);
-        if (!was.moved) this.openNote(items[was.i].path, event);
+        if (!was.moved && event.type === "pointerup") this.openNote(items[was.i].path, event);
       }
     };
     svg.addEventListener("pointerup", end);
@@ -763,8 +764,12 @@ export default class RelatedNotesPlugin extends Plugin {
       new Notice("복사할 관련 노트가 없습니다");
       return;
     }
-    await navigator.clipboard.writeText(core.linkList(items));
-    new Notice(`관련 노트 링크 ${items.length}개를 복사했습니다`);
+    try {
+      await navigator.clipboard.writeText(core.linkList(items));
+      new Notice(`관련 노트 링크 ${items.length}개를 복사했습니다`);
+    } catch (error) {
+      new Notice(`관련 노트 링크를 복사하지 못했습니다: ${(error as Error).message}`);
+    }
   }
 
   // Runs the CLI with the saved values in its environment and returns its parsed JSON output.
