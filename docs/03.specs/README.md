@@ -1,6 +1,6 @@
 ---
 title: "Spec Packages"
-version: "8.0.27"
+version: "8.0.28"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
@@ -58,6 +58,7 @@ Stage 03은 현재 Spec Package를 담습니다. 각 package는 `spec.md`, `plan
 | [0056-dead-foreign-leases](./0056-dead-foreign-leases/) | Dead Leases of Lost Workspaces |
 | [0057-plugin-view-coverage](./0057-plugin-view-coverage/) | Tested Plugin Views |
 | [0058-settings-diagnostics](./0058-settings-diagnostics/) | Settings That Show Real Failures |
+| [0059-panel-response-size](./0059-panel-response-size/) | Smaller Panel Responses |
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
 
