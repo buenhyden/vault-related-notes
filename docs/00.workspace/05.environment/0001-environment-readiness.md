@@ -1,10 +1,10 @@
 ---
 title: "Environment Readiness"
-version: "4.4.16"
+version: "4.5.0"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-23"
+updated: "2026-12-25"
 artifact_id: "WS-ENV-0001"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -289,6 +289,15 @@ Changing a run directory, dispatcher state directory or temporary-directory
 environment variable does not create another resource allowance. Linked Git
 worktrees share the main root's common-directory identity; independent clones
 have separate workspace identities but still consume the same host pool.
+
+A new admission recovers the stopped leases of its own workspace. It also drops
+the record of another workspace when that lease left nothing on the host: its
+creator and its child have ended, no process carries its token, its systemd
+scope is gone or inactive, and none of its owned paths exists. This check only
+observes. It stops no process and removes no file of another workspace. A path
+or scope whose state it cannot read keeps the reservation. A run that left a
+path behind also keeps it until that path is gone. An admission that runs in
+a separate PID namespace cannot see the processes of the host.
 
 The pool admits at most two executions, reserving CPU2, memory8GiB and owned
 disk4GiB in aggregate. Each execution reserves CPU1, memory4GiB and owned

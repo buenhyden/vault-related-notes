@@ -371,6 +371,31 @@ def _recover(
     return result
 
 
+def _nothing_left(record: dict) -> bool:
+    """Observe that a lease left nothing on the host; never signal or remove.
+
+    Admission may drop such a record of another workspace. The paths come last,
+    because only work that has ended can no longer create one.
+    """
+    try:
+        if (
+            _alive(record["creator"])
+            or _alive(record["current"])
+            or _token_processes(record["token"])
+            or unit_state(record["unit"], record["description"]) != "dead"
+        ):
+            return False
+        for path in record["owned_paths"]:
+            try:
+                os.lstat(path)
+                return False
+            except FileNotFoundError:
+                continue
+        return True
+    except (OSError, KeyError, TypeError):
+        return False
+
+
 def recover(pool: Path, workspace: str, owned_root: Path | None = None) -> dict:
     with _store(pool) as state:
         return _recover(state, workspace, owned_root)
@@ -412,6 +437,9 @@ class Lease:
         token = secrets.token_hex(12)
         with _store(pool) as state:
             _recover(state, workspace)
+            for other, record in list(state["leases"].items()):
+                if record["workspace"] != workspace and _nothing_left(record):
+                    del state["leases"][other]
             held = list(state["leases"].values())
             if len(held) >= MAX_RUNS or any(
                 sum(r["budget"][key] for r in held) + value > asdict(HOST_BUDGET)[key]

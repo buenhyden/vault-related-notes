@@ -180,11 +180,94 @@ class AdmissionTests(unittest.TestCase):
         self,
     ) -> None:
         foreign = self.reserve("foreign")
+        owned = self.base / "foreign"
+        owned.mkdir()
+        self.addCleanup(lambda: owned.rmdir() if owned.exists() else None)
         self.rewrite(foreign, creator={"pid": os.getpid(), "start": "dead-creator"})
         with mock.patch.object(self.er, "_stop_owned", return_value=False) as stop:
             self.reserve("mine")
             stop.assert_not_called()
         self.assertTrue(foreign.state)
+        owned.rmdir()
+
+    def admit_beside(self, name: str, **changes) -> bool:
+        """Admit one workspace beside a foreign lease; say whether that lease stays."""
+        pool = self.base / f"pool-{name}"
+        pool.mkdir(mode=0o700)
+        record = {
+            "token": name,
+            "workspace": "foreign",
+            "creator": {"pid": os.getpid(), "start": "dead-creator"},
+            "description": "foreign execution",
+            "owned_paths": [str(self.base / f"gone-{name}")],
+            "budget": {"cpu": 1, "memory_bytes": 4 << 30, "disk_bytes": 2 << 30},
+            "unit": None,
+            "current": None,
+            "status": "bound",
+        } | changes
+        record = {key: value for key, value in record.items() if value != "absent"}
+        self.er.atomic_json(pool / "state.json", {"leases": {name: record}})
+        self.er.atomic_json(pool / f"{name}.outcome.json", {"phase": 0})
+        with (
+            mock.patch.object(self.er, "_stop_owned") as stop,
+            mock.patch.object(self.er, "signal_identity") as signalled,
+        ):
+            self.er.Lease.reserve(pool, "mine", [], 30)
+        stop.assert_not_called()
+        signalled.assert_not_called()
+        kept = name in json.loads((pool / "state.json").read_text())["leases"]
+        self.assertEqual(kept, (pool / f"{name}.outcome.json").exists())
+        return kept
+
+    def test_admission_drops_a_foreign_lease_that_left_nothing_on_the_host(
+        self,
+    ) -> None:
+        self.assertFalse(self.admit_beside("nothing-left"))
+        with mock.patch.object(self.er, "unit_state", return_value="dead"):
+            self.assertFalse(self.admit_beside("dead-scope", unit="x.scope"))
+
+    def test_admission_sees_a_path_that_a_foreign_run_creates_while_it_ends(
+        self,
+    ) -> None:
+        late = self.base / "late"
+
+        def last_act(*_):
+            late.mkdir()
+            return "dead"
+
+        with mock.patch.object(self.er, "unit_state", side_effect=last_act):
+            self.assertTrue(
+                self.admit_beside("late", unit="x.scope", owned_paths=[str(late)])
+            )
+
+    def test_admission_keeps_a_foreign_lease_while_anything_may_remain(self) -> None:
+        alive = self.er._identity(os.getpid())
+        left = self.base / "left"
+        left.mkdir()
+        dangling = self.base / "dangling"
+        dangling.symlink_to(self.base / "nowhere")
+        locked = self.base / "locked"
+        locked.mkdir()
+        locked.chmod(0)
+        self.addCleanup(locked.chmod, 0o700)
+        for name, changes in (
+            ("creator", {"creator": alive}),
+            ("current", {"current": alive}),
+            ("path", {"owned_paths": [str(self.base / "gone"), str(left)]}),
+            ("symlink", {"owned_paths": [str(dangling)]}),
+            ("unreadable", {"owned_paths": [str(locked / "run")]}),
+            ("incomplete", {"creator": "absent"}),
+        ):
+            with self.subTest(name=name):
+                self.assertTrue(self.admit_beside(name, **changes))
+        for state in ("live", "unknown"):
+            with (
+                self.subTest(unit=state),
+                mock.patch.object(self.er, "unit_state", return_value=state),
+            ):
+                self.assertTrue(self.admit_beside(f"unit-{state}", unit="x.scope"))
+        with mock.patch.object(self.er, "_token_processes", return_value=[alive]):
+            self.assertTrue(self.admit_beside("token"))
 
     def test_linked_worktrees_share_identity_but_an_independent_clone_does_not(
         self,
