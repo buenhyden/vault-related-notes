@@ -1,8 +1,8 @@
 ---
 title: "Settings That Show Real Failures"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "draft"
+status: "ready"
 owner: "Frontend Engineer"
 updated: "2026-12-25"
 layer: "specs"
