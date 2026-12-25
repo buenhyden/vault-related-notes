@@ -1,10 +1,10 @@
 ---
 title: "Smaller Panel Responses"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "draft"
+status: "ready"
 owner: "Frontend Engineer"
-updated: "2026-12-25"
+updated: "2026-12-26"
 layer: "specs"
 artifact_id: "SPEC-0059-TSK-0001"
 parent_ids: ["SPEC-0059-PLAN-0001"]
