@@ -494,3 +494,55 @@ test("manifest.json and package.json stay version-synchronized for BRAT releases
     "manifest.json and package.json versions must match before release tagging",
   );
 });
+
+test("a failed request names the server's reason, shortened and without credentials", async () => {
+  const config = core.readConfig(env);
+  const message = async (response) => {
+    try {
+      await core.client(config, async () => response)("/points/query", {});
+    } catch (error) {
+      return error.message;
+    }
+    return assert.fail("no error");
+  };
+  const failed = (error, status = 500) => ({ status, json: { status: { error } } });
+  assert.match(await message(failed("1 of 1 read operations failed:\n  Timeout error: Operation 'Search' timed out after 59.9s")), /HTTP 500: .*제한 시간/u);
+  assert.equal(await message(failed("Not found:\n  Vector", 400)), "Qdrant HTTP 400: Not found: Vector");
+  assert.ok((await message(failed("x".repeat(5000)))).length < 250);
+  const basic = Buffer.from(BASIC).toString("base64");
+  const echoed = await message(failed(`${KEY} Basic ${basic} ${basic} ${BASIC} ${BASIC.split(":")[1]}`));
+  for (const value of [KEY, basic, BASIC, BASIC.split(":")[1]]) assert.ok(!echoed.includes(value), echoed);
+  const gateway = { status: 504, headers: { "content-type": "text/html" }, get json() { throw new SyntaxError("not JSON"); } };
+  assert.equal(await message(gateway), "Qdrant HTTP 504", "a proxy's error page is not a login page");
+  const notJson = { status: 502, get json() { throw new SyntaxError("not JSON"); } };
+  assert.equal(await message(notJson), "Qdrant HTTP 502");
+});
+
+test("the search check sends the panel's own requests for a stored note", async () => {
+  const run = async (check, first, own, found) => {
+    const sent = [];
+    const answers = [first, own, found];
+    const result = check(async (route, body) => {
+      sent.push([route, body]);
+      return answers[sent.length - 1];
+    });
+    return { sent, result: await result };
+  };
+  const chunk = { id: 7, payload: { path: "a.md", embed_contract: "c1", file_sha256: "s" } };
+  const page = { points: [chunk] };
+  assert.equal((await run(core.checkSearch, null)).result, "missing");
+  assert.equal((await run(core.checkSearch, { points: [] })).result, "empty");
+  const checked = await run(core.checkSearch, page, page, { points: [] });
+  assert.equal(checked.result, "ok");
+  const panel = await run((call) => core.related(call, "a.md"), page, { points: [] });
+  assert.deepEqual(checked.sent.slice(1), panel.sent);
+  const old = { points: [{ id: 7, payload: { path: "a.md" } }] };
+  assert.equal((await run(core.checkSearch, old, old)).result, "unusable");
+  const noHash = { points: [{ id: 7, payload: { path: "a.md", embed_contract: "c1" } }] };
+  assert.equal((await run(core.checkSearch, noHash, noHash)).result, "unusable", "the panel hides notes without a hash");
+  await assert.rejects(run(core.checkSearch, page, page, null), /404/u);
+});
+
+test("no user-visible text names a private server", () => {
+  assert.doesNotMatch(source, /서버 [AB]|home\.arpa/u);
+});

@@ -218,11 +218,136 @@ test("the connection check needs credentials and reports each outcome", async ()
   assert.match(h.notices.at(-1), /읽었습니다/u);
   h.setSendPanel(reply(404, {}));
   await check();
-  assert.match(h.notices.at(-1), /아직 없습니다/u);
+  assert.match(h.notices.at(-1), /^연결 실패: 컬렉션이 아직 없습니다/u);
   h.setSendPanel(reply(403, {}));
   await check();
   assert.match(h.notices.at(-1), /연결 실패/u);
   assert.ok(!h.notices.join().includes(KEY));
+});
+
+test("closing the settings keeps a typed secret, and a failed save is told and tried again", async () => {
+  const h = loadBuiltPlugin();
+  const secrets = new Map();
+  Object.assign(h.app.secretStorage, {
+    getSecret: (id) => secrets.get(id) ?? null,
+    setSecret: (id, value) => secrets.set(id, value),
+  });
+  const plugin = new h.PluginClass(h.app);
+  await plugin.onload();
+  const tab = h.getSettingTab();
+  tab.display();
+  const key = h.field("Qdrant 읽기 전용 키");
+  key.inputEl.value = KEY;
+  await key.change(KEY);
+  assert.equal(secrets.size, 0);
+  tab.hide();
+  await new Promise(setImmediate);
+  assert.equal(plugin.saved().key, KEY);
+
+  plugin.saveData = async () => {
+    throw new Error("EBUSY");
+  };
+  await h.field("컬렉션").type("notes");
+  assert.match(h.notices.at(-1), /저장하지 못했습니다: EBUSY/u);
+  let saved;
+  plugin.saveData = async (settings) => {
+    saved = settings.collection;
+  };
+  tab.hide();
+  await new Promise(setImmediate);
+  assert.equal(saved, "notes");
+
+  plugin.saveData = async () => {
+    throw new Error("EBUSY again");
+  };
+  await h.field("일치한 부분 보이기").change(false);
+  assert.match(h.notices.at(-1), /저장하지 못했습니다: EBUSY again/u);
+  plugin.saveData = async (settings) => {
+    saved = settings.showExcerpt;
+  };
+  const tasks = [];
+  h.workspaceHandlers.quit({ addPromise: (promise) => tasks.push(promise) });
+  await Promise.all(tasks);
+  assert.equal(saved, false, "quitting waits for what is not saved yet");
+});
+
+test("the connection check runs the vector search that the panel needs", async () => {
+  const h = loadBuiltPlugin();
+  const plugin = new h.PluginClass(h.app);
+  await plugin.onload();
+  h.getSettingTab().display();
+  plugin.config = () => core.readConfig(env);
+  const button = h.field("연결 확인");
+  h.app.vault.getAbstractFileByPath = () => assert.fail("the check reads no note");
+  let search = { status: 200, json: { result: { points: [] } } };
+  const routes = [];
+  h.setSendPanel(async ({ url }) => {
+    routes.push(url.split("/points/")[1]);
+    assert.equal(button.disabled, true, "a second click waits for the first check");
+    return routes.at(-1) === "scroll"
+      ? { status: 200, json: { result: { points: [{ id: 7, payload: { path: "a.md", embed_contract: "c1", file_sha256: "s" } }] } } }
+      : search;
+  });
+  await button.click();
+  assert.deepEqual(routes, ["scroll", "scroll", "query"]);
+  assert.match(h.notices.at(-1), /검색.*정상/u);
+  search = { status: 500, json: { status: { error: "Timeout error: Operation 'Search' timed out after 59.9s" } } };
+  await button.click();
+  assert.match(h.notices.at(-1), /^연결 실패: Qdrant HTTP 500.*제한 시간/u);
+  assert.equal(button.disabled, false);
+});
+
+test("the semantic search check runs the CLI and reports each outcome", async () => {
+  const h = loadBuiltPlugin();
+  const plugin = new h.PluginClass(h.app);
+  await plugin.onload();
+  h.getSettingTab().display();
+  const { click } = h.field("의미 검색 확인");
+  const row = { path: "a.md", score: 0.9, source: "current", file_sha256: "a".repeat(64) };
+  const calls = [];
+  plugin.runCli = async (command) => {
+    calls.push(command);
+    return [row];
+  };
+  await click();
+  assert.deepEqual(calls, ["query"]);
+  assert.match(h.notices.at(-1), /의미 검색 정상/u);
+  plugin.runCli = async () => [{ path: "../a.md" }];
+  await click();
+  assert.match(h.notices.at(-1), /의미 검색 실패: .*호환되지 않습니다/u);
+  plugin.runCli = async () => {
+    throw new Error("Node를 실행하지 못했습니다: ENOENT");
+  };
+  await click();
+  assert.match(h.notices.at(-1), /의미 검색 실패: Node/u);
+});
+
+test("the settings tab says when an environment variable is in use, without its value", async () => {
+  await withoutQdrantEnv(async () => {
+    const h = loadBuiltPlugin();
+    const plugin = new h.PluginClass(h.app);
+    await plugin.onload();
+    const tab = h.getSettingTab();
+    tab.display();
+    assert.equal(h.field("Qdrant 읽기 전용 키").placeholder, "비어 있음");
+    process.env.VAULT_RELATED_QDRANT_API_KEY = KEY;
+    process.env.VAULT_SEARCH_QDRANT_URL = "http://not-https.example";
+    process.env.VAULT_SEARCH_COLLECTION = "from-env";
+    try {
+      tab.display();
+      assert.match(h.field("Qdrant 읽기 전용 키").placeholder, /환경변수 사용 중/u);
+      assert.match(h.field("컬렉션").placeholder, /환경변수 사용 중/u);
+      assert.equal(h.field("Qdrant HTTPS 주소").placeholder, "비어 있음", "an unusable address is not in use");
+      process.env.VAULT_SEARCH_QDRANT_URL = "https://qdrant.example";
+      h.app.secretStorage.getSecret = (id) => (id.endsWith("read-key") ? "saved" : null);
+      tab.display();
+      assert.match(h.field("Qdrant HTTPS 주소").placeholder, /환경변수 사용 중/u);
+      assert.match(h.field("Qdrant 읽기 전용 키").placeholder, /저장됨/u, "a saved value wins");
+      assert.ok(!["Qdrant 읽기 전용 키", "컬렉션"].some((name) => /from-env|not-https/u.test(h.field(name).placeholder) || h.field(name).placeholder.includes(KEY)));
+    } finally {
+      for (const name of ["VAULT_RELATED_QDRANT_API_KEY", "VAULT_SEARCH_QDRANT_URL", "VAULT_SEARCH_COLLECTION"]) delete process.env[name];
+    }
+  });
 });
 
 test("refresh explains missing settings and a failed request, and drops a superseded failure", async () => {

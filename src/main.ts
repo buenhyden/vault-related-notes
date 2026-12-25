@@ -405,11 +405,8 @@ class SearchModal extends Modal {
     this.status.setText("찾는 중…");
     this.results.empty();
     try {
-      const rows = await this.plugin.runCli("query", text);
+      const rows = await this.plugin.searchRows(text);
       if (ticket !== this.ticket) return;
-      if (!Array.isArray(rows) || !rows.every(core.isSearchRow)) {
-        throw new Error("검색 CLI 응답 계약이 호환되지 않습니다. CLI와 플러그인 버전을 확인하세요.");
-      }
       const exclude = core.patterns(this.plugin.settings.exclude);
       const allowed = rows.filter((row) => !core.excluded(row.path, exclude));
       const candidates = allowed.filter((row) => row.source === "current");
@@ -458,12 +455,35 @@ class SearchModal extends Modal {
   }
 }
 
+const ENV_IN_USE = "환경변수 사용 중";
+
 class RelatedSettingTab extends PluginSettingTab {
   plugin: RelatedNotesPlugin;
+  private pending = new Map<string, () => unknown>();
 
   constructor(app: App, plugin: RelatedNotesPlugin) {
     super(app, plugin);
     this.plugin = plugin;
+  }
+
+  // Each save refreshes the panel, so typed text is saved on leaving the field, not per keystroke.
+  async saveTyped() {
+    const typed = [...this.pending];
+    this.pending.clear();
+    for (const [key, save] of typed) {
+      try {
+        await save();
+      } catch (error) {
+        this.pending.set(key, save);
+        new Notice(`설정을 저장하지 못했습니다: ${(error as Error).message}`);
+      }
+    }
+  }
+
+  // Closing the settings or the app can remove a focused field without its change event.
+  hide() {
+    void this.saveTyped();
+    super.hide();
   }
 
   display() {
@@ -471,35 +491,53 @@ class RelatedSettingTab extends PluginSettingTab {
     const plugin = this.plugin;
     containerEl.empty();
     containerEl.createEl("p", {
-      text: "서버 A 연결 값입니다. 값을 저장하지 않으면 사용자 환경변수를 씁니다. Qdrant 주소, 계정과 키는 Obsidian의 암호화된 비밀 저장소에 둡니다.",
+      text: "값을 저장하지 않으면 사용자 환경변수를 씁니다. Qdrant 주소, 계정과 키는 Obsidian의 암호화된 비밀 저장소에 둡니다. 입력한 값은 칸을 벗어나거나 설정을 닫을 때 저장합니다.",
     });
 
     type TextKey = { [K in keyof Settings]: Settings[K] extends string ? K : never }[keyof Settings];
-    const textSetting = (name: string, desc: string, key: TextKey, placeholder: string) =>
+    const textSetting = (name: string, desc: string, key: TextKey, placeholder: string, env = "") =>
       new Setting(containerEl)
         .setName(name)
         .setDesc(desc)
-        .addText((text) =>
+        .addText((text) => {
           text
-            .setPlaceholder(placeholder)
+            .setPlaceholder(process.env[env] ? ENV_IN_USE : placeholder)
             .setValue(plugin.settings[key])
-            .onChange(async (value) => {
+            .onChange((value) => {
               plugin.settings[key] = value.trim();
-              await plugin.saveSettings();
-            }),
+              this.pending.set("settings", () => plugin.saveSettings());
+            });
+          text.inputEl.addEventListener("change", () => this.saveTyped());
+        });
+    const checkSetting = (name: string, desc: string, failed: string, run: () => Promise<string>) =>
+      new Setting(containerEl)
+        .setName(name)
+        .setDesc(desc)
+        .addButton((button) =>
+          button.setButtonText("확인").onClick(async () => {
+            button.setDisabled(true).setButtonText("확인 중…");
+            try {
+              new Notice(await run());
+            } catch (error) {
+              new Notice(`${failed}: ${(error as Error).message}`);
+            } finally {
+              button.setDisabled(false).setButtonText("확인");
+            }
+          }),
         );
     const canEncrypt = plugin.secretsAvailable();
-    const secretSetting = (name: string, desc: string, id: string) =>
+    const secretSetting = (name: string, desc: string, id: string, env: string) =>
       new Setting(containerEl)
         .setName(name)
         .setDesc(canEncrypt ? desc : `${desc} 이 기기에서는 암호화 저장을 쓸 수 없어 환경변수만 씁니다.`)
         .addText((text) => {
           text.inputEl.type = "password";
           text.inputEl.autocomplete = "off";
-          text.setPlaceholder(plugin.getSecret(id) ? "저장됨 (바꾸려면 새 값 입력)" : "비어 있음");
+          const fromEnv = id === SECRET_URL ? core.qdrantUrl(process.env[env]) : process.env[env];
+          text.setPlaceholder(plugin.getSecret(id) ? "저장됨 (바꾸려면 새 값 입력)" : fromEnv ? ENV_IN_USE : "비어 있음");
           text.setDisabled(!canEncrypt);
-          // Saved on change (blur or Enter), not on every keystroke; the field never shows the value.
-          text.inputEl.addEventListener("change", async () => {
+          // The field never shows a saved value.
+          const save = async () => {
             const value = text.inputEl.value.trim();
             if (!value) return;
             if (id === SECRET_URL && !core.qdrantUrl(value)) {
@@ -512,7 +550,9 @@ class RelatedSettingTab extends PluginSettingTab {
             text.setPlaceholder("저장됨 (바꾸려면 새 값 입력)");
             if (id === SECRET_URL) await plugin.saveSettings();
             else plugin.configChanged();
-          });
+          };
+          text.onChange(() => this.pending.set(id, save));
+          text.inputEl.addEventListener("change", () => this.saveTyped());
         })
         .addExtraButton((button) =>
           button
@@ -520,6 +560,7 @@ class RelatedSettingTab extends PluginSettingTab {
             .setTooltip("저장된 값 지우기")
             .setDisabled(!canEncrypt)
             .onClick(() => {
+              this.pending.delete(id);
               plugin.setSecret(id, "");
               plugin.configChanged();
               this.display();
@@ -527,56 +568,52 @@ class RelatedSettingTab extends PluginSettingTab {
         );
 
     new Setting(containerEl).setName("관련 노트 패널 (읽기 전용)").setHeading();
-    secretSetting("Qdrant HTTPS 주소", "예: https://qdrant.example.com (환경변수 VAULT_SEARCH_QDRANT_URL).", SECRET_URL);
-    textSetting("컬렉션", "색인 CLI와 같은 이름 (환경변수 VAULT_SEARCH_COLLECTION, 기본 vault-notes)", "collection", "vault-notes");
-    secretSetting("Basic 계정", "서버 A qdrant-api 경로의 \"사용자:비밀번호\" (환경변수 VAULT_SEARCH_QDRANT_BASIC_AUTH).", SECRET_BASIC);
+    secretSetting("Qdrant HTTPS 주소", "예: https://qdrant.example.com (환경변수 VAULT_SEARCH_QDRANT_URL).", SECRET_URL, "VAULT_SEARCH_QDRANT_URL");
+    textSetting("컬렉션", "색인 CLI와 같은 이름 (환경변수 VAULT_SEARCH_COLLECTION, 기본 vault-notes)", "collection", "vault-notes", "VAULT_SEARCH_COLLECTION");
+    secretSetting("Basic 계정", "Qdrant 서버 앞의 프록시가 요구할 때만 넣는 \"사용자:비밀번호\" (환경변수 VAULT_SEARCH_QDRANT_BASIC_AUTH).", SECRET_BASIC, "VAULT_SEARCH_QDRANT_BASIC_AUTH");
     secretSetting(
       "Qdrant 읽기 전용 키",
       "패널이 쓰는 vault-notes 읽기 전용 키(JWT) (환경변수 VAULT_RELATED_QDRANT_API_KEY).",
       SECRET_KEY,
+      "VAULT_RELATED_QDRANT_API_KEY",
     );
     new Setting(containerEl)
       .setName("제외할 폴더·파일")
       .setDesc(
         "패널과 의미 검색에서 뺍니다. 한 줄(또는 쉼표)에 하나씩: 폴더나 파일 경로(30_PARA/39_Archives), 어느 폴더에서나 같은 파일 이름(AGENTS.md), 패턴(**/README.md, *-Dashboard.md). 색인 제외 및 정리는 운영자가 검색 CLI에서 별도로 설정합니다.",
       )
-      .addTextArea((text) =>
+      .addTextArea((text) => {
         // The placeholder must not look like a value: an empty field excludes nothing.
         text
           .setPlaceholder("비어 있으면 아무것도 빼지 않음 (예: AGENTS.md)")
           .setValue(plugin.settings.exclude)
-          .onChange(async (value) => {
+          .onChange((value) => {
             plugin.settings.exclude = value;
-            await plugin.saveSettings();
-          }),
-      );
+            this.pending.set("settings", () => plugin.saveSettings());
+          });
+        text.inputEl.addEventListener("change", () => this.saveTyped());
+      });
     new Setting(containerEl)
       .setName("일치한 부분 보이기")
       .setDesc("목록에서 각 노트의 가장 가까운 부분을 한 줄로 보여 줍니다.")
       .addToggle((toggle) =>
         toggle.setValue(plugin.settings.showExcerpt).onChange(async (value) => {
           plugin.settings.showExcerpt = value;
-          await plugin.saveSettings();
+          this.pending.set("settings", () => plugin.saveSettings());
+          await this.saveTyped();
         }),
       );
-    new Setting(containerEl)
-      .setName("연결 확인")
-      .setDesc("저장된 값으로 Qdrant에 읽기 요청을 한 번 보냅니다.")
-      .addButton((button) =>
-        button.setButtonText("확인").onClick(async () => {
-          const config = plugin.config();
-          if (!config.url || !config.headers["api-key"]) {
-            new Notice("Qdrant 주소와 읽기 전용 키가 필요합니다");
-            return;
-          }
-          try {
-            const result = await core.client(config, send)("/points/scroll", { limit: 1, with_payload: false });
-            new Notice(result ? "연결됨: 컬렉션을 읽었습니다" : "연결됨: 컬렉션이 아직 없습니다");
-          } catch (error) {
-            new Notice(`연결 실패: ${(error as Error).message}`);
-          }
-        }),
-      );
+    checkSetting("연결 확인", "저장된 값으로 Qdrant에 관련 노트 패널과 같은 읽기와 벡터 검색을 시험합니다.", "연결 실패", async () => {
+      const config = plugin.config();
+      if (!config.url || !config.headers["api-key"]) throw new Error("Qdrant 주소와 읽기 전용 키가 필요합니다");
+      const found = await core.checkSearch(core.client(config, send));
+      if (found === "missing") throw new Error("컬렉션이 아직 없습니다. 이름을 확인하세요");
+      return {
+        ok: "연결됨: 읽기와 벡터 검색이 정상입니다",
+        empty: "연결됨: 컬렉션을 읽었습니다. 색인된 노트가 없어 검색은 시험하지 못했습니다",
+        unusable: "연결됨: 컬렉션을 읽었습니다. 색인이 옛 형식이라 다시 색인해야 합니다",
+      }[found];
+    });
 
     new Setting(containerEl).setName("의미 검색").setHeading();
     containerEl.createEl("p", {
@@ -591,11 +628,18 @@ class RelatedSettingTab extends PluginSettingTab {
     );
     textSetting(
       "Ollama 주소",
-      "서버 B 로컬 Ollama, 인증 없음. 예: http://127.0.0.1:11434 (환경변수 VAULT_SEARCH_OLLAMA_URL)",
+      "검색어를 임베딩하는 이 PC의 Ollama, 인증 없음. 예: http://127.0.0.1:11434 (환경변수 VAULT_SEARCH_OLLAMA_URL)",
       "ollamaUrl",
       "http://127.0.0.1:11434",
+      "VAULT_SEARCH_OLLAMA_URL",
     );
     textSetting("Node 실행 파일", "기본 node (PATH에서 찾음). 다르면 전체 경로", "nodePath", "node");
+    checkSetting(
+      "의미 검색 확인",
+      "검색 CLI로 짧은 검색을 한 번 실행해 Node, CLI, Ollama와 Qdrant를 함께 시험합니다.",
+      "의미 검색 실패",
+      async () => `의미 검색 정상: 결과 ${(await plugin.searchRows("연결 확인")).length}개`,
+    );
   }
 }
 
@@ -615,7 +659,9 @@ export default class RelatedNotesPlugin extends Plugin {
     this.pendingLegacyUrl = legacyUrl || undefined;
     if (this.pendingLegacyUrl) await this.migrateQdrantUrl();
     for (const id of LEGACY_SECRETS) this.setSecret(id, "");
-    this.addSettingTab(new RelatedSettingTab(this.app, this));
+    const settingTab = new RelatedSettingTab(this.app, this);
+    this.addSettingTab(settingTab);
+    this.registerEvent(this.app.workspace.on("quit", (tasks) => tasks.addPromise(settingTab.saveTyped())));
     try {
       this.mode = extra(this.app).loadLocalStorage(MODE_KEY) === "graph" ? "graph" : "list";
     } catch {
@@ -772,6 +818,14 @@ export default class RelatedNotesPlugin extends Plugin {
     }
   }
 
+  async searchRows(text: string) {
+    const rows = await this.runCli("query", text);
+    if (!Array.isArray(rows) || !rows.every(core.isSearchRow)) {
+      throw new Error("검색 CLI 응답 계약이 호환되지 않습니다. CLI와 플러그인 버전을 확인하세요.");
+    }
+    return rows;
+  }
+
   // Runs the CLI with the saved values in its environment and returns its parsed JSON output.
   runCli(command: "query", text: string): Promise<unknown> {
     if (command !== "query") return Promise.reject(new Error("플러그인은 검색 CLI의 query만 실행합니다."));
@@ -868,7 +922,7 @@ export default class RelatedNotesPlugin extends Plugin {
     } catch (error) {
       if (ticket !== this.ticket) return;
       view.render(`불러오지 못했습니다: ${(error as Error).message}`, file);
-      new Notice("관련 노트: 서버 A Qdrant에 닿지 못했습니다");
+      new Notice("관련 노트를 Qdrant에서 불러오지 못했습니다");
     }
   }
 
