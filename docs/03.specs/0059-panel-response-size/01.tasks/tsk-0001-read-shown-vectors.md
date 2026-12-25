@@ -1,8 +1,8 @@
 ---
 title: "Smaller Panel Responses"
-version: "0.3.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "Frontend Engineer"
 updated: "2026-12-26"
 layer: "specs"
@@ -34,6 +34,7 @@ Frontend Engineer owns the work; the project owner accepts it.
 | Change kind | behavior | [Quality Standards](../../../00.workspace/04.quality/0005-quality-standards.md) |
 | Review risk | medium | [Quality Standards](../../../00.workspace/04.quality/0005-quality-standards.md) |
 | Plan authority and execution scope | Actual approved parent, authorization and identified input | Parent Plan and authenticated instruction |
+| Final candidate | `69df8b788f9d09366992117999b400d44f51131d` | The commit that this acceptance covers |
 
 ###### Lifecycle Authorizations
 
@@ -54,6 +55,12 @@ Frontend Engineer owns the work; the project owner accepts it.
 
 2026-12-25, deliberate defects: 10 variants of the request, each with one defect, ran against all plugin tests. The first run missed a point id left in the result, so its test now checks that too. Every variant fails.
 
+2026-12-25, delivery: the branch is pushed and pull request 60 is open. After 0.5.3 was released without this change, `main` was merged into the branch in three steps, because the lifecycle check refuses a jump in the recorded states of SPEC-0058. The final candidate is the last of these merges. Its source and plugin tests equal those of the reviewed commit `551eaf0`; the changelog entry moved to Unreleased. The hosted runs on the merge of the final candidate into `f8ed420` passed (EVD-0007, EVD-0008, EVD-0009, EVD-0010).
+
+2026-12-26, measurement: the project owner ran a read-only script against the real server, with the key in `VAULT_RELATED_QDRANT_API_KEY` and in alternating order, for 12 notes. One request with all vectors took 140 ms at the median and 660 ms at most, with a median response of 804 KiB. The two requests of this change took 60 ms and 122 ms, with 149 KiB. Both returned the same candidates in the same order, and the server accepted `/points`. The times leave out the panel's first read of the open note's chunks. The project owner kept the data in the server's memory with a repeated read, which took 0.15 seconds a few minutes earlier and 21 seconds before that; the script itself does not show where the server read from.
+
+2026-12-26, acceptance: the project owner instructed (translated from Korean) to accept the result of SPEC-0059, to commit and push the completion record on the work branch `perf/panel-response-size` and, after CI passes, to merge pull request 60 into `main` with a merge commit. That accepts both criteria of this Task with the limits that were reported to the project owner.
+
 The shared test transport now returns only the vectors and payload fields that a request asks for, as Qdrant does, and answers `/points` in another order than asked.
 
 ##### Blockers and Decisions
@@ -72,12 +79,20 @@ No blocker is open.
 | EVD-0004 | AC-0001 | WU1 | review | The first version of the tests and documents | independent read-only reviewer | review | n/a | FAIL | [Resolution Links](#resolution-links) | true | none |
 | EVD-0005 | AC-0001 | WU1 | review | The corrected tests and documents | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | EVD-0004 |
 | EVD-0006 | AC-0002 | WU1 | review | The change against `faec871` | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
+| EVD-0007 | AC-0001 | WU1 | automated | All 66 plugin tests on the merge commit `edac5da`, none skipped, with coverage | GitHub-hosted Ubuntu, Node 26.15.0 | `bash .github/checks/prepare-coverage.sh "${COVERAGE_FILE:-coverage/coverage.xml}"` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/51787024784 | true | none |
+| EVD-0008 | AC-0001 | WU1 | automated | `main.js` 96.76% with floor 90%, total 100%, on the merge commit `edac5da` | GitHub-hosted Ubuntu | `bash .github/checks/check-coverage.sh "${COVERAGE_FILE:-coverage/coverage.xml}"` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/51787024784 | true | none |
+| EVD-0009 | AC-0001 | WU1 | automated | The parallel part of the contract tests on the merge commit `edac5da`: 211 modules and 2494 tests with 180 skipped | GitHub-hosted Ubuntu, Python 3.12 | `python3 scripts/qa/contract-shards.py --jobs 4 --part "$PART"` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/51787024784 | true | none |
+| EVD-0010 | AC-0001 | WU1 | automated | The serial part of the contract tests on the merge commit `edac5da`: 5 modules and 125 tests with 23 skipped | GitHub-hosted Ubuntu, Python 3.12 | `python3 scripts/qa/contract-shards.py --jobs 4 --part "$PART"` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/51787024784 | true | none |
+| EVD-0011 | AC-0001 | WU1 | review | The final candidate and the resolution claims of this record for AC-0001 | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
+| EVD-0012 | AC-0002 | WU1 | review | The final candidate and the resolution claims of this record for AC-0002 | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
 
 ##### Resolution Links
 
-EVD-0001 is the expected failure before the change. EVD-0002 runs the same tests on the changed source.
+EVD-0001 is the expected failure before the change. EVD-0002 runs the same tests on the changed source. Assertions on unchanged behavior pass on both sources; the deliberate defects cover the one-note skip.
 
 EVD-0004 found no code defect. It asked for a test of a refused vector request and of the connection check reaching that request, for a test transport that also filters the first read, and for exact wording about the check and the server's route. EVD-0005 is the review after those corrections. EVD-0006 found no write path, no lost note or line and no other change of behavior. The reviewer read the files and the diff, and ran no test.
+
+EVD-0011 and EVD-0012 are the last independent review. It read this record against the files of the final candidate and an excerpt of the hosted logs, and it ran no test.
 
 #### Acceptance Decision
 
@@ -85,12 +100,14 @@ EVD-0004 found no code defect. It asked for a test of a refused vector request a
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | none | Await the project owner's decision | none | Frontend Engineer | none |
-| AC-0002 | undecided | pending | none | Await the project owner's decision | none | Frontend Engineer | none |
+| AC-0001 | accept | accepted | EVD-0002; EVD-0003; EVD-0005; EVD-0007; EVD-0008; EVD-0009; EVD-0010; EVD-0011 | EVD-0002 resolves EVD-0001 and EVD-0005 resolves EVD-0004 (independent review EVD-0011); accepted by the project owner's instruction (2026-12-26) | project owner | Frontend Engineer | none |
+| AC-0002 | accept | accepted | EVD-0006; EVD-0012 | Accepted by the project owner's instruction (2026-12-26) | project owner | Frontend Engineer | none |
 
 ##### Remaining Conditions
 
-The hosted run and the project owner's acceptance. The measurement on the real server is open: its Qdrant did not answer reads within 70 seconds on 2026-12-25. Until it runs, the speed of the two requests and the answer of the read-only key to `/points` are not confirmed.
+No condition blocks completion. The limits below were reported to the project owner before the acceptance, in the conversation or in pull request 60. The speed was measured in one run while the data was kept in memory, not while the server's disk was overloaded. This change alone does not prevent a server timeout. Users get it only with the next release.
+
+Nobody has tried this change in Obsidian yet. The request for the acceptance did not say so.
 
 #### Handoff
 
@@ -104,4 +121,4 @@ This Task promotes nothing.
 
 ##### Next Owner
 
-The project owner decides the merge and the acceptance.
+None for this package. The package stays in Stage 03 until the project owner authorizes its removal.
