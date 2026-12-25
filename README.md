@@ -1,10 +1,10 @@
 ---
 title: "Vault Related Notes"
-version: "3.5.7"
+version: "3.5.8"
 type: "common/readme"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-12-23"
+updated: "2026-12-25"
 scope: {"subject": "Vault Related Notes", "layer": "product"}
 ---
 # Vault Related Notes
@@ -97,11 +97,11 @@ npm run test:unit        # 순수 단위 시험 (코어 + PR 트리아지, 빌�
 npm run test:integration # esbuild 번들 후 main.js 통합 시험
 npm run build            # typecheck 후 esbuild로 프로덕션 main.js 번들
 npm test                 # build:bundle + tests/application/ 전체(단위 + 통합)
-npm run test:coverage    # build:bundle + LCOV 커버리지 측정 (src/core.ts 90% 이상)
+npm run test:coverage    # build:bundle + LCOV 커버리지 측정 (기준: src/core.ts 90%, 번들 main.js는 package.json의 coverageFloors)
 npm run check            # 단일 원샷 풀 검증 (lint + typecheck + test:coverage, 중복 실행 없음)
 ```
 
-- **거버넌스·CI/CD 검증**: 저장소 문서·계약·워크플로우 검사는 `bash scripts/ws.sh validate`(또는 변경 범위 기준 `bash scripts/ws.sh validate --profile changed --base HEAD --stage author`)로 실행합니다. PR CI(`main` 대상)에서는 앱 및 `.github/scripts/` 영향 변경에 한해 `pre-commit` job이 정적 검증(`lint`, `typecheck`)을, `test-coverage` job이 단일 빌드·테스트·90% 커버리지 검증을 담당합니다. `contract-tests` job은 모든 PR에서 저장소 계약 테스트 전체를 실행합니다. 상세 절차는 Stage 05 운영 가이드(`docs/05.operations/01.guides/0003-qa-cicd-workflow.md`)와 [Workspace commands](./scripts/README.md)를 따릅니다.
+- **거버넌스·CI/CD 검증**: 저장소 문서·계약·워크플로우 검사는 `bash scripts/ws.sh validate`(또는 변경 범위 기준 `bash scripts/ws.sh validate --profile changed --base HEAD --stage author`)로 실행합니다. PR CI(`main` 대상)에서는 앱 및 `.github/scripts/` 영향 변경에 한해 `pre-commit` job이 정적 검증(`lint`, `typecheck`)을, `test-coverage` job이 단일 빌드·테스트·커버리지 검증을 담당합니다. `contract-tests` job은 모든 PR에서 저장소 계약 테스트 전체를 실행합니다. 상세 절차는 Stage 05 운영 가이드(`docs/05.operations/01.guides/0003-qa-cicd-workflow.md`)와 [Workspace commands](./scripts/README.md)를 따릅니다.
 - **플러그인 릴리스**: `manifest.json`과 `package.json`의 `version`을 동일하게 올려 `main`에 병합한 뒤, `v` 접두사 없는 동일 버전 태그(예: `0.5.2`)를 push합니다. 이 저장소의 유일한 릴리스 워크플로우인 `.github/workflows/plugin-release.yml`이 `main` 조상 여부·버전 일치·`lint-format`·`npm run lint`·`npm run typecheck`·`npm test`를 무캐시 클린 환경에서 검증한 뒤 `main.js`, `manifest.json`, `styles.css` 세 자산을 Draft GitHub Release에 올려 바이트 대조 후 공개합니다.
 
 ###### Troubleshoot

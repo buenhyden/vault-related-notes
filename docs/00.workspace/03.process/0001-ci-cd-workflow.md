@@ -1,10 +1,10 @@
 ---
 title: "CI/CD Workflow Governance"
-version: "5.4.3"
+version: "5.5.0"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-23"
+updated: "2026-12-25"
 artifact_id: "WS-PRC-0001"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -60,7 +60,7 @@ applies.
 | R15 | Third-party actions and checkout credentials | Actions are pinned to full immutable commit SHAs; checkout credentials use `persist-credentials: false` except in the narrowly approved generated-branch step that needs them (section 3). | `delivery.py workflows` (Verification) | none |
 | R16 | Cloud authentication and credentials | Prefer OIDC; do not place credentials in workflow files, fixtures, logs, or generated artifacts (section 3). | `validate-security.sh` (Verification) | none |
 | R17 | Each consuming job | Prepares the runtime, tools and dependencies its selected validation and security producers require; installs in another job do not establish availability; runtime required-tool and version failures remain blocking; actual security scanners and their failure propagation remain required; the CI stack installer verifies its CI trust boundary before mutation and refuses ordinary local execution (section 3). | CI stack installer; runtime required-tool checks | none |
-| R18 | Observations within a stage | One job owns each observation within its assigned stage; avoid repeating application lint, tests or measured coverage in a second job with identical purpose and inputs (in this plugin workspace, `pre-commit` runs static `oxlint` and `tsc --noEmit` via `verify-application` when plugin, `.github/checks/`, or `.github/scripts/` paths change, while `test-coverage` is the sole CI producer running `build:bundle`, the active application unit and integration test suite, LCOV generation and the 90% threshold check, both installing via `npm ci --ignore-scripts`); distinct scanner versions, trust boundaries and input scopes are not automatically equivalent; scheduled/manual security prepares its own dependencies and scanners (`validate-security.sh`, `security.py dependency-audit`, and CodeQL `actions, javascript-typescript`), and an application check from a different event cannot silently discharge that obligation; the PR `security-audit` job runs Gitleaks and the pinned `zizmor`, `actionlint` and `bandit` hooks on changed files (section 3). | `delivery.py workflows` for the PR security scan; otherwise manual review | none |
+| R18 | Observations within a stage | One job owns each observation within its assigned stage; avoid repeating application lint, tests or measured coverage in a second job with identical purpose and inputs (in this plugin workspace, `pre-commit` runs static `oxlint` and `tsc --noEmit` via `verify-application` when plugin, `.github/checks/`, or `.github/scripts/` paths change, while `test-coverage` is the sole CI producer running `build:bundle`, the active application unit and integration test suite, LCOV generation and the coverage check (90%, with a separate floor for each file in `coverageFloors` of `package.json`), both installing via `npm ci --ignore-scripts`); distinct scanner versions, trust boundaries and input scopes are not automatically equivalent; scheduled/manual security prepares its own dependencies and scanners (`validate-security.sh`, `security.py dependency-audit`, and CodeQL `actions, javascript-typescript, python`), and an application check from a different event cannot silently discharge that obligation; the PR `security-audit` job runs Gitleaks and the pinned `zizmor`, `actionlint` and `bandit` hooks on changed files (section 3). | `delivery.py workflows` for the PR security scan; otherwise manual review | none |
 | R19 | A skipped hook | Names a replacement whose event, branch, path, prerequisite, job and step execution conditions preserve execution and failure propagation for the adopted validation inputs; hook existence or matching branches alone is insufficient (section 3). | production delivery validation; contract tests verify its detection | none |
 | R20 | `pull_request_target`, deployment writes, generated branches, and other elevated trust boundaries | Require explicit architecture and approval review (section 3). | manual review | none |
 | R21 | A `workflow_run` diagnostic | Consumes allowlisted run metadata only; does not check out or execute the completed run's head or download its artifacts; this repository has no such workflow, because GitHub Actions already shows a failed run (section 3). | manual review | none |
@@ -142,6 +142,13 @@ rewrite or extra commit-range grammar producer is introduced.
   tool is unavailable or its required version is wrong; installation declarations
   alone establish neither availability nor successful execution. PR jobs do not
   publish releases, mutate branches or acquire deployment secrets.
+- The commit stage does not run the two leaves that evaluate every Spec Package,
+  `doc-readiness` and `lifecycle-corpus`. Except for a change limited to
+  application files, which selects neither, the PR runs `lifecycle-corpus`, and
+  also `doc-readiness` unless the change is limited to ordinary documents. It
+  checks the merge result, so a finding blocks before integration. Where the PR
+  runs either leaf, the commit keeps `document-relations`, which `doc-readiness`
+  contains.
 - Implementation regression acceptance belongs to the authoring stage. PR
   verification checks its declared changed contracts. In this derived repository
   it also runs the whole contract suite: the `contract-tests` job of
@@ -204,13 +211,17 @@ rewrite or extra commit-range grammar producer is introduced.
   `tsc --noEmit`) in CI when `test:coverage` is declared, while `test-coverage`
   owns the single CI build (`npm run build:bundle`), the active application unit
   and integration test suite, LCOV
-  report, and 90% threshold check. Workflow jobs use `npm` and `pip` dependency
+  report, and coverage check. The check holds the total at 90% and judges each file
+  named in `coverageFloors` of `package.json` against its own floor, outside the
+  total: `main.js`, the built bundle that the integration tests load, has one
+  because its Obsidian views are only partly tested. Raise a floor when tests raise
+  the measured value; do not lower one to pass. Workflow jobs use `npm` and `pip` dependency
   caching (`actions/setup-node`, `actions/setup-python`) to keep feedback fast.
   Distinct scanner versions, trust boundaries and input scopes are not
   automatically equivalent. Scheduled/manual security (`ci-security.yml`) prepares
   its own applicable dependencies and scanners (`validate-security.sh`,
   `scripts/validation/security.py dependency-audit`, and CodeQL for
-  `actions, javascript-typescript`); an application check from a different event
+  `actions, javascript-typescript, python`); an application check from a different event
   cannot silently discharge that obligation. On a pull request the
   `security-audit` job scans for secrets and runs the `zizmor`, `actionlint` and
   `bandit` hooks of `.pre-commit-config.yaml` on the changed files, or on all

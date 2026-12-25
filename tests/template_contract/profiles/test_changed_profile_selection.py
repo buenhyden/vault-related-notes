@@ -528,7 +528,8 @@ print(json.dumps([list(plan.changed_paths), contents, style]))
                 set(DOCUMENT_MEMBERS) | {"code-style"}, set(author.members)
             )
             self.assertEqual(
-                set(DOCUMENT_MEMBERS) | {"final-index-style"}, set(commit.members)
+                set(DOCUMENT_MEMBERS) - {"lifecycle-corpus"} | {"final-index-style"},
+                set(commit.members),
             )
             self.assertEqual(
                 set(DOCUMENT_MEMBERS) | {"tracked-markdown-lint", "code-style"},
@@ -724,8 +725,16 @@ print(json.dumps([list(plan.changed_paths), contents, style]))
                 self.assertEqual("full", fallback.fallback_profile)
                 self.assertIn("script-inventory", fallback.members)
                 self.assertIn("github-workflows", fallback.members)
-                self.assertIn("doc-readiness", fallback.members)
-                self.assertNotIn("document-relations", fallback.members)
+                # The pull request evaluates every Spec Package; the commit
+                # keeps only the relations guarantee of `doc-readiness`.
+                self.assertFalse(
+                    {"doc-readiness", "lifecycle-corpus"} & set(fallback.members)
+                )
+                self.assertEqual(1, fallback.members.count("document-relations"))
+                pr_fallback = impact.select_impact("HEAD", root=root, stage="pr")
+                self.assertLessEqual(
+                    {"doc-readiness", "lifecycle-corpus"}, set(pr_fallback.members)
+                )
                 self.assertNotIn("contract-tests", fallback.members)
                 self.assertNotIn("document-lifecycle-tests", fallback.members)
                 self.assertIs(fallback.as_dict()["ordinary_document_only"], False)

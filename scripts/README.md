@@ -1,10 +1,10 @@
 ---
 title: "Scripts & Utilities"
-version: "3.4.8"
+version: "3.4.9"
 type: "common/readme"
 status: "active"
 owner: "Platform Engineer"
-updated: "2026-12-23"
+updated: "2026-12-25"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Scripts & Utilities
@@ -256,7 +256,7 @@ bash scripts/ws.sh format
 | active-ws     | `lib/registry_validation.py`                 | Basis: ws consumer. Registry 아이덴티티, 라이프사이클, 대상, 폼, 저장소 참조 불변량을 검증합니다. |
 | active-ws     | `lib/registry_loading.py`                    | Basis: ws consumer. Registry 파싱과 검증을 조합하고, 경로와 메타데이터로부터 프로파일 아이덴티티를 해석합니다. |
 | active-ws     | `lib/frontmatter_parsing.py`                 | Basis: ws consumer. 결정적 진단과 함께 엄격한 평면 스칼라 Frontmatter를 파싱합니다. |
-| active-ws     | `lib/git_lineage.py`                         | Basis: ws consumer. 번호 세대가 선언되면 변환 이전 Git 이력을 현재 ID·경로로 읽고, 증거와 승인 기록은 원문대로 둡니다. 전체 commit SHA로 고정된 `show`·`ls-tree`의 성공 결과는 한 프로세스 안에서만 재사용합니다. |
+| active-ws     | `lib/git_lineage.py`                         | Basis: ws consumer. 번호 세대가 선언되면 변환 이전 Git 이력을 현재 ID·경로로 읽고, 증거와 승인 기록은 원문대로 둡니다. 전체 commit SHA로만 지정된 `show`·`ls-tree`·`rev-list`·`rev-parse`·`merge-base`의 결과는 한 프로세스 안에서만 재사용하고, 한 경로의 여러 commit은 `cat-file --batch` 한 번으로 읽습니다. |
 | active-ws     | `lib/document_diagnostics.py`                | Basis: ws consumer. 문서, 아이덴티티, 저장소 진단을 만들고 공유 아이덴티티 리졸버를 해석합니다. |
 | active-ws     | `lib/identity_history.py`                    | Basis: ws consumer. Git 이력에서 발급된 아티팩트 아이덴티티를 읽고 최고 수위(high-water mark)를 검증합니다. |
 | active-ws     | `lib/archive_history.py`                     | Basis: ws consumer. 정확한 Git revision에서 일반 파일과 하위 경로를 읽고 과거 Plan의 Promotion 유효성을 판정합니다. |
@@ -309,7 +309,7 @@ bash scripts/ws.sh format
 | active-ws     | `validation/docs_ownership.py`         | Basis: ws consumer. `WORKSPACE-GOVERNANCE-OWNERSHIP/1.0.1` 소유권 계약과 상대경로·루트 경계·중복 `rule_id`·활성 대상 실존 여부를 읽기 전용으로 검증합니다. |
 | active-ws     | `validation/docs_topology.py`          | Basis: ws consumer. docs 디렉터리, 스테이지, 패키지 토폴로지를 검증합니다. |
 | active-ws     | `validation/docs_links.py`             | Basis: ws consumer. 문서 링크 대상, 경로 레이블, import 경로를 검증합니다. |
-| active-ws     | `validation/docs_relations.py`         | Basis: ws consumer. `fast`와 일반 문서 `changed`의 `document-relations` 리프는 Requirement와 Architecture의 담당 관계를 대조하고, 규범 관계에 쓰인 보관 문서나 대체된 권위를 거부합니다. 넓은 범위의 `doc-readiness`도 같은 관계 검사를 실행합니다. `--consumers <요구사항 ID>`는 Spec Criteria에서 파생한 Spec 소비자를, `--propagation <artifact ID>`는 변경이 닿는 현재 문서를 출력합니다. 선언되지 않은 ID나 필수 인자 누락은 오류로 종료합니다. |
+| active-ws     | `validation/docs_relations.py`         | Basis: ws consumer. `fast`, 일반 문서 `changed`, `commit` 단계의 `document-relations` 리프는 Requirement와 Architecture의 담당 관계를 대조하고, 규범 관계에 쓰인 보관 문서나 대체된 권위를 거부합니다. 넓은 범위의 `doc-readiness`도 같은 관계 검사를 실행합니다. `--consumers <요구사항 ID>`는 Spec Criteria에서 파생한 Spec 소비자를, `--propagation <artifact ID>`는 변경이 닿는 현재 문서를 출력합니다. 선언되지 않은 ID나 필수 인자 누락은 오류로 종료합니다. |
 | active-ws     | `validation/docs_vocabulary.py`        | Basis: ws consumer. Repository Vocabulary의 Term ID·용어가 공통·로컬 표 전체에서 한 번만 정의되고, 공통 행의 계약 판본과 Not to Confuse의 Term ID가 맞는지 읽기 전용으로 검사합니다. |
 | active-ws     | `validation/docs_ledger.py`            | Basis: ws consumer. Registry의 채택 원장(`contract_adoptions`, `retention_mode`)과 Stage 99 README의 생성 표, 본문의 판본 사본, Documentation Protocol 5절의 stage별 보존 방식이 같은지 읽기 전용으로 검사합니다. |
 | active-ws     | `validation/evaluation_records.py`     | Basis: ws consumer. `.agents/evaluations` 기록의 `record_type`, SemVer `version`, `sha256:` 형식과 형제 기록을 가리키는 digest가 실제 바이트와 맞는지 읽기만 하며 검사합니다. |
@@ -352,7 +352,7 @@ bash scripts/ws.sh format
 | active-ws     | `validation/profiles.py`                       | Basis: ws consumer. 불변 검증 리프, `fast`, `task`, `full`, `release`, `regression`, `lint-format` 멤버십, 선택된 프로파일 도구 확인, 정규화된 리프 아이덴티티, 루트 고정 실행, `/dev/null` 표준 입력, 조기 실패/집계 의미론을 소유합니다. |
 | active-ci     | `validation/plan_contract.py`                  | Basis: ci consumer. 하나의 PR plan에 base, stage, candidate HEAD와 선택된 리프·도구·애플리케이션 적용 여부를 묶어 소비자 입력을 검증합니다. `gate-timing` 로그는 계획, 설치, 검증 시간과 반환된 리프 종료 코드를 관측합니다. |
 | active-ws     | `validation/index_snapshot.py`                 | Basis: ws consumer through validation_impact.py. 최종 index의 regular blob·mode·refs와 공개 GitHub 저장소 identity를 격리된 snapshot에 보존하고 검증 중 원본 index의 staged tree 변경(`git status`의 stat cache 갱신만은 허용) 및 snapshot 외부 읽기를 거부합니다. 원격 설정이나 자격증명은 복사하지 않습니다. |
-| active-ws     | `validation/validation_impact.py`              | Basis: ws consumer and documented direct validation use. Author의 worktree, commit의 staged index tree, PR의 checkout 후보를 각 단계의 입력으로 삼아 변경 경로·부모 관계·삭제·이름 변경의 영향을 정규 리프에 매핑합니다. `commit` 단계에서는 개별 pre-commit 훅이 담당하는 `yaml-lint`/`tracked-markdown-lint`/`shell-lint` 중복 실행을 제외하고, `derived` 모드에서는 실제 플러그인/CI 경로 영향에 따라 `application_required`와 경량 앱 검증을 선택합니다. |
+| active-ws     | `validation/validation_impact.py`              | Basis: ws consumer and documented direct validation use. Author의 worktree, commit의 staged index tree, PR의 checkout 후보를 각 단계의 입력으로 삼아 변경 경로·부모 관계·삭제·이름 변경의 영향을 정규 리프에 매핑합니다. `commit` 단계에서는 개별 pre-commit 훅이 담당하는 `yaml-lint`/`tracked-markdown-lint`/`shell-lint` 중복 실행과 모든 Spec Package를 평가하는 `doc-readiness`/`lifecycle-corpus`를 제외하고, `derived` 모드에서는 실제 플러그인/CI 경로 영향에 따라 `application_required`와 경량 앱 검증을 선택합니다. |
 | active-ws     | `validation/affected_tests.py`                 | Basis: ws consumer through profiles.py. Author 단계 변경 계획을 같은 `--base`로 다시 계산해 `affected-contract-tests` 구성원으로 그 계획의 테스트 모듈만 실행합니다. 모듈이 없는 계획은 빈 통과가 아니라 오류입니다. |
 | active-ws     | `validation/runtime.py`                        | Basis: ws consumer; documented direct governance use. 모듈들이 제공하는 런타임 검사를 네 개의 명시적 명령 뒤에 조합합니다. |
 | active-ws     | `validation/runtime_scan.py`                   | Basis: ws consumer. 검사들이 기반으로 삼는 런타임 경로, 설정, 프로바이더 기본 요소를 공유합니다. |

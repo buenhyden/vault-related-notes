@@ -1,18 +1,4 @@
-# ============================================================================
-# [CUSTOMIZE] Dependabot Configuration
-# Enable only ecosystems used by your generated repository.
-# ============================================================================
-# Dependabot Configuration (2025 Q4)
-#
-# Automatically keep dependencies up to date.
-#
-# [CUSTOMIZE] Reviewer Setup
-#
-# [Guide]
-# - Comment out ecosystems you do not use.
-# - Choose interval: daily, weekly, or monthly.
-# ============================================================================
-
+# Dependabot keeps the pinned GitHub Actions and the plugin's npm packages current.
 version: 2
 updates:
   # GitHub Actions
@@ -51,19 +37,3 @@ updates:
       npm-dependencies:
         patterns:
           - '*'
-
-  # Docker
-  # For Docker images. Enable only after a real Dockerfile is introduced for a shipped service.
-  # - package-ecosystem: "docker"
-  #   directory: "/"
-  #   schedule:
-  #     interval: "weekly"
-  #   labels:
-  #     - "dependencies"
-  #     - "docker"
-  #   reviewers:
-  #     - "buenhyden"
-  #   groups:
-  #     docker-dependencies:
-  #       patterns:
-  #         - "*"

@@ -44,7 +44,7 @@ SOURCE_TREES = (
 DOCUMENT_MEMBERS = (
     "document-contract-all",
     "cross-links",
-    # Broader plans already run this guarantee through doc-readiness.
+    # Broader author and PR plans run this through doc-readiness.
     "document-relations",
     "lifecycle-corpus",
     "lifecycle-transitions",
@@ -376,12 +376,26 @@ def _plan(
     )
 
 
+def _stage_members(members: tuple[str, ...], stage: str) -> tuple[str, ...]:
+    """At commit, keep only the cheap part of the checks of every Spec Package."""
+    if stage != "commit":
+        return members
+    swapped = ("document-relations" if m == "doc-readiness" else m for m in members)
+    return tuple(member for member in swapped if member != "lifecycle-corpus")
+
+
 def _fallback_members(profile: str, stage: str) -> tuple[str, ...]:
     """Return complete stage-owned leaves for uncertain or global impact."""
     members = profiles.PROFILES[profile]
     if stage == "author":
         return tuple(dict.fromkeys((*members, *profiles.PROFILES["regression"])))
-    return tuple(member for member in members if member not in DEFERRED_MEMBERS)
+    return _stage_members(tuple(m for m in members if m not in DEFERRED_MEMBERS), stage)
+
+
+def _document_members(stage: str) -> tuple[str, ...]:
+    """Return the leaves of a change that touches only ordinary documents."""
+    style = {"author": ("code-style",), "pr": ("code-style", "tracked-markdown-lint")}
+    return (*_stage_members(DOCUMENT_MEMBERS, stage), *style.get(stage, ()))
 
 
 def _ordinary_document(
@@ -602,18 +616,11 @@ def _select_impact(
                 for path in paths
             )
         ):
-            content_members = (
-                (*DOCUMENT_MEMBERS, "code-style")
-                if stage == "author"
-                else (*DOCUMENT_MEMBERS, "code-style", "tracked-markdown-lint")
-                if stage == "pr"
-                else DOCUMENT_MEMBERS
-            )
             return _plan(
                 base,
                 resolved_base,
                 paths,
-                content_members,
+                _document_members(stage),
                 (
                     f"{stage} stage: every changed path uniquely resolves to a "
                     "current ordinary Markdown profile",
@@ -748,15 +755,7 @@ def _select_impact(
             target_branch=branch,
             affected_tests=affected,
         )
-    members = (
-        (*DOCUMENT_MEMBERS, "code-style")
-        if paths and stage == "author"
-        else (*DOCUMENT_MEMBERS, "code-style", "tracked-markdown-lint")
-        if paths and stage == "pr"
-        else DOCUMENT_MEMBERS
-        if paths
-        else ()
-    )
+    members = _document_members(stage) if paths else ()
     reasons = (
         (
             f"{stage} stage: all changed paths uniquely resolve to current ordinary Markdown profiles",
