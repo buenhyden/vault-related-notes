@@ -1,6 +1,6 @@
 ---
 title: "CI/CD Workflow Governance"
-version: "5.5.0"
+version: "5.5.1"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -213,8 +213,9 @@ rewrite or extra commit-range grammar producer is introduced.
   and integration test suite, LCOV
   report, and coverage check. The check holds the total at 90% and judges each file
   named in `coverageFloors` of `package.json` against its own floor, outside the
-  total: `main.js`, the built bundle that the integration tests load, has one
-  because its Obsidian views are only partly tested. Raise a floor when tests raise
+  total: `main.js`, the built bundle that the integration tests load on an Obsidian
+  stub and a fake DOM, has one because it repeats the code of `src/core.ts`, which
+  the total already measures. Raise a floor when tests raise
   the measured value; do not lower one to pass. Workflow jobs use `npm` and `pip` dependency
   caching (`actions/setup-node`, `actions/setup-python`) to keep feedback fast.
   Distinct scanner versions, trust boundaries and input scopes are not

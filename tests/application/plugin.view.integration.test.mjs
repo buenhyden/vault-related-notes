@@ -1,0 +1,388 @@
+/**
+ * What the panel, the graph, the search window and the commands of the built main.js do, on a fake DOM.
+ * Run via `npm run test:integration` (which builds main.js first) or `npm test`.
+ */
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import test from "node:test";
+import { core } from "../../src/core.ts";
+import { DEFAULT_ENV as env, fakeSend, point } from "./helpers.mjs";
+import { FakeElement, loadBuiltPlugin, withoutQdrantEnv } from "./plugin-harness.mjs";
+
+const NEAR = "20_ZK/b.md";
+const FAR = "10_Inbox/c.md";
+const RESULT = {
+  items: [
+    { path: NEAR, title: "a title over ten", heading: "Part", score: 0.9, excerpt: "matched text" },
+    { path: FAR, title: "c", heading: "", score: 0.5, excerpt: "" },
+  ],
+  edges: [[0, 1, 0.7]],
+};
+
+// A loaded plugin whose panel is open in the sidebar beside the active note.
+async function openPanel(mode = "list") {
+  const h = loadBuiltPlugin();
+  const stored = { "vault-related-notes-mode": mode };
+  const opened = [];
+  const hovered = [];
+  Object.assign(h.app, {
+    metadataCache: { resolvedLinks: { [h.file.path]: { [NEAR]: 1 } } },
+    fileManager: { generateMarkdownLink: (file, source) => `[[${file.path}]] from ${source}` },
+    loadLocalStorage: (key) => stored[key],
+    saveLocalStorage: (key, value) => {
+      stored[key] = value;
+    },
+  });
+  const plugin = new h.PluginClass(h.app);
+  await plugin.onload();
+  const view = h.getViewFactory()({ app: h.app });
+  let leaves = [{ view }];
+  Object.assign(h.app.workspace, {
+    getLeavesOfType: () => leaves,
+    getActiveFile: () => h.file,
+    openLinkText: (target, _source, newTab) => opened.push([target, Boolean(newTab)]),
+    trigger: (name, details) => hovered.push([name, details.linktext, details.sourcePath]),
+    revealLeaf: async () => {},
+  });
+  const find = (cls) => view.contentEl.querySelectorAll(`.${cls}`);
+  const setLeaves = (next) => {
+    leaves = next;
+  };
+  return { h, plugin, view, stored, opened, hovered, find, setLeaves };
+}
+
+async function openGraph() {
+  const panel = await openPanel("graph");
+  panel.view.render("", panel.h.file, RESULT);
+  const [svg] = panel.find("vrn-graph");
+  const nodes = panel.find("vrn-node-group").filter((group) => group.attributes.role === "link");
+  const part = (group, tag) => group.children.find((child) => child.tag === tag);
+  const box = () => svg.attributes.viewBox.split(" ").map(Number);
+  return { ...panel, svg, nodes, part, box };
+}
+
+test("the list shows each note with its score, link badge, place and optional excerpt", async () => {
+  const { h, plugin, view, find } = await openPanel();
+  const texts = (cls) => find(cls).map((element) => element.textContent);
+  view.render("", h.file, RESULT);
+  assert.deepEqual(texts("vrn-title"), ["a"]);
+  assert.deepEqual(texts("vrn-link"), ["a title over ten", "c"]);
+  assert.deepEqual(texts("vrn-score"), ["0.900", "0.500"]);
+  assert.deepEqual(texts("vrn-badge"), ["링크됨"], "only the note that the open note links to");
+  assert.deepEqual(texts("vrn-meta"), [`${NEAR} › Part`, FAR]);
+
+  plugin.settings.showExcerpt = false;
+  view.rerender();
+  assert.deepEqual(texts("vrn-excerpt"), []);
+  plugin.settings.showExcerpt = true;
+  view.rerender();
+  assert.deepEqual(texts("vrn-excerpt"), ["matched text"], "a note without an excerpt gets no empty line");
+
+  view.render("잠시만", undefined);
+  assert.deepEqual([texts("vrn-status"), texts("vrn-link"), texts("vrn-toggle")], [["잠시만"], [], []]);
+});
+
+test("a list link opens, previews and drags its note", async () => {
+  const { h, view, opened, hovered, find } = await openPanel();
+  view.render("", h.file, RESULT);
+  const [link] = find("vrn-link");
+  assert.ok(link.fire("click").defaultPrevented);
+  link.fire("click", { ctrlKey: true });
+  assert.deepEqual(opened, [
+    [NEAR, false],
+    [NEAR, true],
+  ]);
+  link.fire("mouseover");
+  assert.deepEqual(hovered, [["hover-link", NEAR, h.file.path]]);
+  let dragged;
+  link.fire("dragstart", { dataTransfer: { setData: (type, data) => (dragged = [type, data]) } });
+  assert.deepEqual(dragged, ["text/plain", `[[${NEAR}]] from ${h.file.path}`]);
+});
+
+test("the toggle switches between list and graph and the choice is remembered", async () => {
+  const { h, plugin, view, stored, find } = await openPanel();
+  view.render("", h.file, RESULT);
+  assert.equal(find("vrn-graph").length, 0);
+  find("vrn-toggle")[0].fire("click");
+  assert.equal(stored["vault-related-notes-mode"], "graph");
+  assert.deepEqual([find("vrn-graph").length, find("vrn-list").length], [1, 0]);
+  view.openMenu({});
+  h.menuItem("목록으로 보기")();
+  assert.deepEqual([find("vrn-graph").length, find("vrn-list").length], [0, 1]);
+
+  h.app.saveLocalStorage = () => {
+    throw new Error("storage full");
+  };
+  find("vrn-toggle")[0].fire("click");
+  assert.equal(plugin.mode, "graph", "a storage failure keeps the choice for this session");
+  assert.equal((await openPanel("graph")).plugin.mode, "graph");
+});
+
+test("the graph draws linked and peer lines, and hover keeps only connected parts", async () => {
+  const { svg, nodes, part, find } = await openGraph();
+  assert.equal(nodes.length, 2);
+  assert.equal(part(nodes[0], "text").textContent, "a title o…", "a long title is cut");
+  assert.match(part(nodes[0], "title").textContent, /이미 링크됨$/u);
+  assert.doesNotMatch(part(nodes[1], "title").textContent, /링크됨/u);
+  const spokes = find("vrn-edge");
+  assert.deepEqual(spokes.map((line) => line.classes.has("vrn-edge-linked")), [true, false]);
+
+  nodes[0].fire("mouseenter");
+  assert.ok(svg.classes.has("vrn-focusing"));
+  const lit = find("vrn-hl");
+  for (const element of [nodes[0], nodes[1], spokes[0], find("vrn-edge-peer")[0], find("vrn-centre-group")[0]]) {
+    assert.ok(lit.includes(element));
+  }
+  assert.ok(!lit.includes(spokes[1]), "the other note's own line fades");
+  nodes[0].fire("mouseleave");
+  assert.ok(!svg.classes.has("vrn-focusing"));
+  assert.equal(find("vrn-hl").length, 0);
+});
+
+test("dragging a graph node moves it with its lines and does not open it", async () => {
+  const { svg, nodes, part, opened, find } = await openGraph();
+  const [peer] = find("vrn-edge-peer");
+  for (const [index, ends] of [
+    [0, ["x1", "y1"]],
+    [1, ["x2", "y2"]],
+  ]) {
+    nodes[index].fire("mouseenter");
+    nodes[index].fire("pointerdown", { clientX: 5, clientY: 5, pointerId: 7 });
+    assert.equal(nodes[index].capturedPointer, 7, "the drag goes on outside the node");
+    svg.fire("pointermove", { clientX: 6, clientY: 5 });
+    assert.notEqual(part(nodes[index], "circle").attributes.cx, "6", "a slip under 2 units is still a click");
+    svg.fire("pointermove", { clientX: 30, clientY: 40 });
+    nodes[index].fire("pointerup", { clientX: 30, clientY: 40 });
+    assert.ok(!svg.classes.has("vrn-focusing"), "nothing stays dimmed after the drag");
+    const { cx, cy } = part(nodes[index], "circle").attributes;
+    const label = part(nodes[index], "text").attributes;
+    const spoke = find("vrn-edge")[index].attributes;
+    assert.deepEqual([cx, cy, label.x, label.y, spoke.x2, spoke.y2], ["30", "40", "30", "52", "30", "40"]);
+    assert.deepEqual(ends.map((end) => peer.attributes[end]), ["30", "40"]);
+  }
+  svg.fire("pointermove", { clientX: 90, clientY: 90 });
+  assert.equal(part(nodes[1], "circle").attributes.cx, "30", "a released node stays");
+  assert.deepEqual(opened, []);
+});
+
+test("a graph node opens on a primary click or Enter only", async () => {
+  const { nodes, opened } = await openGraph();
+  const click = (fields) => {
+    nodes[1].fire("pointerdown", fields);
+    nodes[1].fire("pointerup", fields);
+  };
+  click();
+  assert.deepEqual(opened.map(([target]) => target), [FAR]);
+  nodes[1].fire("keydown", { key: "Enter" });
+  nodes[1].fire("keydown", { key: "a" });
+  assert.equal(opened.length, 2);
+
+  click({ button: 2 });
+  click({ button: 1 });
+  assert.equal(opened.length, 2, "a right or middle click does not open the note");
+  click();
+  assert.equal(opened.length, 3, "the next click still works");
+});
+
+test("a cancelled press on a graph node ends the press without opening the note", async () => {
+  const { svg, nodes, part, opened } = await openGraph();
+  const { cx } = part(nodes[1], "circle").attributes;
+  nodes[1].fire("pointerdown");
+  nodes[1].fire("pointercancel");
+  svg.fire("pointermove", { clientX: 50, clientY: 50 });
+  assert.deepEqual(opened, []);
+  assert.equal(part(nodes[1], "circle").attributes.cx, cx, "the node no longer follows the pointer");
+  nodes[1].fire("pointerdown");
+  nodes[1].fire("pointerup");
+  assert.equal(opened.length, 1, "the next click still works");
+});
+
+test("the graph background pans, zooms within limits and resets", async () => {
+  const { svg, opened, box } = await openGraph();
+  const home = box();
+  svg.fire("pointermove", { clientX: 50 });
+  assert.deepEqual(box(), home, "moving without a press does nothing");
+  const pan = () => {
+    svg.fire("pointerdown", { clientX: 10, clientY: 10, pointerId: 7 });
+    svg.fire("pointermove", { clientX: 30, clientY: 15 });
+    svg.fire("pointerup");
+  };
+  pan();
+  assert.equal(svg.capturedPointer, 7);
+  assert.deepEqual(box(), [home[0] - 20, home[1] - 5, home[2], home[3]]);
+  svg.fire("dblclick");
+  assert.deepEqual(box(), home);
+
+  const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} is not ${expected}`);
+  // Where the pointer sits in the visible box, as a share of its width and height.
+  const share = ([x, y, w, h]) => [(40 - x) / w, (60 - y) / h];
+  assert.ok(svg.fire("wheel", { deltaY: 100, clientX: 40, clientY: 60 }).defaultPrevented);
+  const zoomed = box();
+  assert.ok(zoomed[2] > home[2]);
+  near(zoomed[2] / zoomed[3], home[2] / home[3]);
+  share(zoomed).forEach((value, axis) => near(value, share(home)[axis]));
+  pan();
+  near(box()[0], zoomed[0] - 20 * (zoomed[2] / home[2]));
+  near(box()[1], zoomed[1] - 5 * (zoomed[2] / home[2]));
+  svg.fire("wheel", { deltaY: 1e4 });
+  assert.equal(box()[2], home[2] * 3);
+  svg.fire("wheel", { deltaY: -1e4 });
+  assert.equal(box()[2], home[2] / 4);
+  assert.deepEqual(opened, []);
+});
+
+test("copying related links reports success, an empty list and a refused clipboard", async (t) => {
+  const { h, view } = await openPanel();
+  const before = Object.getOwnPropertyDescriptor(globalThis.navigator, "clipboard");
+  t.after(() => {
+    if (before) Object.defineProperty(globalThis.navigator, "clipboard", before);
+    else delete globalThis.navigator.clipboard;
+  });
+  let copied;
+  const clipboard = {
+    writeText: async (text) => {
+      copied = text;
+    },
+  };
+  Object.defineProperty(globalThis.navigator, "clipboard", { configurable: true, value: clipboard });
+
+  await h.commands["copy-links"]();
+  assert.equal(copied, undefined);
+  assert.match(h.notices.at(-1), /복사할 관련 노트가 없습니다/u);
+
+  view.render("", h.file, RESULT);
+  await h.commands["copy-links"]();
+  assert.equal(copied, core.linkList(RESULT.items));
+  assert.match(h.notices.at(-1), /2개를 복사했습니다/u);
+
+  clipboard.writeText = async () => {
+    throw new Error("Document is not focused.");
+  };
+  await h.commands["copy-links"]();
+  assert.match(h.notices.at(-1), /복사하지 못했습니다: Document is not focused/u);
+});
+
+test("the search window runs a trimmed query, opens a result and closes", async () => {
+  const { h, plugin, opened } = await openPanel();
+  const sha = createHash("sha256").update(h.getBytes()).digest("hex");
+  const row = { path: h.file.path, title: "found", heading: "Part", score: 0.5, source: "current", file_sha256: sha };
+  const queries = [];
+  plugin.runCli = async (command, text) => {
+    queries.push([command, text]);
+    return [row];
+  };
+  h.commands.search();
+  const modal = h.getModal();
+  const [form] = modal.contentEl.querySelectorAll(".vrn-search");
+  form.children[0].value = "   ";
+  assert.ok(form.fire("submit").defaultPrevented);
+  form.children[0].value = " 찾을 문장 ";
+  form.fire("submit");
+  const links = () => modal.contentEl.querySelectorAll(".vrn-link");
+  for (let turn = 0; !links().length && turn < 50; turn++) await new Promise(setImmediate);
+  assert.deepEqual(queries, [["query", "찾을 문장"]], "blank text starts no search");
+
+  const [link] = links();
+  assert.equal(link.textContent, "found");
+  assert.ok(link.fire("click", { metaKey: true }).defaultPrevented);
+  assert.deepEqual(opened, [[h.file.path, true]]);
+  assert.equal(plugin.searchModals.size, 0);
+  assert.equal(modal.contentEl.children.length, 0);
+});
+
+test("commands open the panel, refresh it and open the plugin settings", async () => {
+  const { h, plugin, view, setLeaves } = await openPanel();
+  assert.deepEqual([view.getViewType(), view.getDisplayText(), view.getIcon()], ["vault-related-notes", "관련 노트", "network"]);
+  const own = point("own", h.file.path, 1);
+  const calls = [];
+  plugin.config = () => core.readConfig(env);
+  h.setSendPanel(fakeSend([], calls));
+  await view.onOpen();
+  await plugin.refresh();
+  assert.match(view.last.message, /일치하는 색인이 없습니다/u);
+  const asked = calls.length;
+  await plugin.refresh();
+  assert.equal(calls.length, asked, "a repeated refresh uses the cache");
+  h.setSendPanel(fakeSend([own], calls));
+  for (const [name, run] of [
+    ["command", h.commands.refresh],
+    ["menu", () => (view.openMenu({}), h.menuItem("새로 고침")())],
+  ]) {
+    const count = calls.length;
+    run();
+    assert.ok(calls.length > count, `the refresh ${name} asks Qdrant again`);
+    await plugin.refresh();
+  }
+
+  let state;
+  let revealed = 0;
+  h.app.workspace.revealLeaf = async () => revealed++;
+  h.app.workspace.getRightLeaf = () => ({ setViewState: async (next) => (state = next) });
+  await h.commands.open();
+  assert.deepEqual([state, revealed], [undefined, 1], "an open panel is only shown");
+  setLeaves([]);
+  await h.commands.ribbon();
+  assert.deepEqual([state, revealed], [{ type: "vault-related-notes", active: true }, 2]);
+
+  const settings = [];
+  h.app.setting = { open: () => settings.push("open"), openTabById: (id) => settings.push(id) };
+  view.openMenu({});
+  h.menuItem("설정 열기")();
+  assert.deepEqual(settings, ["open", "vault-related-notes"]);
+});
+
+test("the panel takes its connection from the saved values", async () => {
+  const { h, plugin } = await openPanel();
+  await withoutQdrantEnv(async () => {
+    assert.equal(plugin.config().url, "");
+    h.app.secretStorage.getSecret = (id) => (id.endsWith("qdrant-url") ? "https://qdrant.example" : "saved-key");
+    assert.equal(plugin.config().headers["api-key"], "saved-key");
+    assert.equal(plugin.config().url, "https://qdrant.example");
+  });
+});
+
+test("settings edits are stored and applied", async () => {
+  const { h, plugin } = await openPanel();
+  let saved;
+  plugin.saveData = async (settings) => {
+    saved = { ...settings };
+  };
+  h.getSettingTab().display();
+  await h.field("검색 CLI 경로").change("  tools/search.mjs ");
+  assert.equal(saved.cliPath, "tools/search.mjs");
+  await h.field("제외할 폴더·파일").change("AGENTS.md\n");
+  assert.equal(saved.exclude, "AGENTS.md\n");
+  await h.field("일치한 부분 보이기").change(false);
+  assert.equal(saved.showExcerpt, false);
+});
+
+test("unloading closes the search window and ignores a late layout", async () => {
+  const { h, plugin } = await openPanel();
+  h.commands.search();
+  assert.equal(plugin.searchModals.size, 1);
+  h.unload();
+  plugin.onunload();
+  assert.equal(plugin.searchModals.size, 0);
+  h.getLayoutReady()();
+  assert.equal(h.handlers.create, undefined);
+});
+
+test("an unreadable note is not current", async () => {
+  const { h, plugin } = await openPanel();
+  h.app.vault.readBinary = async () => {
+    throw new Error("EBUSY");
+  };
+  assert.equal(await plugin.isCurrent(h.file.path, "0".repeat(64)), false);
+});
+
+test("the fake DOM bubbles until a listener stops it", () => {
+  const parent = new FakeElement("div");
+  const child = parent.createEl("span");
+  const seen = [];
+  parent.addEventListener("x", () => seen.push("parent"));
+  child.addEventListener("x", () => seen.push("child"));
+  child.fire("x");
+  child.addEventListener("x", (event) => event.stopPropagation());
+  child.fire("x");
+  assert.deepEqual(seen, ["child", "parent", "child"]);
+});
