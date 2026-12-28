@@ -180,7 +180,7 @@ def _validate_registry(
                 archived = archive_root in path.parents
                 try:
                     lines = path.read_text(encoding="utf-8").splitlines()
-                except (OSError, UnicodeError):
+                except OSError, UnicodeError:
                     continue
                 for line in lines[:40]:
                     match = artifact_line.match(line)

@@ -7,7 +7,7 @@ import re
 import subprocess
 
 from pathlib import Path
-from typing import Callable
+from collections.abc import Callable
 
 try:
     from . import git_lineage
@@ -69,7 +69,7 @@ def _git(root: Path, *args: str) -> bytes | None:
 
     try:
         result = git_lineage.run([*_GIT, *args], **_options(root))
-    except (OSError, subprocess.TimeoutExpired):
+    except OSError, subprocess.TimeoutExpired:
         return None
     return (
         result.stdout
@@ -180,7 +180,7 @@ def _safe_history_path(root: Path | None, path: Path | None) -> tuple[Path, str]
             parent.is_symlink() for parent in (path, *path.parents) if parent != root
         ):
             return None
-    except (OSError, ValueError):
+    except OSError, ValueError:
         return None
     return base, relative
 

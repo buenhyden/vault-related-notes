@@ -87,7 +87,7 @@ def _identity(pid: int) -> dict | None:
         parts = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()
         boot = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
         return None if parts[0] == "Z" else {"pid": pid, "start": f"{boot}:{parts[19]}"}
-    except (OSError, IndexError, ValueError):
+    except OSError, IndexError, ValueError:
         return None
 
 
@@ -105,7 +105,7 @@ def signal_identity(
         fd = os.pidfd_open(identity["pid"], 0)
     except ProcessLookupError:
         return True
-    except (OSError, AttributeError):
+    except OSError, AttributeError:
         return False
     try:
         birth = {"pid": identity["pid"], "start": identity["start"]}
@@ -124,7 +124,7 @@ def signal_identity(
         return True
     except ProcessLookupError:
         return True
-    except (OSError, AttributeError, StopIteration):
+    except OSError, AttributeError, StopIteration:
         return False
     finally:
         os.close(fd)
@@ -278,7 +278,7 @@ def unit_state(unit: str | None, description: str) -> str:
         if result.returncode or fields.get("Description") != description:
             return "unknown"
         return "dead" if fields.get("ActiveState") in {"inactive", "failed"} else "live"
-    except (OSError, subprocess.SubprocessError):
+    except OSError, subprocess.SubprocessError:
         return "unknown"
 
 
@@ -294,7 +294,7 @@ def _stop_owned(record: dict) -> bool:
                 timeout=15,
                 check=False,
             )
-        except (OSError, subprocess.SubprocessError):
+        except OSError, subprocess.SubprocessError:
             return False
     identities = _token_processes(record["token"])
     current = record.get("current")
@@ -392,7 +392,7 @@ def _nothing_left(record: dict) -> bool:
             except FileNotFoundError:
                 continue
         return True
-    except (OSError, KeyError, TypeError):
+    except OSError, KeyError, TypeError:
         return False
 
 
@@ -473,7 +473,7 @@ class Lease:
                 if receipt.get("phase") == self.state.get("phase")
                 else None
             )
-        except (OSError, ValueError):
+        except OSError, ValueError:
             return None
 
     def spawn(

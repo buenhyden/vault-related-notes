@@ -630,7 +630,7 @@ def main():
         command = data["tool_input"]["command"]
         if not isinstance(command, str):
             return 0
-    except (ValueError, KeyError, TypeError):
+    except ValueError, KeyError, TypeError:
         return 0  # not a shell payload; nothing to guard
     cwd = data.get("cwd") or os.getcwd()
     powershell = data.get("tool_name") == "PowerShell"

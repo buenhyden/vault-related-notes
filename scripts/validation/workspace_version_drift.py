@@ -95,6 +95,6 @@ def main() -> int:
         for error in errors:
             print(f"- {error}")
         return 1
-    names = ", ".join((path.name for path in roots))
+    names = ", ".join(path.name for path in roots)
     print(f"Version drift validation passed for active roots: {names}")
     return 0

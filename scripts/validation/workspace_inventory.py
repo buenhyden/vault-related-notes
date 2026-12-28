@@ -155,11 +155,9 @@ def _tracked_generated_script_artifacts() -> list[str]:
     if result.returncode != 0:
         return []
     return sorted(
-        (
-            path
-            for path in result.stdout.splitlines()
-            if "/__pycache__/" in path or path.endswith((".pyc", ".pyo"))
-        )
+        path
+        for path in result.stdout.splitlines()
+        if "/__pycache__/" in path or path.endswith((".pyc", ".pyo"))
     )
 
 
@@ -314,12 +312,10 @@ def main() -> int:
         encoding="utf-8", errors="ignore"
     )
     github_text = "\n".join(
-        (
-            path.read_text(encoding="utf-8", errors="ignore")
-            for path in (ROOT / ".github").rglob("*")
-            if path.is_file()
-            and path.suffix in {".md", ".sh", ".py", ".json", ".yaml", ".yml", ""}
-        )
+        path.read_text(encoding="utf-8", errors="ignore")
+        for path in (ROOT / ".github").rglob("*")
+        if path.is_file()
+        and path.suffix in {".md", ".sh", ".py", ".json", ".yaml", ".yml", ""}
     )
     help_commands = _ws_help_commands(ws_text)
     case_commands = _ws_case_commands(ws_text)

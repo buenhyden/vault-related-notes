@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from contextlib import contextmanager
 from contextvars import ContextVar
-from functools import lru_cache
+from functools import cache
 import os
 import re
 from pathlib import PurePosixPath
@@ -72,7 +72,7 @@ def _scalar(raw: str) -> ScalarValue | None:
     if raw.startswith('"'):
         try:
             value = json.loads(raw)
-        except (json.JSONDecodeError, TypeError):
+        except json.JSONDecodeError, TypeError:
             return None
         if not isinstance(value, str):
             return None
@@ -119,7 +119,7 @@ _PARSE_CACHE: ContextVar[object | None] = ContextVar(
 def frontmatter_invocation():
     """Reuse parses only while one immutable candidate is being checked."""
 
-    @lru_cache(maxsize=None)
+    @cache
     def cached(text: str, path: str):
         parsed, diagnostics = _parse_frontmatter(text, path=path)
         return parsed, tuple(diagnostics)
@@ -346,7 +346,7 @@ def _parse_frontmatter(
                 except ImportError:
                     from common_document import parse_scope
                 parse_scope(raw, template=True)
-            except (OSError, ValueError, TypeError, KeyError):
+            except OSError, ValueError, TypeError, KeyError:
                 return _error(
                     "FM_INVALID_TYPED_FIELD",
                     path=path,

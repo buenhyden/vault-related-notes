@@ -131,7 +131,7 @@ def installed_pins_match_lock(venv: Path, pins: dict[str, str], *, runner=None) 
             if runner is None
             else runner(argv, timeout=60)
         )
-    except (OSError, subprocess.SubprocessError):
+    except OSError, subprocess.SubprocessError:
         return False
     return result.returncode == 0
 
@@ -184,6 +184,19 @@ def root_binds() -> list[str]:
     return args
 
 
+def interpreter_prefix(python: Path) -> Path | None:
+    """The tree of a Python outside /usr, such as one that uv installed."""
+    real = python.resolve()
+    if real.is_relative_to("/usr"):
+        return None
+    prefix = real.parents[1]
+    if Path.home().resolve().is_relative_to(prefix) or not any(
+        (prefix / "lib").glob("python3.*/os.py")
+    ):
+        raise EnvError("ENV_INTERPRETER", f"{real} is not in its own Python tree")
+    return prefix
+
+
 def _supports_size(bwrap: str) -> bool:
     """`--size` arrived in bubblewrap 0.7.0; older ones reject it and start nothing."""
     try:
@@ -199,7 +212,7 @@ def _supports_size(bwrap: str) -> bool:
 def sandbox_command(
     work: Path, venv: Path | None, argv: list[str], gitconfig: Path | None = None
 ) -> list[str]:
-    """Build the bubblewrap command; nothing of the host home, /run or /tmp is visible."""
+    """Build the bubblewrap command; no host /run, /tmp or home beyond the toolset."""
     bwrap = shutil.which("bwrap")
     if not bwrap:
         raise EnvError("ENV_ISOLATION", "bubblewrap (bwrap) is not installed")
@@ -224,6 +237,12 @@ def sandbox_command(
         command += ["--ro-bind", str(gitconfig), f"{SANDBOX_HOME}/.gitconfig"]
     if venv is not None:
         command += ["--ro-bind", str(venv), str(venv)]
+        python = Path(venv) / "bin/python3"
+        prefix = interpreter_prefix(python) if python.is_symlink() else None
+        if prefix is not None:
+            # Not the whole tree: a prefix such as ~/.local also holds other data.
+            for part in (str(prefix / "bin"), str(prefix / "lib")):
+                command += ["--ro-bind", part, part]
     for name, value in (
         ("PATH", path),
         ("HOME", SANDBOX_HOME),
@@ -403,7 +422,7 @@ def read_marker(directory: Path) -> dict | None:
         return None
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except OSError, ValueError:
         return None
     return data if isinstance(data, dict) else None
 

@@ -13,7 +13,7 @@ from contextlib import ExitStack
 import os
 from pathlib import Path
 import stat
-from typing import Sequence
+from collections.abc import Sequence
 
 
 def _flag(name: str) -> int:

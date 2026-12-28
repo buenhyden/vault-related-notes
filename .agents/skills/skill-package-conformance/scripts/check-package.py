@@ -33,7 +33,7 @@ def _revision(root: Path) -> str:
             check=False,
             timeout=5,
         )
-    except (OSError, subprocess.TimeoutExpired):
+    except OSError, subprocess.TimeoutExpired:
         return "unobserved"
     return result.stdout.strip() if result.returncode == 0 else "unobserved"
 

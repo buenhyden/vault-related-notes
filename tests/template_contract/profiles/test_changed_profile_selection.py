@@ -256,9 +256,9 @@ class ChangedProfileSelectionTests(unittest.TestCase):
                 }
 
             self.assertFalse({"ruff"} & tools({"README.md"}).keys())
-            self.assertEqual({"ruff": "0.16.6"}, tools({"app.py"}))
+            self.assertEqual({"ruff": "0.17.8"}, tools({"app.py"}))
             self.assertEqual({}, tools({"data.json"}))
-            self.assertEqual({"ruff": "0.16.6"}, tools({".pre-commit-config.yaml"}))
+            self.assertEqual({"ruff": "0.17.8"}, tools({".pre-commit-config.yaml"}))
 
     def test_nested_examples_and_build_are_active_like_shell_discovery(self) -> None:
         """Only top-level template output roots are excluded from app discovery."""
@@ -537,7 +537,7 @@ print(json.dumps([list(plan.changed_paths), contents, style]))
             )
             self.assertIs(pr.as_dict()["ordinary_document_only"], True)
             self.assertIn(
-                ("PyYAML", "required", "6.0.1"),
+                ("PyYAML", "required", "6.0.5"),
                 {(tool.name, tool.kind, tool.version) for tool in pr.required_tools},
             )
             self.assertIn("cross-links", pr.members)

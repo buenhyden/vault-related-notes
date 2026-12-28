@@ -56,7 +56,7 @@ def _sibling_sources(
         for path in sorted(tasks.glob("tsk-*.md")):
             try:
                 sources.append((path.name, path.read_text(encoding="utf-8")))
-            except (OSError, UnicodeError):
+            except OSError, UnicodeError:
                 continue
         return sources
     listing = _git(root, "ls-tree", "--name-only", horizon, "--", f"{relative}/")

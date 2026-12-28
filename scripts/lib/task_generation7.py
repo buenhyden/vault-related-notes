@@ -676,7 +676,7 @@ def effective_task_v7(
     if cancelled or state == "cancelled":
         try:
             receipt = json.loads(fields.get("cancellation", ""))
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             receipt = None
         if (
             not isinstance(receipt, dict)

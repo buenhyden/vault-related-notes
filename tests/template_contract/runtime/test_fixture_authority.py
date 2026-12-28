@@ -169,7 +169,7 @@ def test_authority_violations(test_dir: Path) -> list[Path]:
                 continue
             try:
                 value = ast.literal_eval(node)
-            except (TypeError, ValueError):
+            except TypeError, ValueError:
                 continue
             if is_complete_profile_table(value):
                 violations.append(path)

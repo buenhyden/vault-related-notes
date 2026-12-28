@@ -74,7 +74,7 @@ def tracked_routers() -> set[str]:
             timeout=5,
             check=True,
         ).stdout
-    except (OSError, subprocess.SubprocessError):
+    except OSError, subprocess.SubprocessError:
         return set()
     return {
         rel
@@ -90,7 +90,7 @@ def router_for(raw: str, cwd: Path, tracked: set[str]) -> str | None:
     try:
         resolved = candidate.resolve()
         resolved.relative_to(ROOT)
-    except (OSError, ValueError):
+    except OSError, ValueError:
         return None
     folder = resolved if resolved.is_dir() else resolved.parent
     while folder != ROOT and ROOT in folder.parents:
@@ -105,7 +105,7 @@ def delivered(session: str) -> tuple[Path, dict[str, str]]:
     state = STATE_DIR / f"{hashlib.sha256(session.encode()).hexdigest()[:32]}.json"
     try:
         cached = json.loads(state.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except OSError, ValueError:
         return state, {}
     if not isinstance(cached, dict) or any(
         not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)
@@ -154,7 +154,7 @@ def main() -> int:
             if seen.get(rel) == digest:
                 continue
             body = source.decode("utf-8")
-        except (OSError, UnicodeError):
+        except OSError, UnicodeError:
             continue
         part = (
             f"Folder router `{rel}` applies to this work. It routes to the owning "

@@ -1,10 +1,10 @@
 ---
 title: "Vault Related Notes"
-version: "3.6.2"
+version: "3.6.3"
 type: "common/readme"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-12-26"
+updated: "2026-12-28"
 scope: {"subject": "Vault Related Notes", "layer": "product"}
 ---
 # Vault Related Notes
@@ -50,7 +50,7 @@ Vault Related Notes는 열린 마크다운 노트의 저장된 chunk를 기준�
   - 볼트 안의 검색 CLI(기본 `scripts/ops/vault-semantic-search.mjs`)와 `PATH`에서 실행 가능한 Node
   - Qdrant HTTPS 주소와 `vault-notes` 읽기 전용 키(필요 시 Basic 계정)
 - **개발·기여자(저장소 작업)**:
-  - Node.js `26` 이상 및 `npm` (`package-lock.json` 기준 `npm ci`)
+  - Node.js `26.15.1` 이상 및 `npm` (`package-lock.json` 기준 `npm ci`)
   - Git 및 Bash (Windows 환경에서는 Git Bash 사용, 상세 환경 준비는 `docs/05.operations/01.guides/0003-qa-cicd-workflow.md` 참고)
 
 ##### First Use
@@ -126,7 +126,7 @@ npm run check            # 단일 원샷 풀 검증 (lint + typecheck + test:cov
 | `src/` | 플러그인 TypeScript 원본(`core.ts` 순수 로직·Qdrant/CLI 계약, `main.ts` Obsidian UI·설정·패널) |
 | `tests/` | 플러그인 단위·통합 시험(`tests/application/`)과 워크스페이스·워크플로우 계약 시험(`tests/template_contract/`) |
 | `manifest.json`, `styles.css` | Obsidian 플러그인 manifest(`0.5.4`)와 패널 스타일시트(릴리스 자산; `main.js`는 빌드 산출물로 gitignore) |
-| `package.json`, `package-lock.json`, `tsconfig.json`, `esbuild.config.mjs` | Node 26 npm 스크립트, 의존성 잠금(`esbuild`, `typescript`, `oxlint`, `obsidian`), 번들·타입 설정 |
+| `package.json`, `package-lock.json`, `tsconfig.json`, `esbuild.config.mjs`, `.node-version`, `.python-version` | Node 26 npm 스크립트, 의존성 잠금(`esbuild`, `typescript`, `oxlint`, `obsidian`), 번들·타입 설정, Node·Python 버전 고정 |
 | `.pre-commit-config.yaml`, `.cz.toml`, `.yamllint`, `.markdownlint-cli2.yaml`, `.ruff.toml`, `.shellcheckrc`, `.gitleaks.toml`, `bandit.yaml` | 로컬·CI 린트, 포맷, 시크릿 스캔, 커밋 컨벤션 설정 |
 | `.github/` | 활성 GitHub Actions 워크플로우 6종(`ci-global`, `ci-security`, `pr-lint`, `plugin-release`, `labeler`, `stale`), PR 트리아지 헬퍼(`scripts/triage-pr-review.mjs`), `CODEOWNERS`, `labeler.yml`, PR/Issue 양식, `repository-surface.md` |
 | `scripts/` | `ws.sh` 통합 진입점과 `validation/`, `qa/`, `setup/`, `docs/`, `harness/`, `lib/` 자동화 스크립트 |

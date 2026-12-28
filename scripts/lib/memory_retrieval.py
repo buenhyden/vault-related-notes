@@ -63,7 +63,7 @@ def parse_valid_until(value: str | None, error_type) -> str | None:
         moment = datetime.fromisoformat(value) if isinstance(value, str) else None
         if moment is not None and moment.tzinfo is not None:
             return moment.astimezone(UTC).isoformat(timespec="seconds")
-    except (ValueError, OverflowError):
+    except ValueError, OverflowError:
         pass
     raise error_type("MEMORY_SCHEMA", "valid_until needs an ISO time with offset")
 
@@ -78,7 +78,7 @@ def expired(envelope: dict, now: datetime | None = None) -> bool:
         if moment.tzinfo is None:
             return True
         return moment <= (now or datetime.now(UTC))
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return True
 
 

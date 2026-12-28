@@ -125,11 +125,11 @@ check_python_module() {
 
 check_jsonschema_version() {
   if ! python3 -c 'import jsonschema' >/dev/null 2>&1; then
-    echo "  [MISSING] Python jsonschema 4.10.3: required by template full contract tests"
-  elif python3 -c 'from importlib.metadata import version; from jsonschema import Draft202012Validator; assert version("jsonschema") == "4.10.3"' >/dev/null 2>&1; then
-    echo "  [OK] Python jsonschema 4.10.3: template full contract tests"
+    echo "  [MISSING] Python jsonschema 4.26.0: required by template full contract tests"
+  elif python3 -c 'from importlib.metadata import version; from jsonschema import Draft202012Validator; assert version("jsonschema") == "4.26.0"' >/dev/null 2>&1; then
+    echo "  [OK] Python jsonschema 4.26.0: template full contract tests"
   else
-    echo "  [MISMATCH] Python jsonschema: expected version 4.10.3 for template full contract tests"
+    echo "  [MISMATCH] Python jsonschema: expected version 4.26.0 for template full contract tests"
   fi
 }
 
@@ -144,7 +144,7 @@ echo "[ Selected-profile validation ]"
 check_jsonschema_version
 
 echo "[ Explicit hook workflow ]"
-check_tool_version "pre-commit" "workflow" "4.6.2" "pre-commit run and all-files QA"
+check_tool_version "pre-commit" "workflow" "4.7.0" "pre-commit run and all-files QA"
 
 echo "[ Review and publishing ]"
 check_tool "gh" "optional" "local PR creation, PR inspection, and CI status review"

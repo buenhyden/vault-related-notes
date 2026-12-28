@@ -140,7 +140,7 @@ def source_snapshot(cwd: Path, event_id: str) -> dict | None:
                 " USING(provider, session_id) WHERE e.event_id=?",
                 (event_id,),
             ).fetchone()
-    except (OSError, sqlite3.Error):
+    except OSError, sqlite3.Error:
         return None
     finally:
         if file_fd is not None:
@@ -152,7 +152,7 @@ def source_snapshot(cwd: Path, event_id: str) -> dict | None:
     detail = row[9]
     try:
         marker = json.loads(detail)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         marker = None
     expired = (
         isinstance(marker, dict) and marker.get("content_state") == "content_expired"
@@ -266,7 +266,7 @@ def event_record(provider: str, payload: dict, workspace: str) -> dict:
     if separator is None:
         try:
             separator = f"size:{os.stat(record['transcript_path']).st_size}"
-        except (OSError, TypeError):
+        except OSError, TypeError:
             separator = None if text is None else record["observed_at"]
     record["event_id"] = digest(
         [
@@ -414,7 +414,7 @@ def _store_line(db, batch: str, offset: int, raw: bytes, workspace: str) -> str:
                 raise TypeError(f"record {key} is not text")
         if type(record.get("redactions", 0)) is not int:
             raise TypeError("record redactions is not an integer")
-    except (ValueError, KeyError, TypeError, RecursionError, UnicodeDecodeError):
+    except ValueError, KeyError, TypeError, RecursionError, UnicodeDecodeError:
         _fragment(db, batch, offset, len(raw), "unreadable_line")
         return "fragment"
     if record.get("workspace") != workspace:
@@ -445,7 +445,7 @@ def _store_line(db, batch: str, offset: int, raw: bytes, workspace: str) -> str:
                 offset,
             ),
         )
-    except (sqlite3.Error, OverflowError, UnicodeEncodeError):
+    except sqlite3.Error, OverflowError, UnicodeEncodeError:
         _fragment(db, batch, offset, len(raw), "unreadable_line")
         return "fragment"
     if not cursor.rowcount:

@@ -36,7 +36,7 @@ def _current_target(root: Path, path: Path, link: str) -> tuple[Path, str] | Non
         try:
             relative = candidate.relative_to(root)
             resolved = candidate.resolve(strict=False)
-        except (OSError, ValueError):
+        except OSError, ValueError:
             continue
         if not resolved.is_relative_to(canonical_root):
             continue
@@ -124,7 +124,7 @@ def location_links_valid_v7(
                     if target_path == path
                     else target_path.read_text(encoding="utf-8")
                 )
-            except (OSError, UnicodeError):
+            except OSError, UnicodeError:
                 return False
         if fragment and (
             not relative.endswith(".md") or not _anchor_present(target_source, fragment)

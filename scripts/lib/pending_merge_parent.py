@@ -37,7 +37,7 @@ def _git(root: Path, *args: str) -> bytes | None:
             check=False,
             timeout=30,
         )
-    except (OSError, subprocess.TimeoutExpired):
+    except OSError, subprocess.TimeoutExpired:
         return None
     return result.stdout if result.returncode == 0 else None
 

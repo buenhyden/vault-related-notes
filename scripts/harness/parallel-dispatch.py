@@ -95,7 +95,7 @@ def git(cwd: Path, *args: str, lease: Lease | None = None) -> str:
 def bounded_number(value: object, name: str, maximum: int, integer=False) -> float:
     try:
         number = float(value)
-    except (TypeError, ValueError, OverflowError):
+    except TypeError, ValueError, OverflowError:
         raise PlanError(f"{name} must be finite and in (0, {maximum}]") from None
     if (
         isinstance(value, bool)
@@ -245,7 +245,7 @@ def owned_run(repo: Path, run_dir: Path) -> bool:
             and owner.get("path") == str(run_dir.resolve())
             and owner.get("workspace") == binding(repo)["workspace"]
         )
-    except (OSError, ValueError, KeyError, TypeError):
+    except OSError, ValueError, KeyError, TypeError:
         return False
 
 

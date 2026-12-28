@@ -10,7 +10,8 @@ import os
 from pathlib import Path
 import stat
 import tempfile
-from typing import Iterator, Literal
+from typing import Literal
+from collections.abc import Iterator
 import unicodedata
 
 

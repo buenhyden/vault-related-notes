@@ -64,7 +64,7 @@ def required_branches(root: Path | None = None) -> set[str]:
         mode = load_identity(
             root if root is not None else repository_path(Path("."))
         ).workspace_mode
-    except (OSError, ValueError, TypeError):
+    except OSError, ValueError, TypeError:
         mode = "template"
     return {"main"} if mode == "derived" else set(REQUIRED_BRANCHES)
 
@@ -101,7 +101,7 @@ def precommit_gitleaks_version() -> str:
         config = yaml.safe_load(
             repository_path(".pre-commit-config.yaml").read_text(encoding="utf-8")
         )
-    except (OSError, yaml.YAMLError):
+    except OSError, yaml.YAMLError:
         config = None
     if not isinstance(config, dict):
         return "<missing .pre-commit-config.yaml gitleaks rev>"

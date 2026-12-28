@@ -169,7 +169,7 @@ def _completed_packages(root: Path, paths: list[str]) -> frozenset[str]:
             text = (root / rel).read_text(encoding="utf-8", errors="ignore")
             try:
                 done = parse_frontmatter(text).get("status") == "completed"
-            except (ValueError, TypeError):
+            except ValueError, TypeError:
                 done = False
             tasks.setdefault(match[1], []).append(done)
     return frozenset(package for package, done in tasks.items() if all(done))
@@ -212,7 +212,7 @@ def prefix_findings(rel: str, fields: dict, section: dict) -> list[str]:
 def _iso_date(value: object) -> bool:
     try:
         return isinstance(value, str) and date.fromisoformat(value).isoformat() == value
-    except (ValueError, TypeError):
+    except ValueError, TypeError:
         return False
 
 
@@ -258,7 +258,7 @@ def reference_findings(root: Path, rel: str, text: str, section: dict) -> list[s
         return []
     try:
         links = local_markdown_link_paths(text)
-    except (ValueError, TypeError):
+    except ValueError, TypeError:
         return [f"{rel}: A02B_REFERENCE Markdown links cannot be read"]
     candidates = [(link, False) for link in links]
     candidates += [(span, True) for span in CODE_PATH.findall(COMMENT.sub("", text))]

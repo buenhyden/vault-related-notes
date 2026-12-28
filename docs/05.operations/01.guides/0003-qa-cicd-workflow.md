@@ -1,10 +1,10 @@
 ---
 title: "QA 및 CI/CD 운영 가이드"
-version: "0.4.0"
+version: "0.5.0"
 type: "operation/guide"
 status: "draft"
 owner: "Ops Manager"
-updated: "2026-12-25"
+updated: "2026-12-28"
 layer: "operations"
 artifact_id: "GDE-0003"
 scope: {"subject": "Vault Related Notes", "layer": "product"}
@@ -31,9 +31,12 @@ scope: {"subject": "Vault Related Notes", "layer": "product"}
 ##### Environment
 
 - 활성 워크플로우 6개: `.github/workflows/`의 `ci-global.yml`, `ci-security.yml`, `pr-lint.yml`, `plugin-release.yml`, `labeler.yml`, `stale.yml`
-- Node.js 26 이상 및 `npm` (`package-lock.json` 기준 `npm ci`)
+- Node.js 26.15.1(`.node-version`) 및 `npm` (`package-lock.json` 기준 `npm ci`)
+- Python 3.14.11(`.python-version`). 로컬, WSL, CI가 모두 이 버전을 씁니다. 3.13 이하에서는 저장소 스크립트 대부분이 문법 오류로 실행되지 않습니다. WSL에서는 시스템 Python(3.12)이 아니라 uv로 설치한 3.14.11을 쓰고, `ws env`도 이 Python으로 설치하고 실행합니다. `pre-commit` 훅은 `python3.14`로 실행됩니다. 에이전트 보호 훅은 `PATH`의 `python3`가 3.13 이하이면 실행되지 못해 명령을 막지 못합니다.
+- 기준 브랜치를 checkout하는 `labeler.yml`과 `pr-lint.yml`은 버전 파일 대신 숫자를 직접 적습니다. Python이나 Node를 새 버전으로 올릴 때는 버전 파일, 이 두 워크플로, `package.json`과 `package-lock.json`의 `engines`, [Environment Readiness](../../00.workspace/05.environment/0001-environment-readiness.md), `README.md`, 이 목록을 함께 고치고, `scripts/setup/validation-env.in`의 명령에 적힌 버전을 바꿔 잠금 파일을 다시 만듭니다. Python의 마이너 버전이 바뀌면 `.pre-commit-config.yaml`의 `python3.14`와 `.ruff.toml`의 `target-version`, `.agents/governance/provider-support.md`도 고칩니다.
+- TypeScript 타입 검사와 `main.js` 빌드의 기준은 ES2025입니다(`tsconfig.json`, `esbuild.config.mjs`).
 - Git 및 Bash (Windows 환경에서는 Git Bash 사용, `.workspace-env/venv/Scripts`와 `.workspace-env/node-tools/node_modules/.bin`을 `PATH`에 포함)
-- 고정 검증 도구(`PyYAML 6.0.1`, `pre-commit 4.6.2`, `ruff 0.16.6`, `yamllint 1.38.0`, `shellcheck 0.11.0`, `markdownlint-cli2 0.23.0`)
+- 고정 검증 도구(`PyYAML 6.0.5`, `pre-commit 4.7.0`, `ruff 0.17.8`, `yamllint 1.38.0`, `shellcheck 0.11.0`, `markdownlint-cli2 0.23.0`)
 - PR 생성·조회·병합 시 인증된 GitHub CLI(`gh`)
 
 ##### Authority

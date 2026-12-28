@@ -585,7 +585,7 @@ def registered_lifecycle_statuses() -> frozenset[str]:
     """
     try:
         registry = json.loads(DOCUMENT_CONTRACT_REGISTRY.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except OSError, ValueError:
         return frozenset()
     return frozenset(
         status

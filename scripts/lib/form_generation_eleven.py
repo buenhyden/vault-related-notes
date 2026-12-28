@@ -655,7 +655,7 @@ def current_plan_task_link(root: Path, plan: Path, cell: str) -> str:
         return cell
     try:
         source = plan.read_text(encoding="utf-8")
-    except (OSError, UnicodeError):
+    except OSError, UnicodeError:
         return cell
     if not is_enveloped(source) or envelope_findings(source):
         return cell

@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field as dataclass_field
 import re
-from typing import Literal, Mapping
+from typing import Literal
+from collections.abc import Mapping
 
 
 FRONTMATTER_CONTRACT = "strict-flat-frontmatter"

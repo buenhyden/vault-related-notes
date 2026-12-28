@@ -46,7 +46,7 @@ def run_workflows() -> int:
             data = yaml.safe_load(
                 delivery_scan.repository_path(path).read_text(encoding="utf-8")
             )
-        except (OSError, UnicodeError, yaml.YAMLError):
+        except OSError, UnicodeError, yaml.YAMLError:
             # `validate_workflow` above already reported the read or parse
             # detail for this path, so this does not report it twice. The file
             # is left out of `workflow_data`, which keeps the checks below from

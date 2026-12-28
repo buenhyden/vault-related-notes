@@ -67,7 +67,7 @@ def vocabulary_findings(root: Path = ROOT) -> list[str]:
                 and not any(record.get("contract_id") == CONTRACT for record in records)
             ):
                 return []
-        except (OSError, UnicodeError, ValueError, AttributeError, TypeError):
+        except OSError, UnicodeError, ValueError, AttributeError, TypeError:
             pass
     findings: list[str] = []
     ids: set[str] = set()
@@ -195,7 +195,7 @@ def _adopted_record(root: Path) -> dict | None:
         records = [
             record for record in entries if record.get("contract_id") == CONTRACT
         ]
-    except (UnicodeDecodeError, ValueError, AttributeError, TypeError):
+    except UnicodeDecodeError, ValueError, AttributeError, TypeError:
         return None
     return records[0] if len(records) == 1 else None
 

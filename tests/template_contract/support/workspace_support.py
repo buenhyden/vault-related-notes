@@ -717,6 +717,7 @@ class WorkspacePathTestCase(unittest.TestCase):
         *,
         rejected: bool,
         future_annotations: bool = False,
+        compiles: bool = True,
     ) -> None:
         relative = "scripts/harness/generate-repo-intelligence.py"
         owner_line = (
@@ -731,7 +732,11 @@ class WorkspacePathTestCase(unittest.TestCase):
                 "from __future__ import annotations\n" if future_annotations else ""
             )
             source = f"{future}{owner_line}\n{source_body}"
-            compile(source, relative, "exec", dont_inherit=True)
+            if compiles:
+                compile(source, relative, "exec", dont_inherit=True)
+            else:
+                with self.assertRaises(SyntaxError):
+                    compile(source, relative, "exec", dont_inherit=True)
             producer.write_text(source, encoding="utf-8")
             self.initialize_fixture_repository(root)
 

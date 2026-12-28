@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Mapping
 
 try:
     from .document_contract_types import (
@@ -18,8 +18,8 @@ try:
         _registry_source_diagnostics,
         load_registry_structure,
     )
-    from .registry_validation import validate_registry, validate_registry_for_paths
     from .registry_transition_events import actor_findings, sdlc_findings
+    from .registry_validation import validate_registry, validate_registry_for_paths
 except ImportError:  # pragma: no cover - direct scripts/lib import mode
     from document_contract_types import (
         Diagnostic,
@@ -33,8 +33,8 @@ except ImportError:  # pragma: no cover - direct scripts/lib import mode
         _registry_source_diagnostics,
         load_registry_structure,
     )
-    from registry_validation import validate_registry, validate_registry_for_paths
     from registry_transition_events import actor_findings, sdlc_findings
+    from registry_validation import validate_registry, validate_registry_for_paths
 
 
 def load_registry(

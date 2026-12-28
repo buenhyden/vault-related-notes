@@ -50,7 +50,7 @@ def _path_warnings(rel_path: str) -> list[str]:
             warnings.append(
                 f"segment `{segment}` length {len(segment)} > {SEGMENT_WARNING_BUDGET}"
             )
-        if any((char in RESERVED_CHARS for char in segment)):
+        if any(char in RESERVED_CHARS for char in segment):
             warnings.append(
                 f"segment `{segment}` contains a Windows-reserved character"
             )

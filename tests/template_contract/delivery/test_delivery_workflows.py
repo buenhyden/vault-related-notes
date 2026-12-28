@@ -182,7 +182,7 @@ class WorkflowDerivationTests(unittest.TestCase):
                     {
                         "name": "Set up Python",
                         "uses": "actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97",
-                        "with": {"python-version": "3.12"},
+                        "with": {"python-version": "3.14.11"},
                     },
                     {
                         "name": "Inspect event workspace",

@@ -15,7 +15,7 @@ from commit_contract import (  # noqa: E402
 
 
 def native_message_text(message: str) -> str:
-    """Match Commitizen 4.15.1's commit-file comment and scissor filtering."""
+    """Match Commitizen 4.21.2's commit-file comment and scissor filtering."""
 
     lines: list[str] = []
     for line in message.split("\n"):

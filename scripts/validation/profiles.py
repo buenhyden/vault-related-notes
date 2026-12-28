@@ -31,8 +31,8 @@ from project_template_identity import load_identity  # noqa: E402
 # A Windows `.cmd` shim runs through cmd.exe, whose command line stops at 8191.
 MARKDOWNLINT_ARG_BUDGET = 32 * 1024 if os.name != "nt" else 7 * 1024
 PREREQUISITE_VERSION_TIMEOUT_SECONDS = 5.0
-JSONSCHEMA_VERSION = "4.10.3"
-PYYAML_VERSION = "6.0.1"
+JSONSCHEMA_VERSION = "4.26.0"
+PYYAML_VERSION = "6.0.5"
 PYYAML_MEMBERS = frozenset(
     {
         "affected-contract-tests",
@@ -321,7 +321,7 @@ def _jsonschema_version() -> str | None:
         if not hasattr(module, "Draft202012Validator"):
             return None
         return package_version("jsonschema")
-    except (ImportError, PackageNotFoundError):
+    except ImportError, PackageNotFoundError:
         return None
 
 
@@ -330,7 +330,7 @@ def _pyyaml_version() -> str | None:
     try:
         importlib.import_module("yaml")
         return package_version("PyYAML")
-    except (ImportError, PackageNotFoundError):
+    except ImportError, PackageNotFoundError:
         return None
 
 
@@ -347,7 +347,7 @@ def check_prerequisites(profile: str, *, root: Path = ROOT) -> int:
             else "template"
         )
         binaries = required_binaries(profile, root=root)
-    except (OSError, ValueError, TypeError):
+    except OSError, ValueError, TypeError:
         print(
             "ERROR: template test applicability requires valid workspace identity.",
             file=sys.stderr,
@@ -402,7 +402,7 @@ def check_selected_prerequisites(members: tuple[str, ...], *, root: Path = ROOT)
             if any(LEAVES[name].template_only for name in members)
             else "template"
         )
-    except (OSError, ValueError, TypeError):
+    except OSError, ValueError, TypeError:
         print("ERROR: changed validation identity is unavailable.", file=sys.stderr)
         return 1
     active = tuple(
@@ -775,7 +775,7 @@ def _pinned_ruff_command(
             check=False,
             timeout=PINNED_FORMATTER_TIMEOUT_SECONDS,
         )
-    except (OSError, subprocess.TimeoutExpired):
+    except OSError, subprocess.TimeoutExpired:
         return None
     if probe.returncode != 0 or pinned not in probe.stdout:
         return None
@@ -858,7 +858,7 @@ def run_member(
     if leaf.template_only:
         try:
             mode = load_identity(root).workspace_mode
-        except (OSError, ValueError, TypeError):
+        except OSError, ValueError, TypeError:
             print(
                 "ERROR: template test applicability requires valid workspace identity.",
                 file=sys.stderr,
@@ -892,7 +892,7 @@ def _unexecuted_members(
         if leaf.template_only:
             try:
                 mode = load_identity(root).workspace_mode
-            except (OSError, ValueError, TypeError):
+            except OSError, ValueError, TypeError:
                 # Invalid identity is an execution failure, never a skipped check.
                 continue
             if mode == "derived":

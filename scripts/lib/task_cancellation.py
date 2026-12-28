@@ -58,7 +58,7 @@ def approved_cancelled_scope(
             return False
         try:
             receipt = json.loads(parsed.fields["cancellation"].value)
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             return False
         if (
             not isinstance(receipt, dict)

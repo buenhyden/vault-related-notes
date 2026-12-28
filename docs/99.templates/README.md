@@ -1,10 +1,10 @@
 ---
 title: "Template Catalog"
-version: "7.1.8"
+version: "7.1.9"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
-updated: "2026-12-23"
+updated: "2026-12-28"
 scope: {"subject": "Vault Related Notes document templates", "layer": "template"}
 ---
 # Template Catalog
@@ -412,7 +412,7 @@ UTF-8 JSON의 프로젝트 직렬화 규칙이며 RFC 8785가 아니고, 바이�
 Claude·Codex Skill 머리말은 자기 형식대로 PyYAML로 읽습니다. 한 줄에 key 하나, 중복 key는 `FM_DUPLICATE_KEY`, 미등록
 key는 `DOC_UNKNOWN_KEY`, 따옴표 날짜는 `date.fromisoformat`으로 확인하는
 `DOC_INVALID_DATE`로 거부합니다. JSON Schema는 draft 2020-12이며 계약 테스트는
-Python `jsonschema==4.10.3`의 `Draft202012Validator`로 검사합니다. `format`은
+Python `jsonschema==4.26.0`의 `Draft202012Validator`로 검사합니다. `format`은
 주석으로만 쓰고 강제하지 않으며, 날짜는 별도 날짜 검사가 확인합니다. Stage 00 정책은 Stage 05 Policy와 같은
 `policy` 역할을 따릅니다. 루트와 폴더 `AGENTS.md` router는 공통 역할 core의 `agent-instructions` 역할을
 따르며, Frontmatter가 없는 native 파일이므로 문서 계약 검사 대신

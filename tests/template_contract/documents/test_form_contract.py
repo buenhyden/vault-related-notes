@@ -715,6 +715,7 @@ class RegistrySchemaClosureTests(unittest.TestCase):
 
     def test_schema_requires_definitions_and_matches_live_versions(self) -> None:
         import jsonschema
+        from referencing import Registry, Resource
 
         contracts = ROOT / "docs/99.templates/01.contracts"
 
@@ -728,10 +729,10 @@ class RegistrySchemaClosureTests(unittest.TestCase):
         profile = schema["$defs"]["profile"]
         self.assertIn("key_definitions", schema["required"])
         self.assertIn("template_definition", profile["required"])
-        resolver = jsonschema.RefResolver.from_schema(
-            schema, store={frontmatter["$id"]: frontmatter}
+        schemas = Registry().with_resource(
+            frontmatter["$id"], Resource.from_contents(frontmatter)
         )
-        validator = jsonschema.Draft202012Validator(schema, resolver=resolver)
+        validator = jsonschema.Draft202012Validator(schema, registry=schemas)
         self.assertEqual([], list(validator.iter_errors(data)))
         keys = set(frontmatter["$defs"]["frontmatter_key"]["enum"])
         self.assertLessEqual(set(data["key_definitions"]), keys)

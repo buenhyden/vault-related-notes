@@ -108,7 +108,7 @@ class CommitConsumerBindingTests(unittest.TestCase):
         )
         self.assertIsNotNone(block)
         body = block.group("body")
-        self.assertIn("rev: v4.15.1", body)
+        self.assertIn("rev: v4.21.2", body)
         self.assertRegex(body, r"args: \[--allow-abort, --commit-msg-file\]")
         self.assertNotIn("message-length-limit", body)
         self.assertNotIn("allowed-prefixes", body)

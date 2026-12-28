@@ -31,7 +31,7 @@ def revision_regular_members(
             metadata, path = row.split(b"\t", 1)
             mode, kind, _object = metadata.split(b" ", 2)
             relative = path.decode("utf-8")
-        except (ValueError, UnicodeDecodeError):
+        except ValueError, UnicodeDecodeError:
             return None
         if (
             mode not in {b"100644", b"100755"}

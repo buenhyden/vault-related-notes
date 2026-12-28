@@ -89,7 +89,7 @@ class FrontmatterCoverageTests(unittest.TestCase):
                 continue
             try:
                 text = (ROOT / relative).read_text(encoding="utf-8")
-            except (OSError, UnicodeError):
+            except OSError, UnicodeError:
                 continue
             if not text.startswith("---") or "\n---" not in text:
                 continue

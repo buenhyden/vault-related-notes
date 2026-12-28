@@ -41,7 +41,7 @@ def _git_read(root: Path, *arguments: str) -> subprocess.CompletedProcess[str] |
             text=True,
             timeout=30,
         )
-    except (OSError, subprocess.TimeoutExpired, UnicodeError):
+    except OSError, subprocess.TimeoutExpired, UnicodeError:
         return None
     return result if result.returncode == 0 else None
 
@@ -101,7 +101,7 @@ def _historical_registry_high_water(
             return None
         try:
             payload = json.loads(contents.stdout, object_pairs_hook=_unique_object)
-        except (_DuplicateJsonKey, json.JSONDecodeError, TypeError):
+        except _DuplicateJsonKey, json.JSONDecodeError, TypeError:
             return None
         if not isinstance(payload, dict):
             return None
@@ -162,7 +162,7 @@ def _uncommitted_derivation(history_root: Path) -> bool:
         working = json.loads(
             (history_root / _MANIFEST_PATH).read_text(encoding="utf-8")
         )
-    except (OSError, ValueError, AttributeError):
+    except OSError, ValueError, AttributeError:
         return False
     return head_mode == "template" and working.get("workspace_mode") == "derived"
 
@@ -253,7 +253,7 @@ def _issued_identity_history(
 
     try:
         payload = json.loads(previous_registry.stdout, object_pairs_hook=_unique_object)
-    except (_DuplicateJsonKey, json.JSONDecodeError, TypeError):
+    except _DuplicateJsonKey, json.JSONDecodeError, TypeError:
         return None
     previous_controls = payload.get("identity_controls")
     if not isinstance(previous_controls, dict):
@@ -303,7 +303,7 @@ def _generation_adjusted(
             if head is not None
             else set()
         )
-    except (ValueError, KeyError, TypeError, AttributeError):
+    except ValueError, KeyError, TypeError, AttributeError:
         committed = set()
     historical = set(historical)
     previous = dict(previous)

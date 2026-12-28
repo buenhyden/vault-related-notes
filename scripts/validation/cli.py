@@ -100,7 +100,7 @@ def _lint_format_main(
             check=False,
             timeout=10,
         )
-    except (OSError, subprocess.TimeoutExpired):
+    except OSError, subprocess.TimeoutExpired:
         result = None
     if result is None or result.returncode != 0 or result.stdout.strip() != base:
         print("ERROR: lint-format --base is not an existing commit.", file=sys.stderr)

@@ -168,7 +168,7 @@ def tracked_paths(repo_root: Path) -> tuple[list[Path], list[str]]:
             check=True,
             capture_output=True,
         )
-    except (OSError, subprocess.CalledProcessError):
+    except OSError, subprocess.CalledProcessError:
         return [], ["[TRACKED_INVENTORY] .: cannot enumerate tracked paths"]
     paths = [Path(os.fsdecode(raw)) for raw in result.stdout.split(b"\0") if raw]
     try:
@@ -186,7 +186,7 @@ def tracked_paths(repo_root: Path) -> tuple[list[Path], list[str]]:
             check=True,
             capture_output=True,
         )
-    except (OSError, subprocess.CalledProcessError):
+    except OSError, subprocess.CalledProcessError:
         return [], ["[TRACKED_INVENTORY] .agents: cannot enumerate candidate authority"]
     paths.extend(
         Path(os.fsdecode(raw)) for raw in candidates.stdout.split(b"\0") if raw
@@ -473,7 +473,7 @@ def is_input_package_root(workspace_root: Path, name: str) -> bool:
             and bool(manifest["package"].strip())
             and valid_document_version(manifest.get("version"))
         )
-    except (OSError, ValueError, RecursionError):
+    except OSError, ValueError, RecursionError:
         return False
 
 

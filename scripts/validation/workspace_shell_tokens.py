@@ -526,7 +526,7 @@ def effective_marker_text(relative: str, text: str) -> str:
             return tokenize.untokenize(
                 token for token in tokens if token.type != tokenize.COMMENT
             )
-        except (IndentationError, tokenize.TokenError):
+        except IndentationError, tokenize.TokenError:
             return ""
     if suffix not in {".sh", ".yaml", ".yml"}:
         return text

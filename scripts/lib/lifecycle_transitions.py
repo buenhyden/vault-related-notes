@@ -98,7 +98,7 @@ def _run_git(root: Path, *arguments: str) -> subprocess.CompletedProcess[str] | 
             text=True,
             timeout=_GIT_TIMEOUT_SECONDS,
         )
-    except (OSError, subprocess.TimeoutExpired, UnicodeError):
+    except OSError, subprocess.TimeoutExpired, UnicodeError:
         return None
     return result if result.returncode == 0 else None
 
@@ -227,7 +227,7 @@ def _carries_status(registry: DocumentRegistry, path: str) -> bool:
 def _working_tree_text(root: Path, path: str) -> str | None:
     try:
         return (root / path).read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError):
+    except OSError, UnicodeDecodeError:
         return None
 
 

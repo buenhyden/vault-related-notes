@@ -97,7 +97,7 @@ def report(db: sqlite3.Connection, root: Path) -> dict:
         candidate, origin, refs, hypothesis, decision, ref = row
         try:
             sources = len(json.loads(refs))  # an erased candidate cites none
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             sources = None
         chain = {
             "candidate_id": candidate,
