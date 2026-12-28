@@ -5,6 +5,8 @@ Plugin releases are published as GitHub Releases via `.github/workflows/plugin-r
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-28
+
 ### Added
 - **settings:** `노트 색인 갱신` shows how many notes changed or are gone and, after a confirmation, updates the index through the search CLI. It can also remove notes that are gone, and it can be stopped
 - **settings:** `색인용 환경 파일` names the file from which the search CLI loads its write key. The plugin passes only its path
