@@ -1,10 +1,10 @@
 ---
 title: "Project Initialization Intake"
-version: "1.3.2"
+version: "1.4.0"
 type: "sdlc/requirement"
 status: "approved"
 owner: "Product Manager"
-updated: "2026-12-23"
+updated: "2026-12-28"
 layer: "requirements"
 artifact_id: "REQ-0001"
 scope: {"subject": "Vault Related Notes", "layer": "product"}
@@ -17,9 +17,9 @@ scope: {"subject": "Vault Related Notes", "layer": "product"}
 
 #### Overview
 
-This Requirement Package records the reviewed initialization inputs for Vault Related Notes. The project owner approved it on 2026-12-09 by directing the Requirement, Spec and implementation sequence for the plugin migration. On 2026-12-22 the project owner directed that the plugin source get an owning role; the path rows under Constraints and Exclusions record it.
+This Requirement Package records the reviewed initialization inputs for Vault Related Notes. The project owner approved it on 2026-12-09 by directing the Requirement, Spec and implementation sequence for the plugin migration. On 2026-12-22 the project owner directed that the plugin source get an owning role; the path rows under Constraints and Exclusions record it. On 2026-12-28 the project owner changed the read-only principle: the plugin may update and prune the index through the search CLI, only when the user confirms it.
 
-Product purpose: Show notes related to the open Obsidian note from the vault's Qdrant index, read-only, and run semantic search through the vault's search CLI; behaviour equals blog-data vault-related-notes 0.4.0, now maintained in its own repository and installed through BRAT.
+Product purpose: Show notes related to the open Obsidian note from the vault's Qdrant index, read-only, run semantic search through the vault's search CLI, and update that index through the same CLI when the user confirms it; the rest of the behaviour equals blog-data vault-related-notes 0.4.0, now maintained in its own repository and installed through BRAT.
 
 ##### Problem and Outcome
 
@@ -27,8 +27,8 @@ Problem: the Obsidian plugin vault-related-notes 0.4.0 lives inside the blog-dat
 
 | Kind | Statement |
 | --- | --- |
-| Goal | Tests fix the 0.4.0 behaviour; a tag publishes a GitHub Release with main.js, manifest.json and styles.css; BRAT installs and updates the plugin; no write or admin key is read or passed on. |
-| Intended capability | Related-notes panel (list and graph) built from the open note's stored chunks; semantic search modal through the search CLI query; copy related links; exclusion patterns; settings with SecretStorage for the Basic credential and read-only key; configurable search CLI path. |
+| Goal | Tests fix the 0.4.0 behaviour; a tag publishes a GitHub Release with main.js, manifest.json and styles.css; BRAT installs and updates the plugin; the plugin reads or passes on no write or admin key. |
+| Intended capability | Related-notes panel (list and graph) built from the open note's stored chunks; semantic search modal through the search CLI query; copy related links; exclusion patterns; settings with SecretStorage for the Basic credential and read-only key; configurable search CLI path; index update through the search CLI after the user confirms it. |
 
 ##### Stakeholders
 
@@ -43,14 +43,14 @@ Problem: the Obsidian plugin vault-related-notes 0.4.0 lives inside the blog-dat
 
 | Kind | Statement |
 | --- | --- |
-| In scope | Related-notes panel (list and graph) built from the open note's stored chunks; semantic search modal through the search CLI query; copy related links; exclusion patterns; settings with SecretStorage for the Basic credential and read-only key; configurable search CLI path. |
+| In scope | Related-notes panel (list and graph) built from the open note's stored chunks; semantic search modal through the search CLI query; copy related links; exclusion patterns; settings with SecretStorage for the Basic credential and read-only key; configurable search CLI path; index update through the search CLI after the user confirms it. |
 
 ##### Constraints and Exclusions
 
 | Area | Constraint or assumption | Review owner |
 | --- | --- | --- |
 | Stack | app=Obsidian desktop plugin, language=TypeScript, framework=Obsidian plugin API, runtime=Obsidian desktop (Electron); Node 26 for build and tests, package manager=npm, database=not selected; reads an external Qdrant collection | System Architect |
-| Integration | external services=The configured Qdrant (read-only) and the local search CLI started by the plugin; no other network access. | System Architect |
+| Integration | external services=The configured Qdrant (read-only) and the local search CLI started by the plugin, whose `index` runs only after the user confirms it; no other network access. | System Architect |
 | Delivery | deployment=GitHub Releases installed by BRAT, CI=GitHub Actions, release=Tagged GitHub Releases with main.js, manifest.json and styles.css | Delivery Lead |
 | Implementation paths | One writer, Frontend Engineer: `src/**`, `styles.css`, `manifest.json`, `package.json`, `package-lock.json`, `tsconfig.json`, `esbuild.config.mjs` | Product Manager |
 | Implementation-test paths | One writer, Frontend Engineer: `tests/application/**` except `tests/application/README.md` and `tests/application/triage-pr-review.unit.test.mjs` | Product Manager |
@@ -69,6 +69,7 @@ Problem: the Obsidian plugin vault-related-notes 0.4.0 lives inside the blog-dat
 | REQ-0001-FR-0003 | Use registered profiles for every downstream governed record. | Document registry | AC-002 | must |
 | REQ-0001-FR-0004 | Offer a `검색 CLI 경로` setting. Empty means `scripts/ops/vault-semantic-search.mjs` under the vault; a relative value is read from the vault root and an absolute value is used as given. | The CLI path was fixed | AC-004 | must |
 | REQ-0001-FR-0005 | A pushed version tag publishes a GitHub Release carrying `main.js`, `manifest.json` and `styles.css`, and the README explains installation and updates through BRAT. | Install and update without copying files | AC-005 | must |
+| REQ-0001-FR-0006 | Offer an index update in the settings. It first shows how many notes changed and how many stored notes are gone, then runs the search CLI's `index` only as the user confirms, with or without `--prune`. Nothing starts it automatically. | Update the index without a terminal | AC-006 | must |
 
 No concrete interface is declared in this intake. A functional or quality requirement owns each interface need and connects its contract through interface_refs; no separate IF requirement identity is issued. Concrete OpenAPI, GraphQL or Proto artifacts belong to the implementing Spec Package.
 
@@ -79,6 +80,7 @@ No concrete interface is declared in this intake. A functional or quality requir
 | AC-003 | The 0.4.0 test cases, ported to the TypeScript source | The plugin tests run | Every 0.4.0 case passes against the new source | REQ-0001-FR-0002 |
 | AC-004 | An empty, relative or absolute `검색 CLI 경로` | Semantic search starts the CLI | The script path is the vault default, vault-relative or as given | REQ-0001-FR-0004 |
 | AC-005 | A version tag equal to `manifest.json`'s version is pushed | The release workflow runs | A GitHub Release holds the three files, and BRAT can install from the repository | REQ-0001-FR-0005 |
+| AC-006 | A vault with changed or removed notes | The user starts the index update | A preview changes nothing, and only the confirmed update or prune runs | REQ-0001-FR-0006 |
 
 The Product Manager judges each condition against the bootstrap output and the registered profile validation; a passing check is not approval.
 
@@ -86,7 +88,7 @@ The Product Manager judges each condition against the bootstrap output and the r
 
 | Requirement ID | Attribute | Measure | Unit | Environment | Criterion |
 | --- | --- | --- | --- | --- | --- |
-| REQ-0001-NFR-0001 | Security | Security review | pass or fail | Local development on Windows (Git Bash) and WSL; release build on GitHub Actions; no hosted environment. | Read-only Qdrant key only; write and admin keys are never read or passed on; Qdrant URL and credentials live only in Obsidian SecretStorage or the user environment; no secret in the repository; vulnerabilities are reported through GitHub private vulnerability reporting. |
+| REQ-0001-NFR-0001 | Security | Security review | pass or fail | Local development on Windows (Git Bash) and WSL; release build on GitHub Actions; no hosted environment. | The plugin uses the read-only Qdrant key only and never reads, stores or passes on a write or admin key; for a confirmed index update it gives the search CLI's Node process the path of the user's env file, from which that process loads its own key; Qdrant URL and credentials live only in Obsidian SecretStorage or the user environment; no secret in the repository; vulnerabilities are reported through GitHub private vulnerability reporting. |
 | REQ-0001-NFR-0002 | Data | Data review | pass or fail | Local development on Windows (Git Bash) and WSL; release build on GitHub Actions; no hosted environment. | Reads note paths, titles, headings and text excerpts from an external Qdrant collection; stores no note data; data.json holds no secret. |
 | REQ-0001-NFR-0003 | Operations | Derived validation | pass or fail | Local development on Windows (Git Bash) and WSL; release build on GitHub Actions; no hosted environment. | observability=Obsidian notices and the developer console; no telemetry.; SLO needed=no |
 
@@ -98,6 +100,7 @@ No separate intake file was supplied.
 
 - [Requirements Guide](README.md)
 - [ADR-0029](../02.architecture/02.decisions/0029-plugin-build-and-delivery.md): the accepted build and delivery decision behind the Stack and Delivery constraints
+- [ADR-0030](../02.architecture/02.decisions/0030-confirmed-index-update.md): the accepted decision behind the index update and its key boundary
 - [Project Initialization Intake Policy](../00.workspace/03.process/0005-project-initialization-intake.md)
 - [Template Document Lifecycle](../00.workspace/03.process/0008-template-document-lifecycle.md)
 - [Requirement Package Form](../99.templates/02.templates/01.requirements/requirement-package.template.md)
@@ -111,4 +114,5 @@ No separate intake file was supplied.
 | `REQ-0001-FR-0002` | Acceptance criterion `AC-003` | The ported 0.4.0 tests pass |
 | `REQ-0001-FR-0004` | Acceptance criterion `AC-004` | The CLI path tests pass |
 | `REQ-0001-FR-0005` | Acceptance criterion `AC-005` | A tagged release carries the three files |
-| Product outcome | Product review | Tests fix the 0.4.0 behaviour; a tag publishes a GitHub Release with main.js, manifest.json and styles.css; BRAT installs and updates the plugin; no write or admin key is read or passed on. |
+| `REQ-0001-FR-0006` | Acceptance criterion `AC-006` | The index update tests pass |
+| Product outcome | Product review | Tests fix the 0.4.0 behaviour; a tag publishes a GitHub Release with main.js, manifest.json and styles.css; BRAT installs and updates the plugin; the plugin reads or passes on no write or admin key. |

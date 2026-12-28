@@ -1,6 +1,6 @@
 ---
 title: "Spec Packages"
-version: "8.0.29"
+version: "8.0.30"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
@@ -60,6 +60,7 @@ Stage 03은 현재 Spec Package를 담습니다. 각 package는 `spec.md`, `plan
 | [0058-settings-diagnostics](./0058-settings-diagnostics/) | Settings That Show Real Failures |
 | [0059-panel-response-size](./0059-panel-response-size/) | Smaller Panel Responses |
 | [0060-python-314-toolchain](./0060-python-314-toolchain/) | Python 3.14 and Current Tools |
+| [0061-index-from-settings](./0061-index-from-settings/) | Index Update from the Settings |
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
 

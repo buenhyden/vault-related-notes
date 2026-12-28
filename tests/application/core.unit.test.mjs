@@ -391,7 +391,7 @@ test("link list, CLI environment and CLI output parsing", () => {
   assert.deepEqual(core.parseCliJson("noise\n[1,2]\n"), [1, 2]);
 });
 
-test("the CLI child never carries a write key; the panel has no index path", () => {
+test("no CLI child gets a write key from the plugin", () => {
   const parent = {
     PATH: "p",
     VAULT_SEARCH_QDRANT_API_KEY: "fake-env-write",
@@ -416,9 +416,13 @@ test("the CLI child never carries a write key; the panel has no index path", () 
     assert.equal(child.VAULT_SEARCH_QDRANT_READ_KEY, "fake-read", `${name}: read key kept`);
     assert.equal(child.NODE_USE_SYSTEM_CA, "1", `${name}: system CA kept`);
   }
-  // The retired write key is only deleted, never read for use, and nothing spawns `index`.
-  assert.doesNotMatch(source, /runCli\(\["index"/u);
-  assert.doesNotMatch(source, /runIndex|maybeAutoIndex|addToggle[^;]*autoIndex/u);
+  // The index child finds every value in the env file that Node loads for it.
+  assert.deepEqual(
+    core.indexEnv({ ...parent, VAULT_RELATED_QDRANT_API_KEY: "fake-read", VAULT_SEARCH_QDRANT_URL: "https://q.example" }),
+    { NODE_USE_SYSTEM_CA: "1", PATH: "p" },
+  );
+  // The retired write key is only deleted, never read for use, and nothing indexes on its own.
+  assert.doesNotMatch(source, /VAULT_SEARCH_QDRANT_API_KEY|maybeAutoIndex|addToggle[^;]*autoIndex/u);
   assert.match(source, /LEGACY_SECRETS = \[[^\]]*"vault-related-notes-write-key"/u);
   assert.equal(
     core.cliEnv({ VAULT_RELATED_QDRANT_API_KEY: "fake-env-read" }, {}).VAULT_SEARCH_QDRANT_READ_KEY,
@@ -429,12 +433,21 @@ test("the CLI child never carries a write key; the panel has no index path", () 
 
 test("the search CLI path defaults to the vault's script and accepts relative or absolute", () => {
   assert.equal(DEFAULTS.cliPath, "scripts/ops/vault-semantic-search.mjs");
+  assert.equal(DEFAULTS.envFile, ".env");
   const vault = path.resolve("vault-root");
   assert.equal(core.cliScript(vault, ""), path.join(vault, DEFAULT_CLI));
   assert.equal(core.cliScript(vault, undefined), path.join(vault, DEFAULT_CLI));
   assert.equal(core.cliScript(vault, "  tools/search.mjs "), path.join(vault, "tools/search.mjs"));
   const absolute = path.resolve("elsewhere", "search.mjs");
   assert.equal(core.cliScript(vault, absolute), absolute);
+});
+
+test("the index summary must hold whole counts that fit together", () => {
+  const good = { files: 5, skipped: 3, embedded_chunks: 9, deleted_paths: 1 };
+  assert.deepEqual(core.indexSummary(good), { files: 5, changed: 2, deleted: 1 });
+  for (const bad of [null, [], {}, { ...good, files: "5" }, { ...good, deleted_paths: -1 }, { ...good, skipped: 6 }]) {
+    assert.throws(() => core.indexSummary(bad), /호환되지 않습니다/u);
+  }
 });
 
 test("isVaultMarkdownPath accepts vault-relative markdown paths and rejects unsafe traversal", () => {

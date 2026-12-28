@@ -1,10 +1,10 @@
 ---
 title: "Application Test Surface"
-version: "1.5.0"
+version: "1.6.0"
 type: "common/readme"
 status: "active"
 owner: "QA Inspector"
-updated: "2026-12-25"
+updated: "2026-12-28"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Application Test Surface
@@ -54,6 +54,7 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 | [triage-pr-review.unit.test.mjs](./triage-pr-review.unit.test.mjs) | 빌드 없이 `.github/scripts/triage-pr-review.mjs`를 직접 로드해 PR 크기 분류(lockfile 제외), 고위험 표면·이름 변경 감지, Job Summary 렌더링 및 `labeler.yml` trusted-base 체크아웃 경계를 검증하는 순수 단위 테스트(`npm run test:unit`) |
 | [plugin.integration.test.mjs](./plugin.integration.test.mjs) | 빌드된 `main.js`와 Obsidian 스텁 환경에서 번들 로딩, `onload`/시크릿 마이그레이션, 설정 탭의 시크릿 저장·연결 확인, `runCli`와 그 실패 경로, `isCurrent`, `SearchModal`, `RelatedView` 동작을 검증하는 격리 통합 테스트(`npm run test:integration`) |
 | [plugin.view.integration.test.mjs](./plugin.view.integration.test.mjs) | 같은 번들의 목록·그래프 화면, 노드 끌기·확대·이동, 명령, 메뉴, 링크 복사, 검색 창, 설정 저장, 종료 처리를 가짜 DOM에서 검증하는 통합 테스트(`npm run test:integration`). 실제 화면 배치는 검증하지 않습니다 |
+| [plugin.index.integration.test.mjs](./plugin.index.integration.test.mjs) | 설정의 노트 색인 갱신을 가짜 CLI 프로세스로 검증하는 통합 테스트(`npm run test:integration`): 미리 보기, 확인, 중지, 종료, 실패와 쓰기 키 격리. 실제 색인에는 연결하지 않습니다 |
 | [plugin-harness.mjs](./plugin-harness.mjs) | 통합 테스트 공용 번들 로더, Obsidian 스텁과 가짜 DOM |
 | [helpers.mjs](./helpers.mjs) | 단위·통합 테스트 공용 Qdrant 스텁 및 픽스처 헬퍼 |
 | [fixtures](./fixtures/) | 고정된 blog-data CLI 제외·소비 계약 합성 픽스처 |
@@ -80,7 +81,7 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ##### Change and Retirement
 
 플러그인 소스(`src/`), `.github/scripts/`, 또는 소비 계약이 바뀌면 `core.unit.test.mjs`,
-`triage-pr-review.unit.test.mjs`, `plugin.integration.test.mjs`, `plugin.view.integration.test.mjs`, `fixtures/`를 함께 갱신하고
+`triage-pr-review.unit.test.mjs`, `plugin.integration.test.mjs`, `plugin.view.integration.test.mjs`, `plugin.index.integration.test.mjs`, `fixtures/`를 함께 갱신하고
 개발 중에는 `npm run test:unit` / `npm run test:integration`을, PR 전에는 중복 없는 단일 원샷
 `npm run check`(`lint` + `typecheck` + `test:coverage`)로 검증합니다.
 

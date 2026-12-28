@@ -1,13 +1,15 @@
 // Related notes from the shared Qdrant index that the vault's search CLI builds. The panel is
 // read-only: it finds the open note's stored chunks and asks Qdrant for their nearest
 // neighbours, so no embedding call is made and only the read-only key is used. Semantic search
-// runs that CLI's query as a child process with the read-only key. The panel never indexes:
-// the operator runs the CLI's index with their own write key. Ollama is local.
+// runs that CLI's query as a child process with the read-only key. The CLI's index runs only
+// after the user confirms it in the settings; Node loads its write key from the vault's env
+// file, so the plugin never reads, stores or passes on that key. Ollama is local.
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import {
   App,
+  ButtonComponent,
   FileSystemAdapter,
   ItemView,
   Menu,
@@ -20,7 +22,7 @@ import {
   WorkspaceLeaf,
   requestUrl,
 } from "obsidian";
-import { core, DEFAULT_CLI, DEFAULTS, LIMIT, RevisionCache, VIEW_TYPE, type Item, type Related, type Saved, type Send, type Settings } from "./core.ts";
+import { core, DEFAULT_CLI, DEFAULT_ENV_FILE, DEFAULTS, LIMIT, RevisionCache, VIEW_TYPE, type Env, type Item, type Related, type Saved, type Send, type Settings } from "./core.ts";
 
 const MODE_KEY = "vault-related-notes-mode";
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -423,7 +425,7 @@ class SearchModal extends Modal {
       const seen = new Set<string>();
       const notes = candidates.filter((row, i) => verified[i] && !seen.has(row.path) && seen.add(row.path));
       const withheld = allowed.length !== candidates.length || verified.includes(false);
-      this.status.setText(withheld ? "삭제됐거나 색인 뒤 수정된 검색 결과를 숨겼습니다. 운영자에게 색인 갱신을 요청하세요." : notes.length ? "" : "결과가 없습니다.");
+      this.status.setText(withheld ? "삭제됐거나 색인 뒤 수정된 검색 결과를 숨겼습니다. 설정에서 노트 색인을 갱신하세요." : notes.length ? "" : "결과가 없습니다.");
       for (const row of notes.slice(0, 15)) {
         const li = this.results.createEl("li");
         const link = li.createEl("a", { cls: "vrn-link", text: row.title || row.path, href: "#" });
@@ -455,11 +457,50 @@ class SearchModal extends Modal {
   }
 }
 
+// Shows what an index update would do. `answer` gets whether to prune, or undefined to do nothing.
+class IndexModal extends Modal {
+  private choice?: boolean;
+  private plan: ReturnType<typeof core.indexSummary>;
+  private answer: (prune?: boolean) => void;
+
+  constructor(app: App, plan: ReturnType<typeof core.indexSummary>, answer: (prune?: boolean) => void) {
+    super(app);
+    this.plan = plan;
+    this.answer = answer;
+  }
+
+  onOpen() {
+    const { changed, deleted } = this.plan;
+    this.setTitle?.("노트 색인 갱신");
+    this.contentEl.createEl("p", { text: `바뀐 노트 ${changed}개, 색인에만 있고 없어진 노트 ${deleted}개` });
+    if (deleted) {
+      this.contentEl.createEl("p", {
+        text: "정리하면 없어졌거나 제외한 노트를 색인에서 지웁니다. 노트 파일은 바뀌지 않습니다. 볼트 동기화가 끝났는지 먼저 확인하세요.",
+      });
+    }
+    const buttons = this.contentEl.createEl("div", { cls: "modal-button-container" });
+    const add = (text: string, cls: string, prune?: boolean) =>
+      buttons.createEl("button", { text, cls }).addEventListener("click", () => {
+        this.choice = prune;
+        this.close();
+      });
+    if (changed) add("갱신만", "mod-cta", false);
+    if (deleted) add("갱신하고 정리", "mod-warning", true);
+    add("취소", "");
+  }
+
+  onClose() {
+    this.contentEl.empty();
+    this.answer(this.choice);
+  }
+}
+
 const ENV_IN_USE = "환경변수 사용 중";
 
 class RelatedSettingTab extends PluginSettingTab {
   plugin: RelatedNotesPlugin;
   private pending = new Map<string, () => unknown>();
+  private showIndexing = () => {};
 
   constructor(app: App, plugin: RelatedNotesPlugin) {
     super(app, plugin);
@@ -484,6 +525,24 @@ class RelatedSettingTab extends PluginSettingTab {
   hide() {
     void this.saveTyped();
     super.hide();
+  }
+
+  private async clickIndex() {
+    const { plugin } = this;
+    if (plugin.indexRun) {
+      plugin.indexRun.abort();
+      return;
+    }
+    const run = plugin.updateIndex();
+    this.showIndexing();
+    try {
+      const done = await run;
+      if (done) new Notice(done, 0);
+    } catch (error) {
+      new Notice(`색인 갱신 실패: ${(error as Error).message}`, 0);
+    } finally {
+      this.showIndexing();
+    }
   }
 
   display() {
@@ -580,7 +639,7 @@ class RelatedSettingTab extends PluginSettingTab {
     new Setting(containerEl)
       .setName("제외할 폴더·파일")
       .setDesc(
-        "패널과 의미 검색에서 뺍니다. 한 줄(또는 쉼표)에 하나씩: 폴더나 파일 경로(30_PARA/39_Archives), 어느 폴더에서나 같은 파일 이름(AGENTS.md), 패턴(**/README.md, *-Dashboard.md). 색인 제외 및 정리는 운영자가 검색 CLI에서 별도로 설정합니다.",
+        "패널과 의미 검색에서 뺍니다. 한 줄(또는 쉼표)에 하나씩: 폴더나 파일 경로(30_PARA/39_Archives), 어느 폴더에서나 같은 파일 이름(AGENTS.md), 패턴(**/README.md, *-Dashboard.md). 색인에서 뺄 노트는 색인용 환경 파일의 VAULT_SEARCH_EXCLUDE로 정합니다.",
       )
       .addTextArea((text) => {
         // The placeholder must not look like a value: an empty field excludes nothing.
@@ -618,7 +677,7 @@ class RelatedSettingTab extends PluginSettingTab {
     new Setting(containerEl).setName("의미 검색").setHeading();
     containerEl.createEl("p", {
       cls: "setting-item-description",
-      text: "아래 검색 CLI의 query를 Node로 실행하고 위 계정과 읽기 전용 키만 넘깁니다. 색인은 운영자가 같은 CLI의 index로 따로 실행합니다.",
+      text: "아래 검색 CLI의 query를 Node로 실행하고 위 계정과 읽기 전용 키만 넘깁니다.",
     });
     textSetting(
       "검색 CLI 경로",
@@ -640,6 +699,27 @@ class RelatedSettingTab extends PluginSettingTab {
       "의미 검색 실패",
       async () => `의미 검색 정상: 결과 ${(await plugin.searchRows("연결 확인")).length}개`,
     );
+
+    new Setting(containerEl).setName("색인").setHeading();
+    textSetting(
+      "색인용 환경 파일",
+      `검색 CLI가 색인할 때 읽는 파일. Qdrant와 Ollama 주소, 쓰기 키가 있어야 합니다. 플러그인은 경로만 넘기고 내용을 읽지 않습니다. 볼트 기준 상대 경로나 절대 경로. 비우면 ${DEFAULT_ENV_FILE}`,
+      "envFile",
+      DEFAULT_ENV_FILE,
+    );
+    const update = new Setting(containerEl).setName("노트 색인 갱신");
+    let button: ButtonComponent;
+    update.addButton((added) => (button = added.onClick(() => this.clickIndex())));
+    this.showIndexing = () => {
+      const running = Boolean(plugin.indexRun);
+      button.setButtonText(running ? "중지" : "갱신");
+      update.setDesc(
+        running
+          ? "색인을 확인하거나 갱신하는 중입니다. 설정을 닫아도 계속합니다."
+          : "바뀐 노트 수를 먼저 확인하고, 갱신할지 물은 뒤 실행합니다. 중지해도 다음에 남은 노트부터 이어집니다.",
+      );
+    };
+    this.showIndexing();
   }
 }
 
@@ -649,6 +729,7 @@ export default class RelatedNotesPlugin extends Plugin {
   settings: Settings = { ...DEFAULTS };
   mode: Mode = "list";
   ticket?: symbol;
+  indexRun?: AbortController;
   private pendingLegacyUrl?: string;
 
   async onload() {
@@ -661,7 +742,10 @@ export default class RelatedNotesPlugin extends Plugin {
     for (const id of LEGACY_SECRETS) this.setSecret(id, "");
     const settingTab = new RelatedSettingTab(this.app, this);
     this.addSettingTab(settingTab);
-    this.registerEvent(this.app.workspace.on("quit", (tasks) => tasks.addPromise(settingTab.saveTyped())));
+    this.registerEvent(this.app.workspace.on("quit", (tasks) => {
+      this.indexRun?.abort();
+      tasks.addPromise(settingTab.saveTyped());
+    }));
     try {
       this.mode = extra(this.app).loadLocalStorage(MODE_KEY) === "graph" ? "graph" : "list";
     } catch {
@@ -688,7 +772,10 @@ export default class RelatedNotesPlugin extends Plugin {
     this.registerEvent(this.app.workspace.on("file-open", () => this.refresh()));
     // Obsidian emits create for existing files during vault startup.
     let loaded = true;
-    this.register(() => { loaded = false; });
+    this.register(() => {
+      loaded = false;
+      this.indexRun?.abort();
+    });
     this.app.workspace.onLayoutReady(() => {
       if (loaded) this.registerEvent(this.app.vault.on("create", () => this.configChanged()));
     });
@@ -826,28 +913,66 @@ export default class RelatedNotesPlugin extends Plugin {
     return rows;
   }
 
-  // Runs the CLI with the saved values in its environment and returns its parsed JSON output.
+  // Semantic search with the saved values in the child's environment.
   runCli(command: "query", text: string): Promise<unknown> {
     if (command !== "query") return Promise.reject(new Error("플러그인은 검색 CLI의 query만 실행합니다."));
+    const env = core.cliEnv(process.env, this.saved());
+    return this.spawnCli(env, (script, vault) => {
+      if (!env.VAULT_SEARCH_QDRANT_READ_KEY) throw new Error("검색에 Qdrant 읽기 전용 키가 필요합니다.");
+      if (!env.VAULT_SEARCH_QDRANT_URL) throw new Error("검색에 Qdrant HTTPS 주소가 필요합니다.");
+      return [script, "query", "--json", "--limit", "30", "--vault", vault, "--", text];
+    });
+  }
+
+  private runIndex(options: string[], signal: AbortSignal) {
+    return this.spawnCli(core.indexEnv(process.env), (script, vault) => {
+      const envFile = core.vaultPath(vault, this.settings.envFile, DEFAULT_ENV_FILE);
+      if (!fs.existsSync(envFile)) throw new Error(`${(this.settings.envFile || "").trim() || DEFAULT_ENV_FILE}가 없습니다`);
+      return [`--env-file=${envFile}`, script, "index", `--vault=${vault}`, ...options];
+    }, signal);
+  }
+
+  // Previews, asks, then updates. Returns what to tell the user; "" when they chose nothing.
+  async updateIndex(): Promise<string> {
+    const { signal } = (this.indexRun = new AbortController());
+    let started = false;
+    try {
+      const plan = core.indexSummary(await this.runIndex(["--prune", "--dry-run"], signal));
+      signal.throwIfAborted();
+      // An empty or unsynced vault would offer to remove the whole index.
+      if (!plan.files) throw new Error("볼트에서 색인할 노트를 찾지 못했습니다");
+      if (!plan.changed && !plan.deleted) return `색인이 최신입니다: 노트 ${plan.files}개`;
+      const prune = await new Promise<boolean | undefined>((resolve) => {
+        const modal = new IndexModal(this.app, plan, resolve);
+        signal.addEventListener("abort", () => modal.close(), { once: true });
+        modal.open();
+      });
+      if (prune === undefined || signal.aborted) return "";
+      started = true;
+      const done = core.indexSummary(await this.runIndex(prune ? ["--prune"] : [], signal));
+      return `색인을 갱신했습니다: 갱신 ${done.changed}개${prune ? `, 정리 ${done.deleted}개` : ""}`;
+    } catch (error) {
+      if (signal.aborted) return `색인 갱신을 중지했습니다.${started ? " 다시 누르면 남은 노트부터 이어집니다." : ""}`;
+      throw error;
+    } finally {
+      this.indexRun = undefined;
+      // A stopped or failed run can have changed part of the index.
+      if (started) this.configChanged();
+    }
+  }
+
+  // Runs the CLI with Node and returns its parsed JSON output.
+  private async spawnCli(env: Env, args: (script: string, vault: string) => string[], signal?: AbortSignal): Promise<unknown> {
     const adapter = this.app.vault.adapter;
-    if (!(adapter instanceof FileSystemAdapter)) return Promise.reject(new Error("데스크톱 볼트가 아닙니다"));
+    if (!(adapter instanceof FileSystemAdapter)) throw new Error("데스크톱 볼트가 아닙니다");
     const vault = adapter.getBasePath();
     const script = core.cliScript(vault, this.settings.cliPath);
     const shown = (this.settings.cliPath || "").trim() || DEFAULT_CLI;
-    if (!fs.existsSync(script)) return Promise.reject(new Error(`${shown}가 없습니다`));
-    const env = core.cliEnv(process.env, this.saved());
-    if (!env.VAULT_SEARCH_QDRANT_READ_KEY) {
-      return Promise.reject(new Error("검색에 Qdrant 읽기 전용 키가 필요합니다."));
-    }
-    if (!env.VAULT_SEARCH_QDRANT_URL) {
-      return Promise.reject(new Error("검색에 Qdrant HTTPS 주소가 필요합니다."));
-    }
+    if (!fs.existsSync(script)) throw new Error(`${shown}가 없습니다`);
+    const argv = args(script, vault);
     return new Promise((resolve, reject) => {
-      const child = spawn(this.settings.nodePath || "node", [script, "query", "--json", "--limit", "30", "--vault", vault, "--", text], {
-        cwd: vault,
-        env,
-        windowsHide: true,
-      });
+      const child = spawn(this.settings.nodePath || "node", argv, { cwd: vault, env, windowsHide: true });
+      signal?.addEventListener("abort", () => child.kill(), { once: true });
       let stdout = "";
       let stderr = "";
       child.stdout.on("data", (d) => (stdout += d));
@@ -862,7 +987,7 @@ export default class RelatedNotesPlugin extends Plugin {
           return;
         }
         try {
-          if (stderr.trim()) new Notice("검색 CLI가 경고를 반환했습니다. 결과가 일부 빠졌을 수 있습니다.");
+          if (stderr.trim()) new Notice(`검색 CLI가 경고를 반환했습니다.${signal ? "" : " 결과가 일부 빠졌을 수 있습니다."}`);
           resolve(core.parseCliJson(stdout));
         } catch {
           reject(new Error("CLI 출력을 읽지 못했습니다"));
@@ -910,12 +1035,12 @@ export default class RelatedNotesPlugin extends Plugin {
       if (ticket !== this.ticket) return;
       if (!result) {
         view.render(
-          "현재 노트와 일치하는 색인이 없습니다. 수정된 노트라면 운영자가 Vault 검색 CLI의 index로 갱신해야 합니다. 색인 범위 밖이거나 제외한 파일이면 관련 노트를 표시하지 않습니다.",
+          "현재 노트와 일치하는 색인이 없습니다. 수정된 노트라면 설정에서 노트 색인을 갱신하세요. 색인 범위 밖이거나 제외한 파일이면 관련 노트를 표시하지 않습니다.",
           file,
         );
       } else {
         const message = result.withheld
-          ? "삭제됐거나 색인 뒤 수정된 자료를 숨겼습니다. 운영자에게 색인 갱신을 요청하세요."
+          ? "삭제됐거나 색인 뒤 수정된 자료를 숨겼습니다. 설정에서 노트 색인을 갱신하세요."
           : result.items.length ? "" : "관련 노트가 없습니다.";
         view.render(message, file, result);
       }

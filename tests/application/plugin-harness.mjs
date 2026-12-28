@@ -134,7 +134,8 @@ export function loadBuiltPlugin() {
   const fields = [];
   let settingTab;
   // What the next CLI process does; a test replaces it to fail in one way.
-  let cli = { stdout: "[]", stderr: "", code: 0 };
+  // A function gets the arguments; `hang` keeps the process running until it is killed.
+  let cli = {};
 
   class File {
     constructor(filePath) {
@@ -310,12 +311,15 @@ export function loadBuiltPlugin() {
             const child = Object.assign(new EventEmitter(), {
               stdout: new EventEmitter(),
               stderr: new EventEmitter(),
+              kill: () => child.emit("close", null),
             });
+            const result = { stdout: "[]", stderr: "", code: 0, ...(typeof cli === "function" ? cli(argv) : cli) };
             queueMicrotask(() => {
-              if (cli.error) return child.emit("error", cli.error);
-              child.stdout.emit("data", cli.stdout);
-              if (cli.stderr) child.stderr.emit("data", cli.stderr);
-              child.emit("close", cli.code);
+              if (result.hang) return;
+              if (result.error) return child.emit("error", result.error);
+              child.stdout.emit("data", result.stdout);
+              if (result.stderr) child.stderr.emit("data", result.stderr);
+              child.emit("close", result.code);
             });
             return child;
           },
@@ -373,7 +377,7 @@ export function loadBuiltPlugin() {
     getSettingTab: () => settingTab,
     field: (name) => fields.find((item) => item.name === name),
     setCli: (next) => {
-      cli = { stdout: "[]", stderr: "", code: 0, ...next };
+      cli = next;
     },
     getBytes: () => bytes,
     setBytes: (next) => {

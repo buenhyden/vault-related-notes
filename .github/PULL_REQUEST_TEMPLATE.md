@@ -39,7 +39,7 @@
 - **Review Risk (`docs/00.workspace/04.quality/0005-quality-standards.md` §4):** `[low / medium / high]`
 - **Review Route & Verdict:** `[self-check | read-only code-reviewer | sole_owner_review=direct; model_inference=none]` → `[approve / request-changes / reject]`
 - **Plugin Security Invariants (check when `src/` or `tests/application/` changed; mark N/A otherwise):**
-  - [ ] Read-only Qdrant key only — no write/admin key read or forwarded to child processes
+  - [ ] Read-only Qdrant key only — no write/admin key read or forwarded to child processes; the CLI's `index` runs only after the user confirms it and loads its own env file
   - [ ] Qdrant URL & credentials live only in Obsidian `SecretStorage` or user environment (never `data.json`)
   - [ ] `file_sha256` current-file verification and cache invalidation preserved
   - [ ] No network calls outside configured Qdrant HTTPS endpoint and local search CLI
