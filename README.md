@@ -1,6 +1,6 @@
 ---
 title: "Vault Related Notes"
-version: "3.6.3"
+version: "3.7.0"
 type: "common/readme"
 status: "active"
 owner: "Project Maintainers"
@@ -13,7 +13,7 @@ scope: {"subject": "Vault Related Notes", "layer": "product"}
 
 ### 본문과 규칙
 
-> 열린 노트와 가까운 노트를 볼트의 Qdrant 색인에서 읽기 전용으로 찾아 보여 주고, 볼트의 검색 CLI(`query`)로 의미 검색을 실행하는 Obsidian 데스크톱 플러그인.
+> 열린 노트와 가까운 노트를 볼트의 Qdrant 색인에서 읽기 전용으로 찾아 보여 주고, 볼트의 검색 CLI로 의미 검색(`query`)과 사용자가 확인한 색인 갱신(`index`)을 실행하는 Obsidian 데스크톱 플러그인.
 
 #### Purpose
 
@@ -33,10 +33,11 @@ Vault Related Notes는 열린 마크다운 노트의 저장된 chunk를 기준�
 - **의미 검색 모달**: 볼트 검색 CLI의 `query --json`을 자식 프로세스로 실행해 현재 로컬 파일 해시(`file_sha256`)가 일치하는 검색 결과만 표시합니다.
 - **Obsidian 명령 4종**: `관련 노트 열기`, `관련 노트 새로 고침`, `의미 검색`, `관련 노트 링크 복사`
 - **보안 설정 탭**: Qdrant HTTPS 주소, Basic 계정, 읽기 전용 키를 Obsidian `SecretStorage`(암호화 저장소) 또는 사용자 환경변수로 관리하며, 컬렉션·제외 패턴·검색 CLI 경로·로컬 Ollama 주소·Node 실행 파일 설정을 제공합니다. `연결 확인`은 Qdrant 읽기와 벡터 검색을, `의미 검색 확인`은 검색 CLI·Ollama·Qdrant를 함께 시험합니다.
+- **노트 색인 갱신**: 설정에서 바뀐 노트와 없어진 노트 수를 먼저 보여 주고, 사용자가 고른 대로 검색 CLI의 `index`를 실행합니다. 실행 중에는 중지할 수 있고 자동으로는 실행하지 않습니다.
 
 ###### Boundaries
 
-- 읽기 전용입니다. Qdrant 읽기 전용 키만 사용하며 쓰기·관리 키는 읽지도 자식 프로세스로 넘기지도 않습니다. 색인과 정리는 운영자가 검색 CLI의 `index`(`--prune`)로 별도 실행합니다.
+- 패널과 의미 검색은 읽기 전용입니다. 플러그인은 Qdrant 읽기 전용 키만 사용하며 쓰기·관리 키는 읽지도 자식 프로세스로 넘기지도 않습니다. 색인 갱신과 정리는 사용자가 확인한 경우에만 검색 CLI의 `index`(`--prune`)로 실행합니다. 이때 플러그인은 색인용 환경 파일의 경로만 넘기고, 쓰기 키는 CLI를 실행하는 Node가 그 파일에서 직접 읽습니다.
 - 네트워크 통신은 설정한 Qdrant HTTPS 엔드포인트와, 플러그인이 실행하는 로컬 검색 CLI(및 그 CLI가 호출하는 로컬 Ollama)뿐이며 텔레메트리는 없습니다.
 - `0.5.1`부터 Qdrant HTTPS 주소·Basic 계정·읽기 전용 키는 Obsidian `SecretStorage`나 사용자 환경변수에서만 읽으며 `data.json`에는 저장하지 않습니다. 이전 `0.5.0`에서 주소 비공개를 유지하려면 `VAULT_SEARCH_QDRANT_URL`을 사용하고 주소 필드를 비웁니다. 어느 버전에서든 주소 문자열에 자격 증명을 넣지 않습니다.
 - 데스크톱 전용입니다(`isDesktopOnly: true`).
@@ -47,7 +48,7 @@ Vault Related Notes는 열린 마크다운 노트의 저장된 chunk를 기준�
 
 - **사용자(Obsidian 실행)**:
   - Obsidian 데스크톱 `1.5.0` 이상과 [BRAT](https://github.com/TfTHacker/obsidian42-brat) 플러그인
-  - 볼트 안의 검색 CLI(기본 `scripts/ops/vault-semantic-search.mjs`)와 `PATH`에서 실행 가능한 Node
+  - 볼트 안의 검색 CLI(기본 `scripts/ops/vault-semantic-search.mjs`)와 `PATH`에서 실행 가능한 Node.js(`노트 색인 갱신`에는 `20.6` 이상)
   - Qdrant HTTPS 주소와 `vault-notes` 읽기 전용 키(필요 시 Basic 계정)
 - **개발·기여자(저장소 작업)**:
   - Node.js `26.15.1` 이상 및 `npm` (`package-lock.json` 기준 `npm ci`)
@@ -77,9 +78,11 @@ Start에서 BRAT으로 설치하고 연결 값을 넣은 뒤, Verify로 연결 �
 
 플러그인은 blog-data `dev`의 `0e85df3e73b2190473fa60a47e10ad0091f1c398`에서 확인한 검색 CLI의 `query --json --limit 30 --vault <경로> -- <질의>`를 소비합니다. `-`로 시작하는 질의도 옵션이 아닌 검색어로 전달합니다. 종료 0이면 stdout은 Qdrant에 저장된 `path`, `title`, `heading`, `score`, `file_sha256`, `text`에 `source`를 붙인 JSON 배열입니다. CLI는 삭제·제외 노트를 숨기고 수정된 노트는 `source: changed`, `text: null`로 반환합니다. `0.5.1` 이상에서는 `current` 중 Vault 상대 Markdown 경로·유한 점수·SHA-256이 유효하고 표시 시점에 로컬 해시가 일치하는 결과만 보여 줍니다. 호환되지 않는 응답과 0이 아닌 종료는 검색 실패입니다(CLI 종료 2: 인자·설정 오류, 1: 실행 실패). stderr 경고는 결과가 일부 빠졌을 수 있음을 나타냅니다. CLI `query --provided`는 Wiki용 제공 규칙과 커밋된 `dev` 원문을 별도로 대조하며, 패널과 플러그인 검색은 이 보장을 제공하지 않습니다.
 
-이 소스의 패널은 Qdrant의 `path`, `title`, `heading`, `text`, `embed_contract`, `file_sha256` payload를 사용합니다. 열린 노트와 추천 노트의 현재 파일 해시를 색인과 대조하고 일치하지 않거나 파일이 없는 결과는 숨깁니다. 해시가 없는 이전 색인도 숨기므로 운영자의 색인 갱신이 필요합니다. 로컬 파일 변경과 설정 변경은 패널 캐시를 비웁니다. 패널은 열린 노트에서 선택한 임베딩 계약과 같은 계약의 벡터만 추천하며, 새로 고침은 캐시를 비울 뿐 색인을 갱신하지 않습니다. 인덱스 갱신과 삭제된 자료 정리는 blog-data 운영자가 CLI `index`와 필요한 `--prune`으로 수행합니다.
+이 소스의 패널은 Qdrant의 `path`, `title`, `heading`, `text`, `embed_contract`, `file_sha256` payload를 사용합니다. 열린 노트와 추천 노트의 현재 파일 해시를 색인과 대조하고 일치하지 않거나 파일이 없는 결과는 숨깁니다. 해시가 없는 이전 색인도 숨기므로 색인 갱신이 필요합니다. 로컬 파일 변경과 설정 변경은 패널 캐시를 비웁니다. 패널은 열린 노트에서 선택한 임베딩 계약과 같은 계약의 벡터만 추천하며, 새로 고침은 캐시를 비울 뿐 색인을 갱신하지 않습니다. 색인 갱신과 없어진 노트 정리는 설정의 `노트 색인 갱신`이나 터미널의 CLI `index`(`--prune`)로 합니다.
 
-CLI는 `VAULT_SEARCH_QDRANT_URL`, `VAULT_SEARCH_COLLECTION`, 선택적인 `VAULT_SEARCH_QDRANT_BASIC_AUTH`, 로컬 `VAULT_SEARCH_OLLAMA_URL`, 선택적인 `VAULT_SEARCH_MODEL`을 사용합니다. 검색에는 `VAULT_SEARCH_QDRANT_READ_KEY`가 필요하며, 설정에 저장한 읽기 키나 `VAULT_RELATED_QDRANT_API_KEY`를 이 이름으로 전달합니다. 자식 프로세스에는 명시한 읽기 설정과 Node 실행에 필요한 환경변수만 전달하므로 `VAULT_SEARCH_QDRANT_API_KEY`나 다른 상속 자격은 넘기지 않습니다. CLI의 기본 색인 범위는 `10_Inbox`, `20_ZK`, `30_PARA`이며 `VAULT_SEARCH_EXCLUDE`를 지정하지 않으면 `AGENTS.md`, `CLAUDE.md`를 제외합니다. 플러그인의 제외 설정은 표시만 제한하므로 운영자가 양쪽을 일치시켜야 합니다. 경로는 `/` 구분자를 쓰며 `\`로 적힌 경로를 변환하지 않고, 폴더 경계·파일명과 `*`, `?`, `**/` 패턴은 해당 CLI 버전의 `isExcluded` 의미를 따릅니다.
+`노트 색인 갱신`은 `node --env-file=<환경 파일> <검색 CLI> index --vault=<경로>`를 실행합니다. 먼저 `--prune --dry-run`으로 개수를 확인하고, 사용자가 고르면 `--prune` 없이 또는 `--prune`과 함께 다시 실행합니다. 종료 0이면 stdout의 `files`, `skipped`, `deleted_paths`를 읽습니다. 환경 파일은 기본으로 볼트의 `.env`이며 `VAULT_SEARCH_QDRANT_URL`, `VAULT_SEARCH_OLLAMA_URL`, `VAULT_SEARCH_QDRANT_API_KEY`(쓰기 키)가 있어야 합니다. 이 실행에는 플러그인 설정값과 `VAULT_SEARCH_*` 사용자 환경변수를 넘기지 않으므로, 컬렉션·Basic 계정·모델·제외 목록을 쓰면 그 파일에 함께 둡니다. 본문이 없는 노트는 CLI가 저장하지 않아 매번 바뀐 노트로 셉니다. 노트가 하나도 없으면 멈추는 확인은 미리 보기에서만 하므로, 정리하기 전에 볼트 동기화가 끝났는지 확인합니다.
+
+CLI는 `VAULT_SEARCH_QDRANT_URL`, `VAULT_SEARCH_COLLECTION`, 선택적인 `VAULT_SEARCH_QDRANT_BASIC_AUTH`, 로컬 `VAULT_SEARCH_OLLAMA_URL`, 선택적인 `VAULT_SEARCH_MODEL`을 사용합니다. 검색에는 `VAULT_SEARCH_QDRANT_READ_KEY`가 필요하며, 설정에 저장한 읽기 키나 `VAULT_RELATED_QDRANT_API_KEY`를 이 이름으로 전달합니다. 검색 자식 프로세스에는 명시한 읽기 설정과 Node 실행에 필요한 환경변수만 전달하므로 `VAULT_SEARCH_QDRANT_API_KEY`나 다른 상속 자격은 넘기지 않습니다. CLI의 기본 색인 범위는 `10_Inbox`, `20_ZK`, `30_PARA`이며 `VAULT_SEARCH_EXCLUDE`를 지정하지 않으면 `AGENTS.md`, `CLAUDE.md`를 제외합니다. 플러그인의 제외 설정은 표시만 제한하므로 양쪽을 일치시켜야 합니다. 경로는 `/` 구분자를 쓰며 `\`로 적힌 경로를 변환하지 않고, 폴더 경계·파일명과 `*`, `?`, `**/` 패턴은 해당 CLI 버전의 `isExcluded` 의미를 따릅니다.
 
 ###### Verify
 
@@ -106,7 +109,8 @@ npm run check            # 단일 원샷 풀 검증 (lint + typecheck + test:cov
 
 ###### Troubleshoot
 
-- "현재 노트와 일치하는 색인이 없습니다": 아직 색인되지 않았거나 색인 뒤 수정되었거나 색인 범위 밖·제외 대상입니다. 운영자가 검색 CLI의 `index`로 갱신해야 합니다.
+- "현재 노트와 일치하는 색인이 없습니다": 아직 색인되지 않았거나 색인 뒤 수정되었거나 색인 범위 밖·제외 대상입니다. 설정의 `노트 색인 갱신`으로 갱신합니다.
+- "색인 갱신 실패": 이어지는 문구가 이유입니다. `set VAULT_SEARCH_OLLAMA_URL and VAULT_SEARCH_QDRANT_URL`이면 색인용 환경 파일에 두 주소 중 하나라도 없고, HTTP 401·403이면 그 파일의 Basic 계정이나 쓰기 키가 맞지 않습니다.
 - "서버가 제한 시간 안에 요청을 끝내지 못했습니다": Qdrant 서버가 느린 상태입니다. 서버의 디스크와 부하를 확인하고, 컬렉션에 `embed_contract` 키워드 색인이 있는지 확인합니다.
 - "로그인 페이지가 돌아왔습니다": Qdrant 주소가 사람용 로그인 경로입니다. 기계 접근 API 경로와 Basic 계정을 입력합니다.
 - 의미 검색이 "…가 없습니다"로 실패: `검색 CLI 경로`가 가리키는 스크립트가 존재하지 않습니다.

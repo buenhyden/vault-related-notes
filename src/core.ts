@@ -9,6 +9,7 @@ const MAX_SOURCE_CHUNKS = 16;
 const EDGE_MIN = 0.6; // floor for an empty or very weak neighbour set
 const MAX_EDGES = 10;
 export const DEFAULT_CLI = "scripts/ops/vault-semantic-search.mjs";
+export const DEFAULT_ENV_FILE = ".env";
 
 export interface Settings {
   collection: string;
@@ -17,6 +18,7 @@ export interface Settings {
   ollamaUrl: string;
   nodePath: string;
   cliPath: string;
+  envFile: string;
 }
 
 export const DEFAULTS: Settings = {
@@ -26,6 +28,7 @@ export const DEFAULTS: Settings = {
   ollamaUrl: "",
   nodePath: "node",
   cliPath: DEFAULT_CLI,
+  envFile: DEFAULT_ENV_FILE,
 };
 
 /** Settings plus values from SecretStorage. */
@@ -157,20 +160,32 @@ export const core = {
       VAULT_SEARCH_MODEL: inherited("VAULT_SEARCH_MODEL"),
       VAULT_SEARCH_EXCLUDE: inherited("VAULT_SEARCH_EXCLUDE"),
     };
-    const out: Env = { NODE_USE_SYSTEM_CA: "1" };
-    for (const key of ["PATH", "PATHEXT", "SYSTEMROOT", "WINDIR", "TMP", "TEMP", "TMPDIR", "NODE_EXTRA_CA_CERTS"]) {
-      const value = inherited(key);
-      if (value) out[key] = value;
-    }
+    const out = core.indexEnv(env);
     for (const [k, v] of Object.entries(set)) if (v) out[k] = v;
     if (set.VAULT_SEARCH_EXCLUDE === "") out.VAULT_SEARCH_EXCLUDE = "";
+    return out;
+  },
+
+  // What Node itself needs. The index child gets only this: Node loads the addresses and keys
+  // from the env file, whose values an inherited variable would override.
+  indexEnv(env: Env): Env {
+    const names = new Map(Object.keys(env).map((key) => [key.toUpperCase(), key]));
+    const out: Env = { NODE_USE_SYSTEM_CA: "1" };
+    for (const key of ["PATH", "PATHEXT", "SYSTEMROOT", "WINDIR", "TMP", "TEMP", "TMPDIR", "NODE_EXTRA_CA_CERTS"]) {
+      const value = env[names.get(key) ?? key];
+      if (value) out[key] = value;
+    }
     return out;
   },
 
   // The search CLI: an absolute path as given, a relative one from the vault root,
   // the default when the setting is empty.
   cliScript(vault: string, setting: string | undefined): string {
-    const value = (setting || "").trim() || DEFAULT_CLI;
+    return core.vaultPath(vault, setting, DEFAULT_CLI);
+  },
+
+  vaultPath(vault: string, setting: string | undefined, fallback: string): string {
+    const value = (setting || "").trim() || fallback;
     return path.isAbsolute(value) ? value : path.join(vault, value);
   },
 
@@ -183,6 +198,16 @@ export const core = {
       const last = text.split(/\r?\n/u).filter(Boolean).at(-1) || "";
       return JSON.parse(last);
     }
+  },
+
+  // The summary line of the CLI's index command.
+  indexSummary(value: unknown): { files: number; changed: number; deleted: number } {
+    const { files, skipped, deleted_paths: deleted } = (value ?? {}) as Record<string, unknown>;
+    const count = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 0;
+    if (!count(files) || !count(skipped) || !count(deleted) || skipped > files) {
+      throw new Error("색인 CLI 응답 계약이 호환되지 않습니다. CLI와 플러그인 버전을 확인하세요.");
+    }
+    return { files, changed: files - skipped, deleted };
   },
 
   isVaultMarkdownPath(value: unknown): value is string {

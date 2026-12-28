@@ -123,7 +123,7 @@ test("runCli turns each CLI failure into one short message", async () => {
   h.setCli({ stdout: '[{"path":"a.md"}]', stderr: "partial index" });
   assert.deepEqual(await plugin.runCli("query", "x"), [{ path: "a.md" }]);
   assert.equal(h.notices.length, 1);
-  assert.match(h.notices[0], /경고/u);
+  assert.match(h.notices[0], /경고.*일부 빠졌을 수 있습니다/u);
 });
 
 test("secrets are neither read nor written without encryption, and a throwing store reads as empty", async () => {
