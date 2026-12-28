@@ -40,7 +40,7 @@ def _git_read(root: Path, *arguments: str) -> subprocess.CompletedProcess[bytes]
             },
             timeout=30,
         )
-    except (OSError, subprocess.TimeoutExpired):
+    except OSError, subprocess.TimeoutExpired:
         return None
 
 

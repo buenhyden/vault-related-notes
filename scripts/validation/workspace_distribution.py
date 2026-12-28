@@ -100,7 +100,7 @@ def _changelog_errors(path: Path) -> list[str]:
     """Check the visible versioned-release shape beyond native path admission."""
     try:
         lines = path.read_text(encoding="utf-8").splitlines()
-    except (OSError, UnicodeError):
+    except OSError, UnicodeError:
         return ["CHANGELOG.md cannot be read as UTF-8"]
     if len(lines) < 3 or lines[:2] != ["# Changelog", ""]:
         return ["CHANGELOG.md requires the canonical heading and blank line"]
@@ -210,7 +210,7 @@ def _template_distribution(mode: str) -> int:
     try:
         if load_identity(root).workspace_mode != "template":
             raise ValueError("not a template workspace")
-    except (OSError, TypeError, ValueError):
+    except OSError, TypeError, ValueError:
         print(
             "❌ Release-template distribution requires a valid template workspace identity."
         )

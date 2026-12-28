@@ -34,7 +34,7 @@ class EnvironmentReadinessTests(unittest.TestCase):
         scripts_readme = (ROOT / "scripts/README.md").read_text(encoding="utf-8")
 
         self.assertIn(
-            'check_tool_version "pre-commit" "workflow" "4.6.2"',
+            'check_tool_version "pre-commit" "workflow" "4.7.0"',
             setup,
         )
         validate_case = workspace_cli.index("  validate)\n")
@@ -161,7 +161,7 @@ class EnvironmentReadinessTests(unittest.TestCase):
             )
 
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
-        self.assertIn("[MISMATCH] pre-commit: expected version 4.6.2", result.stdout)
+        self.assertIn("[MISMATCH] pre-commit: expected version 4.7.0", result.stdout)
         # A mismatching host version is never also reported as satisfied. The
         # version line is matched specifically: `[OK] pre-commit hook:` in the
         # hook-activation section is a different subject.

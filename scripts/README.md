@@ -1,10 +1,10 @@
 ---
 title: "Scripts & Utilities"
-version: "3.4.10"
+version: "3.4.11"
 type: "common/readme"
 status: "active"
 owner: "Platform Engineer"
-updated: "2026-12-25"
+updated: "2026-12-28"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Scripts & Utilities
@@ -377,8 +377,8 @@ bash scripts/ws.sh format
 이 직접 명령들은 문서화된 범위의 작업에만 사용합니다. `bash scripts/ws.sh validate`는
 표준적인 읽기 전용 전체 검사이며, 매 호출은 오래 걸리는 검증기들 앞에서
 selected-profile prerequisite 검사를 수행합니다. `task` 프로파일은 schema engine을 요구하지 않습니다.
-템플릿 유지 보수의 `regression` 계약 테스트는 Python `jsonschema==4.10.3`과
-`PyYAML==6.0.1`을 추가로 요구합니다. `full`과 릴리스 스켈레톤의 `release`는 유지 보수
+템플릿 유지 보수의 `regression` 계약 테스트는 Python `jsonschema==4.26.0`과
+`PyYAML==6.0.5`을 추가로 요구합니다. `full`과 릴리스 스켈레톤의 `release`는 유지 보수
 계약 테스트를 실행하지 않으므로 이 모듈이 필요하지 않습니다. `ws setup`은 이
 전제 조건을 보고만 하며 설치하지 않습니다. `pre-commit`은 그 명시적 워크플로가 호출될 때만 필요합니다. full
 프로파일은 거버넌스된 `security.py` 시크릿 스캔과 의존성 감사를 소유합니다.
@@ -408,7 +408,7 @@ release 프로파일은 준비된 스켈레톤 위에서 현행 표면 리프들
 | `python3 scripts/validation/readiness.py tdd-coverage [--fail-on-missing] [--tasks-dir PATH]` | Stage 03의 현재 Task를 변경 종류와 상태별로 요약합니다. `--fail-on-missing`은 잘못된 분류, 현재 승인된 Spec·Plan이 없는 완료, 필수 증거 누락을 거부합니다. 유효한 초안은 대기로 표시합니다. 완료된 동작(behavior) Task에는 RED·GREEN·REFACTOR, 문서·기계적 변경 Task에는 자동 검사 PASS를 요구합니다. |
 | `bash scripts/docs/update-doc-readme-index.sh <docs-relative-dir>` | 선택된 docs-상대 경로 README에서 Registry가 지정한 `Documents` 색인 표만 결정적으로 교체합니다. 다른 모든 바이트, 등록된 소유권/상태 행, 두 번째 실행이 무동작(no-op)이 되는 성질을 보존합니다. 숨김 및 복구 아티팩트는 제외됩니다. |
 | `python3 scripts/docs/derive-requirement-owners.py` | Architecture Description의 Requirement Disposition 표에서 Requirement의 Verification Links 담당 열만 다시 쓰고, 남은 어긋남을 보고합니다. 다른 열과 행은 바꾸지 않습니다. |
-| `python3 scripts/docs/project-template-definitions.py` | 모든 Registry 프로파일을 TemplateDefinition 스키마로 투영해 검사하고, 다른 저장소와 비교할 계약 판본별 의미 투영 digest와 채택된 공통 문서 계약의 정규화 digest를 출력합니다. Python `jsonschema==4.10.3`이 필요합니다. |
+| `python3 scripts/docs/project-template-definitions.py` | 모든 Registry 프로파일을 TemplateDefinition 스키마로 투영해 검사하고, 다른 저장소와 비교할 계약 판본별 의미 투영 digest와 채택된 공통 문서 계약의 정규화 digest를 출력합니다. Python `jsonschema==4.26.0`이 필요합니다. |
 | `python3 scripts/docs/derive-adoption-view.py` | Registry의 `contract_adoptions`에서 Stage 99 README의 채택 표만 다시 쓰고, 남은 어긋남을 보고합니다. |
 | `python3 scripts/harness/render-provider-projections.py --check` | 쓰기 없이 공통 역할 의도와 양쪽 provider 매니페스트로 렌더링된 모든 Claude와 Codex 역할·Skill 어댑터 바이트를 비교합니다. `--write`는 승인된 유지 보수 변경에서만 사용하고, 생성된 전체 diff를 검토합니다. `--derive-intake`는 `release-prep`이 복사한 미리보기 안에서만 사용합니다. |
 | `python3 scripts/harness/correction-loop.py observe --check '<command>' --task <TSK-ID> [--guard PATH] [--max-corrections N]` | 이름이 지정된 검사에 대해 보정 루프(correction-loop) 반복을 한 번 실행하고 continue(종료 코드 1), stop(종료 코드 2), 또는 resolved(종료 코드 0)를 반환합니다. 자신이 실행하는 반복들에 명시된 반복 한도, 반복 실패 식별자, 정체(stagnation), 취소 중단을 적용합니다. `--guard`는 선언된 검사-정의 경로가 변경되면 루프를 종료시킵니다. 자신이 실행하지 않는 루프는 어떤 것도 제한하지 않으며, 그 상태는 기록이 아니라 일시적 지원(transient support)입니다. |

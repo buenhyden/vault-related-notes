@@ -2226,7 +2226,7 @@ class StackToolchainTests(unittest.TestCase):
 
     def test_python_scanners_follow_the_consuming_role(self) -> None:
         for purpose, spec in (
-            ("validation", "pip-audit==2.9.0"),
+            ("validation", "pip-audit==2.10.1"),
             ("security", "bandit==1.9.4"),
         ):
             with self.subTest(purpose=purpose), tempfile.TemporaryDirectory() as temp:

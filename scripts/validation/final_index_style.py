@@ -63,7 +63,7 @@ def _run(argv: tuple[str, ...], root: Path) -> bool:
         result = subprocess.run(
             argv, cwd=root, env=environment, check=False, timeout=120
         )
-    except (OSError, subprocess.TimeoutExpired):
+    except OSError, subprocess.TimeoutExpired:
         return False
     return result.returncode == 0
 

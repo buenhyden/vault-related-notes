@@ -417,7 +417,7 @@ class DiagnosticRedactionTests(WorkspacePathTestCase):
                 "count=$((count + 1))\n"
                 'printf "%s" "$count" > "$counter"\n'
                 'if [ "$count" -ge 4 ]; then exit 1; fi\n'
-                'exec /usr/bin/python3 "$@"\n',
+                f'exec "{_sys.executable}" "$@"\n',
                 encoding="utf-8",
             )
             python.chmod(0o755)

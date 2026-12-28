@@ -44,7 +44,7 @@ def validate_initial_status_form(
                 profile_id=profile.id if require_outer else None,
                 path=profile.template,
             )
-    except (OSError, UnicodeError, ValueError):
+    except OSError, UnicodeError, ValueError:
         add(
             "REG_INVALID_INITIAL_STATUS",
             actual="unreadable form",

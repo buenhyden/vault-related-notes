@@ -85,7 +85,7 @@ def _reaches(root: Path, older: str, newer: str) -> bool:
             ).returncode
             == 0
         )
-    except (OSError, subprocess.SubprocessError):
+    except OSError, subprocess.SubprocessError:
         return False
 
 

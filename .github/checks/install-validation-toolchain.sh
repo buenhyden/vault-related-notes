@@ -71,13 +71,13 @@ import pathlib
 import sys
 
 pins = {
-    "PyYAML": "6.0.1",
-    "jsonschema": "4.10.3",
+    "PyYAML": "6.0.5",
+    "jsonschema": "4.26.0",
     "markdownlint-cli2": "0.23.0",
     "yamllint": "1.38.0",
-    "ruff": "0.16.6",
+    "ruff": "0.17.8",
     "shellcheck": "0.11.0",
-    "pip-audit": "2.9.0",
+    "pip-audit": "2.10.1",
     "corepack": "0.34.6",
     "npm": None,
     "trivy": None,
@@ -123,16 +123,16 @@ PY
   pip_specs=()
   npm_specs=()
   if [[ "$application_required" == true ]]; then
-    pip_specs+=(pre-commit==4.6.2)
+    pip_specs+=(pre-commit==4.7.0)
   fi
   while IFS= read -r selected; do
     case "$selected" in
       "") ;;
-      PyYAML) pip_specs+=(PyYAML==6.0.1) ;;
-      jsonschema) pip_specs+=(jsonschema==4.10.3) ;;
+      PyYAML) pip_specs+=(PyYAML==6.0.5) ;;
+      jsonschema) pip_specs+=(jsonschema==4.26.0) ;;
       yamllint) pip_specs+=(yamllint==1.38.0) ;;
-      ruff) pip_specs+=(ruff==0.16.6) ;;
-      pip-audit) pip_specs+=(pip-audit==2.9.0) ;;
+      ruff) pip_specs+=(ruff==0.17.8) ;;
+      pip-audit) pip_specs+=(pip-audit==2.10.1) ;;
       markdownlint-cli2) npm_specs+=(markdownlint-cli2@0.23.0) ;;
       corepack) npm_specs+=(corepack@0.34.6) ;;
       shellcheck) install_shellcheck ;;
@@ -165,10 +165,10 @@ checks_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 if [[ "$lint_format_only" == true ]]; then
   # Publication checks only lint and format the exact main checkout. Keep
   # their toolchain small enough for the bounded release job.
-  python3 -m pip install yamllint==1.38.0 ruff==0.16.6
+  python3 -m pip install yamllint==1.38.0 ruff==0.17.8
   exit 0
 fi
 
 bash "$checks_dir/install-stack-toolchain.sh" validation
 
-python3 -m pip install PyYAML==6.0.1 jsonschema==4.10.3 "$@" yamllint==1.38.0 pre-commit==4.6.2 ruff==0.16.6
+python3 -m pip install PyYAML==6.0.5 jsonschema==4.26.0 "$@" yamllint==1.38.0 pre-commit==4.7.0 ruff==0.17.8

@@ -78,7 +78,7 @@ def unborn_head(root: Path) -> bool:
             check=False,
             env=environment,
         )
-    except (OSError, subprocess.TimeoutExpired):
+    except OSError, subprocess.TimeoutExpired:
         return False
     return result.returncode == 1
 
@@ -231,7 +231,7 @@ def generations(root: Path) -> tuple[Generation, ...]:
             )
             for entry in raw
         )
-    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+    except OSError, ValueError, KeyError, TypeError, AttributeError:
         parsed = ()
     _CACHE[key] = parsed
     return parsed
@@ -396,7 +396,7 @@ def prime_shows(
             check=True,
             **batch,
         ).stdout
-    except (OSError, subprocess.SubprocessError):
+    except OSError, subprocess.SubprocessError:
         return
     offset = 0
     for name in names:
@@ -667,7 +667,7 @@ def proven_at_base(root: Path, relatives: tuple[str, ...]):
         for relative in relatives:
             try:
                 current = (Path(root) / relative).read_text(encoding="utf-8")
-            except (OSError, UnicodeError):
+            except OSError, UnicodeError:
                 return None
             base = run(
                 ["git", "show", f"{generation.base_revision}:{relative}"],

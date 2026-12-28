@@ -140,7 +140,7 @@ class MemoryLifecycleTests(StoreCase):
                 connection = sqlite3.connect(backup.as_uri() + "?mode=ro", uri=True)
                 connection.execute("SELECT count(*) FROM revision").fetchone()
                 readable = True
-            except (sqlite3.Error, OSError):
+            except sqlite3.Error, OSError:
                 pass
             finally:
                 if connection is not None:

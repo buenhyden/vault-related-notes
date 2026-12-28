@@ -86,7 +86,7 @@ def _git(root: Path, *args: str) -> int | None:
         return git_lineage.run(
             ["git", "-C", str(root), *args], capture_output=True, timeout=30
         ).returncode
-    except (OSError, subprocess.SubprocessError):
+    except OSError, subprocess.SubprocessError:
         return None
 
 
@@ -98,7 +98,7 @@ def _shallow(root: Path) -> bool:
             text=True,
             timeout=30,
         )
-    except (OSError, subprocess.SubprocessError):
+    except OSError, subprocess.SubprocessError:
         return True
     return out.returncode != 0 or out.stdout.strip() != "false"
 
@@ -111,7 +111,7 @@ def _object_type(root: Path, name: str) -> str | None:
             text=True,
             timeout=30,
         )
-    except (OSError, subprocess.SubprocessError):
+    except OSError, subprocess.SubprocessError:
         return None
     return out.stdout.strip() if out.returncode == 0 else None
 

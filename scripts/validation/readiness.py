@@ -149,7 +149,7 @@ def design_initialization() -> int:
 
     try:
         workspace_mode = load_identity(ROOT).workspace_mode
-    except (OSError, ValueError):
+    except OSError, ValueError:
         print("[ERROR] FAIL: Workspace identity manifest is missing or invalid.")
         return 2
 

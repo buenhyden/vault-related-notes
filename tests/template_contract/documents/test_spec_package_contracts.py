@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 import os
 from pathlib import Path
 import re
@@ -247,7 +247,7 @@ class SpecPackageContractTests(unittest.TestCase):
             findings = validate_lifecycle_snapshot(
                 self.registry,
                 snapshot,
-                as_of=datetime.now(timezone.utc).date(),
+                as_of=datetime.now(UTC).date(),
                 root=ROOT,
             )
             self.assertEqual(

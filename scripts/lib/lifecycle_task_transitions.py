@@ -63,7 +63,7 @@ def fresh_parent_approval(
                 if revision
                 else task.read_text(encoding="utf-8")
             )
-        except (OSError, UnicodeError):
+        except OSError, UnicodeError:
             return False
         parsed, _ = parse_frontmatter(current or "", path=relative)
         if parsed is None or (
@@ -127,7 +127,7 @@ def task_has_approved_parents(
         from spec_plan_authority import package_execution_view
     try:
         parents = package_execution_view(root, root / path, revision)
-    except (OSError, UnicodeError):
+    except OSError, UnicodeError:
         return False
     return (
         parents.parent_authority_statuses == ("approved", "approved")

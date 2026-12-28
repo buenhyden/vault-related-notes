@@ -133,7 +133,7 @@ def _generation(root: Path, oid: str) -> str:
     try:
         text = raw.decode("utf-8")
         data = json.loads(text)
-    except (ValueError, UnicodeError):
+    except ValueError, UnicodeError:
         _fail("RELEASE_PROJECTION_REGISTRY", f"{oid} Registry is unreadable")
     generation = data.get("schema_version") if isinstance(data, dict) else None
     if generation not in READABLE_GENERATIONS:
@@ -181,7 +181,7 @@ def _index(root: Path) -> dict[str, tuple[int, bytes]]:
             raw_mode, raw_oid, stage = metadata.split(b" ")
             path = os.fsdecode(raw_path)
             mode = int(raw_mode, 8)
-        except (ValueError, UnicodeError):
+        except ValueError, UnicodeError:
             _fail("RELEASE_PROJECTION_INDEX", "malformed index record")
         if stage != b"0" or mode not in {0o100644, 0o100755, 0o120000}:
             _fail(

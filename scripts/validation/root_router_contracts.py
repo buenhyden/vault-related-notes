@@ -396,7 +396,7 @@ def _validate_unique_roles(root: Path, diagnostics: list[RouterDiagnostic]) -> N
             continue
         try:
             text = candidate.read_text(encoding="utf-8")
-        except (OSError, UnicodeError):
+        except OSError, UnicodeError:
             continue
         projected = _without_inline_code(_semantic_projection(text))
         for marker in ROLE_MARKERS:

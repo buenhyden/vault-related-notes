@@ -565,7 +565,7 @@ def _validate_cross_links(root: Path | None = None) -> int:
         try:
             source_text = read_text(root, relative)
             links = local_markdown_link_occurrences(source_text)
-        except (OSError, UnicodeError, ValueError):
+        except OSError, UnicodeError, ValueError:
             print(f"  ERROR: PARSER: {relative}")
             print("         -> Markdown link extraction failed")
             broken += 1
@@ -618,7 +618,7 @@ def _validate_cross_links(root: Path | None = None) -> int:
             ):
                 try:
                     target_text = read_text(root, target_path)
-                except (OSError, UnicodeError):
+                except OSError, UnicodeError:
                     target_text = ""
                 if not _anchor_present(target_text, fragment):
                     print(f"  ERROR: ANCHOR: {relative}")
@@ -644,7 +644,7 @@ def lifecycle_snapshot(
     for relative_path in _discover_governed_paths(root, registry):
         try:
             text = read_text(root, relative_path)
-        except (OSError, UnicodeError):
+        except OSError, UnicodeError:
             continue
         parsed, _ = _parse_registered_frontmatter(registry, relative_path, text)
         if parsed is None:

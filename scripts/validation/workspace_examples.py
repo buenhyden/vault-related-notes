@@ -130,8 +130,8 @@ def _validate_admission(admission: dict[str, Any], prefix: str) -> list[str]:
             or "\\" in raw_path
             or (len(parts) < 2)
             or (parts[0] != "examples")
-            or any((part in {"", ".", ".."} for part in parts))
-            or any((not SEGMENT_RE.fullmatch(part) for part in parts[1:]))
+            or any(part in {"", ".", ".."} for part in parts)
+            or any(not SEGMENT_RE.fullmatch(part) for part in parts[1:])
         ):
             errors.append(
                 f"{prefix}: path must be a normalized examples/<root> POSIX path"
@@ -143,10 +143,8 @@ def _validate_admission(admission: dict[str, Any], prefix: str) -> list[str]:
         not isinstance(scopes, list)
         or not scopes
         or any(
-            (
-                not isinstance(scope, str) or not SCOPE_RE.fullmatch(scope)
-                for scope in scopes
-            )
+            not isinstance(scope, str) or not SCOPE_RE.fullmatch(scope)
+            for scope in scopes
         )
         or (len(set(scopes)) != len(scopes))
     ):
@@ -387,7 +385,7 @@ def main(argv: list[str] | None = None) -> int:
         if (
             candidate.is_absolute()
             or "\\" in args.check_path
-            or any((part in {"", ".", ".."} for part in candidate.parts))
+            or any(part in {"", ".", ".."} for part in candidate.parts)
             or (candidate_text != args.check_path.rstrip("/"))
         ):
             errors.append(

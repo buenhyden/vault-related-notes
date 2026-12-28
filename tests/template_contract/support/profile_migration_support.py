@@ -21,7 +21,7 @@ def _git(root: Path, *args: str) -> str | None:
             check=False,
             timeout=20,
         )
-    except (OSError, subprocess.TimeoutExpired, UnicodeError):
+    except OSError, subprocess.TimeoutExpired, UnicodeError:
         return None
     return result.stdout if result.returncode == 0 else None
 

@@ -7,8 +7,8 @@ manage one virtual environment in the Git-ignored `.workspace-env/` of the
 main worktree from the committed hash lock, only with `--apply`; they never
 touch global, user-site or shell configuration. `run` fetches one commit and
 its history into an owner-marked, locked run directory and validates it inside
-bubblewrap with no network, no host home, no runtime sockets, no inherited
-input or environment and only the workspace toolset. `selftest` probes that
+bubblewrap with no network, no runtime sockets, no inherited input or
+environment, and nothing of the host home but the workspace toolset and its Python. `selftest` probes that
 boundary with positive controls. `cleanup` removes only run directories this
 workspace owns whose lock is free. Docker and Kubernetes are never used: this
 template has no service stack, and the host daemon may run the user's own
@@ -56,6 +56,7 @@ from validation_env_support import (
     git_env,
     hold_lock,
     installed_pins_match_lock,
+    interpreter_prefix,
     judge,
     locked_pins,
     lock_free,
@@ -250,12 +251,10 @@ def _run_install_command(
 
 
 def _base_interpreter() -> Path:
-    """Use the base interpreter; Linux sandbox execution additionally requires /usr."""
+    """Use the base interpreter; the Linux sandbox must be able to show its tree."""
     base = Path(getattr(sys, "_base_executable", sys.executable)).resolve()
-    if os.name != "nt" and not base.is_relative_to("/usr"):
-        raise EnvError(
-            "ENV_INTERPRETER", f"{base} is outside /usr; run with the system python3"
-        )
+    if os.name != "nt":
+        interpreter_prefix(base)
     return base
 
 
@@ -787,7 +786,7 @@ def selftest(cwd: Path, ref: str) -> dict:
         os.environ.pop(canary, None)
     try:
         probe = json.loads(outcome.pop("log_tail", "").strip().splitlines()[-1])
-    except (ValueError, IndexError):
+    except ValueError, IndexError:
         return {
             **outcome,
             "passed": False,

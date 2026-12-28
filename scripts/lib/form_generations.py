@@ -715,7 +715,7 @@ def _commit_exists(root, revision: str) -> bool:
             check=False,
             timeout=30,
         )
-    except (OSError, subprocess.SubprocessError):
+    except OSError, subprocess.SubprocessError:
         return False
     return result.returncode == 0
 

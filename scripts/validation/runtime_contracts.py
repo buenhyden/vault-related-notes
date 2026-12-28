@@ -80,7 +80,7 @@ def frontmatter_value(path: Path, key: str) -> str | None:
 
     try:
         text = path.read_text(encoding="utf-8")
-    except (OSError, UnicodeError):
+    except OSError, UnicodeError:
         return None
     if not text.startswith("---\n"):
         return None

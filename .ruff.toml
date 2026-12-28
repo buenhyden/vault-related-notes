@@ -9,7 +9,7 @@
 # `line-length` is the corpus's own shape rather than a preference: of 45,769
 # tracked Python lines, 99% are 88 characters or fewer.
 line-length = 88
-target-version = "py312"
+target-version = "py314"
 
 [format]
 quote-style = "double"

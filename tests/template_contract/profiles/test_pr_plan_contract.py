@@ -128,7 +128,7 @@ class PrPlanContractTests(unittest.TestCase):
     def _process_running(self, pid: int) -> bool:
         try:
             return Path(f"/proc/{pid}/stat").read_text().split()[2] != "Z"
-        except (FileNotFoundError, ProcessLookupError):
+        except FileNotFoundError, ProcessLookupError:
             return False
 
     def test_controller_sigterm_cleans_installer_descendants(self) -> None:

@@ -99,7 +99,7 @@ def governed_skill_registry_mapping_findings(
         rel = display_path(path)
         try:
             text = path.read_text(encoding="utf-8")
-        except (OSError, UnicodeError):
+        except OSError, UnicodeError:
             continue
         for number, line in enumerate(
             strip_nonsemantic_markdown(text).splitlines(), start=1
@@ -145,7 +145,7 @@ def governed_skill_form_findings(skill_paths: Iterable[Path]) -> list[str]:
         rel = display_path(path)
         try:
             text = path.read_text(encoding="utf-8")
-        except (OSError, UnicodeError):
+        except OSError, UnicodeError:
             continue
         fence_character: str | None = None
         fence_length = 0
@@ -177,7 +177,7 @@ def governed_skill_inventory_findings(skill_paths: Iterable[Path]) -> list[str]:
         rel = display_path(path)
         try:
             text = path.read_text(encoding="utf-8")
-        except (OSError, UnicodeError):
+        except OSError, UnicodeError:
             continue
         for columns in markdown_table_header_columns(strip_nonsemantic_markdown(text)):
             for column in columns:
@@ -206,7 +206,7 @@ def governed_skill_catalog_findings(
     """Verify direct catalog entries against canonical native Skill metadata."""
     try:
         catalog = catalog_path.read_text(encoding="utf-8")
-    except (OSError, UnicodeError):
+    except OSError, UnicodeError:
         return [
             f"{display_path(catalog_path)} could not be read; the catalog check cannot run and is not a pass"
         ]
@@ -249,7 +249,7 @@ def governed_skill_catalog_findings(
         indexed.add(name)
         try:
             text = path.read_text(encoding="utf-8")
-        except (OSError, UnicodeError):
+        except OSError, UnicodeError:
             findings.append(
                 f"{display_path(path)} — Skill could not be read; metadata is unverified"
             )
@@ -491,7 +491,7 @@ def governed_skill_reference_findings(
         rel = display_path(path)
         try:
             text = path.read_text(encoding="utf-8")
-        except (OSError, UnicodeError):
+        except OSError, UnicodeError:
             continue
         lines = {line.strip() for line in strip_nonsemantic_markdown(text).splitlines()}
         if RELATED_DOCUMENTS_HEADING not in lines:

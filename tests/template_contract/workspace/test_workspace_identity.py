@@ -137,9 +137,9 @@ class WorkspaceIdentityTests(unittest.TestCase):
                 project_name="Sample Project",
             )
             expected = (
-                '{\n  "schema_version": 1,\n  "workspace_mode": "derived",\n'
-                '  "project_name": "Sample Project"\n}\n'
-            ).encode()
+                b'{\n  "schema_version": 1,\n  "workspace_mode": "derived",\n'
+                b'  "project_name": "Sample Project"\n}\n'
+            )
             self.assertEqual(expected, (root / ".project-template.json").read_bytes())
             self.assertEqual("derived", identity.load_identity(root).workspace_mode)
 

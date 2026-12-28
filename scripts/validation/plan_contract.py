@@ -131,7 +131,7 @@ def main(argv: list[str] | None = None) -> int:
     installation_started = time.monotonic()
     try:
         installation_status = _run_installer(command, args.root)
-    except (OSError, InterruptedError, subprocess.TimeoutExpired):
+    except OSError, InterruptedError, subprocess.TimeoutExpired:
         print("ERROR: selected tool installation unavailable", file=sys.stderr)
         return 1
     except KeyboardInterrupt:

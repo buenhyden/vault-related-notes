@@ -98,7 +98,7 @@ def validate_workflow_roles(workflow_data: dict[Path, dict[str, Any]]) -> list[s
         workspace_mode = profiles.load_identity(
             repository_path(Path("."))
         ).workspace_mode
-    except (OSError, ValueError, TypeError):
+    except OSError, ValueError, TypeError:
         workspace_mode = "template"
     workflow_names = {
         name

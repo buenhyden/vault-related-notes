@@ -62,7 +62,7 @@ def _check_containment(root: Path, rel_path: str, *, must_exist: bool) -> str | 
         try:
             resolved = candidate.resolve(strict=True)
             resolved.relative_to(resolved_root)
-        except (OSError, ValueError):
+        except OSError, ValueError:
             return f"path escapes workspace root `{rel_path}`"
         if resolved.is_dir():
             return f"path must reference a file, not a directory `{rel_path}`"
@@ -73,7 +73,7 @@ def _check_containment(root: Path, rel_path: str, *, must_exist: bool) -> str | 
         probe = probe.parent
     try:
         probe.resolve(strict=True).relative_to(resolved_root)
-    except (OSError, ValueError):
+    except OSError, ValueError:
         return f"planned path ancestor escapes workspace root `{rel_path}`"
     return None
 

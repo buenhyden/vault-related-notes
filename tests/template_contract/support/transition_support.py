@@ -29,7 +29,7 @@ import re
 import shutil
 import subprocess
 import tempfile
-from typing import Callable
+from collections.abc import Callable
 
 from tests.template_contract.support.workspace_support import copy_workspace
 from scripts.lib import form_generations

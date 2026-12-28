@@ -106,7 +106,7 @@ def validate_ci_skip_substitutes(
         hooks = [hook for repo in config["repos"] for hook in repo["hooks"]]
         if not all(isinstance(hook, dict) for hook in hooks):
             raise ValueError("hook declaration must be a mapping")
-    except (OSError, ValueError, KeyError, TypeError, yaml.YAMLError):
+    except OSError, ValueError, KeyError, TypeError, yaml.YAMLError:
         return [".pre-commit-config.yaml: CI_PHASE_OWNER hook declarations unavailable"]
     for hook_id, expected_stage in (
         ("validate-docs-schema", "pre-commit"),
@@ -540,7 +540,7 @@ def validate_ci_skip_substitutes(
         or shell_commands(static_scans[0].get("run"))
         != [
             "set -euo pipefail",
-            "python3 -m pip install --disable-pip-version-check --quiet pre-commit==4.6.2",
+            "python3 -m pip install --disable-pip-version-check --quiet pre-commit==4.7.0",
             "scope=(--all-files)",
             'if [[ -n "$BASE_SHA" ]] && git diff --quiet "$BASE_SHA...HEAD" -- \\',
             ".pre-commit-config.yaml .github/zizmor.yml .github/actionlint.yaml bandit.yaml; then",

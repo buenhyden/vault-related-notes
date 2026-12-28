@@ -117,7 +117,7 @@ class ToolchainInstallBoundaryTests(unittest.TestCase):
             selected = {
                 "application_required": False,
                 "required_tools": [
-                    {"name": "PyYAML", "class": "required", "version": "6.0.1"},
+                    {"name": "PyYAML", "class": "required", "version": "6.0.5"},
                     {
                         "name": "markdownlint-cli2",
                         "class": "required",
@@ -130,7 +130,7 @@ class ToolchainInstallBoundaryTests(unittest.TestCase):
             self.assertEqual(
                 [
                     "npm install -g markdownlint-cli2@0.23.0",
-                    "python3 -m pip install PyYAML==6.0.1",
+                    "python3 -m pip install PyYAML==6.0.5",
                 ],
                 calls.read_text(encoding="utf-8").splitlines(),
             )
@@ -160,8 +160,8 @@ class ToolchainInstallBoundaryTests(unittest.TestCase):
 
             for tool, expected in (
                 (
-                    {"name": "pip-audit", "class": "required", "version": "2.9.0"},
-                    "python3 -m pip install pip-audit==2.9.0",
+                    {"name": "pip-audit", "class": "required", "version": "2.10.1"},
+                    "python3 -m pip install pip-audit==2.10.1",
                 ),
                 (
                     {"name": "corepack", "class": "required", "version": "0.34.6"},

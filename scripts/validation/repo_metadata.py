@@ -243,7 +243,7 @@ def validate_about_workflow_coverage() -> list[str]:
         generation = json.loads(
             (ROOT / "docs/99.templates/registry.json").read_text(encoding="utf-8")
         )["schema_version"]
-    except (OSError, ValueError, KeyError):
+    except OSError, ValueError, KeyError:
         return [
             "repository-surface workflow inventory Registry generation is unavailable"
         ]
@@ -298,7 +298,7 @@ def validate_security_branch_policy() -> list[str]:
     errors: list[str] = []
     try:
         mode = load_identity(ROOT).workspace_mode
-    except (OSError, ValueError, TypeError):
+    except OSError, ValueError, TypeError:
         mode = "template"
     required_rows = {
         "main": "production security support",

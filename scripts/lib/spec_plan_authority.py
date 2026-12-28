@@ -67,7 +67,7 @@ def _git(root: Path, *args: str) -> str | None:
             check=False,
             timeout=30.0,
         )
-    except (OSError, subprocess.TimeoutExpired, UnicodeError):
+    except OSError, subprocess.TimeoutExpired, UnicodeError:
         return None
     return result.stdout if result.returncode == 0 else None
 
@@ -286,7 +286,7 @@ def package_execution_view(
                 parents = (
                     json.loads(fields["parent_ids"].value) if name == "plan.md" else []
                 )
-            except (KeyError, ValueError):
+            except KeyError, ValueError:
                 parents = None
             if (
                 fields.get("type") is None

@@ -1,10 +1,10 @@
 ---
 title: "Provider Support Matrix"
-version: "8.6.0"
+version: "8.6.1"
 type: "governance/provider"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-23"
+updated: "2026-12-28"
 scope: {"subject": "Vault Related Notes provider support", "layer": "provider"}
 ---
 # Provider Support Matrix
@@ -399,7 +399,7 @@ Antigravity readiness or acceptance.
   - The ledger lies in the main worktree under `.workspace/diagnostics/hooks/question-ledger/`, one file
     for each task, and holds hashes and times, no question or answer text.
   - Questions in plain text pass no hook, so not asking them stays agent conduct.
-    A missing interpreter, a Python older than 3.11 or a hook timeout lets the
+    A missing interpreter, a Python older than 3.14 or a hook timeout lets the
     call through. Codex runs the
     hook only after the operator trusts it, and that its hooks cover these tools
     follows from its source, not from an observed run.

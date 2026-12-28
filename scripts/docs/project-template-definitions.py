@@ -7,7 +7,7 @@ without inventing authority, so a
 profile whose projection fails `docs/99.templates/01.contracts/template-definition.schema.json`
 is a Registry gap. The command prints each adopted form edition's semantic
 projection digest and the adopted common document contract's normalized source
-digest, which other repositories adopting the same edition compare, and fails on any schema error. It needs Python `jsonschema` 4.10.3, as the
+digest, which other repositories adopting the same edition compare, and fails on any schema error. It needs Python `jsonschema` 4.26.0, as the
 maintenance contract tests do.
 """
 
@@ -292,6 +292,7 @@ def schema_validator():
     """Read the local schema bundle and return its validator and edition digest."""
 
     import jsonschema
+    from referencing import Registry, Resource
 
     contracts = ROOT / "docs/99.templates/01.contracts"
     schema = json.loads(
@@ -300,13 +301,13 @@ def schema_validator():
     frontmatter = json.loads(
         (contracts / "document-frontmatter.schema.json").read_text(encoding="utf-8")
     )
-    resolver = jsonschema.RefResolver.from_schema(
-        schema, store={frontmatter["$id"]: frontmatter}
+    registry = Registry().with_resource(
+        frontmatter["$id"], Resource.from_contents(frontmatter)
     )
     edition_digest = digest(
         {"schema": schema, "version": frontmatter["properties"]["version"]}
     )
-    return jsonschema.Draft202012Validator(schema, resolver=resolver), edition_digest
+    return jsonschema.Draft202012Validator(schema, registry=registry), edition_digest
 
 
 def main() -> int:

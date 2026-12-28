@@ -25,7 +25,7 @@ python_manifests="$(
 if [[ -n "$python_manifests" && "$PURPOSE" == validation ]]; then
   # Auditing dependencies needs a manifest to read; without one there is
   # nothing to audit.
-  python3 -m pip install pip-audit==2.9.0
+  python3 -m pip install pip-audit==2.10.1
 fi
 
 # Bandit reads source, not dependencies, so it follows the same rule the

@@ -142,8 +142,9 @@ INLINE_HTML_TAG_RE = re.compile(
 
 # commonmark.js 0.31.2 normalizes reference labels with the host runtime's
 # `toLowerCase().toUpperCase()`.  Node v24.16.0 has 55 lowercase mappings that
-# Python 3.12.3's Unicode tables do not yet know.  The two ranges plus eight
-# singletons are the exhaustive HtmlRenderer-verified delta for that runtime;
+# Python 3.12.3's Unicode tables did not know.  Python 3.14.11 knows 27 of them
+# and gives the same result for those.  The two ranges plus eight singletons
+# are the exhaustive HtmlRenderer-verified delta for Python 3.12.3;
 # production remains deterministic and does not call Node or an external
 # oracle.
 COMMONMARK_JS_0_31_2_CASE_COMPAT = {

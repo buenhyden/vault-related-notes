@@ -1,6 +1,8 @@
 minimum_pre_commit_version: '3.7.0'
 fail_fast: false
 default_stages: [pre-commit]
+default_language_version:
+  python: python3.14
 # A bare `pre-commit install` installs only the `pre-commit` hook type. This
 # file stages hooks at three, so without this list the message check and the
 # pre-push checks are declared here and never installed by the documented
@@ -80,14 +82,14 @@ repos:
         files: '\.(sh|bash)$'
 
   - repo: https://github.com/python-jsonschema/check-jsonschema
-    rev: 0.37.2
+    rev: 0.40.0
     hooks:
       - id: check-dependabot
         files: '^\.github/dependabot\.yml$'
 
   # --- 2b. 코드 스타일 (Ruff) ---
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.16.6
+    rev: v0.17.8
     hooks:
       # The formatter owns the shape of this workspace's Python tooling; its
       # settings are in `.ruff.toml`. `ruff-check` stays dormant below: adopting
@@ -113,6 +115,8 @@ repos:
     rev: 1.9.4
     hooks:
       - id: bandit
+        # Bandit skips a file that its own Python cannot parse and still passes.
+        language_version: python3.14
         args: ['-c', 'bandit.yaml']
         additional_dependencies: ['bandit[toml]']
         files: '\.py$'
@@ -277,7 +281,7 @@ repos:
 
   # --- 7. 커밋 및 메시지 (Release) ---
   - repo: https://github.com/commitizen-tools/commitizen
-    rev: v4.15.1
+    rev: v4.21.2
     hooks:
       - id: commitizen
         # `.cz.toml` owns the complete first-line grammar. Keep the

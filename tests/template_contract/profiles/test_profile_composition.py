@@ -105,7 +105,7 @@ class ProfileCompositionTests(unittest.TestCase):
             result = owner.check_prerequisites("regression")
 
         self.assertEqual(1, result)
-        self.assertIn("jsonschema 4.10.3 is required", errors.getvalue())
+        self.assertIn("jsonschema 4.26.0 is required", errors.getvalue())
 
     def test_template_regression_rejects_other_jsonschema_version(self) -> None:
         owner = template_profile_owner()
@@ -123,7 +123,7 @@ class ProfileCompositionTests(unittest.TestCase):
             result = owner.check_prerequisites("regression")
 
         self.assertEqual(1, result)
-        self.assertIn("jsonschema 4.10.3 is required", errors.getvalue())
+        self.assertIn("jsonschema 4.26.0 is required", errors.getvalue())
 
     def test_jsonschema_is_not_required_by_release_or_derived_full(self) -> None:
         owner = profile_owner()

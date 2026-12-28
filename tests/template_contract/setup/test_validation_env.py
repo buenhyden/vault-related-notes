@@ -865,10 +865,10 @@ ve.install(root, True, update=True)
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             versions = {
-                "pre-commit": "pre-commit 4.6.2",
-                "ruff": "ruff 0.16.6",
+                "pre-commit": "pre-commit 4.7.0",
+                "ruff": "ruff 0.17.8",
                 "yamllint": "yamllint 1.38.0",
-                "yaml jsonschema": "6.0.1 4.10.3",
+                "yaml jsonschema": "6.0.5 4.26.0",
             }
             actual_run = ve._run_install_command
 
@@ -907,10 +907,10 @@ ve.install(root, True, update=True)
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             versions = {
-                "pre-commit": "pre-commit 4.6.2",
-                "ruff": "ruff 0.16.6",
+                "pre-commit": "pre-commit 4.7.0",
+                "ruff": "ruff 0.17.8",
                 "yamllint": "yamllint 1.38.0",
-                "yaml jsonschema": "6.0.1 4.10.3",
+                "yaml jsonschema": "6.0.5 4.26.0",
             }
             actual_run = ve._run_install_command
             fail_pip = False
@@ -974,10 +974,10 @@ ve.install(root, True, update=True)
                 },
             )
             versions = {
-                "pre-commit": "pre-commit 4.6.2",
-                "ruff": "ruff 0.16.6",
+                "pre-commit": "pre-commit 4.7.0",
+                "ruff": "ruff 0.17.8",
                 "yamllint": "yamllint 1.38.0",
-                "yaml jsonschema": "6.0.1 4.10.3",
+                "yaml jsonschema": "6.0.5 4.26.0",
             }
             for name in versions:
                 with self.subTest(tool=name):
@@ -1013,10 +1013,10 @@ ve.install(root, True, update=True)
                 },
             )
             versions = {
-                "pre-commit": "pre-commit 4.6.2",
-                "ruff": "ruff 0.16.6",
+                "pre-commit": "pre-commit 4.7.0",
+                "ruff": "ruff 0.17.8",
                 "yamllint": "yamllint 1.38.0",
-                "yaml jsonschema": "6.0.1 4.10.3",
+                "yaml jsonschema": "6.0.5 4.26.0",
             }
             with (
                 unittest.mock.patch.object(ve, "_tool_versions", return_value=versions),
@@ -1301,7 +1301,7 @@ ve.install(root, True, update=True)
         self.assertEqual(pins["pyyaml"], profiles.PYYAML_VERSION)
         self.assertEqual(pins["jsonschema"], profiles.JSONSCHEMA_VERSION)
         self.assertNotIn("detect-secrets", pins)
-        self.assertEqual(pins["pre-commit"], "4.6.2")
+        self.assertEqual(pins["pre-commit"], "4.7.0")
         self.assertEqual(pins["ruff"], ruff.group(1) if ruff else None)
         self.assertEqual(pins["yamllint"], yamllint.group(1) if yamllint else None)
 
@@ -1405,7 +1405,7 @@ class ToolsetTests(Fixture):
             self.assertIn(flag, pip)
 
     @unittest.skipUnless(os.name == "posix", "Linux sandbox interpreter constraint")
-    def test_an_interpreter_outside_usr_is_refused(self) -> None:
+    def test_an_interpreter_without_its_own_tree_is_refused(self) -> None:
         with (
             unittest.mock.patch.object(
                 ve.sys, "_base_executable", "/opt/py/bin/python3"
@@ -1577,8 +1577,38 @@ class SandboxShapeTests(unittest.TestCase):
         rw = [command[i + 1] for i, a in enumerate(command) if a == "--bind"]
         self.assertEqual(rw, ["/tmp/clone"])
 
+    @unittest.skipUnless(os.name == "posix", "Linux sandbox interpreter")
+    def test_a_python_outside_usr_adds_only_its_bin_and_lib(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            top = Path(directory).resolve()
+            tree, venv = top / "real/.local", top / "venv"
+            for path in (tree / "bin/python3.14", tree / "lib/python3.14/os.py"):
+                path.parent.mkdir(parents=True)
+                path.touch()
+            (tree / "share").mkdir()
+            (venv / "bin").mkdir(parents=True)
+            (venv / "bin/python3").symlink_to(tree / "bin/python3.14")
+            command = self.command(venv)
+            shown = [
+                command[i : i + 3]
+                for i, part in enumerate(command)
+                if part.endswith("bind") and command[i + 1].startswith(str(top))
+            ]
+            expected = [
+                ["--ro-bind", str(path), str(path)]
+                for path in (venv, tree / "bin", tree / "lib")
+            ]
+            self.assertEqual(expected, shown)
+            # A prefix that holds the home is refused, also through a link.
+            (top / "link").symlink_to(tree)
+            with (
+                unittest.mock.patch.object(Path, "home", return_value=top / "link"),
+                self.assertRaises(ve.EnvError) as raised,
+            ):
+                self.command(venv)
+            self.assertEqual(raised.exception.code, "ENV_INTERPRETER")
 
-@unittest.skipUnless(os.name == "posix", "Windows isolated run cleanup unavailable")
+
 class CleanupTests(Fixture):
     def test_kept_output_holds_disk_reservation_until_explicit_cleanup(self) -> None:
         pool = self.base / "admission"

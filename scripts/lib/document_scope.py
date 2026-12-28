@@ -344,7 +344,7 @@ def _tracked_paths(root: Path) -> set[str] | None:
             capture_output=True,
             check=True,
         ).stdout.decode("utf-8")
-    except (OSError, subprocess.CalledProcessError, UnicodeDecodeError):
+    except OSError, subprocess.CalledProcessError, UnicodeDecodeError:
         return None
     return {path for path in listed.split("\0") if path}
 

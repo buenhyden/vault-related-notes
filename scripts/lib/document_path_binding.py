@@ -435,7 +435,7 @@ def bound_reassignment_target(
     fields = {key: value.value for key, value in parsed.fields.items()}
     try:
         parents = json.loads(fields["parent_ids"])
-    except (KeyError, ValueError):
+    except KeyError, ValueError:
         return None
     return (
         sibling
@@ -501,7 +501,7 @@ def _package_structure(
         return [], ("Spec/Plan type or stable identity disagrees with package path",)
     try:
         plan_parents = json.loads(parsed["plan"]["parent_ids"])
-    except (KeyError, ValueError):
+    except KeyError, ValueError:
         return [], ("Plan parent_ids is unavailable",)
     if plan_parents != [parsed["spec"]["artifact_id"]]:
         return [], ("Plan does not name its direct Spec parent",)
@@ -542,7 +542,7 @@ def _package_structure(
         identity = f"SPEC-{number}-TSK-{task_match.group(1)}"
         try:
             parents = json.loads(fields["parent_ids"])
-        except (KeyError, ValueError):
+        except KeyError, ValueError:
             return [], (f"{path.name} parent_ids is unavailable",)
         if (
             fields.get("type") != "sdlc/task"

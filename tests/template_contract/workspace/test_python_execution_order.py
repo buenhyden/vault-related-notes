@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import annotationlib
 import sys as _sys
 from pathlib import Path as _Path
 
@@ -12,6 +13,18 @@ import unittest
 
 from tests.template_contract.support.workspace_support import *  # noqa: F401,F403
 from tests.template_contract.support.workspace_support import WorkspacePathTestCase  # noqa: F401
+
+# Python 3.14 refuses a direct binding inside an annotation. The validator reads the
+# tree without compiling it, so these cases still test the validator.
+BINDS_IN_ANNOTATION = {
+    "parameter-annotation",
+    "return-annotation",
+    "valued-module-annotation",
+    "bare-module-annotation",
+    "local-annotation-scope-isolated",
+    "vararg-restore-before-keyword-only-escape",
+    "vararg-escape-before-keyword-only-restore",
+}
 
 
 class PythonExecutionOrderTests(WorkspacePathTestCase):
@@ -227,7 +240,11 @@ class PythonExecutionOrderTests(WorkspacePathTestCase):
                 producer = root / relative
                 producer.parent.mkdir(parents=True)
                 source = f"{owner_line}\n{bypass_source}"
-                compile(source, relative, "exec", dont_inherit=True)
+                if case_name in BINDS_IN_ANNOTATION:
+                    with self.assertRaises(SyntaxError):
+                        compile(source, relative, "exec", dont_inherit=True)
+                else:
+                    compile(source, relative, "exec", dont_inherit=True)
                 producer.write_text(source, encoding="utf-8")
                 self.initialize_fixture_repository(root)
 
@@ -247,6 +264,11 @@ class PythonExecutionOrderTests(WorkspacePathTestCase):
             compile(runtime_source, "<annotation-order>", "exec", dont_inherit=True),
             namespace,
         )
+        # Python 3.14 evaluates an annotation when something reads it. The
+        # validator still models the earlier order. The one file that it governs
+        # defers its annotations, so the difference does not reach that file.
+        self.assertEqual(["value"], namespace["events"])
+        namespace["__annotate__"](annotationlib.Format.VALUE)
         self.assertEqual(
             ["value", "annotation", "bare-annotation"],
             namespace["events"],
@@ -302,6 +324,7 @@ class PythonExecutionOrderTests(WorkspacePathTestCase):
                     source,
                     rejected=rejected,
                     future_annotations=future_annotations,
+                    compiles=case_name not in BINDS_IN_ANNOTATION,
                 )
 
     def test_python_output_contract_models_function_definition_order(self) -> None:
@@ -325,20 +348,17 @@ class PythonExecutionOrderTests(WorkspacePathTestCase):
             "**options: mark('kwarg')) -> mark('return'):\n"
             "    events.append('body')\n"
         )
+        namespace = {"decorate": decorate, "events": events, "mark": mark}
         exec(
             compile(runtime_source, "<function-order>", "exec", dont_inherit=True),
-            {
-                "decorate": decorate,
-                "events": events,
-                "mark": mark,
-            },
+            namespace,
         )
+        definition = ["decorator-1", "decorator-2", "default", "keyword-default"]
+        self.assertEqual(definition, events)
+        annotationlib.get_annotations(namespace["render"])
         self.assertEqual(
             [
-                "decorator-1",
-                "decorator-2",
-                "default",
-                "keyword-default",
+                *definition,
                 "regular",
                 "positional-only",
                 "vararg",
@@ -393,6 +413,7 @@ class PythonExecutionOrderTests(WorkspacePathTestCase):
                     source,
                     rejected=rejected,
                     future_annotations=future_annotations,
+                    compiles=case_name not in BINDS_IN_ANNOTATION,
                 )
 
     def test_python_output_contract_models_augassign_target_order(self) -> None:

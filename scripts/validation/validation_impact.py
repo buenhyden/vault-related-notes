@@ -320,7 +320,7 @@ def _tools(
         tools.append(ToolRequirement("trivy", "required"))
     if "dependency-audit" in members:
         if names & {"requirements.txt", "pyproject.toml"}:
-            tools.append(ToolRequirement("pip-audit", "required", "2.9.0"))
+            tools.append(ToolRequirement("pip-audit", "required", "2.10.1"))
         if "package.json" in names:
             if "package-lock.json" in names:
                 tools.append(ToolRequirement("npm", "required"))

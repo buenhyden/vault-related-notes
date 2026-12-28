@@ -400,7 +400,7 @@ def stage12_declared_identifiers(root: Path | None = None) -> set[str]:
         for path in sorted(stage_root.rglob("*.md")):
             try:
                 text = path.read_text(encoding="utf-8")
-            except (OSError, UnicodeError):
+            except OSError, UnicodeError:
                 continue
             declared.update(declared_requirement_ids(text))
             declared.update(DECLARED_ARTIFACT.findall(text))
@@ -418,7 +418,7 @@ def spec_traceability_findings(
     base = ROOT if root is None else root
     try:
         text = spec_path.read_text(encoding="utf-8")
-    except (OSError, UnicodeError):
+    except OSError, UnicodeError:
         return []
     try:
         rel = spec_path.relative_to(base).as_posix()
@@ -745,7 +745,7 @@ def tdd_coverage(tasks_dir: Path, *, fail_on_missing: bool) -> int:
                 raise ValueError("no regular Task source with bound Spec")
             text = task_file.read_text(encoding="utf-8")
             approved_scope = bool(parent_state) and _current_approved_plan(spec)
-        except (OSError, UnicodeError, ValueError):
+        except OSError, UnicodeError, ValueError:
             results = [
                 TddEvidenceResult(
                     task_file.name,

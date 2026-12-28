@@ -10,7 +10,7 @@ const context = await esbuild.context({
   external: ["obsidian", "electron", "@codemirror/*", "@lezer/*", ...builtinModules, ...builtinModules.map((m) => `node:${m}`)],
   format: "cjs",
   platform: "node",
-  target: "es2022",
+  target: "es2025",
   logLevel: "info",
   sourcemap: production ? false : "inline",
   treeShaking: true,

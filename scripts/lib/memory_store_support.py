@@ -164,7 +164,7 @@ def repo_digest(root: Path, relative: str) -> str | None:
         while chunk := os.read(file, 1024 * 1024):
             digest.update(chunk)
         return digest.hexdigest()
-    except (OSError, ValueError):
+    except OSError, ValueError:
         return None
     finally:
         for fd in reversed(opened):
