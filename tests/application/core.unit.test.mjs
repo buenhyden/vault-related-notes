@@ -6,7 +6,18 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { core, DEFAULT_CLI, DEFAULT_QUERY_TIMEOUT_MS, DEFAULTS, LIMIT, MAX_LIMIT, MIN_LIMIT, RevisionCache } from "../../src/core.ts";
+import {
+  core,
+  DEFAULT_CLI,
+  DEFAULT_QUERY_TIMEOUT_MS,
+  DEFAULTS,
+  LIMIT,
+  MAX_LIMIT,
+  MAX_SCORE,
+  MIN_LIMIT,
+  MIN_SCORE,
+  RevisionCache,
+} from "../../src/core.ts";
 import { BASIC, DEFAULT_ENV as env, fakeSend, KEY, point } from "./helpers.mjs";
 
 const repoRoot = path.resolve(import.meta.dirname, "../..");
@@ -640,4 +651,43 @@ test("DESIGN.md and styles.css align with hy.design-system console/Operate token
   assert.match(css, /prefers-reduced-motion:\s*reduce/u);
   assert.match(css, /prefers-contrast:\s*more/u);
   assert.match(css, /max\(var\(--font-ui-smaller,\s*12px\),\s*12px\)/u);
+  assert.match(css, /\.vrn-inline-action\b/u);
+});
+
+test("minScore normalization clamps to [0, 1] and related filters below threshold before vector fetch", async () => {
+  assert.equal(DEFAULTS.minScore, 0);
+  assert.equal(MIN_SCORE, 0);
+  assert.equal(MAX_SCORE, 1);
+  assert.equal(core.normalizeMinScore(undefined), 0);
+  assert.equal(core.normalizeMinScore(null), 0);
+  assert.equal(core.normalizeMinScore(""), 0);
+  assert.equal(core.normalizeMinScore("   "), 0);
+  assert.equal(core.normalizeMinScore("abc"), 0);
+  assert.equal(core.normalizeMinScore(Number.NaN), 0);
+  assert.equal(core.normalizeMinScore(Number.POSITIVE_INFINITY), 0);
+  assert.equal(core.normalizeMinScore(-0.5), 0);
+  assert.equal(core.normalizeMinScore("0.75"), 0.75);
+  assert.equal(core.normalizeMinScore(0.756), 0.76);
+  assert.equal(core.normalizeMinScore(1.5), 1);
+
+  const calls = [];
+  const points = [
+    point("a0", "20_ZK/a.md", 1),
+    point("b0", "20_ZK/b.md", 0.9, "", [1, 0]),
+    point("c0", "30_PARA/c.md", 0.7, "", [1, 0]),
+  ];
+  const call = core.client(core.readConfig(env), fakeSend(points, calls));
+  const filtered = await core.related(call, "20_ZK/a.md", 10, [], undefined, 0.8);
+  assert.deepEqual(
+    filtered.items.map((item) => item.path),
+    ["20_ZK/b.md"],
+  );
+  assert.equal(calls.length, 2, "below-threshold neighbours drop before requesting vectors");
+});
+
+test("isSearchRow accepts optional text string or null and rejects non-string text", () => {
+  const sha = "a".repeat(64);
+  assert.equal(core.isSearchRow({ path: "20_ZK/a.md", score: 0.8, source: "current", file_sha256: sha, text: "hello" }), true);
+  assert.equal(core.isSearchRow({ path: "20_ZK/a.md", score: 0.8, source: "changed", text: null }), true);
+  assert.equal(core.isSearchRow({ path: "20_ZK/a.md", score: 0.8, source: "current", file_sha256: sha, text: 42 }), false);
 });

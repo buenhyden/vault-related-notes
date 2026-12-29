@@ -229,3 +229,24 @@ test("the panel menu and command palette trigger the same confirmed index update
   assert.match(t.h.notices.at(-1), /중지했습니다/u);
   assert.equal(t.row().label, "갱신");
 });
+
+test("inline stale-index button in the panel runs the same confirmed preview and modal flow", async () => {
+  const t = await open(() => ({ stdout: summary(10, 8, 1) }));
+  const view = t.h.getViewFactory()({ app: t.h.app });
+  t.h.app.workspace.getLeavesOfType = () => [{ view }];
+  view.render("현재 노트와 일치하는 색인이 없습니다.", t.h.file, undefined, true);
+  const [inlineBtn] = view.contentEl.querySelectorAll(".vrn-inline-action");
+  assert.ok(inlineBtn, "stale panel message renders inline index button");
+
+  inlineBtn.fire("click");
+  await tick();
+  assert.equal(inlineBtn.textContent, "중지", "inline button label reflects active run");
+  assert.deepEqual(t.runs(), [["--prune", "--dry-run"]], "inline button previews before changing anything");
+  t.button("취소").fire("click");
+  await tick();
+  assert.equal(inlineBtn.textContent, "노트 색인 갱신", "inline button label restores after run ends");
+  assert.equal(t.h.spawns.length, 1, "cancelling after inline trigger changes nothing");
+
+  view.render("관련 노트가 없습니다.", t.h.file, { items: [], edges: [] }, false);
+  assert.equal(view.contentEl.querySelectorAll(".vrn-inline-action").length, 0, "non-stale notice renders no inline button");
+});

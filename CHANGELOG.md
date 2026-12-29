@@ -7,11 +7,13 @@ Plugin releases are published as GitHub Releases via `.github/workflows/plugin-r
 
 ### Added
 - **design:** Initialized root `DESIGN.md` and aligned `styles.css` with `buenhyden/hy.design-system` (`v3.16.3`, `console` archetype / `Operate` mode) fallback tokens under Obsidian host CSS variable priority, with `>= 12px` metadata readability floor, `word-break: keep-all`, `:focus-visible` outlines, and `prefers-contrast: more` support
-- **settings/panel:** Added `표시할 관련 노트 수` (`1–50`, default `10`) setting, plus `노트 색인 갱신` command palette and panel `⋯` menu entrypoints sharing the confirmed preview-and-modal workflow
+- **settings/panel:** Added `표시할 관련 노트 수` (`1–50`, default `10`) and `최소 유사도` (`0–1`, default `0`) settings, plus `노트 색인 갱신` command palette, panel `⋯` menu, and inline stale-index banner buttons sharing the confirmed preview-and-modal workflow
+- **search:** Added matched excerpt rendering (`showExcerpt`), hover preview, and drag-to-link support to the semantic search modal
+- **docs:** Graduated the QA & CI/CD operations guide (`GDE-0003`) to `active`
 
 ### Fixed
-- **search:** Added a 30-second default timeout and `AbortController` cancellation for semantic search (`query`) CLI processes on new query, modal close, invalidation, or plugin unload
-- **graph:** Tracked active `pointerId` and primary-button checks during node drag and background pan, separated macOS `Cmd`-only vs `Ctrl`/`Meta` new-tab modifiers, and added keyboard `focus`/`blur` neighborhood highlighting, `aria-label`, and `Space` key activation
+- **search/settings:** Added a 30-second default timeout and `AbortController` cancellation for semantic search (`query`) CLI processes on new query, modal close, invalidation, settings tab close, or plugin unload
+- **graph:** Tracked active `pointerId` and primary-button checks during node drag and background pan, separated macOS `Cmd`-only vs `Ctrl`/`Meta` new-tab modifiers, changed the graph SVG role to `group` with `aria-label`, and added keyboard `focus`/`blur` neighborhood highlighting, `Space` activation, and `+`/`-`/`0` zoom/reset controls
 
 ## [0.6.0] - 2026-12-28
 

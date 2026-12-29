@@ -90,6 +90,16 @@
   margin-bottom: var(--vrn-space-sm);
 }
 
+.vrn-inline-action {
+  display: inline-block;
+  margin-left: var(--vrn-space-sm);
+  padding: 2px var(--vrn-space-sm);
+  border-radius: var(--vrn-radius-sm);
+  font-size: var(--vrn-font-meta);
+  color: var(--text-on-accent, var(--vrn-on-accent));
+  background: var(--interactive-accent, var(--vrn-accent));
+}
+
 .vrn-list {
   list-style: none;
   margin: 0;
@@ -108,6 +118,8 @@
 .vrn-link:focus-visible,
 .vrn-toggle:focus-visible,
 .vrn-menu:focus-visible,
+.vrn-inline-action:focus-visible,
+.vrn-graph:focus-visible,
 .vrn-search input:focus-visible {
   outline: 2px solid var(--interactive-accent, var(--vrn-accent));
   outline-offset: 2px;
