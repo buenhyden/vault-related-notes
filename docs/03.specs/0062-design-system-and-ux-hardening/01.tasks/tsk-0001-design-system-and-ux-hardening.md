@@ -1,8 +1,8 @@
 ---
 title: "Design System Alignment and Plugin UX Hardening"
-version: "0.3.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "Frontend Engineer"
 updated: "2026-12-29"
 layer: "specs"
@@ -54,6 +54,8 @@ Frontend Engineer owns the work; the project owner accepts it.
 
 2026-12-29, review fixes: resolved all 5 findings (F1–F5) from independent review EVD-0009: scoped `SearchModal.contentEl` with `.vrn-search-modal` so `.vrn-status` and `.vrn-list` inherit `--vrn-*` tokens, made the list-link new-tab click test platform-aware for macOS (`darwin`), guarded `spawnCli` `close` with `if (settled) return;` against stale warning notices after abort/timeout, strengthened multi-pointer coordinate snapshot assertions and `modal.invalidate()` / `plugin.onunload()` abort tests, and populated actual RED/GREEN verification evidence in this Task.
 
+2026-12-29, delivery and acceptance: pushed branch `feat/design-system-and-ux-hardening` (`cbd7107`) and opened PR #66 targeting `main`. All hosted CI jobs passed on `cbd7107` (`EVD-0013`–`EVD-0017`: `Test Coverage / project threshold`, `Contract Tests` parallel & serial, `Pre-commit Checks` / `CI Result / selected checks`, and `Local security and secret checks`, plus `lint-pr`, `triage`, and `GitGuardian Security Checks`; `Optional CodeQL analysis` and `Scheduled and manual security review` were skipped as scheduled/optional workflows). Project owner's instruction of 2026-12-29 authorized completion and merge-commit integration to `main` after CI and independent review pass, followed by branch cleanup and `main` synchronization without tagging a release.
+
 ##### Blockers and Decisions
 
 No blocker is open.
@@ -76,6 +78,13 @@ No blocker is open.
 | EVD-0010 | AC-0002 | WU1 | review | Pre-fix diff against `main` (`99b7f9d`) for `ADR-0029`, `ADR-0030`, `REQ-0001-NFR-0001` | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
 | EVD-0011 | AC-0001 | WU1 | review | Post-fix diff against `main` (`99b7f9d`) confirming F1–F5 closure | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | EVD-0009 |
 | EVD-0012 | AC-0002 | WU1 | review | Post-fix diff against `main` (`99b7f9d`) confirming `ADR-0029`, `ADR-0030`, `REQ-0001-NFR-0001` | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
+| EVD-0013 | AC-0001 | WU1 | automated | All 89 plugin tests and coverage floor check on PR #66 candidate `cbd7107` | GitHub-hosted Ubuntu, Node 26.15.1, Python 3.14.11 | `bash .github/checks/check-coverage.sh "${COVERAGE_FILE:-coverage/coverage.xml}"` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52566843476 | true | EVD-0002 |
+| EVD-0014 | AC-0001 | WU1 | automated | Parallel repository contract test suite on PR #66 candidate `cbd7107` | GitHub-hosted Ubuntu, Python 3.14.11, Node 26.15.1 | `python3 scripts/qa/contract-shards.py --jobs 4 --part parallel` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52566843476 | true | none |
+| EVD-0015 | AC-0001 | WU1 | automated | Serial repository contract test suite on PR #66 candidate `cbd7107` | GitHub-hosted Ubuntu, Python 3.14.11, Node 26.15.1 | `python3 scripts/qa/contract-shards.py --jobs 4 --part serial` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52566843476 | true | none |
+| EVD-0016 | AC-0001 | WU1 | automated | Selected PR plan checks (`Pre-commit Checks` and `CI Result / selected checks`) on PR #66 candidate `cbd7107` | GitHub-hosted Ubuntu, Python 3.14.11 | `python3 scripts/validation/plan_contract.py --execute` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52566843476 | true | none |
+| EVD-0017 | AC-0002 | WU1 | automated | Local security and secret checks (`gitleaks`, `zizmor`, `actionlint`, `bandit`) on PR #66 candidate `cbd7107` | GitHub-hosted Ubuntu, Security CI | `pre-commit run gitleaks --all-files` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52566843315 | true | none |
+| EVD-0018 | AC-0001 | WU1 | review | The final candidate (`cbd7107`, including F6 in `styles.css`) and the resolution claims of this record for AC-0001 | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
+| EVD-0019 | AC-0002 | WU1 | review | The final candidate (`cbd7107`, including F6 in `styles.css`) and the resolution claims of this record for AC-0002 | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
 
 ##### Resolution Links
 
@@ -83,18 +92,22 @@ EVD-0001 and EVD-0002 are the expected RED baseline failures before implementati
 
 EVD-0009 (`request-changes` on AC-0001) identified three blocking findings (F1: `SearchModal` `.vrn-status`/`.vrn-list` outside `.vrn-search` token scope; F2: placeholder evidence in this Task; F3: `plugin.view.integration.test.mjs` Ctrl-click test failing on macOS) and two advisory findings (F4: stale warning notice possible after `spawnCli` settle; F5: tautological `cx` assertion and missing `invalidate`/`onunload` abort assertions). All five findings were corrected and verified by follow-up independent review EVD-0011 (`approve`, resolving EVD-0009) and EVD-0012 (`PASS` on AC-0002). Advisory F6 (`@media (prefers-contrast: more)` selector parity for `.vrn-search-modal`) was also applied in `styles.css`. EVD-0010 and EVD-0012 confirmed AC-0002 (zero runtime dependencies, no write-key access, confirmed-only index update across settings, panel menu, and command palette, and TypeScript pinned at `7.0.2`).
 
+EVD-0013 through EVD-0017 record the hosted GitHub Actions CI checks on PR #66 (`cbd7107`). `template-distribution` was reported `not-applicable` in this derived workspace, and `Optional CodeQL analysis` / `Scheduled and manual security review` were skipped as scheduled/optional jobs.
+
+EVD-0018 and EVD-0019 are the final independent read-only review confirming F6 closure in `styles.css`, the hosted PR #66 evidence, and all resolution claims (`EVD-0005 -> EVD-0001`, `EVD-0003`/`EVD-0013 -> EVD-0002`, `EVD-0011 -> EVD-0009`) with 0 blocking and 0 advisory findings. The reviewer read the files and ran no test.
+
 #### Acceptance Decision
 
 ##### Criterion Decisions
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | none | Await follow-up independent review and hosted PR CI | none | Frontend Engineer | none |
-| AC-0002 | undecided | pending | none | Await follow-up independent review and hosted PR CI | none | Frontend Engineer | none |
+| AC-0001 | accept | accepted | EVD-0003; EVD-0004; EVD-0005; EVD-0006; EVD-0007; EVD-0008; EVD-0011; EVD-0013; EVD-0014; EVD-0015; EVD-0016; EVD-0018 | EVD-0005 resolves EVD-0001, EVD-0003 and EVD-0013 resolve EVD-0002, and EVD-0011 resolves EVD-0009 (independent review EVD-0018); accepted under the project owner's instruction (2026-12-29) | project owner | Frontend Engineer | none |
+| AC-0002 | accept | accepted | EVD-0010; EVD-0012; EVD-0017; EVD-0019 | No failed evidence is open (independent review EVD-0019 and Security CI EVD-0017); accepted under the project owner's instruction (2026-12-29) | project owner | Frontend Engineer | none |
 
 ##### Remaining Conditions
 
-Follow-up independent review on the F1–F5 fixes, hosted PR CI runs, and Task completion transition remain. Live rendering in Obsidian Desktop was not tested directly (verified via stubbed DOM and static token/CSS contract assertions); a release tag remains held per project owner direction.
+No condition blocks completion. Known non-blocking limits: live visual rendering and interactive pointer/keyboard behavior in Obsidian Desktop were verified against stubbed DOM and static CSS/token checks rather than a live Electron window; a release tag remains held per project owner direction; PR #55 (`typescript 7.0.2 -> 7.1.2`) remains open and held per project owner direction.
 
 #### Handoff
 
@@ -108,4 +121,4 @@ This Task promotes nothing.
 
 ##### Next Owner
 
-Frontend Engineer completes follow-up review, PR delivery, CI observation, and completion transition.
+None for this package. The package stays in Stage 03 until the project owner authorizes its removal.
