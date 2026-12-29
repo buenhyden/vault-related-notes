@@ -1,12 +1,13 @@
 ---
 title: "QA 및 CI/CD 운영 가이드"
-version: "0.6.0"
+version: "1.0.0"
 type: "operation/guide"
-status: "in-review"
+status: "active"
 owner: "Ops Manager"
 updated: "2026-12-30"
 layer: "operations"
 artifact_id: "GDE-0003"
+review_trigger: "On CI workflow, pre-commit hook, toolchain version, or coverage gate changes"
 scope: {"subject": "Vault Related Notes", "layer": "product"}
 ---
 # QA 및 CI/CD 운영 가이드
