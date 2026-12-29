@@ -1,8 +1,8 @@
 ---
 title: "Search Modal UX, Graph Accessibility, Similarity Threshold, and QA Guide Activation"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
-status: "ready"
+status: "in-progress"
 owner: "Frontend Engineer"
 updated: "2026-12-30"
 layer: "specs"
