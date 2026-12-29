@@ -1,8 +1,8 @@
 ---
 title: "Search Modal UX, Graph Accessibility, Similarity Threshold, and QA Guide Activation"
-version: "0.3.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "Frontend Engineer"
 updated: "2026-12-30"
 layer: "specs"
@@ -52,6 +52,8 @@ Frontend Engineer owns the plugin changes; Ops Manager owns the `GDE-0003` guide
 
 2026-12-30, review polish: applied advisory/informational notes from independent review EVD-0008 (F1: `this.status.empty?.()` before `"찾는 중…"` in `SearchModal.search`; F2: `notifyIndexState()` live-syncing `.vrn-inline-action` button labels between `"노트 색인 갱신"` and `"중지"`; F4: ignoring `Ctrl`/`Meta`/`Alt` in graph `keydown` zoom handler so Obsidian app shortcuts pass through) and re-ran `npm run check` (`96/96` pass, `src/core.ts` 100.00%, `main.js` 98.52%).
 
+2026-12-30, delivery and acceptance: committed implementation (`25ead85`) and `GDE-0003` `in-review -> active` transition with `review_trigger` (`2787bc2`), pushed `feat/search-ux-a11y-and-guide-activation`, and opened PR #67 targeting `main`. All hosted PR #67 CI checks passed on `2787bc2` (`EVD-0010`–`EVD-0014`: `Test Coverage / project threshold`, `Contract Tests` parallel & serial, `Pre-commit Checks` / `CI Result / selected checks`, and `Local security and secret checks`, plus `lint-pr`, `triage`, and `GitGuardian Security Checks`; `Optional CodeQL analysis` and `Scheduled and manual security review` were skipped as scheduled/optional jobs). Final independent read-only review (`EVD-0015`, `EVD-0016`) approved with 0 blocking and 0 advisory findings. Accepted under the project owner's 2026-12-30 instruction covering SPEC-0063 completion, merge-commit integration to `main`, branch cleanup, and follow-up release `0.7.0`.
+
 ##### Blockers and Decisions
 
 No blocker is open.
@@ -71,10 +73,19 @@ No blocker is open.
 | EVD-0007 | AC-0001 | WU1 | automated | Lifecycle corpus (`documents=166 diagnostics=0`) | Python 3.14.11, Windows 11 | `python3 scripts/validation/documents.py lifecycle` | 0 | PASS | [Resolution Links](#resolution-links) | true | none |
 | EVD-0008 | AC-0001 | WU1 | review | Commit 1 diff against `main` (`87cbd8c`) | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
 | EVD-0009 | AC-0002 | WU1 | review | Commit 1 diff against `main` (`87cbd8c`) for `ADR-0029`, `ADR-0030`, `REQ-0001-NFR-0001` | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
+| EVD-0010 | AC-0001 | WU1 | automated | All 96 plugin tests and coverage floor check on PR #67 candidate `2787bc2` | GitHub-hosted Ubuntu, Node 26.15.1, Python 3.14.11 | `bash .github/checks/check-coverage.sh "${COVERAGE_FILE:-coverage/coverage.xml}"` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52627937755 | true | EVD-0001 |
+| EVD-0011 | AC-0001 | WU1 | automated | Parallel repository contract test suite on PR #67 candidate `2787bc2` | GitHub-hosted Ubuntu, Python 3.14.11, Node 26.15.1 | `python3 scripts/qa/contract-shards.py --jobs 4 --part parallel` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52627937755 | true | none |
+| EVD-0012 | AC-0001 | WU1 | automated | Serial repository contract test suite on PR #67 candidate `2787bc2` | GitHub-hosted Ubuntu, Python 3.14.11, Node 26.15.1 | `python3 scripts/qa/contract-shards.py --jobs 4 --part serial` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52627937755 | true | none |
+| EVD-0013 | AC-0001 | WU1 | automated | Selected PR plan checks (`Pre-commit Checks` and `CI Result / selected checks`) on PR #67 candidate `2787bc2` | GitHub-hosted Ubuntu, Python 3.14.11 | `python3 scripts/validation/plan_contract.py --execute` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52627937755 | true | none |
+| EVD-0014 | AC-0002 | WU1 | automated | Local security and secret checks (`gitleaks`, `zizmor`, `actionlint`, `bandit`) on PR #67 candidate `2787bc2` | GitHub-hosted Ubuntu, Security CI | `pre-commit run gitleaks --all-files` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52627937773 | true | none |
+| EVD-0015 | AC-0001 | WU1 | review | Final candidate (`2787bc2`, F1–F4 closed, `GDE-0003` active) and resolution claims for AC-0001 | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
+| EVD-0016 | AC-0002 | WU1 | review | Final candidate (`2787bc2`) security invariants and resolution claims for AC-0002 | independent read-only reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
 
 ##### Resolution Links
 
 EVD-0001 is the expected RED baseline failure before implementation. EVD-0002 resolves EVD-0001 (all 96 unit and integration tests pass with `src/core.ts` 100.00% and `main.js` 98.52% coverage; EVD-0003 confirms the 90% coverage floor). EVD-0004 through EVD-0007 confirm `DESIGN.md` initialization, document contracts (`302` validated, `0` diagnostics), template readiness, and lifecycle corpus (`166` documents, `0` diagnostics). EVD-0008 and EVD-0009 record independent read-only review approval (`0` blocking findings; advisory F1/F2 and informational F4 were applied immediately before Commit 1, and advisory F3 adds `review_trigger` for Commit 2 `GDE-0003` `in-review -> active`).
+
+EVD-0010 through EVD-0014 record the hosted GitHub Actions CI checks on PR #67 (`2787bc2`); EVD-0010 also resolves EVD-0001 on the final committed candidate. `template-distribution` was reported `not-applicable` in this derived workspace, and `Optional CodeQL analysis` / `Scheduled and manual security review` were skipped as scheduled/optional jobs. EVD-0015 and EVD-0016 record the final independent read-only review confirming F1–F4 closure, `GDE-0003` `active` frontmatter compliance, and all resolution claims with 0 blocking and 0 advisory findings.
 
 #### Acceptance Decision
 
@@ -82,12 +93,12 @@ EVD-0001 is the expected RED baseline failure before implementation. EVD-0002 re
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | none | Await independent review and hosted PR CI | none | Frontend Engineer | none |
-| AC-0002 | undecided | pending | none | Await independent review and hosted PR CI | none | Frontend Engineer | none |
+| AC-0001 | accept | accepted | EVD-0002; EVD-0003; EVD-0004; EVD-0005; EVD-0006; EVD-0007; EVD-0008; EVD-0010; EVD-0011; EVD-0012; EVD-0013; EVD-0015 | EVD-0002 and EVD-0010 resolve EVD-0001 (independent review EVD-0015); accepted under the project owner's instruction (2026-12-30) | project owner | Frontend Engineer | none |
+| AC-0002 | accept | accepted | EVD-0009; EVD-0014; EVD-0016 | No failed evidence is open (independent review EVD-0016 and Security CI EVD-0014); accepted under the project owner's instruction (2026-12-30) | project owner | Frontend Engineer | none |
 
 ##### Remaining Conditions
 
-Independent review, `GDE-0003` `in-review -> active` transition, hosted PR CI runs, and Task completion transition remain. Live rendering in Obsidian Desktop was verified via stubbed DOM rather than a live Electron window.
+No condition blocks completion. Known non-blocking limits: live visual rendering and interactive DOM behavior in Obsidian Desktop Electron were verified via stubbed DOM tests rather than a live Obsidian window; PR #55 (`typescript 7.0.2 -> 7.1.2`) stays open and held per project owner direction; release `0.7.0` proceeds in a separate release-prep PR after merge.
 
 #### Handoff
 
@@ -101,4 +112,4 @@ This Task promotes nothing.
 
 ##### Next Owner
 
-Frontend Engineer completes independent review, PR delivery, CI observation, and completion transition.
+None for this package. The package stays in Stage 03 until the project owner authorizes its removal.
