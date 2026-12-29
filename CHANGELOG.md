@@ -5,6 +5,8 @@ Plugin releases are published as GitHub Releases via `.github/workflows/plugin-r
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-30
+
 ### Added
 - **design:** Initialized root `DESIGN.md` and aligned `styles.css` with `buenhyden/hy.design-system` (`v3.16.3`, `console` archetype / `Operate` mode) fallback tokens under Obsidian host CSS variable priority, with `>= 12px` metadata readability floor, `word-break: keep-all`, `:focus-visible` outlines, and `prefers-contrast: more` support
 - **settings/panel:** Added `표시할 관련 노트 수` (`1–50`, default `10`) and `최소 유사도` (`0–1`, default `0`) settings, plus `노트 색인 갱신` command palette, panel `⋯` menu, and inline stale-index banner buttons sharing the confirmed preview-and-modal workflow
