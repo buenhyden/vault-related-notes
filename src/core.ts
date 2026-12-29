@@ -3,6 +3,9 @@ import path from "node:path";
 
 export const VIEW_TYPE = "vault-related-notes";
 export const LIMIT = 10;
+export const MIN_LIMIT = 1;
+export const MAX_LIMIT = 50;
+export const DEFAULT_QUERY_TIMEOUT_MS = 30_000;
 const MAX_SOURCE_CHUNKS = 16;
 // A peer link is drawn only when two neighbours are closer to each other than the open
 // note is to its best match; embedding scores sit high (0.8–0.99), so a fixed cut-off fails.
@@ -14,6 +17,7 @@ export const DEFAULT_ENV_FILE = ".env";
 export interface Settings {
   collection: string;
   exclude: string;
+  limit: number;
   showExcerpt: boolean;
   ollamaUrl: string;
   nodePath: string;
@@ -24,6 +28,7 @@ export interface Settings {
 export const DEFAULTS: Settings = {
   collection: "",
   exclude: "AGENTS.md\nCLAUDE.md",
+  limit: LIMIT,
   showExcerpt: true,
   ollamaUrl: "",
   nodePath: "node",
@@ -187,6 +192,17 @@ export const core = {
   vaultPath(vault: string, setting: string | undefined, fallback: string): string {
     const value = (setting || "").trim() || fallback;
     return path.isAbsolute(value) ? value : path.join(vault, value);
+  },
+
+  normalizeLimit(value: unknown, fallback = LIMIT): number {
+    if (value === null || value === undefined || (typeof value === "string" && !value.trim())) return fallback;
+    const parsed = typeof value === "number" ? value : Number(String(value).trim());
+    if (!Number.isFinite(parsed)) return fallback;
+    return Math.min(MAX_LIMIT, Math.max(MIN_LIMIT, Math.round(parsed)));
+  },
+
+  isNewTabModifier(event: { ctrlKey?: boolean; metaKey?: boolean }, platform: string = process.platform): boolean {
+    return platform === "darwin" ? Boolean(event.metaKey) : Boolean(event.ctrlKey || event.metaKey);
   },
 
   // The CLI prints one JSON document (summary or results) on stdout.

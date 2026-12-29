@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { core, DEFAULT_CLI, DEFAULTS, RevisionCache } from "../../src/core.ts";
+import { core, DEFAULT_CLI, DEFAULT_QUERY_TIMEOUT_MS, DEFAULTS, LIMIT, MAX_LIMIT, MIN_LIMIT, RevisionCache } from "../../src/core.ts";
 import { BASIC, DEFAULT_ENV as env, fakeSend, KEY, point } from "./helpers.mjs";
 
 const repoRoot = path.resolve(import.meta.dirname, "../..");
@@ -593,4 +593,51 @@ test("the search check sends the panel's own requests for a stored note", async 
 
 test("no user-visible text names a private server", () => {
   assert.doesNotMatch(source, /서버 [AB]|home\.arpa/u);
+});
+
+test("limit normalization clamps valid integers to [1, 50] and falls back to default", () => {
+  assert.equal(DEFAULTS.limit, LIMIT);
+  assert.equal(MIN_LIMIT, 1);
+  assert.equal(MAX_LIMIT, 50);
+  assert.equal(DEFAULT_QUERY_TIMEOUT_MS, 30_000);
+  assert.equal(core.normalizeLimit(undefined), LIMIT);
+  assert.equal(core.normalizeLimit(null), LIMIT);
+  assert.equal(core.normalizeLimit(""), LIMIT);
+  assert.equal(core.normalizeLimit("   "), LIMIT);
+  assert.equal(core.normalizeLimit("abc"), LIMIT);
+  assert.equal(core.normalizeLimit(Number.NaN), LIMIT);
+  assert.equal(core.normalizeLimit(Number.POSITIVE_INFINITY), LIMIT);
+  assert.equal(core.normalizeLimit(0), 1);
+  assert.equal(core.normalizeLimit(-5), 1);
+  assert.equal(core.normalizeLimit("1"), 1);
+  assert.equal(core.normalizeLimit(" 24 "), 24);
+  assert.equal(core.normalizeLimit(12.6), 13);
+  assert.equal(core.normalizeLimit(50), 50);
+  assert.equal(core.normalizeLimit(999), 50);
+});
+
+test("isNewTabModifier respects macOS Cmd-only vs Ctrl/Meta on other platforms", () => {
+  assert.equal(core.isNewTabModifier({ ctrlKey: true, metaKey: false }, "darwin"), false);
+  assert.equal(core.isNewTabModifier({ ctrlKey: false, metaKey: true }, "darwin"), true);
+  assert.equal(core.isNewTabModifier({ ctrlKey: true, metaKey: true }, "darwin"), true);
+  assert.equal(core.isNewTabModifier({ ctrlKey: true, metaKey: false }, "win32"), true);
+  assert.equal(core.isNewTabModifier({ ctrlKey: false, metaKey: true }, "linux"), true);
+  assert.equal(core.isNewTabModifier({ ctrlKey: false, metaKey: false }, "win32"), false);
+});
+
+test("DESIGN.md and styles.css align with hy.design-system console/Operate tokens and Obsidian host priority", () => {
+  const design = readFileSync(path.join(repoRoot, "DESIGN.md"), "utf8");
+  const css = readFileSync(path.join(repoRoot, "styles.css"), "utf8");
+  assert.doesNotMatch(design, /<Color>|<Dimension>|fontFamily:\s*<string>/u);
+  assert.match(design, /hy\.design-system/u);
+  assert.match(design, /#0B6485/u);
+  assert.match(design, /#4CC3E6/u);
+  assert.match(css, /\.vrn-view[\s\S]*--vrn-accent:\s*#0B6485/iu);
+  assert.match(css, /\.theme-dark\s+\.vrn-view[\s\S]*--vrn-accent:\s*#4CC3E6/iu);
+  assert.match(css, /var\(--interactive-accent,\s*var\(--vrn-accent\)\)/u);
+  assert.match(css, /word-break:\s*keep-all/u);
+  assert.match(css, /:focus-visible/u);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/u);
+  assert.match(css, /prefers-contrast:\s*more/u);
+  assert.match(css, /max\(var\(--font-ui-smaller,\s*12px\),\s*12px\)/u);
 });

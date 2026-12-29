@@ -1,210 +1,316 @@
-.vrn-view {
-  padding: 8px 12px;
+/* Scoped hy.design-system v3.16.3 (console archetype, Operate mode) fallback tokens.
+ * Obsidian host CSS custom properties take primary precedence in every rule below. */
+.vrn-view,
+.vrn-search,
+.vrn-search-modal {
+  --vrn-canvas: #F3F5F8;
+  --vrn-surface: #FFFFFF;
+  --vrn-surface-subtle: #E9EDF2;
+  --vrn-ink: #101820;
+  --vrn-ink-secondary: #35424F;
+  --vrn-ink-muted: #54616F;
+  --vrn-accent: #0B6485;
+  --vrn-accent-soft: rgba(11, 100, 133, 0.11);
+  --vrn-on-accent: #FFFFFF;
+  --vrn-rim: rgba(16, 24, 32, 0.10);
+  --vrn-control-border: #64717F;
+  --vrn-info: #1D4FA8;
+  --vrn-success: #14693F;
+  --vrn-warning: #8A4B06;
+  --vrn-error: #B4202A;
+  --vrn-space-xs: 4px;
+  --vrn-space-sm: 8px;
+  --vrn-space-md: 12px;
+  --vrn-radius-sm: 8px;
+  --vrn-radius-pill: 9999px;
+  --vrn-font-small: max(var(--font-ui-small, 13px), 12px);
+  --vrn-font-meta: max(var(--font-ui-smaller, 12px), 12px);
+  word-break: keep-all;
 }
+
+.theme-dark .vrn-view,
+.theme-dark .vrn-search,
+.theme-dark .vrn-search-modal {
+  --vrn-canvas: #080C14;
+  --vrn-surface: #121A28;
+  --vrn-surface-subtle: #0D131E;
+  --vrn-ink: #EAF0F6;
+  --vrn-ink-secondary: #A6B4C4;
+  --vrn-ink-muted: #8797AA;
+  --vrn-accent: #4CC3E6;
+  --vrn-accent-soft: rgba(76, 195, 230, 0.16);
+  --vrn-on-accent: #080C14;
+  --vrn-rim: rgba(234, 240, 246, 0.13);
+  --vrn-control-border: #74859B;
+  --vrn-info: #8AB4FA;
+  --vrn-success: #5CD697;
+  --vrn-warning: #F0B848;
+  --vrn-error: #F87B80;
+}
+
+.vrn-view {
+  padding: var(--vrn-space-sm) var(--vrn-space-md);
+  color: var(--text-normal, var(--vrn-ink));
+}
+
+.vrn-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vrn-space-sm);
+}
+
 .vrn-title {
   font-weight: 600;
+  line-height: 1.35;
   margin-bottom: 6px;
 }
-.vrn-status {
-  color: var(--text-muted);
-  font-size: var(--font-ui-small);
-  margin-bottom: 8px;
+
+.vrn-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--vrn-space-xs);
 }
+
+.vrn-toggle {
+  font-size: var(--vrn-font-meta);
+  border-radius: var(--vrn-radius-sm);
+}
+
+.vrn-menu {
+  font-size: var(--font-ui-medium, 15px);
+  line-height: 1;
+  padding: 2px var(--vrn-space-sm);
+  border-radius: var(--vrn-radius-sm);
+}
+
+.vrn-status {
+  color: var(--text-muted, var(--vrn-ink-muted));
+  font-size: var(--vrn-font-small);
+  margin-bottom: var(--vrn-space-sm);
+}
+
 .vrn-list {
   list-style: none;
   margin: 0;
   padding: 0;
 }
+
 .vrn-list li {
   padding: 6px 0;
-  border-bottom: 1px solid var(--background-modifier-border);
+  border-bottom: 1px solid var(--background-modifier-border, var(--vrn-rim));
 }
+
+.vrn-link {
+  border-radius: var(--vrn-space-xs);
+}
+
+.vrn-link:focus-visible,
+.vrn-toggle:focus-visible,
+.vrn-menu:focus-visible,
+.vrn-search input:focus-visible {
+  outline: 2px solid var(--interactive-accent, var(--vrn-accent));
+  outline-offset: 2px;
+}
+
 .vrn-score {
   float: right;
-  color: var(--text-faint);
-  font-size: var(--font-ui-smaller);
+  color: var(--text-muted, var(--vrn-ink-muted));
+  font-size: var(--vrn-font-meta);
   font-variant-numeric: tabular-nums;
 }
+
+.vrn-badge {
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: var(--vrn-radius-pill);
+  font-size: var(--vrn-font-meta);
+  color: var(--text-on-accent, var(--vrn-on-accent));
+  background: var(--interactive-accent, var(--vrn-accent));
+}
+
 .vrn-meta {
-  color: var(--text-muted);
-  font-size: var(--font-ui-smaller);
+  color: var(--text-muted, var(--vrn-ink-muted));
+  font-size: var(--vrn-font-meta);
   overflow-wrap: anywhere;
 }
-.vrn-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+
+.vrn-excerpt {
+  color: var(--text-faint, var(--vrn-ink-muted));
+  font-size: var(--vrn-font-meta);
+  margin-top: 2px;
+  overflow-wrap: anywhere;
 }
-.vrn-toggle {
-  font-size: var(--font-ui-smaller);
+
+.vrn-search input {
+  width: 100%;
+  margin-bottom: var(--vrn-space-sm);
+  border-color: var(--background-modifier-border-hover, var(--vrn-control-border));
+  border-radius: var(--vrn-radius-sm);
 }
+
 .vrn-graph {
   width: 100%;
   height: auto;
   max-height: 70vh;
   display: block;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
 }
+
+.vrn-graph:active {
+  cursor: grabbing;
+}
+
 .vrn-edge {
-  stroke: var(--background-modifier-border);
+  stroke: var(--graph-line, var(--background-modifier-border, var(--vrn-rim)));
   stroke-width: 0.6;
 }
+
+.vrn-edge-linked {
+  stroke: var(--graph-node-focused, var(--interactive-accent, var(--vrn-accent)));
+  stroke-width: 1.1;
+}
+
 .vrn-edge-peer {
-  stroke: var(--text-faint);
+  stroke: var(--text-faint, var(--vrn-ink-muted));
   stroke-width: 0.5;
   stroke-dasharray: 2 1.5;
 }
+
 .vrn-node {
-  stroke: var(--background-primary);
+  stroke: var(--background-primary, var(--vrn-surface));
   stroke-width: 0.8;
 }
+
 .vrn-center {
-  fill: var(--interactive-accent);
+  fill: var(--graph-node-focused, var(--interactive-accent, var(--vrn-accent)));
 }
+
 .vrn-node-group {
   cursor: pointer;
   outline: none;
 }
+
 .vrn-node-group:hover .vrn-node,
 .vrn-node-group:focus-visible .vrn-node {
-  stroke: var(--text-normal);
-  stroke-width: 1.2;
+  stroke: var(--text-normal, var(--vrn-ink));
+  stroke-width: 1.4;
 }
+
 .vrn-label {
   font-size: 7.5px;
-  fill: var(--text-muted);
+  fill: var(--graph-text, var(--text-muted, var(--vrn-ink-muted)));
 }
+
+.vrn-label-center {
+  font-weight: 600;
+  fill: var(--text-normal, var(--vrn-ink));
+}
+
 .vrn-node-group:hover .vrn-label,
-.vrn-node-group:focus-visible .vrn-label {
-  fill: var(--text-normal);
+.vrn-node-group:focus-visible .vrn-label,
+.vrn-focusing .vrn-hl .vrn-label {
+  fill: var(--text-normal, var(--vrn-ink));
 }
+
 .vrn-inbox .vrn-node,
 .vrn-key.vrn-inbox::before {
-  fill: var(--color-orange);
-  background: var(--color-orange);
+  fill: var(--color-orange, var(--vrn-warning));
+  background: var(--color-orange, var(--vrn-warning));
 }
+
 .vrn-zk .vrn-node,
 .vrn-key.vrn-zk::before {
-  fill: var(--color-blue);
-  background: var(--color-blue);
+  fill: var(--color-blue, var(--vrn-info));
+  background: var(--color-blue, var(--vrn-info));
 }
+
 .vrn-para .vrn-node,
 .vrn-key.vrn-para::before {
-  fill: var(--color-green);
-  background: var(--color-green);
+  fill: var(--color-green, var(--vrn-success));
+  background: var(--color-green, var(--vrn-success));
 }
-.vrn-other .vrn-node {
-  fill: var(--text-faint);
+
+.vrn-other .vrn-node,
+.vrn-key.vrn-other::before {
+  fill: var(--text-faint, var(--vrn-ink-muted));
+  background: var(--text-faint, var(--vrn-ink-muted));
 }
+
+.vrn-graph line,
+.vrn-graph .vrn-node-group {
+  transition: opacity 120ms ease;
+}
+
+.vrn-focusing line:not(.vrn-hl),
+.vrn-focusing .vrn-node-group:not(.vrn-hl) {
+  opacity: 0.15;
+}
+
+.vrn-focusing line.vrn-hl {
+  stroke: var(--graph-node-focused, var(--interactive-accent, var(--vrn-accent)));
+  stroke-opacity: 1;
+}
+
 .vrn-legend {
   display: flex;
-  gap: 12px;
-  color: var(--text-muted);
-  font-size: var(--font-ui-smaller);
-  margin-top: 4px;
+  flex-wrap: wrap;
+  gap: var(--vrn-space-md);
+  color: var(--text-muted, var(--vrn-ink-muted));
+  font-size: var(--vrn-font-meta);
+  margin-top: var(--vrn-space-xs);
 }
+
 .vrn-key::before {
   content: "";
   display: inline-block;
   width: 8px;
   height: 8px;
-  border-radius: 50%;
-  margin-right: 4px;
+  border-radius: var(--vrn-radius-pill);
+  margin-right: var(--vrn-space-xs);
 }
-.vrn-key.vrn-other::before {
-  background: var(--text-faint);
-}
-.vrn-actions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.vrn-menu {
-  font-size: var(--font-ui-medium);
-  line-height: 1;
-  padding: 2px 8px;
-}
-.vrn-excerpt {
-  color: var(--text-faint);
-  font-size: var(--font-ui-smaller);
-  margin-top: 2px;
-  overflow-wrap: anywhere;
-}
-.vrn-search input {
-  width: 100%;
-  margin-bottom: 8px;
-}
-.vrn-graph {
-  touch-action: none;
-  cursor: grab;
-  user-select: none;
-}
-.vrn-graph:active {
-  cursor: grabbing;
-}
-.vrn-edge {
-  stroke: var(--graph-line, var(--background-modifier-border));
-}
-.vrn-edge-linked {
-  stroke: var(--graph-node-focused, var(--interactive-accent));
-  stroke-width: 1.1;
-}
-.vrn-label {
-  fill: var(--graph-text, var(--text-muted));
-}
-.vrn-center {
-  fill: var(--graph-node-focused, var(--interactive-accent));
-}
-.vrn-label-center {
-  font-weight: 600;
-  fill: var(--text-normal);
-}
-.vrn-graph line,
-.vrn-graph .vrn-node-group {
-  transition: opacity 120ms ease;
-}
-.vrn-focusing line:not(.vrn-hl),
-.vrn-focusing .vrn-node-group:not(.vrn-hl) {
-  opacity: 0.15;
-}
-.vrn-focusing .vrn-hl .vrn-label,
-.vrn-node-group:focus-visible .vrn-label {
-  fill: var(--text-normal);
-}
-.vrn-focusing line.vrn-hl {
-  stroke: var(--graph-node-focused, var(--interactive-accent));
-  stroke-opacity: 1;
-}
-.vrn-badge {
-  margin-left: 6px;
-  padding: 0 5px;
-  border-radius: 8px;
-  font-size: var(--font-ui-smaller);
-  color: var(--text-on-accent);
-  background: var(--interactive-accent);
-}
+
 .vrn-key-line::before {
   content: "";
   display: inline-block;
   width: 14px;
   height: 0;
-  margin-right: 4px;
+  margin-right: var(--vrn-space-xs);
   vertical-align: middle;
 }
+
 .vrn-key-linked::before {
-  border-top: 2px solid var(--graph-node-focused, var(--interactive-accent));
+  border-top: 2px solid var(--graph-node-focused, var(--interactive-accent, var(--vrn-accent)));
 }
+
 .vrn-key-peer::before {
-  border-top: 1px dashed var(--text-faint);
+  border-top: 1px dashed var(--text-faint, var(--vrn-ink-muted));
 }
-.vrn-legend {
-  flex-wrap: wrap;
-}
+
 .vrn-hint {
-  color: var(--text-faint);
-  font-size: var(--font-ui-smaller);
-  margin-top: 4px;
+  color: var(--text-faint, var(--vrn-ink-muted));
+  font-size: var(--vrn-font-meta);
+  margin-top: var(--vrn-space-xs);
 }
+
+@media (prefers-contrast: more) {
+  .vrn-view,
+  .vrn-search,
+  .vrn-search-modal {
+    --vrn-ink-muted: #35424F;
+    --vrn-rim: rgba(16, 24, 32, 0.24);
+  }
+
+  .theme-dark .vrn-view,
+  .theme-dark .vrn-search,
+  .theme-dark .vrn-search-modal {
+    --vrn-ink-muted: #A6B4C4;
+    --vrn-rim: rgba(234, 240, 246, 0.28);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .vrn-graph line,
   .vrn-graph .vrn-node-group {
