@@ -161,8 +161,9 @@ Flat hairline-inset hierarchy inside Obsidian panes:
 
 - **Panel Shell (`.vrn-view`, `.vrn-head`, `.vrn-title`, `.vrn-actions`)**: compact header with active note title, mode toggle button (`.vrn-toggle`), and `⋯` overflow menu icon button (`.vrn-menu`, explicit `aria-label="메뉴"`).
 - **Related List (`.vrn-list`, `.vrn-link`, `.vrn-score`, `.vrn-badge`, `.vrn-meta`, `.vrn-excerpt`)**: scannable vertical rows showing clickable note link, right-aligned tabular score, `링크됨` pill badge for existing wikilinks, path/heading metadata, and optional one-line excerpt.
-- **Force Graph (`.vrn-graph`, `.vrn-node-group`, `.vrn-edge`, `.vrn-edge-linked`, `.vrn-edge-peer`, `.vrn-legend`, `.vrn-hint`)**: interactive SVG with pointer-tracked node drag and pan, wheel zoom, double-click reset, hover and keyboard `focus`/`blur` neighborhood dimming (`.vrn-focusing` / `.vrn-hl`), `Enter`/`Space` activation, and reduced-motion transition suppression (`@media (prefers-reduced-motion: reduce)`).
-- **Search Modal (`.vrn-search`)**: full-width text input with visible focus ring, status region, and clickable result list reusing `.vrn-list`.
+- **Force Graph (`.vrn-graph`, `.vrn-node-group`, `.vrn-edge`, `.vrn-edge-linked`, `.vrn-edge-peer`, `.vrn-legend`, `.vrn-hint`)**: interactive SVG (`role="group"`, focusable `tabindex="0"`) with pointer-tracked node drag and pan, wheel and keyboard (`+`/`-`/`0`) zoom/reset, double-click reset, hover and keyboard `focus`/`blur` neighborhood dimming (`.vrn-focusing` / `.vrn-hl`), `Enter`/`Space` activation, and reduced-motion transition suppression (`@media (prefers-reduced-motion: reduce)`).
+- **Inline Status Action (`.vrn-inline-action`)**: compact accent button rendered inside stale-index `.vrn-status` notices in both panel and search modal to launch the confirmed index update flow, with visible `:focus-visible` outline.
+- **Search Modal (`.vrn-search`, `.vrn-search-modal`)**: full-width text input with visible focus ring, status region with optional inline index action, and clickable result list reusing `.vrn-list` (with optional `.vrn-excerpt`, hover preview, and drag-to-link).
 - **Index Confirmation Modal & Settings Tab**: uses native Obsidian `Modal`, `Setting`, `mod-cta`, and `mod-warning` affordances for preview counts, explicit confirmation, and live `갱신`/`중지` status.
 
 ## Do's and Don'ts

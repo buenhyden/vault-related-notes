@@ -755,3 +755,73 @@ test("configurable panel limit setting clamps input and controls the Qdrant quer
   const queryCall = calls.find((c) => c.url.endsWith("/points/query"));
   assert.equal(JSON.parse(queryCall.body).limit, 56, "Qdrant requests 8 chunks per configured note limit");
 });
+
+test("minimum similarity threshold setting normalizes input and filters panel results", async () => {
+  const h = loadBuiltPlugin();
+  const plugin = new h.PluginClass(h.app);
+  plugin.saveData = async () => {};
+  await plugin.onload();
+  const view = h.getViewFactory()({ app: h.app });
+  let rendered;
+  view.render = (_msg, _file, result) => {
+    rendered = result;
+  };
+  h.app.workspace.getLeavesOfType = () => [{ view }];
+  h.app.workspace.getActiveFile = () => h.file;
+  plugin.config = () => core.readConfig(env);
+
+  const hash = createHash("sha256").update(h.getBytes()).digest("hex");
+  const neighbour = new h.File("20_ZK/b.md");
+  const low = new h.File("20_ZK/c.md");
+  h.app.vault.getAbstractFileByPath = (name) =>
+    name === h.file.path ? h.file : name === neighbour.path ? neighbour : name === low.path ? low : null;
+  const own = point("own", h.file.path, 1);
+  const hi = point("hi", neighbour.path, 0.91);
+  const lo = point("lo", low.path, 0.62);
+  own.payload.file_sha256 = hi.payload.file_sha256 = lo.payload.file_sha256 = hash;
+  h.setSendPanel(fakeSend([own, hi, lo], []));
+
+  h.getSettingTab().display();
+  const scoreField = h.field("최소 유사도");
+  assert.ok(scoreField, "minScore setting exists");
+  await scoreField.type("1.5");
+  assert.equal(plugin.settings.minScore, 1);
+  await scoreField.type("-0.2");
+  assert.equal(plugin.settings.minScore, 0);
+  await scoreField.type("abc");
+  assert.equal(plugin.settings.minScore, 0);
+  await scoreField.type("0.8");
+  assert.equal(plugin.settings.minScore, 0.8);
+
+  plugin.cache.clear();
+  await plugin.refresh();
+  assert.deepEqual(rendered.items.map((item) => item.path), [neighbour.path]);
+});
+
+test("settings semantic search check aborts its in-flight CLI process on tab hide or plugin unload", { timeout: 2000 }, async () => {
+  const h = loadBuiltPlugin();
+  const plugin = new h.PluginClass(h.app);
+  await plugin.onload();
+  h.app.vault.adapter = new h.Adapter();
+  plugin.settings.cliPath = path.join(repoRoot, "package.json");
+  plugin.saved = () => ({ url: "https://qdrant.example", key: KEY });
+  plugin.queryTimeoutMs = 5_000;
+
+  const tab = h.getSettingTab();
+  tab.display();
+  const check = h.field("의미 검색 확인");
+  h.setCli({ hang: true });
+  const onHide = check.click();
+  await new Promise(setImmediate);
+  tab.hide();
+  await onHide;
+  assert.equal(check.disabled, false);
+  assert.equal(h.notices.length, 0, "aborting on settings close shows no spurious error notice");
+
+  const onUnload = check.click();
+  await new Promise(setImmediate);
+  plugin.onunload();
+  await onUnload;
+  assert.equal(check.disabled, false);
+  assert.equal(h.spawns.length, 2);
+});

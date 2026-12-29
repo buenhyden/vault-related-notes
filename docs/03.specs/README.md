@@ -1,10 +1,10 @@
 ---
 title: "Spec Packages"
-version: "8.0.31"
+version: "8.0.32"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-29"
+updated: "2026-12-30"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Spec Packages
@@ -62,6 +62,7 @@ Stage 03은 현재 Spec Package를 담습니다. 각 package는 `spec.md`, `plan
 | [0060-python-314-toolchain](./0060-python-314-toolchain/) | Python 3.14 and Current Tools |
 | [0061-index-from-settings](./0061-index-from-settings/) | Index Update from the Settings |
 | [0062-design-system-and-ux-hardening](./0062-design-system-and-ux-hardening/) | Design System Alignment and Plugin UX Hardening |
+| [0063-search-ux-a11y-and-guide-activation](./0063-search-ux-a11y-and-guide-activation/) | Search Modal UX, Graph Accessibility, Similarity Threshold, and QA Guide Activation |
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
 

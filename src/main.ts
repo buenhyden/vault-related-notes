@@ -30,7 +30,9 @@ import {
   DEFAULTS,
   LIMIT,
   MAX_LIMIT,
+  MAX_SCORE,
   MIN_LIMIT,
+  MIN_SCORE,
   RevisionCache,
   VIEW_TYPE,
   type Env,
@@ -70,30 +72,30 @@ const extra = (app: App) => app as unknown as AppExtra;
 const send: Send = (request) => requestUrl(request) as unknown as ReturnType<Send>;
 
 // Hover preview and drag-to-link, the way Obsidian's own file lists behave.
-function wireLink(view: RelatedView, el: HTMLElement | SVGElement, path: string, source: TFile | null) {
+function wireLink(app: App, hoverParent: unknown, el: HTMLElement | SVGElement, path: string, sourcePath: string) {
   (el as HTMLElement).draggable = true;
   el.addEventListener("dragstart", (event) => {
-    const link = view.app.fileManager.generateMarkdownLink(
-      (view.app.vault.getAbstractFileByPath(path) ?? { path, basename: path }) as TFile,
-      source?.path || "",
+    const link = app.fileManager.generateMarkdownLink(
+      (app.vault.getAbstractFileByPath(path) ?? { path, basename: path }) as TFile,
+      sourcePath,
     );
     (event as DragEvent).dataTransfer?.setData("text/plain", link);
   });
   el.addEventListener("mouseover", (event) => {
-    view.app.workspace.trigger("hover-link", {
+    app.workspace.trigger("hover-link", {
       event,
       source: VIEW_TYPE,
-      hoverParent: view,
+      hoverParent,
       targetEl: el,
       linktext: path,
-      sourcePath: source?.path || "",
+      sourcePath,
     });
   });
 }
 
 class RelatedView extends ItemView {
   plugin: RelatedNotesPlugin;
-  last?: { message: string; file?: TFile; result?: Related };
+  last?: { message: string; file?: TFile; result?: Related; stale?: boolean };
 
   constructor(leaf: WorkspaceLeaf, plugin: RelatedNotesPlugin) {
     super(leaf);
@@ -113,8 +115,8 @@ class RelatedView extends ItemView {
     this.plugin.refresh();
   }
 
-  render(message: string, file?: TFile, result?: Related) {
-    this.last = { message, file, result };
+  render(message: string, file?: TFile, result?: Related, stale = false) {
+    this.last = { message, file, result, stale };
     const root = this.contentEl;
     root.empty();
     root.addClass("vrn-view");
@@ -131,14 +133,23 @@ class RelatedView extends ItemView {
     const more = actions.createEl("button", { cls: "vrn-menu clickable-icon", attr: { "aria-label": "메뉴" } });
     more.setText("⋯");
     more.addEventListener("click", (event) => this.openMenu(event));
-    if (message) root.createEl("div", { cls: "vrn-status", text: message });
+    if (message) {
+      const status = root.createEl("div", { cls: "vrn-status", text: message });
+      if (stale) {
+        const update = status.createEl("button", {
+          cls: "vrn-inline-action",
+          text: this.plugin.indexRun ? "중지" : "노트 색인 갱신",
+        });
+        update.addEventListener("click", () => void this.plugin.startOrStopIndex());
+      }
+    }
     if (!result || !file) return;
     if (this.plugin.mode === "graph") this.renderGraph(root, file, result);
     else this.renderList(root, file, result.items);
   }
 
   rerender() {
-    if (this.last) this.render(this.last.message, this.last.file, this.last.result);
+    if (this.last) this.render(this.last.message, this.last.file, this.last.result, this.last.stale);
   }
 
   toggleMode() {
@@ -208,7 +219,7 @@ class RelatedView extends ItemView {
         event.preventDefault();
         this.openNote(item.path, event);
       });
-      wireLink(this, link, item.path, file);
+      wireLink(this.app, this, link, item.path, file.path);
       li.createEl("span", { cls: "vrn-score", text: item.score.toFixed(3) });
       if (this.plugin.isLinked(file.path, item.path)) {
         li.createEl("span", { cls: "vrn-badge", text: "링크됨" });
@@ -231,10 +242,11 @@ class RelatedView extends ItemView {
     };
     const HOME = { x: -30, y: -5, w: 260, h: 215 };
     let box = { ...HOME };
-    const svg = el("svg", { class: "vrn-graph", role: "img" }, root) as SVGSVGElement;
+    const graphLabel = `${file.basename}와 관련 노트 ${items.length}개`;
+    const svg = el("svg", { class: "vrn-graph", role: "group", tabindex: 0, "aria-label": graphLabel }, root) as SVGSVGElement;
     const setBox = () => svg.setAttribute("viewBox", `${box.x} ${box.y} ${box.w} ${box.h}`);
     setBox();
-    el("title", {}, svg).textContent = `${file.basename}와 관련 노트 ${items.length}개`;
+    el("title", {}, svg).textContent = graphLabel;
     const world = el("g", {}, svg);
     const pos = core.forceLayout(items, edges);
     const linked = items.map((item) => this.plugin.isLinked(file.path, item.path));
@@ -329,7 +341,7 @@ class RelatedView extends ItemView {
       g.addEventListener("mouseleave", () => !drag && focus(null));
       g.addEventListener("focus", () => !drag && focus(i));
       g.addEventListener("blur", () => !drag && focus(null));
-      wireLink(this, g, item.path, file);
+      wireLink(this.app, this, g, item.path, file.path);
       (g as unknown as HTMLElement).draggable = false; // pointer drag moves the node; links are dragged from the list
       g.addEventListener("pointerdown", (event) => {
         event.stopPropagation();
@@ -377,19 +389,37 @@ class RelatedView extends ItemView {
     svg.addEventListener("pointerup", end);
     svg.addEventListener("pointercancel", end);
     for (const { g } of groups) g.addEventListener("pointerup", end);
+    const zoomAt = (factor: number, cx: number, cy: number) => {
+      const w = Math.min(HOME.w * 3, Math.max(HOME.w / 4, box.w * factor));
+      const k = w / box.w;
+      box = { x: cx - (cx - box.x) * k, y: cy - (cy - box.y) * k, w, h: box.h * k };
+      setBox();
+    };
     svg.addEventListener(
       "wheel",
       (event) => {
         event.preventDefault();
         const p = toWorld(event);
-        const factor = Math.exp(event.deltaY * 0.0015);
-        const w = Math.min(HOME.w * 3, Math.max(HOME.w / 4, box.w * factor));
-        const k = w / box.w;
-        box = { x: p.x - (p.x - box.x) * k, y: p.y - (p.y - box.y) * k, w, h: box.h * k };
-        setBox();
+        zoomAt(Math.exp(event.deltaY * 0.0015), p.x, p.y);
       },
       { passive: false },
     );
+    svg.addEventListener("keydown", (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const cx = box.x + box.w / 2;
+      const cy = box.y + box.h / 2;
+      if (event.key === "+" || event.key === "=") {
+        event.preventDefault();
+        zoomAt(0.85, cx, cy);
+      } else if (event.key === "-") {
+        event.preventDefault();
+        zoomAt(1 / 0.85, cx, cy);
+      } else if (event.key === "0") {
+        event.preventDefault();
+        box = { ...HOME };
+        setBox();
+      }
+    });
     svg.addEventListener("dblclick", () => {
       box = { ...HOME };
       setBox();
@@ -408,7 +438,7 @@ class RelatedView extends ItemView {
     legend.createEl("span", { cls: "vrn-key-line vrn-key-peer", text: "서로 가까움" });
     root.createEl("div", {
       cls: "vrn-hint",
-      text: "휠: 확대·축소 · 빈 곳 끌기: 이동 · 노드 끌기: 옮기기 · 두 번 클릭: 처음 보기",
+      text: "휠·+/-: 확대·축소 · 빈 곳 끌기: 이동 · 노드 끌기: 옮기기 · 두 번 클릭·0: 처음 보기",
     });
   }
 }
@@ -446,6 +476,7 @@ class SearchModal extends Modal {
     this.queryRun?.abort();
     const run = (this.queryRun = new AbortController());
     const ticket = (this.ticket = Symbol("query"));
+    this.status.empty?.();
     this.status.setText("찾는 중…");
     this.results.empty();
     try {
@@ -467,7 +498,16 @@ class SearchModal extends Modal {
       const seen = new Set<string>();
       const notes = candidates.filter((row, i) => verified[i] && !seen.has(row.path) && seen.add(row.path));
       const withheld = allowed.length !== candidates.length || verified.includes(false);
+      this.status.empty?.();
       this.status.setText(withheld ? "삭제됐거나 색인 뒤 수정된 검색 결과를 숨겼습니다. 설정에서 노트 색인을 갱신하세요." : notes.length ? "" : "결과가 없습니다.");
+      if (withheld && typeof this.status.createEl === "function") {
+        const update = this.status.createEl("button", {
+          cls: "vrn-inline-action",
+          text: this.plugin.indexRun ? "중지" : "노트 색인 갱신",
+        });
+        update.addEventListener("click", () => void this.plugin.startOrStopIndex());
+      }
+      const sourcePath = this.app.workspace.getActiveFile?.()?.path || "";
       for (const row of notes.slice(0, 15)) {
         const li = this.results.createEl("li");
         const link = li.createEl("a", { cls: "vrn-link", text: row.title || row.path, href: "#" });
@@ -476,11 +516,15 @@ class SearchModal extends Modal {
           this.app.workspace.openLinkText(row.path, "", core.isNewTabModifier(event));
           this.close();
         });
+        wireLink(this.app, this, link, row.path, sourcePath);
         li.createEl("span", { cls: "vrn-score", text: Number(row.score).toFixed(3) });
         li.createEl("div", { cls: "vrn-meta", text: row.heading ? `${row.path} › ${row.heading}` : row.path });
+        const excerpt = this.plugin.settings.showExcerpt ? core.excerpt(row.text) : "";
+        if (excerpt) li.createEl("div", { cls: "vrn-excerpt", text: excerpt });
       }
     } catch (error) {
       if (ticket !== this.ticket || run.signal.aborted) return;
+      this.status.empty?.();
       this.status.setText(`검색하지 못했습니다: ${(error as Error).message}`);
     } finally {
       if (this.queryRun === run) this.queryRun = undefined;
@@ -493,6 +537,7 @@ class SearchModal extends Modal {
     if (!this.ticket) return;
     this.ticket = undefined;
     this.results.empty();
+    this.status.empty?.();
     this.status.setText("노트나 설정이 변경됐습니다. 다시 검색하세요.");
   }
 
@@ -548,11 +593,17 @@ const ENV_IN_USE = "환경변수 사용 중";
 class RelatedSettingTab extends PluginSettingTab {
   plugin: RelatedNotesPlugin;
   private pending = new Map<string, () => unknown>();
+  private activeChecks = new Set<AbortController>();
   private showIndexing = () => {};
 
   constructor(app: App, plugin: RelatedNotesPlugin) {
     super(app, plugin);
     this.plugin = plugin;
+  }
+
+  abortChecks() {
+    for (const run of this.activeChecks) run.abort();
+    this.activeChecks.clear();
   }
 
   // Each save refreshes the panel, so typed text is saved on leaving the field, not per keystroke.
@@ -571,6 +622,7 @@ class RelatedSettingTab extends PluginSettingTab {
 
   // Closing the settings or the app can remove a focused field without its change event.
   hide() {
+    this.abortChecks();
     void this.saveTyped();
     super.hide();
   }
@@ -602,18 +654,22 @@ class RelatedSettingTab extends PluginSettingTab {
             });
           text.inputEl.addEventListener("change", () => this.saveTyped());
         });
-    const checkSetting = (name: string, desc: string, failed: string, run: () => Promise<string>) =>
+    const checkSetting = (name: string, desc: string, failed: string, run: (signal: AbortSignal) => Promise<string>) =>
       new Setting(containerEl)
         .setName(name)
         .setDesc(desc)
         .addButton((button) =>
           button.setButtonText("확인").onClick(async () => {
+            const controller = new AbortController();
+            this.activeChecks.add(controller);
             button.setDisabled(true).setButtonText("확인 중…");
             try {
-              new Notice(await run());
+              const message = await run(controller.signal);
+              if (!controller.signal.aborted) new Notice(message);
             } catch (error) {
-              new Notice(`${failed}: ${(error as Error).message}`);
+              if (!controller.signal.aborted) new Notice(`${failed}: ${(error as Error).message}`);
             } finally {
+              this.activeChecks.delete(controller);
               button.setDisabled(false).setButtonText("확인");
             }
           }),
@@ -703,6 +759,22 @@ class RelatedSettingTab extends PluginSettingTab {
         });
       });
     new Setting(containerEl)
+      .setName("최소 유사도")
+      .setDesc(`이 점수보다 낮은 관련 노트를 숨깁니다 (${MIN_SCORE}–${MAX_SCORE}, 기본 ${MIN_SCORE}은 제한 없음, 예: 0.75)`)
+      .addText((text) => {
+        text
+          .setPlaceholder(String(MIN_SCORE))
+          .setValue(String(core.normalizeMinScore(plugin.settings.minScore)))
+          .onChange((value) => {
+            plugin.settings.minScore = core.normalizeMinScore(value);
+            this.pending.set("settings", () => plugin.saveSettings());
+          });
+        text.inputEl.addEventListener("change", () => {
+          text.setValue(String(core.normalizeMinScore(plugin.settings.minScore)));
+          void this.saveTyped();
+        });
+      });
+    new Setting(containerEl)
       .setName("일치한 부분 보이기")
       .setDesc("목록에서 각 노트의 가장 가까운 부분을 한 줄로 보여 줍니다.")
       .addToggle((toggle) =>
@@ -747,7 +819,7 @@ class RelatedSettingTab extends PluginSettingTab {
       "의미 검색 확인",
       "검색 CLI로 짧은 검색을 한 번 실행해 Node, CLI, Ollama와 Qdrant를 함께 시험합니다.",
       "의미 검색 실패",
-      async () => `의미 검색 정상: 결과 ${(await plugin.searchRows("연결 확인")).length}개`,
+      async (signal) => `의미 검색 정상: 결과 ${(await plugin.searchRows("연결 확인", signal)).length}개`,
     );
 
     new Setting(containerEl).setName("색인").setHeading();
@@ -783,19 +855,26 @@ export default class RelatedNotesPlugin extends Plugin {
   indexRun?: AbortController;
   queryTimeoutMs = DEFAULT_QUERY_TIMEOUT_MS;
   onIndexStateChange = () => {};
+  private settingTab?: RelatedSettingTab;
   private pendingLegacyUrl?: string;
 
   async onload() {
     this.cache = new RevisionCache();
     const stored = await this.loadData() as (Partial<Settings> & { url?: string; autoIndex?: unknown; lastIndexAt?: unknown }) | null;
     const { url: legacyUrl, autoIndex: _autoIndex, lastIndexAt: _lastIndexAt, ...settings } = stored ?? {};
-    this.settings = { ...DEFAULTS, ...settings, limit: core.normalizeLimit(settings.limit) };
+    this.settings = {
+      ...DEFAULTS,
+      ...settings,
+      limit: core.normalizeLimit(settings.limit),
+      minScore: core.normalizeMinScore(settings.minScore),
+    };
     this.pendingLegacyUrl = legacyUrl || undefined;
     if (this.pendingLegacyUrl) await this.migrateQdrantUrl();
     for (const id of LEGACY_SECRETS) this.setSecret(id, "");
-    const settingTab = new RelatedSettingTab(this.app, this);
+    const settingTab = (this.settingTab = new RelatedSettingTab(this.app, this));
     this.addSettingTab(settingTab);
     this.registerEvent(this.app.workspace.on("quit", (tasks) => {
+      settingTab.abortChecks();
       this.indexRun?.abort();
       tasks.addPromise(settingTab.saveTyped());
     }));
@@ -994,20 +1073,29 @@ export default class RelatedNotesPlugin extends Plugin {
     );
   }
 
+  private notifyIndexState() {
+    this.onIndexStateChange();
+    const label = this.indexRun ? "중지" : "노트 색인 갱신";
+    for (const el of this.view()?.contentEl.querySelectorAll(".vrn-inline-action") ?? []) (el as HTMLElement).setText(label);
+    for (const modal of this.searchModals) {
+      for (const el of modal.contentEl.querySelectorAll(".vrn-inline-action")) (el as HTMLElement).setText(label);
+    }
+  }
+
   async startOrStopIndex(): Promise<void> {
     if (this.indexRun) {
       this.indexRun.abort();
       return;
     }
     const run = this.updateIndex();
-    this.onIndexStateChange();
+    this.notifyIndexState();
     try {
       const done = await run;
       if (done) new Notice(done, 0);
     } catch (error) {
       new Notice(`색인 갱신 실패: ${(error as Error).message}`, 0);
     } finally {
-      this.onIndexStateChange();
+      this.notifyIndexState();
     }
   }
 
@@ -1138,19 +1226,23 @@ export default class RelatedNotesPlugin extends Plugin {
       const result = await this.cache.get(file.path, async () => {
         const exclude = core.patterns(this.settings.exclude);
         const limit = core.normalizeLimit(this.settings.limit);
-        return core.related(core.client(config, send), file.path, limit, exclude, (path, sha) => this.isCurrent(path, sha));
+        const minScore = core.normalizeMinScore(this.settings.minScore);
+        return core.related(core.client(config, send), file.path, limit, exclude, (path, sha) => this.isCurrent(path, sha), minScore);
       });
       if (ticket !== this.ticket) return;
       if (!result) {
         view.render(
           "현재 노트와 일치하는 색인이 없습니다. 수정된 노트라면 설정에서 노트 색인을 갱신하세요. 색인 범위 밖이거나 제외한 파일이면 관련 노트를 표시하지 않습니다.",
           file,
+          undefined,
+          true,
         );
       } else {
-        const message = result.withheld
+        const stale = Boolean(result.withheld);
+        const message = stale
           ? "삭제됐거나 색인 뒤 수정된 자료를 숨겼습니다. 설정에서 노트 색인을 갱신하세요."
           : result.items.length ? "" : "관련 노트가 없습니다.";
-        view.render(message, file, result);
+        view.render(message, file, result, stale);
       }
     } catch (error) {
       if (ticket !== this.ticket) return;
@@ -1161,6 +1253,7 @@ export default class RelatedNotesPlugin extends Plugin {
 
   onunload() {
     this.ticket = Symbol("unload");
+    this.settingTab?.abortChecks();
     this.cache?.clear();
     for (const modal of this.searchModals) modal.close();
   }

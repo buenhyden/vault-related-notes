@@ -5,6 +5,8 @@ export const VIEW_TYPE = "vault-related-notes";
 export const LIMIT = 10;
 export const MIN_LIMIT = 1;
 export const MAX_LIMIT = 50;
+export const MIN_SCORE = 0;
+export const MAX_SCORE = 1;
 export const DEFAULT_QUERY_TIMEOUT_MS = 30_000;
 const MAX_SOURCE_CHUNKS = 16;
 // A peer link is drawn only when two neighbours are closer to each other than the open
@@ -18,6 +20,7 @@ export interface Settings {
   collection: string;
   exclude: string;
   limit: number;
+  minScore: number;
   showExcerpt: boolean;
   ollamaUrl: string;
   nodePath: string;
@@ -29,6 +32,7 @@ export const DEFAULTS: Settings = {
   collection: "",
   exclude: "AGENTS.md\nCLAUDE.md",
   limit: LIMIT,
+  minScore: MIN_SCORE,
   showExcerpt: true,
   ollamaUrl: "",
   nodePath: "node",
@@ -95,7 +99,7 @@ export interface Related {
   withheld?: number;
 }
 
-type SearchRow = { path: string; score: number; title?: string; heading?: string } &
+type SearchRow = { path: string; score: number; title?: string; heading?: string; text?: string | null } &
   ({ source: "current"; file_sha256: string } | { source: "changed" });
 
 export interface XY {
@@ -201,6 +205,14 @@ export const core = {
     return Math.min(MAX_LIMIT, Math.max(MIN_LIMIT, Math.round(parsed)));
   },
 
+  normalizeMinScore(value: unknown, fallback = MIN_SCORE): number {
+    if (value === null || value === undefined || (typeof value === "string" && !value.trim())) return fallback;
+    const parsed = typeof value === "number" ? value : Number(String(value).trim());
+    if (!Number.isFinite(parsed)) return fallback;
+    const clamped = Math.min(MAX_SCORE, Math.max(MIN_SCORE, parsed));
+    return Math.round(clamped * 100) / 100;
+  },
+
   isNewTabModifier(event: { ctrlKey?: boolean; metaKey?: boolean }, platform: string = process.platform): boolean {
     return platform === "darwin" ? Boolean(event.metaKey) : Boolean(event.ctrlKey || event.metaKey);
   },
@@ -236,7 +248,8 @@ export const core = {
     const row = value as Partial<SearchRow>;
     if (!core.isVaultMarkdownPath(row.path) || !Number.isFinite(row.score) ||
         (row.title !== undefined && typeof row.title !== "string") ||
-        (row.heading !== undefined && typeof row.heading !== "string")) return false;
+        (row.heading !== undefined && typeof row.heading !== "string") ||
+        (row.text !== undefined && row.text !== null && typeof row.text !== "string")) return false;
     return row.source === "changed" || (row.source === "current" &&
       typeof row.file_sha256 === "string" && /^[a-f0-9]{64}$/u.test(row.file_sha256));
   },
@@ -345,9 +358,9 @@ export const core = {
   },
 
   // null: the note is not indexed. Otherwise { items, edges }: up to `limit` other notes
-  // (best chunk each, outside `exclude`) and the neighbour pairs whose best chunks are close.
+  // (best chunk each, outside `exclude`, at or above `minScore`) and the neighbour pairs whose best chunks are close.
   async related(call: Call, notePath: string, limit = LIMIT, exclude: string[] = [],
-    isCurrent?: (path: string, sha: string) => Promise<boolean>): Promise<Related | null> {
+    isCurrent?: (path: string, sha: string) => Promise<boolean>, minScore = MIN_SCORE): Promise<Related | null> {
     if (core.excluded(notePath, exclude)) return null;
     const own = await call("/points/scroll", {
       filter: { must: [{ key: "path", match: { value: notePath } }] },
@@ -393,7 +406,8 @@ export const core = {
       if (!validity.has(key)) validity.set(key, isCurrent(file, sha));
       return await validity.get(key) ? p : null;
     }))).filter((p): p is Point => p !== null) : candidates;
-    const grouped = core.groupByNote(kept, notePath, limit);
+    const threshold = core.normalizeMinScore(minScore);
+    const grouped = core.groupByNote(kept, notePath, limit).filter((item) => item.score >= threshold);
     const floor = Math.max(EDGE_MIN, grouped[0]?.score ?? EDGE_MIN);
     // Vectors are most of the response, so they are read only for the notes that are shown.
     const shown: Point[] = grouped.length < 2 ? [] : (await call("/points", {

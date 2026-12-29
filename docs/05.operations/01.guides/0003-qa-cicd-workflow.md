@@ -1,12 +1,13 @@
 ---
 title: "QA 및 CI/CD 운영 가이드"
-version: "0.5.0"
+version: "1.0.0"
 type: "operation/guide"
-status: "draft"
+status: "active"
 owner: "Ops Manager"
-updated: "2026-12-28"
+updated: "2026-12-30"
 layer: "operations"
 artifact_id: "GDE-0003"
+review_trigger: "On CI workflow, pre-commit hook, toolchain version, or coverage gate changes"
 scope: {"subject": "Vault Related Notes", "layer": "product"}
 ---
 # QA 및 CI/CD 운영 가이드
@@ -53,7 +54,7 @@ scope: {"subject": "Vault Related Notes", "layer": "product"}
 | --- | --- | --- | --- |
 | 1 | 클론 직후 `npm ci`, `bash scripts/harness/install-push-guard.sh`, `git config --local commit.template .gitmessage`를 실행하고 `bash scripts/ws.sh setup`으로 확인합니다. | `pre-commit`, `commit-msg`, `pre-push` 훅이 설치되고 `push guard: linked`와 `commit.template: .gitmessage`가 출력됩니다. | `core.hooksPath`가 설정되어 있다면 범위를 확인한 뒤 해제하거나 사용자 정의 훅 체인에 `scripts/harness/git-hooks/pre-push`를 연결합니다. |
 | 2 | `main`에서 토픽 브랜치(`feat/`, `fix/`, `docs/`, `ci/` 등)를 생성하고 구현 중 `npm run lint` (`oxlint`), `npm run typecheck`, `npm run test:unit`(순수 단위, 빌드 없음), 필요 시 `npm run test:integration`(번들 통합) 또는 PR 전 단일 원샷 `npm run check`(`lint` + `typecheck` + `test:coverage`)를 실행합니다. | `oxlint` 0 warnings/0 errors, `tsc --noEmit` 종료 코드 0, 단위·통합 시험 전체 PASS 및 `src/core.ts`·`main.js` LCOV 커버리지(임계값 검증은 `COVERAGE_THRESHOLD=90 bash .github/checks/check-coverage.sh coverage/lcov.info`)가 출력됩니다. | 실패한 린트·타입·테스트 항목을 수정하고 다시 실행합니다. 빌드 산출물(`main.js`)은 추적하지 않습니다. |
-| 3 | 거버넌스·문서·워크플로우·스크립트를 수정한 경우 `bash scripts/ws.sh validate --profile changed --base HEAD --stage author`로 영향 범위를 검증합니다. | 선택된 정규 리프가 모두 종료 코드 0으로 통과합니다. | 실패한 리프의 개별 명령(`delivery.py`, `documents.py`, `transitions.py`, `runtime.py`)으로 원인을 재현하고 수정합니다. |
+| 3 | 거버넌스·문서·워크플로우·스크립트를 수정한 경우 `bash scripts/ws.sh validate --profile changed --base HEAD --stage author`로 영향 범위를 검증하고, 프런트엔드 Spec(`Frontend Design Contract`) 변경 시 `python3 scripts/validation/readiness.py design-initialization`도 함께 확인합니다. | 선택된 정규 리프와 `DESIGN.md` 초기화 검증이 모두 종료 코드 0으로 통과합니다. | 실패한 리프의 개별 명령(`delivery.py`, `documents.py`, `readiness.py`, `transitions.py`, `runtime.py`)으로 원인을 재현하고 수정합니다. |
 | 4 | 논리 변경 단위로 스테이징하고 Conventional Commits 형식으로 `git commit`을 실행합니다. | `pre-commit`(위생·`gitleaks`·staged 린터·플러그인 `plugin-lint` `oxlint`·경량 `validate-docs-schema`)과 `commit-msg`(`commitizen` + 예외 가드)가 통과하며 커밋이 생성됩니다. | 훅이 거부하면 원인을 수정 후 재스테이징합니다. `--no-verify`나 `SKIP` 우회는 사용하지 않습니다. |
 | 5 | 토픽 브랜치를 `origin`에 푸시하고 `.github/PULL_REQUEST_TEMPLATE.md`(Code Review Focus·Validation Evidence 포함)를 채워 `main` 대상 PR을 생성합니다. | `pre-push` 가드, `bandit`(Python), `plugin-pre-push`(`typecheck` + `test:unit`) 통과 후, GitHub Actions(`main` 대상)에서 `pr-lint.yml`, `ci-security.yml`(Gitleaks + `zizmor`·`actionlint`·`bandit`), `labeler.yml`(경로·`size/*`·`review/high-risk` 라벨 + Job Summary), `ci-global.yml`이 실행됩니다. | `ci-global.yml`에서 앱 영향 PR은 `pre-commit`(정적 `oxlint`/`tsc`)과 `test-coverage`(단일 `test:coverage` + 90% 임계값)를, 비-앱 PR은 거버넌스 검증을 확인하고, 모든 PR에서 `contract-tests`(저장소 계약 테스트 전체)를 확인해 실패 항목을 수정합니다. |
 | 6 | 모든 필수 PR 체크 PASS와 위험 등급(`low`/`medium`/`high`)에 맞는 코드 리뷰(설계·플러그인 보안 불변량·경계 조건, `review/high-risk` 시 독립 read-only 또는 1인 직접 리뷰)·승인을 확인한 뒤 Spec Package를 바꾸거나 Task가 커밋을 인용하는 PR은 Merge Commit, 그 밖의 PR은 Squash Merge로 병합하고 토픽 브랜치를 정리합니다. | `main`에 변경이 통합되고 병합된 원격/로컬 토픽 브랜치가 정리되며 `main`과 `origin/main`이 일치합니다. | 실패·보류 중인 체크, 미해결 리뷰 대화, 충돌이 있으면 병합을 중단하고 원인을 해결합니다. `--admin` 강제 병합은 금지됩니다. |

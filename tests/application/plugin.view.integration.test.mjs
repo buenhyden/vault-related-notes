@@ -451,3 +451,70 @@ test("graph nodes support keyboard focus/blur highlighting, aria-label, and Spac
   assert.ok(space.defaultPrevented);
   assert.deepEqual(opened, [[FAR, false]]);
 });
+
+test("graph exposes role=group ARIA semantics and supports keyboard +, -, and 0 zoom/reset", async () => {
+  const { svg, box } = await openGraph();
+  const home = box();
+  assert.equal(svg.attributes.role, "group");
+  assert.equal(svg.attributes.tabindex, "0");
+  assert.match(svg.attributes["aria-label"] || "", /관련 노트 2개/u);
+
+  const zoomIn = svg.fire("keydown", { key: "+" });
+  assert.ok(zoomIn.defaultPrevented);
+  const tighter = box();
+  assert.ok(tighter[2] < home[2], "+ zooms in");
+
+  const zoomOut = svg.fire("keydown", { key: "-" });
+  assert.ok(zoomOut.defaultPrevented);
+  assert.ok(box()[2] > tighter[2], "- zooms out");
+
+  const reset = svg.fire("keydown", { key: "0" });
+  assert.ok(reset.defaultPrevented);
+  assert.deepEqual(box(), home, "0 resets to home viewBox");
+  const appShortcut = svg.fire("keydown", { key: "+", ctrlKey: true });
+  assert.equal(appShortcut.defaultPrevented, false, "Ctrl/Cmd zoom shortcuts pass through to Obsidian");
+});
+
+test("SearchModal renders optional excerpts, wires hover preview and drag-to-link, and shows inline index action when withheld", async () => {
+  const { h, plugin, hovered } = await openPanel();
+  const sha = createHash("sha256").update(h.getBytes()).digest("hex");
+  const rows = [
+    {
+      path: h.file.path,
+      title: "found",
+      heading: "Part",
+      score: 0.9,
+      source: "current",
+      file_sha256: sha,
+      text: "## Heading\nMatched excerpt line",
+    },
+    { path: "20_ZK/stale.md", title: "stale", heading: "", score: 0.8, source: "changed", text: null },
+  ];
+  plugin.runCli = async () => rows;
+  let indexTriggered = 0;
+  plugin.startOrStopIndex = async () => {
+    indexTriggered++;
+  };
+
+  h.commands.search();
+  const modal = h.getModal();
+  await modal.search("test");
+  const excerpts = modal.contentEl.querySelectorAll(".vrn-excerpt");
+  assert.deepEqual(excerpts.map((el) => el.textContent), ["Matched excerpt line"]);
+
+  const [link] = modal.contentEl.querySelectorAll(".vrn-link");
+  link.fire("mouseover");
+  assert.deepEqual(hovered, [["hover-link", h.file.path, h.file.path]]);
+  let dragged;
+  link.fire("dragstart", { dataTransfer: { setData: (type, data) => (dragged = [type, data]) } });
+  assert.deepEqual(dragged, ["text/plain", `[[${h.file.path}]] from ${h.file.path}`]);
+
+  const [inlineBtn] = modal.contentEl.querySelectorAll(".vrn-inline-action");
+  assert.ok(inlineBtn, "stale withheld notice renders inline index update button");
+  inlineBtn.fire("click");
+  assert.equal(indexTriggered, 1);
+
+  plugin.settings.showExcerpt = false;
+  await modal.search("test");
+  assert.equal(modal.contentEl.querySelectorAll(".vrn-excerpt").length, 0);
+});
