@@ -87,7 +87,7 @@ test("a list link opens, previews and drags its note", async () => {
   view.render("", h.file, RESULT);
   const [link] = find("vrn-link");
   assert.ok(link.fire("click").defaultPrevented);
-  link.fire("click", { ctrlKey: true });
+  link.fire("click", { [process.platform === "darwin" ? "metaKey" : "ctrlKey"]: true });
   assert.deepEqual(opened, [
     [NEAR, false],
     [NEAR, true],
@@ -149,10 +149,10 @@ test("dragging a graph node moves it with its lines and does not open it", async
     nodes[index].fire("mouseenter");
     nodes[index].fire("pointerdown", { clientX: 5, clientY: 5, pointerId: 7 });
     assert.equal(nodes[index].capturedPointer, 7, "the drag goes on outside the node");
-    svg.fire("pointermove", { clientX: 6, clientY: 5 });
+    svg.fire("pointermove", { clientX: 6, clientY: 5, pointerId: 7 });
     assert.notEqual(part(nodes[index], "circle").attributes.cx, "6", "a slip under 2 units is still a click");
-    svg.fire("pointermove", { clientX: 30, clientY: 40 });
-    nodes[index].fire("pointerup", { clientX: 30, clientY: 40 });
+    svg.fire("pointermove", { clientX: 30, clientY: 40, pointerId: 7 });
+    nodes[index].fire("pointerup", { clientX: 30, clientY: 40, pointerId: 7 });
     assert.ok(!svg.classes.has("vrn-focusing"), "nothing stays dimmed after the drag");
     const { cx, cy } = part(nodes[index], "circle").attributes;
     const label = part(nodes[index], "text").attributes;
@@ -204,8 +204,8 @@ test("the graph background pans, zooms within limits and resets", async () => {
   assert.deepEqual(box(), home, "moving without a press does nothing");
   const pan = () => {
     svg.fire("pointerdown", { clientX: 10, clientY: 10, pointerId: 7 });
-    svg.fire("pointermove", { clientX: 30, clientY: 15 });
-    svg.fire("pointerup");
+    svg.fire("pointermove", { clientX: 30, clientY: 15, pointerId: 7 });
+    svg.fire("pointerup", { pointerId: 7 });
   };
   pan();
   assert.equal(svg.capturedPointer, 7);
@@ -273,6 +273,7 @@ test("the search window runs a trimmed query, opens a result and closes", async 
   };
   h.commands.search();
   const modal = h.getModal();
+  assert.ok(modal.contentEl.classes.has("vrn-search-modal"), "search modal content carries the design-token scope class");
   const [form] = modal.contentEl.querySelectorAll(".vrn-search");
   form.children[0].value = "   ";
   assert.ok(form.fire("submit").defaultPrevented);
@@ -411,4 +412,42 @@ test("the fake DOM bubbles until a listener stops it", () => {
   child.addEventListener("x", (event) => event.stopPropagation());
   child.fire("x");
   assert.deepEqual(seen, ["child", "parent", "child"]);
+});
+
+test("graph drag ignores secondary pointers and secondary buttons so unrelated nodes never open", async () => {
+  const { svg, nodes, part, opened, box } = await openGraph();
+  const before = {
+    cx: part(nodes[0], "circle").attributes.cx,
+    cy: part(nodes[0], "circle").attributes.cy,
+  };
+  nodes[0].fire("pointerdown", { clientX: 5, clientY: 5, pointerId: 1, button: 0 });
+  nodes[1].fire("pointerdown", { clientX: 50, clientY: 50, pointerId: 2, button: 0 });
+  svg.fire("pointermove", { clientX: 60, clientY: 60, pointerId: 2 });
+  nodes[1].fire("pointerup", { clientX: 50, clientY: 50, pointerId: 2, button: 0 });
+  assert.deepEqual(opened, [], "a second finger on another node must not hijack or open that node");
+  nodes[0].fire("pointerup", { clientX: 5, clientY: 5, pointerId: 1, button: 2 });
+  assert.deepEqual(opened, [], "a non-primary pointerup button must not open the node");
+  assert.equal(part(nodes[0], "circle").attributes.cx, before.cx);
+  assert.equal(part(nodes[0], "circle").attributes.cy, before.cy);
+
+  const home = box();
+  svg.fire("pointerdown", { clientX: 10, clientY: 10, pointerId: 3, button: 2 });
+  svg.fire("pointermove", { clientX: 30, clientY: 30, pointerId: 3 });
+  svg.fire("pointerup", { pointerId: 3, button: 2 });
+  assert.deepEqual(box(), home, "a secondary-button drag on the background does not pan");
+});
+
+test("graph nodes support keyboard focus/blur highlighting, aria-label, and Space key activation", async () => {
+  const { svg, nodes, opened, find } = await openGraph();
+  assert.match(nodes[0].attributes["aria-label"] || "", /a title over ten/u);
+  nodes[0].fire("focus");
+  assert.ok(svg.classes.has("vrn-focusing"));
+  assert.ok(find("vrn-hl").includes(nodes[0]));
+  nodes[0].fire("blur");
+  assert.ok(!svg.classes.has("vrn-focusing"));
+  assert.equal(find("vrn-hl").length, 0);
+
+  const space = nodes[1].fire("keydown", { key: " " });
+  assert.ok(space.defaultPrevented);
+  assert.deepEqual(opened, [[FAR, false]]);
 });

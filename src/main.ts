@@ -22,7 +22,24 @@ import {
   WorkspaceLeaf,
   requestUrl,
 } from "obsidian";
-import { core, DEFAULT_CLI, DEFAULT_ENV_FILE, DEFAULTS, LIMIT, RevisionCache, VIEW_TYPE, type Env, type Item, type Related, type Saved, type Send, type Settings } from "./core.ts";
+import {
+  core,
+  DEFAULT_CLI,
+  DEFAULT_ENV_FILE,
+  DEFAULT_QUERY_TIMEOUT_MS,
+  DEFAULTS,
+  LIMIT,
+  MAX_LIMIT,
+  MIN_LIMIT,
+  RevisionCache,
+  VIEW_TYPE,
+  type Env,
+  type Item,
+  type Related,
+  type Saved,
+  type Send,
+  type Settings,
+} from "./core.ts";
 
 const MODE_KEY = "vault-related-notes-mode";
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -162,6 +179,12 @@ class RelatedView extends ItemView {
         .setIcon("search")
         .onClick(() => plugin.openSearch()),
     );
+    menu.addItem((i) =>
+      i
+        .setTitle(plugin.indexRun ? "노트 색인 갱신 중지" : "노트 색인 갱신…")
+        .setIcon("database")
+        .onClick(() => plugin.startOrStopIndex()),
+    );
     menu.addSeparator();
     menu.addItem((i) =>
       i
@@ -173,7 +196,7 @@ class RelatedView extends ItemView {
   }
 
   openNote(path: string, event: MouseEvent | KeyboardEvent | PointerEvent) {
-    this.app.workspace.openLinkText(path, "", event.ctrlKey || event.metaKey);
+    this.app.workspace.openLinkText(path, "", core.isNewTabModifier(event));
   }
 
   renderList(root: HTMLElement, file: TFile, items: Item[]) {
@@ -236,7 +259,16 @@ class RelatedView extends ItemView {
 
     const groups = items.map((item, i) => {
       const p = pos[i];
-      const g = el("g", { class: `vrn-node-group ${core.rootClass(item.path)}`, tabindex: 0, role: "link" }, world);
+      const g = el(
+        "g",
+        {
+          class: `vrn-node-group ${core.rootClass(item.path)}`,
+          tabindex: 0,
+          role: "link",
+          "aria-label": `${item.title} (${item.score.toFixed(3)})`,
+        },
+        world,
+      );
       const where = item.heading ? `${item.path} › ${item.heading}` : item.path;
       el("title", {}, g).textContent = `${item.title}\n${where}\n${item.score.toFixed(3)}${linked[i] ? "\n이미 링크됨" : ""}`;
       const circle = el("circle", { cx: p.x, cy: p.y, r: (3 + 4 * item.score).toFixed(1), class: "vrn-node" }, g);
@@ -288,31 +320,37 @@ class RelatedView extends ItemView {
     };
 
     type Drag =
-      | { kind: "node"; i: number; start: { x: number; y: number }; moved: boolean }
-      | { kind: "pan"; sx: number; sy: number; box: typeof box; moved: boolean };
+      | { kind: "node"; pointerId: number; i: number; start: { x: number; y: number }; moved: boolean }
+      | { kind: "pan"; pointerId: number; sx: number; sy: number; box: typeof box; moved: boolean };
     let drag: Drag | null = null;
     groups.forEach(({ g }, i) => {
       const item = items[i];
       g.addEventListener("mouseenter", () => !drag && focus(i));
       g.addEventListener("mouseleave", () => !drag && focus(null));
+      g.addEventListener("focus", () => !drag && focus(i));
+      g.addEventListener("blur", () => !drag && focus(null));
       wireLink(this, g, item.path, file);
       (g as unknown as HTMLElement).draggable = false; // pointer drag moves the node; links are dragged from the list
       g.addEventListener("pointerdown", (event) => {
         event.stopPropagation();
-        if (event.button !== 0) return;
+        if (event.button !== 0 || drag) return;
         g.setPointerCapture(event.pointerId);
-        drag = { kind: "node", i, start: toWorld(event), moved: false };
+        drag = { kind: "node", pointerId: event.pointerId, i, start: toWorld(event), moved: false };
       });
       g.addEventListener("keydown", (event) => {
-        if (event.key === "Enter") this.openNote(item.path, event);
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          this.openNote(item.path, event);
+        }
       });
     });
     svg.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0 || drag) return;
       svg.setPointerCapture(event.pointerId);
-      drag = { kind: "pan", sx: event.clientX, sy: event.clientY, box: { ...box }, moved: false };
+      drag = { kind: "pan", pointerId: event.pointerId, sx: event.clientX, sy: event.clientY, box: { ...box }, moved: false };
     });
     svg.addEventListener("pointermove", (event) => {
-      if (!drag) return;
+      if (!drag || event.pointerId !== drag.pointerId) return;
       if (drag.kind === "node") {
         const p = toWorld(event);
         if (Math.hypot(p.x - drag.start.x, p.y - drag.start.y) > 2) drag.moved = true;
@@ -328,12 +366,12 @@ class RelatedView extends ItemView {
       }
     });
     const end = (event: PointerEvent) => {
-      if (!drag) return;
+      if (!drag || event.pointerId !== drag.pointerId) return;
       const was: Drag = drag;
       drag = null;
       if (was.kind === "node") {
         focus(null);
-        if (!was.moved && event.type === "pointerup") this.openNote(items[was.i].path, event);
+        if (!was.moved && event.type === "pointerup" && event.button === 0) this.openNote(items[was.i].path, event);
       }
     };
     svg.addEventListener("pointerup", end);
@@ -381,6 +419,7 @@ class SearchModal extends Modal {
   status!: HTMLElement;
   results!: HTMLElement;
   ticket?: symbol;
+  private queryRun?: AbortController;
 
   constructor(app: App, plugin: RelatedNotesPlugin) {
     super(app);
@@ -389,6 +428,7 @@ class SearchModal extends Modal {
 
   onOpen() {
     const { contentEl } = this;
+    contentEl.addClass("vrn-search-modal");
     this.setTitle?.("의미 검색");
     const form = contentEl.createEl("form", { cls: "vrn-search" });
     const input = form.createEl("input", { type: "text", attr: { placeholder: "찾을 내용을 문장으로 (Enter)" } });
@@ -403,12 +443,14 @@ class SearchModal extends Modal {
 
   async search(text: string) {
     if (!text) return;
+    this.queryRun?.abort();
+    const run = (this.queryRun = new AbortController());
     const ticket = (this.ticket = Symbol("query"));
     this.status.setText("찾는 중…");
     this.results.empty();
     try {
-      const rows = await this.plugin.searchRows(text);
-      if (ticket !== this.ticket) return;
+      const rows = await this.plugin.searchRows(text, run.signal);
+      if (ticket !== this.ticket || run.signal.aborted) return;
       const exclude = core.patterns(this.plugin.settings.exclude);
       const allowed = rows.filter((row) => !core.excluded(row.path, exclude));
       const candidates = allowed.filter((row) => row.source === "current");
@@ -421,7 +463,7 @@ class SearchModal extends Modal {
         freshness.set(key, check);
         return check;
       }));
-      if (ticket !== this.ticket) return;
+      if (ticket !== this.ticket || run.signal.aborted) return;
       const seen = new Set<string>();
       const notes = candidates.filter((row, i) => verified[i] && !seen.has(row.path) && seen.add(row.path));
       const withheld = allowed.length !== candidates.length || verified.includes(false);
@@ -431,19 +473,23 @@ class SearchModal extends Modal {
         const link = li.createEl("a", { cls: "vrn-link", text: row.title || row.path, href: "#" });
         link.addEventListener("click", (event) => {
           event.preventDefault();
-          this.app.workspace.openLinkText(row.path, "", event.ctrlKey || event.metaKey);
+          this.app.workspace.openLinkText(row.path, "", core.isNewTabModifier(event));
           this.close();
         });
         li.createEl("span", { cls: "vrn-score", text: Number(row.score).toFixed(3) });
         li.createEl("div", { cls: "vrn-meta", text: row.heading ? `${row.path} › ${row.heading}` : row.path });
       }
     } catch (error) {
-      if (ticket !== this.ticket) return;
+      if (ticket !== this.ticket || run.signal.aborted) return;
       this.status.setText(`검색하지 못했습니다: ${(error as Error).message}`);
+    } finally {
+      if (this.queryRun === run) this.queryRun = undefined;
     }
   }
 
   invalidate() {
+    this.queryRun?.abort();
+    this.queryRun = undefined;
     if (!this.ticket) return;
     this.ticket = undefined;
     this.results.empty();
@@ -451,6 +497,8 @@ class SearchModal extends Modal {
   }
 
   onClose() {
+    this.queryRun?.abort();
+    this.queryRun = undefined;
     this.ticket = undefined;
     this.plugin.searchModals.delete(this);
     this.contentEl.empty();
@@ -527,22 +575,8 @@ class RelatedSettingTab extends PluginSettingTab {
     super.hide();
   }
 
-  private async clickIndex() {
-    const { plugin } = this;
-    if (plugin.indexRun) {
-      plugin.indexRun.abort();
-      return;
-    }
-    const run = plugin.updateIndex();
-    this.showIndexing();
-    try {
-      const done = await run;
-      if (done) new Notice(done, 0);
-    } catch (error) {
-      new Notice(`색인 갱신 실패: ${(error as Error).message}`, 0);
-    } finally {
-      this.showIndexing();
-    }
+  private clickIndex() {
+    return this.plugin.startOrStopIndex();
   }
 
   display() {
@@ -653,6 +687,22 @@ class RelatedSettingTab extends PluginSettingTab {
         text.inputEl.addEventListener("change", () => this.saveTyped());
       });
     new Setting(containerEl)
+      .setName("표시할 관련 노트 수")
+      .setDesc(`패널에 보여 줄 최대 관련 노트 수 (${MIN_LIMIT}–${MAX_LIMIT}, 기본 ${LIMIT})`)
+      .addText((text) => {
+        text
+          .setPlaceholder(String(LIMIT))
+          .setValue(String(core.normalizeLimit(plugin.settings.limit)))
+          .onChange((value) => {
+            plugin.settings.limit = core.normalizeLimit(value);
+            this.pending.set("settings", () => plugin.saveSettings());
+          });
+        text.inputEl.addEventListener("change", () => {
+          text.setValue(String(core.normalizeLimit(plugin.settings.limit)));
+          void this.saveTyped();
+        });
+      });
+    new Setting(containerEl)
       .setName("일치한 부분 보이기")
       .setDesc("목록에서 각 노트의 가장 가까운 부분을 한 줄로 보여 줍니다.")
       .addToggle((toggle) =>
@@ -719,6 +769,7 @@ class RelatedSettingTab extends PluginSettingTab {
           : "바뀐 노트 수를 먼저 확인하고, 갱신할지 물은 뒤 실행합니다. 중지해도 다음에 남은 노트부터 이어집니다.",
       );
     };
+    plugin.onIndexStateChange = this.showIndexing;
     this.showIndexing();
   }
 }
@@ -730,13 +781,15 @@ export default class RelatedNotesPlugin extends Plugin {
   mode: Mode = "list";
   ticket?: symbol;
   indexRun?: AbortController;
+  queryTimeoutMs = DEFAULT_QUERY_TIMEOUT_MS;
+  onIndexStateChange = () => {};
   private pendingLegacyUrl?: string;
 
   async onload() {
     this.cache = new RevisionCache();
     const stored = await this.loadData() as (Partial<Settings> & { url?: string; autoIndex?: unknown; lastIndexAt?: unknown }) | null;
     const { url: legacyUrl, autoIndex: _autoIndex, lastIndexAt: _lastIndexAt, ...settings } = stored ?? {};
-    this.settings = { ...DEFAULTS, ...settings };
+    this.settings = { ...DEFAULTS, ...settings, limit: core.normalizeLimit(settings.limit) };
     this.pendingLegacyUrl = legacyUrl || undefined;
     if (this.pendingLegacyUrl) await this.migrateQdrantUrl();
     for (const id of LEGACY_SECRETS) this.setSecret(id, "");
@@ -764,6 +817,7 @@ export default class RelatedNotesPlugin extends Plugin {
       },
     });
     this.addCommand({ id: "search", name: "의미 검색", callback: () => this.openSearch() });
+    this.addCommand({ id: "index-update", name: "노트 색인 갱신", callback: () => this.startOrStopIndex() });
     this.addCommand({
       id: "copy-links",
       name: "관련 노트 링크 복사",
@@ -905,8 +959,8 @@ export default class RelatedNotesPlugin extends Plugin {
     }
   }
 
-  async searchRows(text: string) {
-    const rows = await this.runCli("query", text);
+  async searchRows(text: string, signal?: AbortSignal) {
+    const rows = await this.runCli("query", text, signal);
     if (!Array.isArray(rows) || !rows.every(core.isSearchRow)) {
       throw new Error("검색 CLI 응답 계약이 호환되지 않습니다. CLI와 플러그인 버전을 확인하세요.");
     }
@@ -914,22 +968,47 @@ export default class RelatedNotesPlugin extends Plugin {
   }
 
   // Semantic search with the saved values in the child's environment.
-  runCli(command: "query", text: string): Promise<unknown> {
+  runCli(command: "query", text: string, signal?: AbortSignal): Promise<unknown> {
     if (command !== "query") return Promise.reject(new Error("플러그인은 검색 CLI의 query만 실행합니다."));
     const env = core.cliEnv(process.env, this.saved());
-    return this.spawnCli(env, (script, vault) => {
-      if (!env.VAULT_SEARCH_QDRANT_READ_KEY) throw new Error("검색에 Qdrant 읽기 전용 키가 필요합니다.");
-      if (!env.VAULT_SEARCH_QDRANT_URL) throw new Error("검색에 Qdrant HTTPS 주소가 필요합니다.");
-      return [script, "query", "--json", "--limit", "30", "--vault", vault, "--", text];
-    });
+    return this.spawnCli(
+      env,
+      (script, vault) => {
+        if (!env.VAULT_SEARCH_QDRANT_READ_KEY) throw new Error("검색에 Qdrant 읽기 전용 키가 필요합니다.");
+        if (!env.VAULT_SEARCH_QDRANT_URL) throw new Error("검색에 Qdrant HTTPS 주소가 필요합니다.");
+        return [script, "query", "--json", "--limit", "30", "--vault", vault, "--", text];
+      },
+      { signal, timeoutMs: this.queryTimeoutMs },
+    );
   }
 
   private runIndex(options: string[], signal: AbortSignal) {
-    return this.spawnCli(core.indexEnv(process.env), (script, vault) => {
-      const envFile = core.vaultPath(vault, this.settings.envFile, DEFAULT_ENV_FILE);
-      if (!fs.existsSync(envFile)) throw new Error(`${(this.settings.envFile || "").trim() || DEFAULT_ENV_FILE}가 없습니다`);
-      return [`--env-file=${envFile}`, script, "index", `--vault=${vault}`, ...options];
-    }, signal);
+    return this.spawnCli(
+      core.indexEnv(process.env),
+      (script, vault) => {
+        const envFile = core.vaultPath(vault, this.settings.envFile, DEFAULT_ENV_FILE);
+        if (!fs.existsSync(envFile)) throw new Error(`${(this.settings.envFile || "").trim() || DEFAULT_ENV_FILE}가 없습니다`);
+        return [`--env-file=${envFile}`, script, "index", `--vault=${vault}`, ...options];
+      },
+      { signal, isIndex: true },
+    );
+  }
+
+  async startOrStopIndex(): Promise<void> {
+    if (this.indexRun) {
+      this.indexRun.abort();
+      return;
+    }
+    const run = this.updateIndex();
+    this.onIndexStateChange();
+    try {
+      const done = await run;
+      if (done) new Notice(done, 0);
+    } catch (error) {
+      new Notice(`색인 갱신 실패: ${(error as Error).message}`, 0);
+    } finally {
+      this.onIndexStateChange();
+    }
   }
 
   // Previews, asks, then updates. Returns what to tell the user; "" when they chose nothing.
@@ -962,7 +1041,13 @@ export default class RelatedNotesPlugin extends Plugin {
   }
 
   // Runs the CLI with Node and returns its parsed JSON output.
-  private async spawnCli(env: Env, args: (script: string, vault: string) => string[], signal?: AbortSignal): Promise<unknown> {
+  private async spawnCli(
+    env: Env,
+    args: (script: string, vault: string) => string[],
+    options: { signal?: AbortSignal; timeoutMs?: number; isIndex?: boolean } = {},
+  ): Promise<unknown> {
+    const { signal, timeoutMs, isIndex } = options;
+    if (signal?.aborted) throw new Error("CLI 실행을 중단했습니다.");
     const adapter = this.app.vault.adapter;
     if (!(adapter instanceof FileSystemAdapter)) throw new Error("데스크톱 볼트가 아닙니다");
     const vault = adapter.getBasePath();
@@ -972,25 +1057,47 @@ export default class RelatedNotesPlugin extends Plugin {
     const argv = args(script, vault);
     return new Promise((resolve, reject) => {
       const child = spawn(this.settings.nodePath || "node", argv, { cwd: vault, env, windowsHide: true });
-      signal?.addEventListener("abort", () => child.kill(), { once: true });
+      let settled = false;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const finish = (fn: () => void) => {
+        if (settled) return;
+        settled = true;
+        if (timer) clearTimeout(timer);
+        signal?.removeEventListener("abort", onAbort);
+        fn();
+      };
+      const onAbort = () => {
+        finish(() => reject(new Error("CLI 실행을 중단했습니다.")));
+        child.kill();
+      };
+      signal?.addEventListener("abort", onAbort, { once: true });
+      if (timeoutMs && timeoutMs > 0) {
+        timer = setTimeout(() => {
+          finish(() => reject(new Error("검색 CLI가 제한 시간 안에 끝나지 않았습니다. Ollama와 Qdrant 상태를 확인하세요.")));
+          child.kill();
+        }, timeoutMs);
+        timer.unref?.();
+      }
       let stdout = "";
       let stderr = "";
       child.stdout.on("data", (d) => (stdout += d));
       child.stderr.on("data", (d) => (stderr += d));
       child.on("error", (error: NodeJS.ErrnoException) =>
-        reject(new Error(`Node를 실행하지 못했습니다: ${error.code || error.message}`)),
+        finish(() => reject(new Error(`Node를 실행하지 못했습니다: ${error.code || error.message}`))),
       );
       child.on("close", (code) => {
+        if (settled) return;
         if (code !== 0) {
           // The CLI redacts its own secrets; keep only its first message line.
-          reject(new Error(stderr.split(/\r?\n/u).find(Boolean) || `종료 코드 ${code}`));
+          finish(() => reject(new Error(stderr.split(/\r?\n/u).find(Boolean) || `종료 코드 ${code}`)));
           return;
         }
         try {
-          if (stderr.trim()) new Notice(`검색 CLI가 경고를 반환했습니다.${signal ? "" : " 결과가 일부 빠졌을 수 있습니다."}`);
-          resolve(core.parseCliJson(stdout));
+          const parsed = core.parseCliJson(stdout);
+          if (stderr.trim()) new Notice(`검색 CLI가 경고를 반환했습니다.${isIndex ? "" : " 결과가 일부 빠졌을 수 있습니다."}`);
+          finish(() => resolve(parsed));
         } catch {
-          reject(new Error("CLI 출력을 읽지 못했습니다"));
+          finish(() => reject(new Error("CLI 출력을 읽지 못했습니다")));
         }
       });
     });
@@ -1030,7 +1137,8 @@ export default class RelatedNotesPlugin extends Plugin {
     try {
       const result = await this.cache.get(file.path, async () => {
         const exclude = core.patterns(this.settings.exclude);
-        return core.related(core.client(config, send), file.path, LIMIT, exclude, (path, sha) => this.isCurrent(path, sha));
+        const limit = core.normalizeLimit(this.settings.limit);
+        return core.related(core.client(config, send), file.path, limit, exclude, (path, sha) => this.isCurrent(path, sha));
       });
       if (ticket !== this.ticket) return;
       if (!result) {

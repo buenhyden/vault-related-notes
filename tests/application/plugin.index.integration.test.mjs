@@ -205,3 +205,27 @@ test("each failure is told and leaves the button ready", async () => {
     assert.equal(t.refreshed(), 0);
   }
 });
+
+test("the panel menu and command palette trigger the same confirmed index update and stop flow", async () => {
+  const t = await open((argv) => (argv.includes("--dry-run") ? { stdout: summary(10, 8, 1) } : { hang: true }));
+  const view = t.h.getViewFactory()({ app: t.h.app });
+  view.openMenu({});
+  const menuStart = t.h.menuItem("노트 색인 갱신…");
+  assert.equal(typeof menuStart, "function");
+
+  const done = menuStart();
+  await tick();
+  assert.deepEqual(t.runs(), [["--prune", "--dry-run"]], "menu entrypoint previews before changing anything");
+  assert.equal(t.row().label, "중지", "settings button reflects a run started from the panel menu");
+  t.button("갱신만").fire("click");
+  await tick();
+
+  view.openMenu({});
+  assert.equal(typeof t.h.menuItem("노트 색인 갱신 중지"), "function");
+  assert.equal(typeof t.h.commands["index-update"], "function");
+  t.h.commands["index-update"]();
+  await done;
+  assert.equal(t.h.spawns.length, 2);
+  assert.match(t.h.notices.at(-1), /중지했습니다/u);
+  assert.equal(t.row().label, "갱신");
+});

@@ -646,3 +646,112 @@ test("RelatedView caches current results, blocks stale menu copy, and reacts to 
   await plugin.refresh();
   assert.equal(view.last.result, undefined, "a deleted or closed active file clears old results");
 });
+
+test("runCli enforces query timeout and AbortSignal cancellation without leaking processes", { timeout: 2000 }, async () => {
+  const h = loadBuiltPlugin();
+  const plugin = new h.PluginClass(h.app);
+  await plugin.onload();
+  h.app.vault.adapter = new h.Adapter();
+  plugin.settings.cliPath = path.join(repoRoot, "package.json");
+  plugin.saved = () => ({ url: "https://qdrant.example", key: KEY });
+  plugin.queryTimeoutMs = 25;
+
+  h.setCli({ hang: true });
+  await assert.rejects(plugin.runCli("query", "slow"), /제한 시간/u);
+  assert.equal(h.spawns.length, 1);
+
+  const preAborted = new AbortController();
+  preAborted.abort();
+  await assert.rejects(plugin.runCli("query", "already-cancelled", preAborted.signal), /중단/u);
+  assert.equal(h.spawns.length, 1, "an already-aborted signal spawns no child");
+
+  plugin.queryTimeoutMs = 5_000;
+  const controller = new AbortController();
+  const inflight = plugin.runCli("query", "cancel-me", controller.signal);
+  await new Promise(setImmediate);
+  controller.abort();
+  await assert.rejects(inflight, /중단/u);
+  assert.equal(h.spawns.length, 2);
+});
+
+test("SearchModal aborts an in-flight query CLI process on new search, close, or unload", { timeout: 2000 }, async () => {
+  const h = loadBuiltPlugin();
+  const plugin = new h.PluginClass(h.app);
+  await plugin.onload();
+  h.app.vault.adapter = new h.Adapter();
+  plugin.settings.cliPath = path.join(repoRoot, "package.json");
+  plugin.saved = () => ({ url: "https://qdrant.example", key: KEY });
+  plugin.queryTimeoutMs = 5_000;
+
+  let calls = 0;
+  h.setCli(() => (++calls === 1 ? { hang: true } : { stdout: "[]" }));
+  plugin.openSearch();
+  const modal = h.getModal();
+  const first = modal.search("first");
+  await new Promise(setImmediate);
+  await modal.search("second");
+  await first;
+  assert.equal(h.spawns.length, 2);
+  assert.equal(modal.status.textContent, "결과가 없습니다.");
+
+  h.setCli({ hang: true });
+  const hanging = modal.search("third");
+  await new Promise(setImmediate);
+  modal.invalidate();
+  await hanging;
+  assert.equal(h.spawns.length, 3);
+  assert.match(modal.status.textContent, /다시 검색하세요/u);
+
+  const closing = modal.search("fourth");
+  await new Promise(setImmediate);
+  modal.close();
+  await closing;
+  assert.equal(h.spawns.length, 4);
+
+  plugin.openSearch();
+  const secondModal = h.getModal();
+  const unloading = secondModal.search("fifth");
+  await new Promise(setImmediate);
+  plugin.onunload();
+  await unloading;
+  assert.equal(h.spawns.length, 5);
+  assert.equal(plugin.searchModals.size, 0);
+});
+
+test("configurable panel limit setting clamps input and controls the Qdrant query size", async () => {
+  const h = loadBuiltPlugin();
+  const plugin = new h.PluginClass(h.app);
+  plugin.saveData = async () => {};
+  await plugin.onload();
+  const view = h.getViewFactory()({ app: h.app });
+  view.render = () => {};
+  h.app.workspace.getLeavesOfType = () => [{ view }];
+  h.app.workspace.getActiveFile = () => h.file;
+  plugin.config = () => core.readConfig(env);
+
+  const hash = createHash("sha256").update(h.getBytes()).digest("hex");
+  const own = point("own", h.file.path, 1);
+  own.payload.file_sha256 = hash;
+  const calls = [];
+  h.setSendPanel(fakeSend([own], calls));
+
+  h.getSettingTab().display();
+  const limitField = h.field("표시할 관련 노트 수");
+  assert.ok(limitField, "limit setting exists");
+  await limitField.type("25");
+  assert.equal(plugin.settings.limit, 25);
+  await limitField.type("999");
+  assert.equal(plugin.settings.limit, 50);
+  await limitField.type("0");
+  assert.equal(plugin.settings.limit, 1);
+  await limitField.type("not-a-number");
+  assert.equal(plugin.settings.limit, 10);
+  await limitField.type("7");
+  assert.equal(plugin.settings.limit, 7);
+
+  calls.length = 0;
+  plugin.cache.clear();
+  await plugin.refresh();
+  const queryCall = calls.find((c) => c.url.endsWith("/points/query"));
+  assert.equal(JSON.parse(queryCall.body).limit, 56, "Qdrant requests 8 chunks per configured note limit");
+});
