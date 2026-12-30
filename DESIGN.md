@@ -121,6 +121,7 @@ Obsidian host CSS variables take primary precedence so community and user themes
 | Vault Inbox node | `state-warning` | `--color-orange` | `#8A4B06` | `#F0B848` |
 | Vault ZK node | `state-info` | `--color-blue` | `#1D4FA8` | `#8AB4FA` |
 | Vault PARA node | `state-success` | `--color-green` | `#14693F` | `#5CD697` |
+| Custom folder cat-1..4 | `vrn-cat-1..4` | `--color-purple` / `--color-cyan` / `--color-red` / `--color-yellow` | `#7A4E6D` / `#4A5D82` / `#BF5E44` / `#B27A2E` | `#C292B4` / `#8CA3CE` / `#E2856B` / `#DFA95B` |
 | Error / danger | `state-error` | `--text-error` | `#B4202A` | `#F87B80` |
 
 - Contrast floor: normal text `>= 4.5:1`, UI controls and focus rings `>= 3.0:1` (WCAG 2.2 AA).
@@ -159,9 +160,10 @@ Flat hairline-inset hierarchy inside Obsidian panes:
 
 ## Components
 
-- **Panel Shell (`.vrn-view`, `.vrn-head`, `.vrn-title`, `.vrn-actions`)**: compact header with active note title, mode toggle button (`.vrn-toggle`), and `⋯` overflow menu icon button (`.vrn-menu`, explicit `aria-label="메뉴"`).
-- **Related List (`.vrn-list`, `.vrn-link`, `.vrn-score`, `.vrn-badge`, `.vrn-meta`, `.vrn-excerpt`)**: scannable vertical rows showing clickable note link, right-aligned tabular score, `링크됨` pill badge for existing wikilinks, path/heading metadata, and optional one-line excerpt.
-- **Force Graph (`.vrn-graph`, `.vrn-node-group`, `.vrn-edge`, `.vrn-edge-linked`, `.vrn-edge-peer`, `.vrn-legend`, `.vrn-hint`)**: interactive SVG (`role="group"`, focusable `tabindex="0"`) with pointer-tracked node drag and pan, wheel and keyboard (`+`/`-`/`0`) zoom/reset, double-click reset, hover and keyboard `focus`/`blur` neighborhood dimming (`.vrn-focusing` / `.vrn-hl`), `Enter`/`Space` activation, and reduced-motion transition suppression (`@media (prefers-reduced-motion: reduce)`).
+- **Panel Shell (`.vrn-view`, `.vrn-head`, `.vrn-title`, `.vrn-actions`, `.vrn-pin`)**: compact header with active note title, pin toggle button (`.vrn-pin`, `aria-pressed`), mode toggle button (`.vrn-toggle`), and `⋯` overflow menu icon button (`.vrn-menu`, explicit `aria-label="메뉴"`).
+- **Filter & Sort Bar (`.vrn-controls`, `.vrn-filter-input`, `.vrn-filter-chip`, `.vrn-sort`)**: client-side keyword search input, `미링크만` toggle chip synced across list and graph modes, and inline sort selector (`유사도순`, `미링크 우선`, `제목순`, `경로순`) that update `.vrn-body` without tearing down the focused filter input.
+- **Related List (`.vrn-list`, `.vrn-link`, `.vrn-score`, `.vrn-badge`, `.vrn-meta`, `.vrn-excerpt`, `.vrn-item-actions`)**: scannable vertical rows showing clickable note link, right-aligned tabular score, `링크됨` pill badge for existing wikilinks, path/heading metadata, optional one-line excerpt, and compact per-item quick actions (`링크 삽입` for unlinked notes, `복사`).
+- **Force Graph & Inspector (`.vrn-graph-toolbar`, `.vrn-graph`, `.vrn-node-group`, `.vrn-edge`, `.vrn-edge-linked`, `.vrn-edge-peer`, `.vrn-inspector`, `.vrn-legend`, `.vrn-hint`)**: canvas toolbar (`+`, `−`, `맞춤`, `라벨`, `피어선`), auto-fit viewBox, collision-adjusted labels, score-proportional spoke width/opacity, dynamic top-level folder color palette (`vrn-inbox`/`vrn-zk`/`vrn-para`/`vrn-cat-1..4`/`vrn-other`), interactive `<button>` legend filter chips, right-click node context menu, persistent compact `.vrn-inspector` strip with quick actions (`열기`, `새 탭`, `링크 복사`, `링크 삽입`), pointer-tracked node drag and pan, wheel and keyboard (`+`/`-`/`0`) zoom/reset, hover/focus neighborhood dimming, and reduced-motion suppression.
 - **Inline Status Action (`.vrn-inline-action`)**: compact accent button rendered inside stale-index `.vrn-status` notices in both panel and search modal to launch the confirmed index update flow, with visible `:focus-visible` outline.
 - **Search Modal (`.vrn-search`, `.vrn-search-modal`)**: full-width text input with visible focus ring, status region with optional inline index action, and clickable result list reusing `.vrn-list` (with optional `.vrn-excerpt`, hover preview, and drag-to-link).
 - **Index Confirmation Modal & Settings Tab**: uses native Obsidian `Modal`, `Setting`, `mod-cta`, and `mod-warning` affordances for preview counts, explicit confirmation, and live `갱신`/`중지` status.

@@ -107,6 +107,35 @@ export interface XY {
   y: number;
 }
 
+export type SortOrder = "score" | "unlinked" | "title" | "path";
+export type LinkState = "all" | "linked" | "unlinked";
+
+export interface PanelFilter {
+  query?: string;
+  unlinkedOnly?: boolean;
+  linkState?: LinkState;
+  hiddenGroups?: Iterable<string>;
+  sort?: SortOrder;
+}
+
+export interface FolderGroup {
+  key: string;
+  cls: string;
+  label: string;
+}
+
+export interface ViewBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface EdgeStyle {
+  width: number;
+  opacity: number;
+}
+
 type Grouped = Item & { id: Point["id"] };
 
 // A clear invalidates pending writes as well as already cached entries.
@@ -289,9 +318,14 @@ export const core = {
     });
   },
 
+  // Single wikilink for pasting or inserting into a note.
+  wikilink(item: Pick<Item, "path" | "title">): string {
+    return `[[${item.path.replace(/\.md$/u, "")}|${item.title}]]`;
+  },
+
   // Markdown list of wikilinks, for pasting into a note.
   linkList(items: Pick<Item, "path" | "title">[]): string {
-    return items.map((i) => `- [[${i.path.replace(/\.md$/u, "")}|${i.title}]]`).join("\n");
+    return items.map((i) => `- ${core.wikilink(i)}`).join("\n");
   },
 
   excerpt(text: unknown, max = 160): string {
@@ -543,5 +577,116 @@ export const core = {
   rootClass(path: string): string {
     const root = path.split("/")[0];
     return ({ "10_Inbox": "vrn-inbox", "20_ZK": "vrn-zk", "30_PARA": "vrn-para" } as Record<string, string>)[root] || "vrn-other";
+  },
+
+  folderGroup(notePath: string): FolderGroup {
+    if (!notePath.includes("/")) return { key: "__other__", cls: "vrn-other", label: "기타" };
+    const root = notePath.split("/")[0];
+    if (root === "10_Inbox") return { key: root, cls: "vrn-inbox", label: "Inbox" };
+    if (root === "20_ZK") return { key: root, cls: "vrn-zk", label: "ZK" };
+    if (root === "30_PARA") return { key: root, cls: "vrn-para", label: "PARA" };
+    let hash = 0;
+    for (let i = 0; i < root.length; i++) hash = (hash * 31 + root.charCodeAt(i)) >>> 0;
+    return { key: root, cls: `vrn-cat-${(hash % 4) + 1}`, label: root };
+  },
+
+  filterAndSort(items: Item[], isLinked: (path: string) => boolean, options: PanelFilter = {}): Item[] {
+    const hidden = new Set(options.hiddenGroups ?? []);
+    const q = (options.query ?? "").trim().toLowerCase();
+    const linkState: LinkState = options.unlinkedOnly ? "unlinked" : (options.linkState ?? "all");
+    const sort: SortOrder = options.sort ?? "score";
+    const kept = items.filter((item) => {
+      const linked = isLinked(item.path);
+      if (linkState === "linked" && !linked) return false;
+      if (linkState === "unlinked" && linked) return false;
+      if (hidden.size && hidden.has(core.folderGroup(item.path).key)) return false;
+      if (q && !`${item.title}\n${item.path}\n${item.heading}\n${item.excerpt}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    return [...kept].sort((a, b) => {
+      if (sort === "unlinked") return Number(isLinked(a.path)) - Number(isLinked(b.path)) || b.score - a.score;
+      if (sort === "title") return a.title.localeCompare(b.title, "ko") || b.score - a.score;
+      if (sort === "path") return a.path.localeCompare(b.path, "ko") || b.score - a.score;
+      return b.score - a.score;
+    });
+  },
+
+  filterGraph(result: Related, isLinked: (path: string) => boolean, options: PanelFilter = {}): Related {
+    const kept = core.filterAndSort(result.items, isLinked, options);
+    const indexByPath = new Map(kept.map((item, idx) => [item.path, idx]));
+    const edges: Edge[] = [];
+    for (const [a, b, s] of result.edges) {
+      const na = indexByPath.get(result.items[a]?.path ?? "");
+      const nb = indexByPath.get(result.items[b]?.path ?? "");
+      if (na !== undefined && nb !== undefined && na !== nb) edges.push([na, nb, s]);
+    }
+    return { ...result, items: kept, edges };
+  },
+
+  fitViewBox(points: XY[], pad = 34): ViewBox {
+    let minX = 100;
+    let maxX = 100;
+    let minY = 100;
+    let maxY = 100;
+    for (const p of points) {
+      minX = Math.min(minX, p.x);
+      maxX = Math.max(maxX, p.x);
+      minY = Math.min(minY, p.y);
+      maxY = Math.max(maxY, p.y);
+    }
+    let w = maxX - minX + pad * 2;
+    let h = maxY - minY + pad * 2 + 10;
+    const cx = (minX + maxX) / 2;
+    const cy = (minY + maxY) / 2 + 5;
+    w = Math.max(120, w);
+    h = Math.max(120, h);
+    const round = (n: number) => Math.round(n * 100) / 100;
+    return { x: round(cx - w / 2), y: round(cy - h / 2), w: round(w), h: round(h) };
+  },
+
+  labelOffsets(points: XY[], labels: string[]): XY[] {
+    const pos = points.map((p) => ({ x: p.x, y: p.y + 12 }));
+    const widths = labels.map((label) => Math.max(18, Math.min(64, label.length * 4.6)));
+    const H = 9.5;
+    for (let pass = 0; pass < 12; pass++) {
+      for (let i = 0; i < pos.length; i++) {
+        // Avoid overlapping the centre node & label around (100, 106).
+        const dxC = pos[i].x - 100;
+        const dyC = pos[i].y - 106;
+        const halfWC = widths[i] / 2 + 27;
+        const halfHC = H / 2 + 10;
+        if (Math.abs(dxC) < halfWC && Math.abs(dyC) < halfHC) {
+          const push = (halfHC - Math.abs(dyC)) * 0.6;
+          pos[i].y += dyC >= 0 ? push : -push;
+        }
+      }
+      for (let i = 0; i < pos.length; i++) {
+        for (let j = i + 1; j < pos.length; j++) {
+          const dx = pos[j].x - pos[i].x;
+          const dy = pos[j].y - pos[i].y;
+          const halfW = (widths[i] + widths[j]) / 2 + 2;
+          if (Math.abs(dx) >= halfW || Math.abs(dy) >= H) continue;
+          const overlapY = H - Math.abs(dy);
+          const dir = dy === 0 ? (i % 2 === 0 ? 1 : -1) : Math.sign(dy);
+          const shift = overlapY * 0.55;
+          pos[i].y -= dir * shift;
+          pos[j].y += dir * shift;
+        }
+      }
+      for (let i = 0; i < pos.length; i++) {
+        pos[i].x = Math.min(points[i].x + 18, Math.max(points[i].x - 18, pos[i].x));
+        pos[i].y = Math.min(points[i].y + 24, Math.max(points[i].y - 16, pos[i].y));
+      }
+    }
+    const round = (n: number) => Math.round(n * 100) / 100;
+    return pos.map((p) => ({ x: round(p.x), y: round(p.y) }));
+  },
+
+  edgeStyle(score: number, minScore: number, maxScore: number): EdgeStyle {
+    const t = maxScore > minScore ? Math.min(1, Math.max(0, (score - minScore) / (maxScore - minScore))) : 1;
+    return {
+      width: Number((0.55 + 1.3 * t).toFixed(2)),
+      opacity: Number((0.35 + 0.65 * t).toFixed(2)),
+    };
   },
 };
