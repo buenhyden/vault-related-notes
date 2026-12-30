@@ -1,0 +1,77 @@
+{
+  "source": "Computed host variables of Obsidian 1.16.2 and Minimal 9.0.2 with default accents",
+  "themes": {
+    "default-light": {
+      "primary": "#ffffff",
+      "secondary": "#f6f6f6",
+      "panel": "#f6f6f6",
+      "text": "#222222",
+      "muted": "#5c5c5c",
+      "accent": "#9873f7",
+      "link": "#8a5cf5",
+      "nodes": [
+        "#ec7500",
+        "#086ddd",
+        "#08b94e",
+        "#7852ee",
+        "#00bfbc",
+        "#e93147",
+        "#e0ac00"
+      ]
+    },
+    "default-dark": {
+      "primary": "#1c1c1c",
+      "secondary": "#282828",
+      "panel": "#282828",
+      "text": "#dadada",
+      "muted": "#b3b3b3",
+      "accent": "#8a5cf5",
+      "link": "#a68af9",
+      "nodes": [
+        "#e9973f",
+        "#027aff",
+        "#44cf6e",
+        "#a882ff",
+        "#53dfdd",
+        "#fb464c",
+        "#e0de71"
+      ]
+    },
+    "minimal-light": {
+      "primary": "#ffffff",
+      "secondary": "#ffffff",
+      "panel": "#f5f5f5",
+      "text": "#0f0f0f",
+      "muted": "#757575",
+      "accent": "#7c95a2",
+      "link": "#6a8695",
+      "nodes": [
+        "#d5763f",
+        "#6c99bb",
+        "#a8c373",
+        "#9e86c8",
+        "#73bbb2",
+        "#d04255",
+        "#e5b567"
+      ]
+    },
+    "minimal-dark": {
+      "primary": "#262626",
+      "secondary": "#262626",
+      "panel": "#212121",
+      "text": "#d1d1d1",
+      "muted": "#999999",
+      "accent": "#7992a0",
+      "link": "#889eaa",
+      "nodes": [
+        "#d5763f",
+        "#6c99bb",
+        "#a8c373",
+        "#9e86c8",
+        "#73bbb2",
+        "#d04255",
+        "#e5b567"
+      ]
+    }
+  }
+}

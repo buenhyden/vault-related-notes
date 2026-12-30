@@ -5,10 +5,17 @@ Plugin releases are published as GitHub Releases via `.github/workflows/plugin-r
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-30
+
 ### Changed
 - **privacy:** The panel and the semantic search always hide the personal bundle (`R-Personal-Briefing`, any parent folder and letter case), even with no exclusion pattern, as the vault's search CLI does since blog-data `c9b2decaec`
+- **graph:** Edges are drawn at full opacity; line width alone shows the similarity, now for the dashed peer lines too
+- **ui:** Buttons, selects and legend chips are at least 24px high (WCAG 2.5.8)
 
 ### Fixed
+- **contrast:** Excerpts, hints, meta text, links, active buttons, the `링크됨` badge, graph nodes and edges, input borders and focus rings meet WCAG 2.2 AA in the default and Minimal themes, light and dark; theme colours stay the base and are mixed with the theme's text colour
+- **contrast:** `prefers-contrast: more` now also takes effect when a theme sets every colour variable
+- **ui:** The inline action button shows its accent style instead of Obsidian's default button style
 - **settings:** `연결 확인` no longer takes a leftover personal-bundle chunk as its sample note, which would have reported a healthy index as an old format
 
 ## [0.8.0] - 2026-12-30

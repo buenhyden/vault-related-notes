@@ -1,6 +1,6 @@
 ---
 title: "Spec Packages"
-version: "8.0.35"
+version: "8.0.36"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
@@ -66,6 +66,7 @@ Stage 03은 현재 Spec Package를 담습니다. 각 package는 `spec.md`, `plan
 | [0064-graph-and-panel-enhancements](./0064-graph-and-panel-enhancements/) | Graph View Upgrade and Panel Discovery Workflow Enhancements |
 | [0065-workspace-and-architecture-refresh](./0065-workspace-and-architecture-refresh/) | Workspace Governance Refresh and Dual-Layer Architecture Documentation |
 | [0066-exclusion-sync-and-diagrams](./0066-exclusion-sync-and-diagrams/) | Search CLI Exclusion Sync and Governed Diagrams |
+| [0067-theme-contrast](./0067-theme-contrast/) | Theme Contrast and 0.9.0 |
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
 

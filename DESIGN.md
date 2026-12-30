@@ -1,5 +1,5 @@
 ---
-version: "1.0.0"
+version: "1.1.0"
 name: "Vault Related Notes"
 description: "Obsidian desktop plugin showing related notes from a read-only Qdrant index, semantic search via the vault search CLI, and confirmed index updates."
 source_design_system: "buenhyden/hy.design-system@3.16.3 (console archetype, operate surface mode, compact density)"
@@ -85,7 +85,7 @@ components:
     typography: typography.meta-sm
   graph-canvas:
     centerFill: colors.primary-base
-    edgeStroke: colors.border-subtle
+    edgeStroke: colors.text-muted
     linkedEdgeStroke: colors.primary-base
     labelColor: colors.text-muted
   search-input:
@@ -115,9 +115,9 @@ Obsidian host CSS variables take primary precedence so community and user themes
 | Surface | `surface-base` | `--background-primary` | `#FFFFFF` | `#121A28` |
 | Subtle surface | `surface-subtle` | `--background-secondary` | `#E9EDF2` | `#0D131E` |
 | Primary text | `text-primary` | `--text-normal` | `#101820` | `#EAF0F6` |
-| Muted text | `text-muted` | `--text-muted` / `--text-faint` | `#54616F` | `#8797AA` |
+| Muted text | `text-muted` | `--text-muted`, mixed with `--text-normal` | `#54616F` | `#8797AA` |
 | Hairline divider | `border-subtle` | `--background-modifier-border` | `rgba(16, 24, 32, 0.10)` | `rgba(234, 240, 246, 0.13)` |
-| Control border (>= 3:1) | `border-control` | `--background-modifier-border-hover` | `#64717F` | `#74859B` |
+| Control border and graph edges (>= 3:1) | `border-control` | `--text-muted` | `#64717F` | `#74859B` |
 | Vault Inbox node | `state-warning` | `--color-orange` | `#8A4B06` | `#F0B848` |
 | Vault ZK node | `state-info` | `--color-blue` | `#1D4FA8` | `#8AB4FA` |
 | Vault PARA node | `state-success` | `--color-green` | `#14693F` | `#5CD697` |
@@ -126,7 +126,9 @@ Obsidian host CSS variables take primary precedence so community and user themes
 
 - Contrast floor: normal text `>= 4.5:1`, UI controls and focus rings `>= 3.0:1` (WCAG 2.2 AA).
 - Non-hue-only signaling: graph node groups pair color with legend labels; linked edges pair accent color with thicker solid stroke versus dashed peer edges; list items pair the `링크됨` badge text with accent fill.
-- High-contrast reinforcement: `@media (prefers-contrast: more)` deepens muted text and dividers.
+- Readable host colours: `--vrn-text-2`, `--vrn-strong`, `--vrn-link-ink` and `--vrn-node-*` mix `--text-normal` into the host colour with `color-mix`, so the floor holds in the default and Minimal themes in both modes; a unit test checks the ratios. Text on an accent fill uses `--background-primary`.
+- High-contrast reinforcement: `@media (prefers-contrast: more)` raises the share of `--text-normal` in those mixes and draws dividers in `--text-muted`, so it also works when a theme sets every host variable.
+- Target size: buttons, selects and legend chips are at least 24px high (WCAG 2.5.8).
 
 ## Typography
 
@@ -163,7 +165,7 @@ Flat hairline-inset hierarchy inside Obsidian panes:
 - **Panel Shell (`.vrn-view`, `.vrn-head`, `.vrn-title`, `.vrn-actions`, `.vrn-pin`)**: compact header with active note title, pin toggle button (`.vrn-pin`, `aria-pressed`), mode toggle button (`.vrn-toggle`), and `⋯` overflow menu icon button (`.vrn-menu`, explicit `aria-label="메뉴"`).
 - **Filter & Sort Bar (`.vrn-controls`, `.vrn-filter-input`, `.vrn-filter-chip`, `.vrn-sort`)**: client-side keyword search input, `미링크만` toggle chip synced across list and graph modes, and inline sort selector (`유사도순`, `미링크 우선`, `제목순`, `경로순`) that update `.vrn-body` without tearing down the focused filter input.
 - **Related List (`.vrn-list`, `.vrn-link`, `.vrn-score`, `.vrn-badge`, `.vrn-meta`, `.vrn-excerpt`, `.vrn-item-actions`)**: scannable vertical rows showing clickable note link, right-aligned tabular score, `링크됨` pill badge for existing wikilinks, path/heading metadata, optional one-line excerpt, and compact per-item quick actions (`링크 삽입` for unlinked notes, `복사`).
-- **Force Graph & Inspector (`.vrn-graph-toolbar`, `.vrn-graph`, `.vrn-node-group`, `.vrn-edge`, `.vrn-edge-linked`, `.vrn-edge-peer`, `.vrn-inspector`, `.vrn-legend`, `.vrn-hint`)**: canvas toolbar (`+`, `−`, `맞춤`, `라벨`, `피어선`), auto-fit viewBox, collision-adjusted labels, score-proportional spoke width/opacity, dynamic top-level folder color palette (`vrn-inbox`/`vrn-zk`/`vrn-para`/`vrn-cat-1..4`/`vrn-other`), interactive `<button>` legend filter chips, right-click node context menu, persistent compact `.vrn-inspector` strip with quick actions (`열기`, `새 탭`, `링크 복사`, `링크 삽입`), pointer-tracked node drag and pan, wheel and keyboard (`+`/`-`/`0`) zoom/reset, hover/focus neighborhood dimming, and reduced-motion suppression.
+- **Force Graph & Inspector (`.vrn-graph-toolbar`, `.vrn-graph`, `.vrn-node-group`, `.vrn-edge`, `.vrn-edge-linked`, `.vrn-edge-peer`, `.vrn-inspector`, `.vrn-legend`, `.vrn-hint`)**: canvas toolbar (`+`, `−`, `맞춤`, `라벨`, `피어선`), auto-fit viewBox, collision-adjusted labels, score-proportional spoke width, dynamic top-level folder color palette (`vrn-inbox`/`vrn-zk`/`vrn-para`/`vrn-cat-1..4`/`vrn-other`), interactive `<button>` legend filter chips, right-click node context menu, persistent compact `.vrn-inspector` strip with quick actions (`열기`, `새 탭`, `링크 복사`, `링크 삽입`), pointer-tracked node drag and pan, wheel and keyboard (`+`/`-`/`0`) zoom/reset, hover/focus neighborhood dimming, and reduced-motion suppression.
 - **Inline Status Action (`.vrn-inline-action`)**: compact accent button rendered inside stale-index `.vrn-status` notices in both panel and search modal to launch the confirmed index update flow, with visible `:focus-visible` outline.
 - **Search Modal (`.vrn-search`, `.vrn-search-modal`)**: full-width text input with visible focus ring, status region with optional inline index action, and clickable result list reusing `.vrn-list` (with optional `.vrn-excerpt`, hover preview, and drag-to-link).
 - **Index Confirmation Modal & Settings Tab**: uses native Obsidian `Modal`, `Setting`, `mod-cta`, and `mod-warning` affordances for preview counts, explicit confirmation, and live `갱신`/`중지` status.

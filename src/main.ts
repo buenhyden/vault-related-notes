@@ -451,17 +451,16 @@ class RelatedView extends ItemView {
             y2: p.y,
             class: `vrn-edge${linked[i] ? " vrn-edge-linked" : ""}`,
             "stroke-width": width.toFixed(2),
-            "stroke-opacity": style.opacity.toFixed(2),
           },
           world,
         );
       });
       const peers = edges.map(([i, j, s]) => {
         const weakest = edges[edges.length - 1][2];
-        const opacity = (0.35 + 0.65 * Math.min(1, (s - weakest) / (edges[0][2] - weakest || 1))).toFixed(2);
+        const width = (0.5 + 0.4 * Math.min(1, (s - weakest) / (edges[0][2] - weakest || 1))).toFixed(2);
         return el(
           "line",
-          { x1: pos[i].x, y1: pos[i].y, x2: pos[j].x, y2: pos[j].y, class: "vrn-edge-peer", "stroke-opacity": opacity },
+          { x1: pos[i].x, y1: pos[i].y, x2: pos[j].x, y2: pos[j].y, class: "vrn-edge-peer", "stroke-width": width },
           world,
         );
       });
