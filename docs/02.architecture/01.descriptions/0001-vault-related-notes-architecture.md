@@ -1,8 +1,8 @@
 ---
 title: "Vault Related Notes Architecture Description"
-version: "0.2.0"
+version: "1.0.0"
 type: "sdlc/architecture-description"
-status: "in-review"
+status: "active"
 owner: "System Architect"
 updated: "2026-12-30"
 layer: "architecture"
