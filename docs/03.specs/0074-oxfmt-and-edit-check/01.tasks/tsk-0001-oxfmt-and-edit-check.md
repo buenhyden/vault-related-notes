@@ -1,8 +1,8 @@
 ---
 title: "Oxfmt and Edit Check"
-version: "0.3.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "Platform Engineer"
 updated: "2026-12-31"
 layer: "specs"
@@ -68,6 +68,10 @@ No blocker is open.
 
 2026-12-31, second independent review: the three corrections are confirmed; one new blocking finding, fixed. Two tests in `test_folder_router_hook.py` still expected no `PostToolUse` hook, so hosted CI would have failed. The reviewer sees no other reason to withhold approval.
 
+2026-12-31, final independent review of `f8a6f4d`: approve, no blocking finding. Hosted CI passed for the same commit, with both contract test groups.
+
+2026-12-31, merge authority: the project owner approved merging pull request 81 into `main` and deleting its branch after CI passes again.
+
 #### Verification Evidence
 
 ##### Results
@@ -81,12 +85,20 @@ No blocker is open.
 | EVD-0005 | AC-0002 | WU1 | automated | The tests of the edit check: 5 pass | Python 3.14, Windows 11 | `python -m unittest tests.template_contract.runtime.test_edit_check_hook` | 0 | PASS | [Resolution Links](#resolution-links) | true | none |
 | EVD-0006 | AC-0001 | WU1 | automated | The plugin tests on the formatted code: 81 pass | Node 26.15.1, Windows 11 | `npm test` | 0 | PASS | [Resolution Links](#resolution-links) | true | none |
 | EVD-0007 | AC-0001 | WU1 | automated | A change of provider JSON selects the application checks: 1 test passes | Python 3.14, Windows 11 | `python -m unittest tests.template_contract.profiles.test_changed_profile_selection -k derived` | 0 | PASS | [Resolution Links](#resolution-links) | true | none |
+| EVD-0008 | AC-0001 | WU1 | review | Independent review of the final change `f8a6f4d`: 0 blocking; EVD-0002 resolves EVD-0001 | independent read-only code-reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
+| EVD-0009 | AC-0002 | WU1 | review | Independent review of the final change `f8a6f4d`: 0 blocking; EVD-0004 resolves EVD-0003 | independent read-only code-reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
+| EVD-0010 | AC-0001 | WU1 | automated | Selected PR plan checks on PR #81 candidate `f8a6f4d` | GitHub-hosted Ubuntu, Python 3.14.11 | `python3 scripts/validation/plan_contract.py --execute` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52861207470 | true | none |
+| EVD-0011 | AC-0002 | WU1 | automated | Parallel contract test suite on PR #81 candidate `f8a6f4d` | GitHub-hosted Ubuntu, Python 3.14.11 | `python3 scripts/qa/contract-shards.py --jobs 4 --part parallel` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52861207470 | true | none |
+| EVD-0012 | AC-0002 | WU1 | automated | Serial contract test suite on PR #81 candidate `f8a6f4d` | GitHub-hosted Ubuntu, Python 3.14.11 | `python3 scripts/qa/contract-shards.py --jobs 4 --part serial` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52861207470 | true | none |
 
 ##### Resolution Links
 
 - EVD-0002 resolves EVD-0001, and EVD-0004 resolves EVD-0003. The runs on the old state were made in a temporary copy of `53e9f53`.
 - Some runtime contract tests cannot run on Windows. Hosted CI on Linux decides them. The test of the format script in `test_formatter_scope.py` is one of them and did not run here; its cases were run by hand in Git Bash with stub programs: success, a failing hook, a failing formatter and a missing Oxfmt gave exit 0, 1, 1 and 0.
 - Both registered hook commands were run by hand on a file with a wrong shape and Korean text: exit 2, and the file stayed unchanged. The Claude command exits 0 when the script is missing.
+- `EVD-0002` resolves `EVD-0001`: the independent review `EVD-0008` confirmed it.
+- `EVD-0004` resolves `EVD-0003`: the independent review `EVD-0009` confirmed it.
+- `EVD-0010` to `EVD-0012` record the hosted run. The commit that completes this Task needs its own hosted run before the merge.
 
 #### Acceptance Decision
 
@@ -94,12 +106,12 @@ No blocker is open.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | none | Await independent review and hosted CI | none | Platform Engineer | none |
-| AC-0002 | undecided | pending | none | Await independent review and hosted CI | none | Platform Engineer | none |
+| AC-0001 | accept | accepted | EVD-0002; EVD-0006; EVD-0007; EVD-0008; EVD-0010 | EVD-0002 resolves EVD-0001 (independent review EVD-0008); accepted under the project owner's instruction (2026-12-31) | project owner | Platform Engineer | none |
+| AC-0002 | accept | accepted | EVD-0004; EVD-0005; EVD-0009; EVD-0011; EVD-0012 | EVD-0004 resolves EVD-0003 (independent review EVD-0009); accepted under the project owner's instruction (2026-12-31) | project owner | Platform Engineer | none |
 
 ##### Remaining Conditions
 
-Independent review, hosted CI and the project owner's approval of the merge are pending.
+No condition blocks completion.
 
 #### Handoff
 
@@ -113,4 +125,4 @@ This Task promotes nothing.
 
 ##### Next Owner
 
-Platform Engineer, for the review and hosted CI; then the project owner, for the merge.
+Platform Engineer, for the merge and the later change that unifies the Python checks.
