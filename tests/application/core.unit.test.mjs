@@ -830,6 +830,12 @@ test("the theme colour mixes in styles.css meet WCAG 2.2 AA in the default and M
     light: share(/--vrn-mix-graphic: (\d+)%/u),
     dark: share(/\.theme-dark[^{]*\{\s*--vrn-mix-graphic: (\d+)%/u),
   };
+  const [light, dark] = [...css.matchAll(/--vrn-surface: (#[0-9A-F]{6});/gu)].map((match) => match[1]);
+  const surface = { light, dark };
+  // A host background may be translucent (wallpaper snippets), so it cannot be a text colour.
+  const supports = css.slice(css.indexOf("@supports (color: color-mix"));
+  assert.match(supports, /--vrn-on-strong: var\(--vrn-surface\);/u);
+  assert.doesNotMatch(css, /(?:^|\s)(?:color|fill|--vrn-on-strong): var\(--background-/mu);
   const strong = share(/--vrn-mix-strong: (\d+)%/u);
   const link = share(/--vrn-mix-link: (\d+)%/u);
   const rgb = (hex) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
@@ -845,7 +851,7 @@ test("the theme colour mixes in styles.css meet WCAG 2.2 AA in the default and M
   for (const [name, c] of Object.entries(themes)) {
     const mode = name.endsWith("dark") ? "dark" : "light";
     const accent = mix(c.accent, c.text, strong);
-    assert.ok(contrast(rgb(c.primary), accent) >= 4.5, `${name}: text on the strong accent`);
+    assert.ok(contrast(rgb(surface[mode]), accent) >= 4.5, `${name}: text on the strong accent`);
     for (const background of [c.primary, c.secondary, c.panel]) {
       const on = rgb(background);
       assert.ok(contrast(mix(c.muted, c.text, text), on) >= 4.5, `${name}: secondary text`);

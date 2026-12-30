@@ -1,6 +1,6 @@
 ---
 title: "Plugin Development and Delivery Workspace"
-version: "1.1.1"
+version: "1.1.2"
 type: "governance/workspace-architecture"
 status: "active"
 owner: "System Architect"
@@ -22,7 +22,7 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 This workspace architecture view describes the local development, build, static quality,
 testing, coverage, GitHub Actions CI/CD, and BRAT release toolchain bound inside the
 `Vault Related Notes` derived repository (`workspace_mode: "derived"`, `main`-only
-delivery branch, current plugin release `0.9.0`). It complements
+delivery branch, current plugin release `0.9.1`). It complements
 [Workspace Control Plane](0001-workspace-control-plane.md) (`WS-AD-0001`), which owns the
 governance, agent/provider, and shared-memory control plane.
 
@@ -60,7 +60,7 @@ bundle-and-coverage verification:
 1. **Authoring & Static Checks**: `npm run lint` (`oxlint --deny-warnings src tests/application esbuild.config.mjs .github/scripts`), `npm run typecheck` (`tsc --noEmit`), and `npm run test:unit` (Node 26 native TypeScript stripping against `src/core.ts` and `.github/scripts/triage-pr-review.mjs`).
 2. **Bundling & Integration Coverage**: `npm run build:bundle` (`node esbuild.config.mjs production`) compiles `src/main.ts` + `src/core.ts` into `main.js` (keeping `obsidian`, `electron`, and `node:*` external). `npm run test:coverage` builds once, executes all `tests/application/` suites under `node --test --experimental-test-coverage`, and writes `coverage/lcov.info`. `npm run check` runs `lint` + `typecheck` + `test:coverage` in one non-redundant pass, and `.github/checks/check-coverage.sh` enforces `>= 90%` line coverage on `src/core.ts` and `coverageFloors["main.js"] = 90`.
 3. **PR Triage & Quality Gates**: opening or updating a PR against `main` triggers path-based checks in `ci-global.yml`, security checks in `ci-security.yml`, Conventional Commit PR title validation in `pr-lint.yml`, and trusted-base size/high-risk labeling in `labeler.yml` via `.github/scripts/triage-pr-review.mjs`.
-4. **Release Publication**: after bumping `manifest.json`, `package.json`, `package-lock.json`, `README.md`, and `CHANGELOG.md` on `main`, pushing a matching numeric Git tag (e.g. `0.9.0`, no `v` prefix) triggers `.github/workflows/plugin-release.yml`, which verifies `main` ancestry, version parity, `lint-format`, `oxlint`, `tsc`, and `npm test` in a clean checkout before uploading `main.js`, `manifest.json`, and `styles.css` to a Draft Release, verifying uploaded byte counts, and publishing for BRAT.
+4. **Release Publication**: after bumping `manifest.json`, `package.json`, `package-lock.json`, `README.md`, and `CHANGELOG.md` on `main`, pushing a matching numeric Git tag (e.g. `0.9.1`, no `v` prefix) triggers `.github/workflows/plugin-release.yml`, which verifies `main` ancestry, version parity, `lint-format`, `oxlint`, `tsc`, and `npm test` in a clean checkout before uploading `main.js`, `manifest.json`, and `styles.css` to a Draft Release, verifying uploaded byte counts, and publishing for BRAT.
 
 ###### Delivery Flow Diagram
 

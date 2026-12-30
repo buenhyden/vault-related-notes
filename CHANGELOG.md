@@ -5,6 +5,11 @@ Plugin releases are published as GitHub Releases via `.github/workflows/plugin-r
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-30
+
+### Fixed
+- **contrast:** Text on active buttons, the inline action and the `링크됨` badge stays readable when a CSS snippet makes the theme background translucent, such as a wallpaper snippet (since 0.9.0 the text took that translucent colour)
+
 ## [0.9.0] - 2026-12-30
 
 ### Changed
