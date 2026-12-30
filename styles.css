@@ -3,25 +3,25 @@
 .vrn-view,
 .vrn-search,
 .vrn-search-modal {
-  --vrn-canvas: #F3F5F8;
-  --vrn-surface: #FFFFFF;
-  --vrn-surface-subtle: #E9EDF2;
+  --vrn-canvas: #f3f5f8;
+  --vrn-surface: #ffffff;
+  --vrn-surface-subtle: #e9edf2;
   --vrn-ink: #101820;
-  --vrn-ink-secondary: #35424F;
-  --vrn-ink-muted: #54616F;
-  --vrn-accent: #0B6485;
+  --vrn-ink-secondary: #35424f;
+  --vrn-ink-muted: #54616f;
+  --vrn-accent: #0b6485;
   --vrn-accent-soft: rgba(11, 100, 133, 0.11);
-  --vrn-on-accent: #FFFFFF;
-  --vrn-rim: rgba(16, 24, 32, 0.10);
-  --vrn-control-border: #64717F;
-  --vrn-info: #1D4FA8;
-  --vrn-success: #14693F;
-  --vrn-warning: #8A4B06;
-  --vrn-error: #B4202A;
-  --vrn-cat-1: #7A4E6D;
-  --vrn-cat-2: #4A5D82;
-  --vrn-cat-3: #BF5E44;
-  --vrn-cat-4: #B27A2E;
+  --vrn-on-accent: #ffffff;
+  --vrn-rim: rgba(16, 24, 32, 0.1);
+  --vrn-control-border: #64717f;
+  --vrn-info: #1d4fa8;
+  --vrn-success: #14693f;
+  --vrn-warning: #8a4b06;
+  --vrn-error: #b4202a;
+  --vrn-cat-1: #7a4e6d;
+  --vrn-cat-2: #4a5d82;
+  --vrn-cat-3: #bf5e44;
+  --vrn-cat-4: #b27a2e;
   --vrn-space-xs: 4px;
   --vrn-space-sm: 8px;
   --vrn-space-md: 12px;
@@ -35,25 +35,25 @@
 .theme-dark .vrn-view,
 .theme-dark .vrn-search,
 .theme-dark .vrn-search-modal {
-  --vrn-canvas: #080C14;
-  --vrn-surface: #121A28;
-  --vrn-surface-subtle: #0D131E;
-  --vrn-ink: #EAF0F6;
-  --vrn-ink-secondary: #A6B4C4;
-  --vrn-ink-muted: #8797AA;
-  --vrn-accent: #4CC3E6;
+  --vrn-canvas: #080c14;
+  --vrn-surface: #121a28;
+  --vrn-surface-subtle: #0d131e;
+  --vrn-ink: #eaf0f6;
+  --vrn-ink-secondary: #a6b4c4;
+  --vrn-ink-muted: #8797aa;
+  --vrn-accent: #4cc3e6;
   --vrn-accent-soft: rgba(76, 195, 230, 0.16);
-  --vrn-on-accent: #080C14;
+  --vrn-on-accent: #080c14;
   --vrn-rim: rgba(234, 240, 246, 0.13);
-  --vrn-control-border: #74859B;
-  --vrn-info: #8AB4FA;
-  --vrn-success: #5CD697;
-  --vrn-warning: #F0B848;
-  --vrn-error: #F87B80;
-  --vrn-cat-1: #C292B4;
-  --vrn-cat-2: #8CA3CE;
-  --vrn-cat-3: #E2856B;
-  --vrn-cat-4: #DFA95B;
+  --vrn-control-border: #74859b;
+  --vrn-info: #8ab4fa;
+  --vrn-success: #5cd697;
+  --vrn-warning: #f0b848;
+  --vrn-error: #f87b80;
+  --vrn-cat-1: #c292b4;
+  --vrn-cat-2: #8ca3ce;
+  --vrn-cat-3: #e2856b;
+  --vrn-cat-4: #dfa95b;
 }
 
 /* Readable forms of the host colours. A theme's own colour stays the base; the
@@ -91,18 +91,58 @@
   .vrn-search,
   .vrn-search-modal {
     --vrn-full: var(--text-normal, var(--vrn-ink));
-    --vrn-text-2: color-mix(in srgb, var(--text-muted, var(--vrn-ink-muted)) var(--vrn-mix-text), var(--vrn-full));
-    --vrn-strong: color-mix(in srgb, var(--interactive-accent, var(--vrn-accent)) var(--vrn-mix-strong), var(--vrn-full));
+    --vrn-text-2: color-mix(
+      in srgb,
+      var(--text-muted, var(--vrn-ink-muted)) var(--vrn-mix-text),
+      var(--vrn-full)
+    );
+    --vrn-strong: color-mix(
+      in srgb,
+      var(--interactive-accent, var(--vrn-accent)) var(--vrn-mix-strong),
+      var(--vrn-full)
+    );
     /* Not a host background: a wallpaper snippet makes those translucent. */
     --vrn-on-strong: var(--vrn-surface);
-    --vrn-link-ink: color-mix(in srgb, var(--link-color, var(--vrn-accent)) var(--vrn-mix-link), var(--vrn-full));
-    --vrn-node-inbox: color-mix(in srgb, var(--color-orange, var(--vrn-warning)) var(--vrn-mix-graphic), var(--vrn-full));
-    --vrn-node-zk: color-mix(in srgb, var(--color-blue, var(--vrn-info)) var(--vrn-mix-graphic), var(--vrn-full));
-    --vrn-node-para: color-mix(in srgb, var(--color-green, var(--vrn-success)) var(--vrn-mix-graphic), var(--vrn-full));
-    --vrn-node-1: color-mix(in srgb, var(--color-purple, var(--vrn-cat-1)) var(--vrn-mix-graphic), var(--vrn-full));
-    --vrn-node-2: color-mix(in srgb, var(--color-cyan, var(--vrn-cat-2)) var(--vrn-mix-graphic), var(--vrn-full));
-    --vrn-node-3: color-mix(in srgb, var(--color-red, var(--vrn-cat-3)) var(--vrn-mix-graphic), var(--vrn-full));
-    --vrn-node-4: color-mix(in srgb, var(--color-yellow, var(--vrn-cat-4)) var(--vrn-mix-graphic), var(--vrn-full));
+    --vrn-link-ink: color-mix(
+      in srgb,
+      var(--link-color, var(--vrn-accent)) var(--vrn-mix-link),
+      var(--vrn-full)
+    );
+    --vrn-node-inbox: color-mix(
+      in srgb,
+      var(--color-orange, var(--vrn-warning)) var(--vrn-mix-graphic),
+      var(--vrn-full)
+    );
+    --vrn-node-zk: color-mix(
+      in srgb,
+      var(--color-blue, var(--vrn-info)) var(--vrn-mix-graphic),
+      var(--vrn-full)
+    );
+    --vrn-node-para: color-mix(
+      in srgb,
+      var(--color-green, var(--vrn-success)) var(--vrn-mix-graphic),
+      var(--vrn-full)
+    );
+    --vrn-node-1: color-mix(
+      in srgb,
+      var(--color-purple, var(--vrn-cat-1)) var(--vrn-mix-graphic),
+      var(--vrn-full)
+    );
+    --vrn-node-2: color-mix(
+      in srgb,
+      var(--color-cyan, var(--vrn-cat-2)) var(--vrn-mix-graphic),
+      var(--vrn-full)
+    );
+    --vrn-node-3: color-mix(
+      in srgb,
+      var(--color-red, var(--vrn-cat-3)) var(--vrn-mix-graphic),
+      var(--vrn-full)
+    );
+    --vrn-node-4: color-mix(
+      in srgb,
+      var(--color-yellow, var(--vrn-cat-4)) var(--vrn-mix-graphic),
+      var(--vrn-full)
+    );
   }
 }
 
@@ -530,7 +570,7 @@
   .vrn-view,
   .vrn-search,
   .vrn-search-modal {
-    --vrn-ink-muted: #35424F;
+    --vrn-ink-muted: #35424f;
     --vrn-rim: rgba(16, 24, 32, 0.24);
     --vrn-mix-text: 25%;
     --vrn-mix-graphic: 40%;
@@ -542,7 +582,7 @@
   .theme-dark .vrn-view,
   .theme-dark .vrn-search,
   .theme-dark .vrn-search-modal {
-    --vrn-ink-muted: #A6B4C4;
+    --vrn-ink-muted: #a6b4c4;
     --vrn-rim: rgba(234, 240, 246, 0.28);
     --vrn-mix-graphic: 55%;
   }

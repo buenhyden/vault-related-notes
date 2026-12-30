@@ -18,10 +18,7 @@ test("the built main.js loads with a stub obsidian module", () => {
   assert.ok(existsSync(bundlePath), "main.js is missing — run `npm run build:bundle` first");
   const bundle = readFileSync(bundlePath, "utf8");
   const mod = { exports: {} };
-  const stub = new Proxy(
-    {},
-    { get: (_, name) => (name === "requestUrl" ? () => {} : class {}) },
-  );
+  const stub = new Proxy({}, { get: (_, name) => (name === "requestUrl" ? () => {} : class {}) });
   const required = [];
   runBundle(
     bundle,
@@ -43,10 +40,18 @@ test("onload deletes retired secrets without reading them and drops retired sett
   const h = loadBuiltPlugin();
   const plugin = new h.PluginClass(h.app);
   let saved;
-  plugin.loadData = async () => ({ url: "https://old.example", source: "qdrant", minScore: 0.7, cliPath: "x.mjs", exclude: "a.md", limit: 99 });
+  plugin.loadData = async () => ({
+    url: "https://old.example",
+    source: "qdrant",
+    minScore: 0.7,
+    cliPath: "x.mjs",
+    exclude: "a.md",
+    limit: 99,
+  });
   plugin.saveData = async (value) => (saved = value);
   await plugin.onload();
-  for (const id of ["write-key", "qdrant-url", "basic", "read-key"]) assert.ok(h.deleted.includes(`vault-related-notes-${id}`), id);
+  for (const id of ["write-key", "qdrant-url", "basic", "read-key"])
+    assert.ok(h.deleted.includes(`vault-related-notes-${id}`), id);
   assert.deepEqual(h.readSecrets, [], "retired secrets are deleted without fetching their values");
   await plugin.saveSettings();
   assert.deepEqual(saved, { ...DEFAULTS, exclude: "a.md", limit: 50 });
@@ -70,7 +75,10 @@ test("a menu opened before a settings change cannot copy old results", async () 
   await plugin.onload();
   h.app.metadataCache = { resolvedLinks: {} };
   const view = h.getViewFactory()({ app: h.app });
-  Object.assign(h.app.workspace, { getLeavesOfType: () => [{ view }], getActiveFile: () => h.file });
+  Object.assign(h.app.workspace, {
+    getLeavesOfType: () => [{ view }],
+    getActiveFile: () => h.file,
+  });
   h.app.vault.getAbstractFileByPath = (name) => new h.File(name);
   serveWiki(h, () => [wikiRow("20_ZK/b.md", 0.9)]);
   await plugin.refresh();

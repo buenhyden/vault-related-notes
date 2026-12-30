@@ -29,175 +29,29 @@
     "?GENTS.md"
   ],
   "expected": [
-    [
-      true,
-      false,
-      false,
-      false,
-      false,
-      false,
-      false,
-      false,
-      false,
-      false
-    ],
-    [
-      false,
-      false,
-      false,
-      false,
-      false,
-      false,
-      false,
-      false,
-      false,
-      false
-    ],
-    [
-      false,
-      true,
-      false,
-      false,
-      false,
-      false,
-      true,
-      true,
-      false,
-      false
-    ],
-    [
-      false,
-      true,
-      false,
-      false,
-      false,
-      true,
-      true,
-      true,
-      false,
-      false
-    ],
-    [
-      false,
-      false,
-      true,
-      false,
-      false,
-      false,
-      false,
-      false,
-      false,
-      true
-    ],
-    [
-      false,
-      true,
-      true,
-      false,
-      false,
-      true,
-      false,
-      true,
-      false,
-      true
-    ],
-    [
-      false,
-      false,
-      false,
-      true,
-      false,
-      false,
-      false,
-      false,
-      false,
-      false
-    ],
-    [
-      false,
-      false,
-      false,
-      true,
-      false,
-      false,
-      false,
-      false,
-      false,
-      false
-    ],
-    [
-      false,
-      false,
-      false,
-      false,
-      false,
-      false,
-      false,
-      false,
-      true,
-      false
-    ],
-    [
-      false,
-      false,
-      false,
-      false,
-      true,
-      false,
-      false,
-      false,
-      false,
-      false
-    ]
+    [true, false, false, false, false, false, false, false, false, false],
+    [false, false, false, false, false, false, false, false, false, false],
+    [false, true, false, false, false, false, true, true, false, false],
+    [false, true, false, false, false, true, true, true, false, false],
+    [false, false, true, false, false, false, false, false, false, true],
+    [false, true, true, false, false, true, false, true, false, true],
+    [false, false, false, true, false, false, false, false, false, false],
+    [false, false, false, true, false, false, false, false, false, false],
+    [false, false, false, false, false, false, false, false, true, false],
+    [false, false, false, false, true, false, false, false, false, false]
   ],
   "without_patterns": [
-    [
-      "30_PARA/R-Personal-Briefing/a.md",
-      true
-    ],
-    [
-      "30_PARA/39_Archives/R-Personal-Briefing/sub/a.md",
-      true
-    ],
-    [
-      "R-Personal-Briefing/a.md",
-      true
-    ],
-    [
-      "30_PARA/r-personal-briefing/a.md",
-      true
-    ],
-    [
-      "30_PARA/R-Personal-Briefing",
-      true
-    ],
-    [
-      "30_PARA/R-Personal-BriefingX/a.md",
-      false
-    ],
-    [
-      "30_PARA/XR-Personal-Briefing/a.md",
-      false
-    ],
-    [
-      "30_PARA/R-Personal-Briefing.md",
-      false
-    ],
-    [
-      "30_PARA\\R-Personal-Briefing\\a.md",
-      true
-    ],
-    [
-      "30_PARA/R-Personal-Briefing\\a.md",
-      true
-    ],
-    [
-      "R-Personal-Briefing\\a.md",
-      true
-    ],
-    [
-      "30_PARA\\R-Personal-BriefingX\\a.md",
-      false
-    ]
+    ["30_PARA/R-Personal-Briefing/a.md", true],
+    ["30_PARA/39_Archives/R-Personal-Briefing/sub/a.md", true],
+    ["R-Personal-Briefing/a.md", true],
+    ["30_PARA/r-personal-briefing/a.md", true],
+    ["30_PARA/R-Personal-Briefing", true],
+    ["30_PARA/R-Personal-BriefingX/a.md", false],
+    ["30_PARA/XR-Personal-Briefing/a.md", false],
+    ["30_PARA/R-Personal-Briefing.md", false],
+    ["30_PARA\\R-Personal-Briefing\\a.md", true],
+    ["30_PARA/R-Personal-Briefing\\a.md", true],
+    ["R-Personal-Briefing\\a.md", true],
+    ["30_PARA\\R-Personal-BriefingX\\a.md", false]
   ]
 }

@@ -74,10 +74,17 @@ test("the list shows each note with its score, link badge, place and optional ex
   assert.deepEqual(texts("vrn-excerpt"), []);
   plugin.settings.showExcerpt = true;
   view.rerender();
-  assert.deepEqual(texts("vrn-excerpt"), ["matched text"], "a note without an excerpt gets no empty line");
+  assert.deepEqual(
+    texts("vrn-excerpt"),
+    ["matched text"],
+    "a note without an excerpt gets no empty line",
+  );
 
   view.render("잠시만", undefined);
-  assert.deepEqual([texts("vrn-status"), texts("vrn-link"), texts("vrn-toggle")], [["잠시만"], [], []]);
+  assert.deepEqual(
+    [texts("vrn-status"), texts("vrn-link"), texts("vrn-toggle")],
+    [["잠시만"], [], []],
+  );
 });
 
 test("a list link opens, previews and drags its note", async () => {
@@ -123,12 +130,21 @@ test("the graph draws linked and peer lines, and hover keeps only connected part
   assert.match(part(nodes[0], "title").textContent, /이미 링크됨$/u);
   assert.doesNotMatch(part(nodes[1], "title").textContent, /링크됨/u);
   const spokes = find("vrn-edge");
-  assert.deepEqual(spokes.map((line) => line.classes.has("vrn-edge-linked")), [true, false]);
+  assert.deepEqual(
+    spokes.map((line) => line.classes.has("vrn-edge-linked")),
+    [true, false],
+  );
 
   nodes[0].fire("mouseenter");
   assert.ok(svg.classes.has("vrn-focusing"));
   const lit = find("vrn-hl");
-  for (const element of [nodes[0], nodes[1], spokes[0], find("vrn-edge-peer")[0], find("vrn-centre-group")[0]]) {
+  for (const element of [
+    nodes[0],
+    nodes[1],
+    spokes[0],
+    find("vrn-edge-peer")[0],
+    find("vrn-centre-group")[0],
+  ]) {
     assert.ok(lit.includes(element));
   }
   assert.ok(!lit.includes(spokes[1]), "the other note's own line fades");
@@ -148,15 +164,25 @@ test("dragging a graph node moves it with its lines and does not open it", async
     nodes[index].fire("pointerdown", { clientX: 5, clientY: 5, pointerId: 7 });
     assert.equal(nodes[index].capturedPointer, 7, "the drag goes on outside the node");
     svg.fire("pointermove", { clientX: 6, clientY: 5, pointerId: 7 });
-    assert.notEqual(part(nodes[index], "circle").attributes.cx, "6", "a slip under 2 units is still a click");
+    assert.notEqual(
+      part(nodes[index], "circle").attributes.cx,
+      "6",
+      "a slip under 2 units is still a click",
+    );
     svg.fire("pointermove", { clientX: 30, clientY: 40, pointerId: 7 });
     nodes[index].fire("pointerup", { clientX: 30, clientY: 40, pointerId: 7 });
     assert.ok(!svg.classes.has("vrn-focusing"), "nothing stays dimmed after the drag");
     const { cx, cy } = part(nodes[index], "circle").attributes;
     const label = part(nodes[index], "text").attributes;
     const spoke = find("vrn-edge")[index].attributes;
-    assert.deepEqual([cx, cy, label.x, label.y, spoke.x2, spoke.y2], ["30", "40", "30", "52", "30", "40"]);
-    assert.deepEqual(ends.map((end) => peer.attributes[end]), ["30", "40"]);
+    assert.deepEqual(
+      [cx, cy, label.x, label.y, spoke.x2, spoke.y2],
+      ["30", "40", "30", "52", "30", "40"],
+    );
+    assert.deepEqual(
+      ends.map((end) => peer.attributes[end]),
+      ["30", "40"],
+    );
   }
   svg.fire("pointermove", { clientX: 90, clientY: 90 });
   assert.equal(part(nodes[1], "circle").attributes.cx, "30", "a released node stays");
@@ -170,7 +196,10 @@ test("a graph node opens on a primary click or Enter only", async () => {
     nodes[1].fire("pointerup", fields);
   };
   click();
-  assert.deepEqual(opened.map(([target]) => target), [FAR]);
+  assert.deepEqual(
+    opened.map(([target]) => target),
+    [FAR],
+  );
   nodes[1].fire("keydown", { key: "Enter" });
   nodes[1].fire("keydown", { key: "a" });
   assert.equal(opened.length, 2);
@@ -189,7 +218,11 @@ test("a cancelled press on a graph node ends the press without opening the note"
   nodes[1].fire("pointercancel");
   svg.fire("pointermove", { clientX: 50, clientY: 50 });
   assert.deepEqual(opened, []);
-  assert.equal(part(nodes[1], "circle").attributes.cx, cx, "the node no longer follows the pointer");
+  assert.equal(
+    part(nodes[1], "circle").attributes.cx,
+    cx,
+    "the node no longer follows the pointer",
+  );
   nodes[1].fire("pointerdown");
   nodes[1].fire("pointerup");
   assert.equal(opened.length, 1, "the next click still works");
@@ -211,7 +244,8 @@ test("the graph background pans, zooms within limits and resets", async () => {
   svg.fire("dblclick");
   assert.deepEqual(box(), home);
 
-  const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} is not ${expected}`);
+  const near = (actual, expected) =>
+    assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} is not ${expected}`);
   // Where the pointer sits in the visible box, as a share of its width and height.
   const share = ([x, y, w, h]) => [(40 - x) / w, (60 - y) / h];
   assert.ok(svg.fire("wheel", { deltaY: 100, clientX: 40, clientY: 60 }).defaultPrevented);
@@ -242,7 +276,10 @@ test("copying related links reports success, an empty list and a refused clipboa
       copied = text;
     },
   };
-  Object.defineProperty(globalThis.navigator, "clipboard", { configurable: true, value: clipboard });
+  Object.defineProperty(globalThis.navigator, "clipboard", {
+    configurable: true,
+    value: clipboard,
+  });
 
   await h.commands["copy-links"]();
   assert.equal(copied, undefined);
@@ -265,7 +302,10 @@ test("the search window runs a trimmed query, opens a result and closes", async 
   const requests = serveWiki(h, () => [{ ...wikiRow(h.file.path, 0.5), title: "found" }]);
   h.commands.search();
   const modal = h.getModal();
-  assert.ok(modal.contentEl.classes.has("vrn-search-modal"), "search modal content carries the design-token scope class");
+  assert.ok(
+    modal.contentEl.classes.has("vrn-search-modal"),
+    "search modal content carries the design-token scope class",
+  );
   const [form] = modal.contentEl.querySelectorAll(".vrn-search");
   form.children[0].value = "   ";
   assert.ok(form.fire("submit").defaultPrevented);
@@ -273,7 +313,11 @@ test("the search window runs a trimmed query, opens a result and closes", async 
   form.fire("submit");
   const links = () => modal.contentEl.querySelectorAll(".vrn-link");
   for (let turn = 0; !links().length && turn < 50; turn++) await new Promise(setImmediate);
-  assert.deepEqual(requests.map((r) => r.body.query), ["찾을 문장"], "blank text starts no search");
+  assert.deepEqual(
+    requests.map((r) => r.body.query),
+    ["찾을 문장"],
+    "blank text starts no search",
+  );
 
   const [link] = links();
   assert.equal(link.textContent, "found");
@@ -285,7 +329,10 @@ test("the search window runs a trimmed query, opens a result and closes", async 
 
 test("commands open the panel, refresh it and open the plugin settings", async () => {
   const { h, plugin, view, setLeaves } = await openPanel();
-  assert.deepEqual([view.getViewType(), view.getDisplayText(), view.getIcon()], ["vault-related-notes", "관련 노트", "network"]);
+  assert.deepEqual(
+    [view.getViewType(), view.getDisplayText(), view.getIcon()],
+    ["vault-related-notes", "관련 노트", "network"],
+  );
   const requests = serveWiki(h, () => []);
   await view.onOpen();
   await plugin.refresh();
@@ -447,26 +494,56 @@ test("graph exposes role=group ARIA semantics and supports keyboard +, -, and 0 
   assert.ok(reset.defaultPrevented);
   assert.deepEqual(box(), home, "0 resets to home viewBox");
   const appShortcut = svg.fire("keydown", { key: "+", ctrlKey: true });
-  assert.equal(appShortcut.defaultPrevented, false, "Ctrl/Cmd zoom shortcuts pass through to Obsidian");
+  assert.equal(
+    appShortcut.defaultPrevented,
+    false,
+    "Ctrl/Cmd zoom shortcuts pass through to Obsidian",
+  );
 });
 
 test("the panel, the graph and the search show hidden characters and still open the original path", async () => {
   const path = "20_ZK/b\u200B.md";
-  const item = { path, title: "제\u202E목", heading: "소\u200B", score: 0.9, excerpt: "본\u200B문" };
+  const item = {
+    path,
+    title: "제\u202E목",
+    heading: "소\u200B",
+    score: 0.9,
+    excerpt: "본\u200B문",
+  };
   const hidden = /[\u200B\u202E]/u;
   const shown = (root) =>
-    root.descendants().flatMap((el) => [el.textContent, el.attributes?.["aria-label"]]).filter((text) => typeof text === "string");
+    root
+      .descendants()
+      .flatMap((el) => [el.textContent, el.attributes?.["aria-label"]])
+      .filter((text) => typeof text === "string");
   for (const mode of ["list", "graph"]) {
     const { h, plugin, view, find, opened } = await openPanel(mode);
     plugin.settings.showExcerpt = true;
     h.file.basename = "연\u200B노트";
     const other = { path: "폴\u200B더/c.md", title: "c", heading: "", score: 0.5, excerpt: "" };
     view.render("상\u200B태", h.file, { items: [item, other], edges: [] });
-    if (mode === "graph") find("vrn-node-group").find((g) => g.attributes.role === "link").fire("focus");
+    if (mode === "graph")
+      find("vrn-node-group")
+        .find((g) => g.attributes.role === "link")
+        .fire("focus");
     const texts = shown(view.contentEl);
-    assert.deepEqual(texts.filter((text) => hidden.test(text)), [], mode);
-    for (const part of ["연[U+200B]노트", "상[U+200B]태", "폴[U+200B]더", "제[U+202E]목", "20_ZK/b[U+200B].md › 소[U+200B]", "본[U+200B]문"]) {
-      assert.ok(texts.some((text) => text.includes(part)), `${mode}: ${part}`);
+    assert.deepEqual(
+      texts.filter((text) => hidden.test(text)),
+      [],
+      mode,
+    );
+    for (const part of [
+      "연[U+200B]노트",
+      "상[U+200B]태",
+      "폴[U+200B]더",
+      "제[U+202E]목",
+      "20_ZK/b[U+200B].md › 소[U+200B]",
+      "본[U+200B]문",
+    ]) {
+      assert.ok(
+        texts.some((text) => text.includes(part)),
+        `${mode}: ${part}`,
+      );
     }
     if (mode === "list") {
       find("vrn-link")[0].fire("click", {});
@@ -476,12 +553,17 @@ test("the panel, the graph and the search show hidden characters and still open 
 
   const { h, plugin } = await openPanel();
   plugin.settings.showExcerpt = true;
-  serveWiki(h, () => [{ ...wikiRow(h.file.path, 0.9), title: item.title, heading: item.heading, text: item.excerpt }]);
+  serveWiki(h, () => [
+    { ...wikiRow(h.file.path, 0.9), title: item.title, heading: item.heading, text: item.excerpt },
+  ]);
   h.commands.search();
   const modal = h.getModal();
   await modal.search("test");
   const texts = shown(modal.contentEl);
-  assert.deepEqual(texts.filter((text) => hidden.test(text)), []);
+  assert.deepEqual(
+    texts.filter((text) => hidden.test(text)),
+    [],
+  );
   assert.ok(texts.includes("제[U+202E]목") && texts.includes("본[U+200B]문"));
 
   plugin.searchWiki = async () => {
@@ -493,13 +575,18 @@ test("the panel, the graph and the search show hidden characters and still open 
 
 test("SearchModal renders optional excerpts, and wires hover preview and drag-to-link", async () => {
   const { h, plugin, hovered } = await openPanel();
-  serveWiki(h, () => [{ ...wikiRow(h.file.path, 0.9), title: "found", text: "## Heading\nMatched excerpt line" }]);
+  serveWiki(h, () => [
+    { ...wikiRow(h.file.path, 0.9), title: "found", text: "## Heading\nMatched excerpt line" },
+  ]);
 
   h.commands.search();
   const modal = h.getModal();
   await modal.search("test");
   const excerpts = modal.contentEl.querySelectorAll(".vrn-excerpt");
-  assert.deepEqual(excerpts.map((el) => el.textContent), ["Matched excerpt line"]);
+  assert.deepEqual(
+    excerpts.map((el) => el.textContent),
+    ["Matched excerpt line"],
+  );
 
   const [link] = modal.contentEl.querySelectorAll(".vrn-link");
   link.fire("mouseover");
@@ -517,7 +604,10 @@ test("panel pin locks displayed note across file-open, follows rename, clears on
   const { h, plugin, find } = await openPanel();
   const second = new h.File("30_PARA/other.md");
   let active = h.file;
-  const files = new Map([[h.file.path, h.file], [second.path, second]]);
+  const files = new Map([
+    [h.file.path, h.file],
+    [second.path, second],
+  ]);
   h.app.vault.getAbstractFileByPath = (p) => files.get(p) ?? null;
   h.app.workspace.getActiveFile = () => active;
   serveWiki(h, () => []);
@@ -533,7 +623,11 @@ test("panel pin locks displayed note across file-open, follows rename, clears on
 
   active = second;
   await plugin.refresh();
-  assert.equal(find("vrn-title")[0].textContent, "a", "pinned note stays displayed when active file changes");
+  assert.equal(
+    find("vrn-title")[0].textContent,
+    "a",
+    "pinned note stays displayed when active file changes",
+  );
 
   const oldPath = h.file.path;
   h.file.path = "20_ZK/renamed.md";
@@ -560,27 +654,48 @@ test("panel inline filter, unlinked-only toggle, sort selector, and empty filter
     items: [
       { path: NEAR, title: "Zulu", heading: "Part", score: 0.9, excerpt: "alpha match" },
       { path: FAR, title: "Bravo", heading: "", score: 0.5, excerpt: "beta text" },
-      { path: "40_Journal/daily.md", title: "Alpha", heading: "Log", score: 0.7, excerpt: "journal entry" },
+      {
+        path: "40_Journal/daily.md",
+        title: "Alpha",
+        heading: "Log",
+        score: 0.7,
+        excerpt: "journal entry",
+      },
     ],
-    edges: [[0, 1, 0.8], [1, 2, 0.75]],
+    edges: [
+      [0, 1, 0.8],
+      [1, 2, 0.75],
+    ],
   };
   view.render("", h.file, extended);
   const [filterInput] = find("vrn-filter-input");
   const [unlinkedChip] = find("vrn-filter-chip");
   const [sortSelect] = find("vrn-sort");
-  assert.ok(filterInput && unlinkedChip && sortSelect, "controls bar renders filter input, unlinked chip, and sort select");
+  assert.ok(
+    filterInput && unlinkedChip && sortSelect,
+    "controls bar renders filter input, unlinked chip, and sort select",
+  );
 
   sortSelect.value = "title";
   sortSelect.fire("change");
-  assert.deepEqual(find("vrn-link").map((el) => el.textContent), ["Alpha", "Bravo", "Zulu"]);
+  assert.deepEqual(
+    find("vrn-link").map((el) => el.textContent),
+    ["Alpha", "Bravo", "Zulu"],
+  );
 
   sortSelect.value = "unlinked";
   sortSelect.fire("change");
-  assert.deepEqual(find("vrn-link").map((el) => el.textContent), ["Alpha", "Bravo", "Zulu"]);
+  assert.deepEqual(
+    find("vrn-link").map((el) => el.textContent),
+    ["Alpha", "Bravo", "Zulu"],
+  );
 
   unlinkedChip.fire("click");
   assert.equal(unlinkedChip.attributes["aria-pressed"], "true");
-  assert.deepEqual(find("vrn-link").map((el) => el.textContent), ["Alpha", "Bravo"]);
+  assert.deepEqual(
+    find("vrn-link").map((el) => el.textContent),
+    ["Alpha", "Bravo"],
+  );
 
   // Mode toggle preserves unlinked-only filter across list -> graph.
   find("vrn-toggle")[0].fire("click");
@@ -591,13 +706,23 @@ test("panel inline filter, unlinked-only toggle, sort selector, and empty filter
   const inputBefore = find("vrn-filter-input")[0];
   inputBefore.value = "journal";
   inputBefore.fire("input");
-  assert.equal(find("vrn-filter-input")[0], inputBefore, "typing keeps the same input element mounted so focus is preserved");
-  assert.deepEqual(find("vrn-link").map((el) => el.textContent), ["Alpha"]);
+  assert.equal(
+    find("vrn-filter-input")[0],
+    inputBefore,
+    "typing keeps the same input element mounted so focus is preserved",
+  );
+  assert.deepEqual(
+    find("vrn-link").map((el) => el.textContent),
+    ["Alpha"],
+  );
 
   inputBefore.value = "no-such-match";
   inputBefore.fire("input");
   assert.equal(find("vrn-link").length, 0);
-  assert.match(find("vrn-empty")[0]?.textContent || "", /필터 조건과 일치하는 관련 노트가 없습니다/u);
+  assert.match(
+    find("vrn-empty")[0]?.textContent || "",
+    /필터 조건과 일치하는 관련 노트가 없습니다/u,
+  );
 });
 
 test("per-item copy and safe wikilink insertion edit active source MarkdownView or fall back to clipboard without disk writes", async (t) => {
@@ -608,12 +733,23 @@ test("per-item copy and safe wikilink insertion edit active source MarkdownView 
     else delete globalThis.navigator.clipboard;
   });
   let copied;
-  const clipboard = { writeText: async (text) => { copied = text; } };
-  Object.defineProperty(globalThis.navigator, "clipboard", { configurable: true, value: clipboard });
+  const clipboard = {
+    writeText: async (text) => {
+      copied = text;
+    },
+  };
+  Object.defineProperty(globalThis.navigator, "clipboard", {
+    configurable: true,
+    value: clipboard,
+  });
 
   let diskWrites = 0;
-  h.app.vault.modify = () => { diskWrites++; };
-  h.app.vault.process = () => { diskWrites++; };
+  h.app.vault.modify = () => {
+    diskWrites++;
+  };
+  h.app.vault.process = () => {
+    diskWrites++;
+  };
 
   view.render("", h.file, RESULT);
   const copyBtns = find("vrn-item-copy");
@@ -639,11 +775,27 @@ test("per-item copy and safe wikilink insertion edit active source MarkdownView 
   // Case 1b: Sidebar focus (active view null) falls back to open markdown leaves in source mode only.
   h.app.workspace.getActiveViewOfType = () => null;
   const sidebarInserted = [];
-  const previewLeaf = { view: new h.MarkdownView(h.file, { mode: "preview", editor: { replaceSelection: () => assert.fail("preview leaf must not edit") } }) };
-  const otherLeaf = { view: new h.MarkdownView(new h.File("30_PARA/other.md"), { mode: "source", editor: { replaceSelection: () => assert.fail("other file leaf must not edit") } }) };
-  const sourceLeaf = { view: new h.MarkdownView(h.file, { mode: "source", editor: { replaceSelection: (text) => sidebarInserted.push(text) } }) };
+  const previewLeaf = {
+    view: new h.MarkdownView(h.file, {
+      mode: "preview",
+      editor: { replaceSelection: () => assert.fail("preview leaf must not edit") },
+    }),
+  };
+  const otherLeaf = {
+    view: new h.MarkdownView(new h.File("30_PARA/other.md"), {
+      mode: "source",
+      editor: { replaceSelection: () => assert.fail("other file leaf must not edit") },
+    }),
+  };
+  const sourceLeaf = {
+    view: new h.MarkdownView(h.file, {
+      mode: "source",
+      editor: { replaceSelection: (text) => sidebarInserted.push(text) },
+    }),
+  };
   const origGetLeaves = h.app.workspace.getLeavesOfType;
-  h.app.workspace.getLeavesOfType = (type) => (type === "markdown" ? [previewLeaf, otherLeaf, sourceLeaf] : origGetLeaves(type));
+  h.app.workspace.getLeavesOfType = (type) =>
+    type === "markdown" ? [previewLeaf, otherLeaf, sourceLeaf] : origGetLeaves(type);
   await plugin.insertOrCopyLink(h.file, RESULT.items[1]);
   assert.deepEqual(sidebarInserted, ["[[10_Inbox/c|c]]"]);
   h.app.workspace.getLeavesOfType = origGetLeaves;
@@ -671,7 +823,9 @@ test("per-item copy and safe wikilink insertion edit active source MarkdownView 
   assert.equal(diskWrites, 0, "no background vault file write ever occurs");
 
   // Case 4: Clipboard failure reports error cleanly.
-  clipboard.writeText = async () => { throw new Error("clipboard denied"); };
+  clipboard.writeText = async () => {
+    throw new Error("clipboard denied");
+  };
   await plugin.copySingleLink(RESULT.items[0]);
   assert.match(h.notices.at(-1), /복사하지 못했습니다: clipboard denied/u);
 });
@@ -686,16 +840,29 @@ test("graph toolbar, dynamic legend filter chips, right-click context menu, and 
   let copied;
   Object.defineProperty(globalThis.navigator, "clipboard", {
     configurable: true,
-    value: { writeText: async (text) => { copied = text; } },
+    value: {
+      writeText: async (text) => {
+        copied = text;
+      },
+    },
   });
 
   const graphData = {
     items: [
       { path: NEAR, title: "Linked ZK", heading: "Part", score: 0.92, excerpt: "zk excerpt" },
       { path: FAR, title: "Inbox Item", heading: "", score: 0.65, excerpt: "inbox excerpt" },
-      { path: "40_Journal/log.md", title: "Journal Log", heading: "Today", score: 0.52, excerpt: "" },
+      {
+        path: "40_Journal/log.md",
+        title: "Journal Log",
+        heading: "Today",
+        score: 0.52,
+        excerpt: "",
+      },
     ],
-    edges: [[0, 1, 0.85], [1, 2, 0.72]],
+    edges: [
+      [0, 1, 0.85],
+      [1, 2, 0.72],
+    ],
   };
   view.render("", h.file, graphData);
 
@@ -705,7 +872,9 @@ test("graph toolbar, dynamic legend filter chips, right-click context menu, and 
 
   // Score-proportional spoke stroke widths.
   const spokes = find("vrn-edge");
-  assert.ok(Number(spokes[0].attributes["stroke-width"]) > Number(spokes[2].attributes["stroke-width"]));
+  assert.ok(
+    Number(spokes[0].attributes["stroke-width"]) > Number(spokes[2].attributes["stroke-width"]),
+  );
 
   // Toolbar zoom in/out/fit and label/peer toggles.
   find("vrn-zoom-in")[0].fire("click");
@@ -734,7 +903,10 @@ test("graph toolbar, dynamic legend filter chips, right-click context menu, and 
   assert.equal(find("vrn-inspector-title")[0]?.textContent, "Linked ZK");
   find("vrn-inspector-open")[0].fire("click");
   find("vrn-inspector-newtab")[0].fire("click");
-  assert.deepEqual(opened, [[NEAR, false], [NEAR, true]]);
+  assert.deepEqual(opened, [
+    [NEAR, false],
+    [NEAR, true],
+  ]);
   find("vrn-inspector-copy")[0].fire("click");
   await new Promise(setImmediate);
   assert.equal(copied, "[[20_ZK/b|Linked ZK]]");
@@ -744,29 +916,45 @@ test("graph toolbar, dynamic legend filter chips, right-click context menu, and 
   assert.ok(ctxEvent.defaultPrevented);
   h.menuItem("노트 열기")();
   h.menuItem("새 탭에서 열기")();
-  assert.deepEqual(opened.slice(-2), [[FAR, false], [FAR, true]]);
+  assert.deepEqual(opened.slice(-2), [
+    [FAR, false],
+    [FAR, true],
+  ]);
   await h.menuItem("위키링크 복사")();
   assert.equal(copied, "[[10_Inbox/c|Inbox Item]]");
   assert.equal(typeof h.menuItem("현재 노트에 링크 삽입"), "function");
 
   // Dynamic folder legend chips filter nodes and can re-enable them.
   const folderChips = find("vrn-key");
-  assert.ok(folderChips.some((chip) => chip.textContent === "40_Journal"), "custom top-level folder chip appears in legend");
+  assert.ok(
+    folderChips.some((chip) => chip.textContent === "40_Journal"),
+    "custom top-level folder chip appears in legend",
+  );
   const journalChip = folderChips.find((chip) => chip.textContent === "40_Journal");
   journalChip.fire("click");
   assert.equal(nodes().length, 2, "clicking folder legend chip hides that folder's nodes");
-  find("vrn-key").find((chip) => chip.textContent === "40_Journal").fire("click");
+  find("vrn-key")
+    .find((chip) => chip.textContent === "40_Journal")
+    .fire("click");
   assert.equal(nodes().length, 3, "clicking again restores hidden folder");
 
   // Linked-only legend chip filters to linked notes, and graph-only legend filters do not strand list mode.
   find("vrn-key-linked")[0].fire("click");
   assert.equal(nodes().length, 1, "linked chip shows only linked notes");
-  find("vrn-key").find((chip) => chip.textContent === "ZK").fire("click");
+  find("vrn-key")
+    .find((chip) => chip.textContent === "ZK")
+    .fire("click");
   assert.equal(nodes().length, 0, "hiding the only linked folder leaves 0 graph nodes");
   find("vrn-toggle")[0].fire("click");
-  assert.equal(find("vrn-link").length, 3, "switching to list mode does not leak graph-only legend filters");
+  assert.equal(
+    find("vrn-link").length,
+    3,
+    "switching to list mode does not leak graph-only legend filters",
+  );
   find("vrn-toggle")[0].fire("click");
-  find("vrn-key").find((chip) => chip.textContent === "ZK").fire("click");
+  find("vrn-key")
+    .find((chip) => chip.textContent === "ZK")
+    .fire("click");
   find("vrn-key-linked")[0].fire("click");
   assert.equal(nodes().length, 3);
 

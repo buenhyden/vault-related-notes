@@ -127,27 +127,37 @@ export const core = {
   },
 
   normalizeLimit(value: unknown, fallback = LIMIT): number {
-    if (value === null || value === undefined || (typeof value === "string" && !value.trim())) return fallback;
+    if (value === null || value === undefined || (typeof value === "string" && !value.trim()))
+      return fallback;
     const parsed = typeof value === "number" ? value : Number(String(value).trim());
     if (!Number.isFinite(parsed)) return fallback;
     return Math.min(MAX_LIMIT, Math.max(MIN_LIMIT, Math.round(parsed)));
   },
 
   normalizeMinScore(value: unknown, fallback = MIN_SCORE): number {
-    if (value === null || value === undefined || (typeof value === "string" && !value.trim())) return fallback;
+    if (value === null || value === undefined || (typeof value === "string" && !value.trim()))
+      return fallback;
     const parsed = typeof value === "number" ? value : Number(String(value).trim());
     if (!Number.isFinite(parsed)) return fallback;
     const clamped = Math.min(MAX_SCORE, Math.max(MIN_SCORE, parsed));
     return Math.round(clamped * 100) / 100;
   },
 
-  isNewTabModifier(event: { ctrlKey?: boolean; metaKey?: boolean }, platform: string = process.platform): boolean {
+  isNewTabModifier(
+    event: { ctrlKey?: boolean; metaKey?: boolean },
+    platform: string = process.platform,
+  ): boolean {
     return platform === "darwin" ? Boolean(event.metaKey) : Boolean(event.ctrlKey || event.metaKey);
   },
 
   isVaultMarkdownPath(value: unknown): value is string {
-    return typeof value === "string" && value.endsWith(".md") && !value.includes("\0") && !/[:\\]/u.test(value) &&
-      value.split("/").every((part) => part && part !== "." && part !== "..");
+    return (
+      typeof value === "string" &&
+      value.endsWith(".md") &&
+      !value.includes("\0") &&
+      !/[:\\]/u.test(value) &&
+      value.split("/").every((part) => part && part !== "." && part !== "..")
+    );
   },
 
   patterns(value: unknown): string[] {
@@ -289,7 +299,14 @@ export const core = {
 
   rootClass(path: string): string {
     const root = path.split("/")[0];
-    return ({ "10_Inbox": "vrn-inbox", "20_ZK": "vrn-zk", "30_PARA": "vrn-para" } as Record<string, string>)[root] || "vrn-other";
+    return (
+      (
+        { "10_Inbox": "vrn-inbox", "20_ZK": "vrn-zk", "30_PARA": "vrn-para" } as Record<
+          string,
+          string
+        >
+      )[root] || "vrn-other"
+    );
   },
 
   folderGroup(notePath: string): FolderGroup {
@@ -303,7 +320,11 @@ export const core = {
     return { key: root, cls: `vrn-cat-${(hash % 4) + 1}`, label: core.visible(root) };
   },
 
-  filterAndSort(items: Item[], isLinked: (path: string) => boolean, options: PanelFilter = {}): Item[] {
+  filterAndSort(
+    items: Item[],
+    isLinked: (path: string) => boolean,
+    options: PanelFilter = {},
+  ): Item[] {
     const hidden = new Set(options.hiddenGroups ?? []);
     const q = (options.query ?? "").trim().toLowerCase();
     const linkState: LinkState = options.unlinkedOnly ? "unlinked" : (options.linkState ?? "all");
@@ -313,18 +334,27 @@ export const core = {
       if (linkState === "linked" && !linked) return false;
       if (linkState === "unlinked" && linked) return false;
       if (hidden.size && hidden.has(core.folderGroup(item.path).key)) return false;
-      if (q && !`${item.title}\n${item.path}\n${item.heading}\n${item.excerpt}`.toLowerCase().includes(q)) return false;
+      if (
+        q &&
+        !`${item.title}\n${item.path}\n${item.heading}\n${item.excerpt}`.toLowerCase().includes(q)
+      )
+        return false;
       return true;
     });
     return [...kept].sort((a, b) => {
-      if (sort === "unlinked") return Number(isLinked(a.path)) - Number(isLinked(b.path)) || b.score - a.score;
+      if (sort === "unlinked")
+        return Number(isLinked(a.path)) - Number(isLinked(b.path)) || b.score - a.score;
       if (sort === "title") return a.title.localeCompare(b.title, "ko") || b.score - a.score;
       if (sort === "path") return a.path.localeCompare(b.path, "ko") || b.score - a.score;
       return b.score - a.score;
     });
   },
 
-  filterGraph(result: Related, isLinked: (path: string) => boolean, options: PanelFilter = {}): Related {
+  filterGraph(
+    result: Related,
+    isLinked: (path: string) => boolean,
+    options: PanelFilter = {},
+  ): Related {
     const kept = core.filterAndSort(result.items, isLinked, options);
     const indexByPath = new Map(kept.map((item, idx) => [item.path, idx]));
     const edges: Edge[] = [];
@@ -396,7 +426,10 @@ export const core = {
   },
 
   edgeStyle(score: number, minScore: number, maxScore: number): EdgeStyle {
-    const t = maxScore > minScore ? Math.min(1, Math.max(0, (score - minScore) / (maxScore - minScore))) : 1;
+    const t =
+      maxScore > minScore
+        ? Math.min(1, Math.max(0, (score - minScore) / (maxScore - minScore)))
+        : 1;
     return {
       width: Number((0.55 + 1.3 * t).toFixed(2)),
     };
