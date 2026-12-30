@@ -1,6 +1,7 @@
 {
-  "contract": "blog-data-isExcluded@c9b2decaec30d1f65145c17fb87a8a0c1d99aaab",
+  "contract": "blog-data-isExcluded@c2a4a3183096fc8afb38771b40d00d43d82e3be7",
   "source_blob": "d0cbbc14c42443ed18be4a6fb43e5907edc3b2eb",
+  "personal_bundle_blob": "82b37e4c14d4b46eaa3f471aa9fccf56a9e4a047",
   "legacy_cases_commit": "fe371e391f42101d318b5ab15f27ea0db6685d5f",
   "legacy_cases_blob": "8eed1becda1ea4dadca53ced82fa3e89e9dded90",
   "files": [
@@ -184,6 +185,18 @@
     ],
     [
       "30_PARA\\R-Personal-Briefing\\a.md",
+      true
+    ],
+    [
+      "30_PARA/R-Personal-Briefing\\a.md",
+      true
+    ],
+    [
+      "R-Personal-Briefing\\a.md",
+      true
+    ],
+    [
+      "30_PARA\\R-Personal-BriefingX\\a.md",
       false
     ]
   ]

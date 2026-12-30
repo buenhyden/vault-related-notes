@@ -293,7 +293,7 @@ export const core = {
   // a folder or file path, a file name at any depth, or a glob (no "/" = file name).
   // The personal bundle is excluded whatever the patterns say (isPersonalBundlePath there).
   excluded(file: string, patterns: string[]): boolean {
-    if (/(?:^|\/)R-Personal-Briefing(?:\/|$)/iu.test(file)) return true;
+    if (/(?:^|[\\/])R-Personal-Briefing(?:[\\/]|$)/iu.test(file)) return true;
     const name = file.split("/").pop() ?? "";
     return patterns.some((raw) => {
       const p = raw.trim().replace(/^\/+|\/+$/gu, "");

@@ -360,7 +360,9 @@ test("the personal bundle is excluded whatever the patterns say, as in the CLI",
 
   // Chunks indexed before the rule stay stored until a prune; they must not fail the check.
   assert.equal(await core.checkSearch(call), "ok");
-  assert.equal(await core.checkSearch(async () => ({ points: [point(2, personal)] })), "empty");
+  for (const file of [personal, personal.replaceAll("/", "\\")]) {
+    assert.equal(await core.checkSearch(async () => ({ points: [point(2, file)] })), "empty", file);
+  }
 });
 
 test("force layout settles every note inside the box with a gap between them", () => {

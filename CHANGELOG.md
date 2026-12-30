@@ -5,6 +5,11 @@ Plugin releases are published as GitHub Releases via `.github/workflows/plugin-r
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-30
+
+### Fixed
+- **search:** The personal-bundle rule matches `R-Personal-Briefing` with `\` as well as `/`, as the vault's search CLI does since blog-data `ba25d60c26`. Notes stored with `\` were never shown; now the connection check does not use such a chunk as its sample, and the panel does not count it as withheld
+
 ## [0.9.1] - 2026-12-30
 
 ### Fixed
