@@ -135,7 +135,7 @@ class RelatedView extends ItemView {
     root.empty();
     root.addClass("vrn-view");
     const head = root.createEl("div", { cls: "vrn-head" });
-    head.createEl("div", { cls: "vrn-title", text: file ? file.basename : "관련 노트" });
+    head.createEl("div", { cls: "vrn-title", text: file ? core.visible(file.basename) : "관련 노트" });
     const actions = head.createEl("div", { cls: "vrn-actions" });
     if (file) {
       const pinned = this.plugin.pinnedPath === file.path;
@@ -160,7 +160,7 @@ class RelatedView extends ItemView {
     more.setText("⋯");
     more.addEventListener("click", (event) => this.openMenu(event));
     if (message) {
-      const status = root.createEl("div", { cls: "vrn-status", text: message });
+      const status = root.createEl("div", { cls: "vrn-status", text: core.visible(message) });
       if (stale) {
         const update = status.createEl("button", {
           cls: "vrn-inline-action",
@@ -321,7 +321,7 @@ class RelatedView extends ItemView {
     const list = root.createEl("ul", { cls: "vrn-list" });
     for (const item of items) {
       const li = list.createEl("li");
-      const link = li.createEl("a", { cls: "vrn-link", text: item.title, href: "#" });
+      const link = li.createEl("a", { cls: "vrn-link", text: core.visible(item.title), href: "#" });
       link.addEventListener("click", (event) => {
         event.preventDefault();
         this.openNote(item.path, event);
@@ -332,23 +332,23 @@ class RelatedView extends ItemView {
       if (linked) {
         li.createEl("span", { cls: "vrn-badge", text: "링크됨" });
       }
-      li.createEl("div", { cls: "vrn-meta", text: item.heading ? `${item.path} › ${item.heading}` : item.path });
+      li.createEl("div", { cls: "vrn-meta", text: core.place(item.path, item.heading) });
       if (this.plugin.settings.showExcerpt && item.excerpt) {
-        li.createEl("div", { cls: "vrn-excerpt", text: item.excerpt });
+        li.createEl("div", { cls: "vrn-excerpt", text: core.visible(item.excerpt) });
       }
       const rowActions = li.createEl("div", { cls: "vrn-item-actions" });
       if (!linked) {
         const insert = rowActions.createEl("button", {
           cls: "vrn-item-btn vrn-item-insert",
           text: "링크 삽입",
-          attr: { "aria-label": `${item.title} 링크 삽입` },
+          attr: { "aria-label": `${core.visible(item.title)} 링크 삽입` },
         });
         insert.addEventListener("click", () => void this.plugin.insertOrCopyLink(file, item));
       }
       const copy = rowActions.createEl("button", {
         cls: "vrn-item-btn vrn-item-copy",
         text: "복사",
-        attr: { "aria-label": `${item.title} 위키링크 복사` },
+        attr: { "aria-label": `${core.visible(item.title)} 위키링크 복사` },
       });
       copy.addEventListener("click", () => void this.plugin.copySingleLink(item));
     }
@@ -392,7 +392,7 @@ class RelatedView extends ItemView {
     }
     const order = (key: string) =>
       key === "10_Inbox" ? 0 : key === "20_ZK" ? 1 : key === "30_PARA" ? 2 : key === "__other__" ? 4 : 3;
-    return [...seen.values()].sort((a, b) => order(a.key) - order(b.key) || a.label.localeCompare(b.label, "ko"));
+    return [...seen.values()].sort((a, b) => order(a.key) - order(b.key) || a.key.localeCompare(b.key, "ko"));
   }
 
   // Modelled on Obsidian's graph view: settled layout, wheel zoom, background pan, node drag,
@@ -424,7 +424,7 @@ class RelatedView extends ItemView {
         attr: { "aria-pressed": String(this.showPeers) },
       });
 
-      const graphLabel = `${file.basename}와 관련 노트 ${items.length}개`;
+      const graphLabel = `${core.visible(file.basename)}와 관련 노트 ${items.length}개`;
       const svgClasses = ["vrn-graph", !this.showLabels ? "vrn-hide-labels" : "", !this.showPeers ? "vrn-hide-peers" : ""]
         .filter(Boolean)
         .join(" ");
@@ -466,10 +466,13 @@ class RelatedView extends ItemView {
       });
       const centre = el("g", { class: "vrn-node-group vrn-centre-group" }, world);
       el("circle", { cx: 100, cy: 100, r: 7, class: "vrn-node vrn-center" }, centre);
+      const centreTitle = core.visible(file.basename);
       el("text", { x: 100, y: 114, "text-anchor": "middle", class: "vrn-label vrn-label-center" }, centre).textContent =
-        file.basename.length > 16 ? `${file.basename.slice(0, 15)}…` : file.basename;
+        centreTitle.length > 16 ? `${centreTitle.slice(0, 15)}…` : centreTitle;
 
-      const shortLabels = items.map((item) => (item.title.length > 10 ? `${item.title.slice(0, 9)}…` : item.title));
+      const shortLabels = items
+        .map((item) => core.visible(item.title))
+        .map((title) => (title.length > 10 ? `${title.slice(0, 9)}…` : title));
       const labelPos = core.labelOffsets(pos, shortLabels);
 
       const groups = items.map((item, i) => {
@@ -481,12 +484,11 @@ class RelatedView extends ItemView {
             class: `vrn-node-group ${group.cls}`,
             tabindex: 0,
             role: "link",
-            "aria-label": `${item.title} (${item.score.toFixed(3)})`,
+            "aria-label": `${core.visible(item.title)} (${item.score.toFixed(3)})`,
           },
           world,
         );
-        const where = item.heading ? `${item.path} › ${item.heading}` : item.path;
-        el("title", {}, g).textContent = `${item.title}\n${where}\n${item.score.toFixed(3)}${linked[i] ? "\n이미 링크됨" : ""}`;
+        el("title", {}, g).textContent = `${core.visible(item.title)}\n${core.place(item.path, item.heading)}\n${item.score.toFixed(3)}${linked[i] ? "\n이미 링크됨" : ""}`;
         const circle = el("circle", { cx: p.x, cy: p.y, r: (3 + 4 * item.score).toFixed(1), class: "vrn-node" }, g);
         const label = el("text", { x: labelPos[i].x, y: labelPos[i].y, "text-anchor": "middle", class: "vrn-label" }, g);
         label.textContent = shortLabels[i];
@@ -501,13 +503,13 @@ class RelatedView extends ItemView {
           return;
         }
         const top = inspector.createEl("div", { cls: "vrn-inspector-head" });
-        top.createEl("span", { cls: "vrn-inspector-title", text: item.title });
+        top.createEl("span", { cls: "vrn-inspector-title", text: core.visible(item.title) });
         top.createEl("span", { cls: "vrn-score", text: item.score.toFixed(3) });
         const itemLinked = this.plugin.isLinked(file.path, item.path);
         top.createEl("span", { cls: itemLinked ? "vrn-badge" : "vrn-badge vrn-badge-muted", text: itemLinked ? "링크됨" : "미링크" });
-        inspector.createEl("div", { cls: "vrn-meta", text: item.heading ? `${item.path} › ${item.heading}` : item.path });
+        inspector.createEl("div", { cls: "vrn-meta", text: core.place(item.path, item.heading) });
         if (this.plugin.settings.showExcerpt && item.excerpt) {
-          inspector.createEl("div", { cls: "vrn-excerpt", text: item.excerpt });
+          inspector.createEl("div", { cls: "vrn-excerpt", text: core.visible(item.excerpt) });
         }
         const bar = inspector.createEl("div", { cls: "vrn-inspector-actions" });
         bar.createEl("button", { cls: "vrn-item-btn vrn-inspector-open", text: "열기" }).addEventListener("click", () => {
@@ -814,7 +816,7 @@ class SearchModal extends Modal {
       const sourcePath = this.app.workspace.getActiveFile?.()?.path || "";
       for (const row of notes.slice(0, 15)) {
         const li = this.results.createEl("li");
-        const link = li.createEl("a", { cls: "vrn-link", text: row.title || row.path, href: "#" });
+        const link = li.createEl("a", { cls: "vrn-link", text: core.visible(row.title || row.path), href: "#" });
         link.addEventListener("click", (event) => {
           event.preventDefault();
           this.app.workspace.openLinkText(row.path, "", core.isNewTabModifier(event));
@@ -822,14 +824,14 @@ class SearchModal extends Modal {
         });
         wireLink(this.app, this, link, row.path, sourcePath);
         li.createEl("span", { cls: "vrn-score", text: Number(row.score).toFixed(3) });
-        li.createEl("div", { cls: "vrn-meta", text: row.heading ? `${row.path} › ${row.heading}` : row.path });
+        li.createEl("div", { cls: "vrn-meta", text: core.place(row.path, row.heading) });
         const excerpt = this.plugin.settings.showExcerpt ? core.excerpt(row.text) : "";
-        if (excerpt) li.createEl("div", { cls: "vrn-excerpt", text: excerpt });
+        if (excerpt) li.createEl("div", { cls: "vrn-excerpt", text: core.visible(excerpt) });
       }
     } catch (error) {
       if (ticket !== this.ticket || run.signal.aborted) return;
       this.status.empty?.();
-      this.status.setText(`검색하지 못했습니다: ${(error as Error).message}`);
+      this.status.setText(core.visible(`검색하지 못했습니다: ${(error as Error).message}`));
     } finally {
       if (this.queryRun === run) this.queryRun = undefined;
     }

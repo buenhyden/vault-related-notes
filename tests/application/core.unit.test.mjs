@@ -365,6 +365,32 @@ test("the personal bundle is excluded whatever the patterns say, as in the CLI",
   }
 });
 
+test("characters that cannot be seen are shown as their code, and links keep the original text", () => {
+  const cases = [
+    ["관련 노트 é\t끝\n줄", "관련 노트 é\t끝\n줄"],
+    ["관련\u200B노트", "관련[U+200B]노트"],
+    ["x\u202Efdp.md", "x[U+202E]fdp.md"],
+    ["\uFEFF제목\u0007", "[U+FEFF]제목[U+0007]"],
+    ["\u3164", "[U+3164]"],
+    ["a\u200Db", "a[U+200D]b"],
+    ["\u{1F468}\u200D\u{1F469}\u200D\u{1F467}", "\u{1F468}\u200D\u{1F469}\u200D\u{1F467}"],
+    ["\u{E0041}", "[U+E0041]"],
+    ["가\u200D\u{1F600}", "가[U+200D]\u{1F600}"],
+    ["\u2764\uFE0F\u200D\u{1F525} 1\uFE0F\u20E3 \u{1F469}\u{1F3FD}\u200D\u{1F4BB}", "\u2764\uFE0F\u200D\u{1F525} 1\uFE0F\u20E3 \u{1F469}\u{1F3FD}\u200D\u{1F4BB}"],
+    ["가\uFE0F\u{E0100}\u034F\u2800\u2028", "가[U+FE0F][U+E0100][U+034F][U+2800][U+2028]"],
+    ["2026\uFE0F", "2026[U+FE0F]"],
+    [2026, "2026"], // a stored title can be a number, as in `title: 2026`
+    ["\u0600 \u06DD 가\u1161", "\u0600 \u06DD 가\u1161"],
+  ];
+  for (const [text, expected] of cases) assert.equal(core.visible(text), expected);
+  assert.equal(core.visible(core.excerpt("\uFEFF 본\uFEFF문\n\n 끝 ")), "[U+FEFF] 본[U+FEFF]문 끝");
+  assert.equal(core.place("a\u200B/b.md", ""), "a[U+200B]/b.md");
+  assert.equal(core.place("a/b.md", "소\u200B제목"), "a/b.md › 소[U+200B]제목");
+  assert.equal(core.wikilink({ path: "a\u200B/b.md", title: "b\u200B" }), "[[a\u200B/b|b\u200B]]");
+  const group = core.folderGroup("a\u200B/b.md");
+  assert.deepEqual([group.key, group.label], ["a\u200B", "a[U+200B]"]);
+});
+
 test("force layout settles every note inside the box with a gap between them", () => {
   const items = [0.92, 0.91, 0.9, 0.89, 0.88, 0.87, 0.86, 0.85, 0.84, 0.83].map((score, i) => ({
     path: `20_ZK/${i}.md`,

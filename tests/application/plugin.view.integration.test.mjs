@@ -475,6 +475,50 @@ test("graph exposes role=group ARIA semantics and supports keyboard +, -, and 0 
   assert.equal(appShortcut.defaultPrevented, false, "Ctrl/Cmd zoom shortcuts pass through to Obsidian");
 });
 
+test("the panel, the graph and the search show hidden characters and still open the original path", async () => {
+  const path = "20_ZK/b\u200B.md";
+  const item = { path, title: "제\u202E목", heading: "소\u200B", score: 0.9, excerpt: "본\u200B문" };
+  const hidden = /[\u200B\u202E]/u;
+  const shown = (root) =>
+    root.descendants().flatMap((el) => [el.textContent, el.attributes?.["aria-label"]]).filter((text) => typeof text === "string");
+  for (const mode of ["list", "graph"]) {
+    const { h, plugin, view, find, opened } = await openPanel(mode);
+    plugin.settings.showExcerpt = true;
+    h.file.basename = "연\u200B노트";
+    const other = { path: "폴\u200B더/c.md", title: "c", heading: "", score: 0.5, excerpt: "" };
+    view.render("상\u200B태", h.file, { items: [item, other], edges: [] });
+    if (mode === "graph") find("vrn-node-group").find((g) => g.attributes.role === "link").fire("focus");
+    const texts = shown(view.contentEl);
+    assert.deepEqual(texts.filter((text) => hidden.test(text)), [], mode);
+    for (const part of ["연[U+200B]노트", "상[U+200B]태", "폴[U+200B]더", "제[U+202E]목", "20_ZK/b[U+200B].md › 소[U+200B]", "본[U+200B]문"]) {
+      assert.ok(texts.some((text) => text.includes(part)), `${mode}: ${part}`);
+    }
+    if (mode === "list") {
+      find("vrn-link")[0].fire("click", {});
+      assert.equal(opened[0][0], path);
+    }
+  }
+
+  const { h, plugin } = await openPanel();
+  plugin.settings.showExcerpt = true;
+  const file_sha256 = createHash("sha256").update(h.getBytes()).digest("hex");
+  plugin.runCli = async () => [
+    { path: h.file.path, title: item.title, heading: item.heading, score: 0.9, source: "current", file_sha256, text: item.excerpt },
+  ];
+  h.commands.search();
+  const modal = h.getModal();
+  await modal.search("test");
+  const texts = shown(modal.contentEl);
+  assert.deepEqual(texts.filter((text) => hidden.test(text)), []);
+  assert.ok(texts.includes("제[U+202E]목") && texts.includes("본[U+200B]문"));
+
+  plugin.runCli = async () => {
+    throw new Error("20_ZK/b\u200B.md");
+  };
+  await modal.search("test");
+  assert.equal(modal.status.textContent, "검색하지 못했습니다: 20_ZK/b[U+200B].md");
+});
+
 test("SearchModal renders optional excerpts, wires hover preview and drag-to-link, and shows inline index action when withheld", async () => {
   const { h, plugin, hovered } = await openPanel();
   const sha = createHash("sha256").update(h.getBytes()).digest("hex");

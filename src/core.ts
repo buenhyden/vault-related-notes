@@ -319,6 +319,22 @@ export const core = {
     });
   },
 
+  // For display only: a character that cannot be seen becomes its code, such as [U+200B].
+  // Tab, line breaks, and the joiner and variation selectors inside an emoji stay.
+  // ponytail: a flag made of tag characters shows their codes, since the same ones can hide text.
+  visible(text: string): string {
+    // String(): a stored title is not checked and can be a number.
+    return String(text).replace(
+      /(?![\t\n\r]|(?<=\p{Extended_Pictographic})[\uFE0E\uFE0F]|\uFE0F\u20E3|(?<=\p{Extended_Pictographic}|\p{Emoji_Modifier}|\uFE0F)\u200D\p{Extended_Pictographic})[\p{Cc}\p{Default_Ignorable_Code_Point}\p{Zl}\p{Zp}\u2800\uFFF9-\uFFFB]/gu,
+      (c) => `[U+${c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}]`,
+    );
+  },
+
+  // The line under a title: the path and the matched heading.
+  place(path: string, heading?: string): string {
+    return core.visible(heading ? `${path} › ${heading}` : path);
+  },
+
   // Single wikilink for pasting or inserting into a note.
   wikilink(item: Pick<Item, "path" | "title">): string {
     return `[[${item.path.replace(/\.md$/u, "")}|${item.title}]]`;
@@ -332,8 +348,9 @@ export const core = {
   excerpt(text: unknown, max = 160): string {
     const flat = String(text || "")
       .replace(/^#{1,6}\s+.*$/gmu, "")
-      .replace(/\s+/gu, " ")
-      .trim();
+      // U+FEFF counts as a space in JavaScript; keep it, so that it can be shown.
+      .replace(/[^\S\uFEFF]+/gu, " ")
+      .replace(/^ | $/gu, "");
     return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat;
   },
 
@@ -592,7 +609,7 @@ export const core = {
     if (root === "30_PARA") return { key: root, cls: "vrn-para", label: "PARA" };
     let hash = 0;
     for (let i = 0; i < root.length; i++) hash = (hash * 31 + root.charCodeAt(i)) >>> 0;
-    return { key: root, cls: `vrn-cat-${(hash % 4) + 1}`, label: root };
+    return { key: root, cls: `vrn-cat-${(hash % 4) + 1}`, label: core.visible(root) };
   },
 
   filterAndSort(items: Item[], isLinked: (path: string) => boolean, options: PanelFilter = {}): Item[] {
