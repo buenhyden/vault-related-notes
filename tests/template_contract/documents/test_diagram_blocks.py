@@ -60,6 +60,7 @@ class DiagramBlockTests(unittest.TestCase):
             ("10 nodes", f"flowchart LR\n{many}", SVG),
             ("unsupported", FLOW + "\n    a --- b", SVG),
             ("well-formed", FLOW, "<svg>"),
+            ("DOCTYPE", FLOW, f'<!DOCTYPE svg [<!ENTITY a "b">]>{SVG}'),
             (
                 "label only",
                 f"\n  {FLOW}",

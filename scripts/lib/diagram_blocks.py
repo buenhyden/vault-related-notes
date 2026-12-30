@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 import re
-from xml.etree import ElementTree
+from xml.etree import ElementTree  # nosec B405 - compare() refuses a DTD first
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()
@@ -73,8 +73,11 @@ def compare(source: str, svg: str) -> list[str]:
     found = [f"unsupported Mermaid line: {line}" for line in unread]
     if len(nodes) > MAX_NODES:
         found.append(f"{len(nodes)} nodes; at most {MAX_NODES}")
+    # Entities are declared only in a DTD, so refusing one rules out their expansion.
+    if "<!DOCTYPE" in svg:
+        return [*found, "SVG declares a DOCTYPE"]
     try:
-        elements = list(ElementTree.fromstring(svg).iter())
+        elements = list(ElementTree.fromstring(svg).iter())  # nosec B314 - no DTD
     except ElementTree.ParseError:
         return [*found, "SVG is not well-formed"]
     drawn = {
