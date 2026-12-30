@@ -1,6 +1,6 @@
 ---
 title: "Wiki Search Source"
-version: "0.1.0"
+version: "0.1.1"
 type: "sdlc/plan"
 status: "approved"
 owner: "Frontend Engineer"
@@ -31,7 +31,7 @@ The plugin can use the Wiki, off by default, and is ready for a comparison on re
 
 - This repository is public: no address, token, computer name or note name in code, tests or records.
 - Write the client new from the API's contract; copy no code from another repository.
-- Add no dependency; TypeScript stays at `7.0.2`.
+- Add no dependency; TypeScript stays at the version that `main` pins.
 
 ###### Risks and Mitigations
 
