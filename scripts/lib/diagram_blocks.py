@@ -112,7 +112,11 @@ def diagram_findings(root: Path) -> list[str]:
                 if path.suffix != ".md":
                     continue
                 relative = path.relative_to(root).as_posix()
-                text = FENCED.sub("", path.read_text(encoding="utf-8"))
+                try:
+                    text = FENCED.sub("", path.read_text(encoding="utf-8"))
+                except UnicodeDecodeError:
+                    found.append(f"{relative}: document is not UTF-8")
+                    continue
                 for match in DIAGRAM_BLOCK.finditer(text):
                     identity = match["id"]
                     if identity in seen:

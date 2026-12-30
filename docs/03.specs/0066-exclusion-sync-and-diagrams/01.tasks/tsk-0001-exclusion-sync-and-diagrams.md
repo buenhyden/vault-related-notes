@@ -1,8 +1,8 @@
 ---
 title: "Search CLI Exclusion Sync and Governed Diagrams"
-version: "0.3.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "Frontend Engineer"
 updated: "2026-12-30"
 layer: "specs"
@@ -81,12 +81,22 @@ No blocker is open.
 | EVD-0009 | AC-0001 | WU1 | review | Whole change before the diagram check: approve with fixes, 0 blocking | independent read-only code-reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
 | EVD-0010 | AC-0002 | WU1 | review | Diagram check: 2 blocking findings | independent read-only code-reviewer | review | n/a | FAIL | [Resolution Links](#resolution-links) | true | none |
 | EVD-0011 | AC-0002 | WU1 | review | Follow-up review of the diagram check: approve, all nine findings closed | independent read-only code-reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | EVD-0010 |
+| EVD-0012 | AC-0002 | WU1 | automated | Parallel contract test suite on PR #72 candidate `1f8942f` | GitHub-hosted Ubuntu, Python 3.14.11 | `python3 scripts/qa/contract-shards.py --jobs 4 --part parallel` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52700224762 | true | none |
+| EVD-0013 | AC-0002 | WU1 | automated | Serial contract test suite on PR #72 candidate `1f8942f` | GitHub-hosted Ubuntu, Python 3.14.11 | `python3 scripts/qa/contract-shards.py --jobs 4 --part serial` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52700224762 | true | none |
+| EVD-0014 | AC-0001 | WU1 | automated | Selected PR plan checks on PR #72 candidate `1f8942f` | GitHub-hosted Ubuntu, Python 3.14.11 | `python3 scripts/validation/plan_contract.py --execute` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52700224762 | true | none |
+| EVD-0015 | AC-0002 | WU1 | automated | Bandit step of the security job on PR #72 candidate `1f8942f` | GitHub-hosted Ubuntu, Python 3.14.11 | `pre-commit run bandit --hook-stage pre-push --from-ref 5b2f248 --to-ref HEAD` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52700224683 | true | none |
+| EVD-0016 | AC-0002 | WU1 | review | Review of the helper move and the DOCTYPE refusal: approve, 0 blocking | independent read-only code-reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
+| EVD-0017 | AC-0001 | WU1 | automated | Coverage job on PR #72 candidate `1f8942f`: 105 tests, `main.js` 98.30% | GitHub-hosted Ubuntu, Node 26.15.1 | `bash .github/checks/prepare-coverage.sh coverage/coverage.xml` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52700224762 | true | none |
+| EVD-0018 | AC-0001 | WU1 | review | Final independent review of the candidate and of the claim that EVD-0002 resolves EVD-0001: approve | independent read-only code-reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
+| EVD-0019 | AC-0002 | WU1 | review | Final independent review of the candidate and of the claims that EVD-0006 resolves EVD-0005 and EVD-0011 resolves EVD-0010: approve after three record corrections, made here | independent read-only code-reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
 
 ##### Resolution Links
 
 - `EVD-0002` resolves `EVD-0001`: the same test passes after the change.
 - `EVD-0006` resolves `EVD-0005`: the folder check accepts the SVG folders and refuses other files in them.
 - `EVD-0011` resolves `EVD-0010`: the same reviewer confirmed the fixes.
+- `EVD-0018` and `EVD-0019` record the independent review that confirmed these three claims against the code.
+- `EVD-0012` to `EVD-0015` and `EVD-0017` record the hosted runs on PR #72. The security job also passed its Gitleaks, zizmor and actionlint steps; the optional CodeQL job and the scheduled security review were skipped. The commit after `1f8942f` reports a non-UTF-8 document, calls `without_sources` in its test and completes this Task; its own hosted run is required before the merge.
 
 #### Acceptance Decision
 
@@ -94,12 +104,12 @@ No blocker is open.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | none | Await independent review and hosted CI | none | Frontend Engineer | none |
-| AC-0002 | undecided | pending | none | Await independent review and hosted CI | none | Frontend Engineer | none |
+| AC-0001 | accept | accepted | EVD-0002; EVD-0009; EVD-0014; EVD-0017; EVD-0018 | EVD-0002 resolves EVD-0001 (independent review EVD-0018); accepted under the project owner's instruction (2026-12-30) | project owner | Frontend Engineer | none |
+| AC-0002 | accept | accepted | EVD-0003; EVD-0004; EVD-0006; EVD-0007; EVD-0008; EVD-0011; EVD-0012; EVD-0013; EVD-0015; EVD-0016; EVD-0019 | EVD-0006 resolves EVD-0005 and EVD-0011 resolves EVD-0010 (independent review EVD-0019); accepted under the project owner's instruction (2026-12-30) | project owner | Frontend Engineer | none |
 
 ##### Remaining Conditions
 
-Hosted CI is pending. The full `tests/template_contract` suite was not run: it is judged on Linux, and only the modules in `EVD-0003` ran here. `test_document_contracts` has the same 12 failures on Windows at `5b2f248` and after this change.
+No condition blocks completion. The full `tests/template_contract` suite ran only on hosted Linux. `test_document_contracts` has the same 12 failures on Windows at `5b2f248` and after this change.
 
 #### Handoff
 
@@ -113,4 +123,4 @@ This Task promotes nothing.
 
 ##### Next Owner
 
-Frontend Engineer, for hosted CI, merge and branch cleanup.
+None for this package. The package stays in Stage 03 until the project owner authorizes its removal.

@@ -6,7 +6,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from scripts.lib.diagram_blocks import DIAGRAM_BLOCK, compare, diagram_findings
+from scripts.lib.diagram_blocks import compare, diagram_findings, without_sources
 from scripts.lib.document_projection import _markdown_projection
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -26,14 +26,15 @@ sequenceDiagram
 <!-- DIAGRAM:END -->"""
 
 
-def has_comment(body: str) -> bool:
-    return _markdown_projection(DIAGRAM_BLOCK.sub(r"\g<image>", body))[1]
+def has_comment(body: str, path: str = "docs/02.architecture/a.md") -> bool:
+    return _markdown_projection(without_sources(path, body))[1]
 
 
 class DiagramBlockTests(unittest.TestCase):
     def test_a_well_formed_block_is_not_an_authoring_comment(self) -> None:
         self.assertFalse(has_comment(f"Text\n\n{BLOCK}\n\nText\n"))
         self.assertFalse(has_comment(f"{BLOCK}\n\n{BLOCK}\n"))
+        self.assertTrue(has_comment(BLOCK, "docs/03.specs/a.md"))
 
     def test_any_other_comment_is_still_reported(self) -> None:
         for name, body in {
@@ -82,6 +83,14 @@ class DiagramBlockTests(unittest.TestCase):
             found = diagram_findings(root)
         self.assertEqual(1, len(found), found)
         self.assertIn("not UTF-8", found[0])
+
+    def test_a_document_that_is_not_utf8_is_reported(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "docs/02.architecture").mkdir(parents=True)
+            (root / "docs/02.architecture/a.md").write_bytes(b"\xff\xfe")
+            found = diagram_findings(root)
+        self.assertEqual(["docs/02.architecture/a.md: document is not UTF-8"], found)
 
     def test_missing_unused_and_repeated_diagrams_are_reported(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
