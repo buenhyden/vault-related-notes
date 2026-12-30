@@ -1,5 +1,5 @@
 ---
-version: "1.1.0"
+version: "1.1.1"
 name: "Vault Related Notes"
 description: "Obsidian desktop plugin showing related notes from a read-only Qdrant index, semantic search via the vault search CLI, and confirmed index updates."
 source_design_system: "buenhyden/hy.design-system@3.16.3 (console archetype, operate surface mode, compact density)"
@@ -66,7 +66,7 @@ spacing:
 components:
   button-primary:
     background: colors.primary-base
-    foreground: colors.text-on-accent
+    foreground: colors.surface-base
     radius: rounded.sm
     paddingInline: spacing.md
   panel-shell:
@@ -80,7 +80,7 @@ components:
     typography: typography.body-md
   status-badge:
     background: colors.primary-base
-    foreground: colors.text-on-accent
+    foreground: colors.surface-base
     radius: rounded.pill
     typography: typography.meta-sm
   graph-canvas:
@@ -126,7 +126,7 @@ Obsidian host CSS variables take primary precedence so community and user themes
 
 - Contrast floor: normal text `>= 4.5:1`, UI controls and focus rings `>= 3.0:1` (WCAG 2.2 AA).
 - Non-hue-only signaling: graph node groups pair color with legend labels; linked edges pair accent color with thicker solid stroke versus dashed peer edges; list items pair the `링크됨` badge text with accent fill.
-- Readable host colours: `--vrn-text-2`, `--vrn-strong`, `--vrn-link-ink` and `--vrn-node-*` mix `--text-normal` into the host colour with `color-mix`, so the floor holds in the default and Minimal themes in both modes; a unit test checks the ratios. Text on an accent fill uses `--background-primary`.
+- Readable host colours: `--vrn-text-2`, `--vrn-strong`, `--vrn-link-ink` and `--vrn-node-*` mix `--text-normal` into the host colour with `color-mix`, so the floor holds in the default and Minimal themes in both modes; a unit test checks the ratios. Text on an accent fill uses the opaque `--vrn-surface`, not a host background, which wallpaper snippets make translucent.
 - High-contrast reinforcement: `@media (prefers-contrast: more)` raises the share of `--text-normal` in those mixes and draws dividers in `--text-muted`, so it also works when a theme sets every host variable.
 - Target size: buttons, selects and legend chips are at least 24px high (WCAG 2.5.8).
 
@@ -172,7 +172,7 @@ Flat hairline-inset hierarchy inside Obsidian panes:
 
 ## Do's and Don'ts
 
-- **Do** keep Obsidian host CSS variables first and use `--vrn-*` `hy.design-system` `console` tokens as fallbacks.
+- **Do** keep Obsidian host CSS variables first and use `--vrn-*` `hy.design-system` `console` tokens as fallbacks. The one exception is text on accent fills (see Colors).
 - **Do** preserve keyboard focus rings (`:focus-visible`), `aria-label` on icon-only buttons and SVG nodes, and `@media (prefers-reduced-motion: reduce)`.
 - **Don't** add `@buenhyden/design-tokens` or `@buenhyden/design-system` as runtime dependencies in this public Obsidian plugin (`ADR-0029`).
 - **Don't** hardcode raw color literals inside CSS rules outside the scoped `--vrn-*` fallback token declarations, and don't convey state by hue alone.

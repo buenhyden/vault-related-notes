@@ -93,7 +93,8 @@
     --vrn-full: var(--text-normal, var(--vrn-ink));
     --vrn-text-2: color-mix(in srgb, var(--text-muted, var(--vrn-ink-muted)) var(--vrn-mix-text), var(--vrn-full));
     --vrn-strong: color-mix(in srgb, var(--interactive-accent, var(--vrn-accent)) var(--vrn-mix-strong), var(--vrn-full));
-    --vrn-on-strong: var(--background-primary, var(--vrn-surface));
+    /* Not a host background: a wallpaper snippet makes those translucent. */
+    --vrn-on-strong: var(--vrn-surface);
     --vrn-link-ink: color-mix(in srgb, var(--link-color, var(--vrn-accent)) var(--vrn-mix-link), var(--vrn-full));
     --vrn-node-inbox: color-mix(in srgb, var(--color-orange, var(--vrn-warning)) var(--vrn-mix-graphic), var(--vrn-full));
     --vrn-node-zk: color-mix(in srgb, var(--color-blue, var(--vrn-info)) var(--vrn-mix-graphic), var(--vrn-full));

@@ -1,6 +1,6 @@
 ---
 title: "Architecture Hub"
-version: "4.0.13"
+version: "4.0.14"
 type: "common/readme"
 status: "active"
 owner: "System Architect"
@@ -39,7 +39,7 @@ superseded된 ADR 본문은 active decision log에 남지 않으며, 그 이동�
 
 | Path | Purpose |
 | --- | --- |
-| [01.descriptions](./01.descriptions/) | 현재 제품 아키텍처 설명서 (`AD-0001`: Vault Related Notes v0.9.0)와 플러그인 수명주기·데이터 처리 흐름 다이어그램(`assets/`) |
+| [01.descriptions](./01.descriptions/) | 현재 제품 아키텍처 설명서 (`AD-0001`: Vault Related Notes v0.9.1)와 플러그인 수명주기·데이터 처리 흐름 다이어그램(`assets/`) |
 | [02.decisions](./02.decisions/) | 02.decisions |
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
