@@ -1,10 +1,10 @@
 ---
 title: "SDLC Gates"
-version: "9.0.4"
+version: "9.0.5"
 type: "governance/control"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-PRC-0006"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -191,5 +191,5 @@ The front matter `version` and `updated` fields identify the current revision.
 
 - [SDLC](0007-sdlc.md)
 - [Approval Boundaries](../04.quality/0001-approval-boundaries.md)
-- Spec Packages (`docs/03.specs/README.md`)
-- Document Registry (`docs/99.templates/registry.json`)
+- [Spec Packages](../../03.specs/README.md)
+- [Document Registry](../../99.templates/README.md)

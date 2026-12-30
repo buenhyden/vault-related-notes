@@ -6,11 +6,10 @@
 
 ### Allowed Scope
 
-Stage 02 holds the Architecture Description (`01.descriptions/`) and the
-Architecture Decision Records (`02.decisions/`). Agents record structure, quality
+Stage 02 holds the Architecture Description (`01.descriptions/`, currently `AD-0001`) and the
+Architecture Decision Records (`02.decisions/`, currently `ADR-0029` and `ADR-0030`). Agents record structure, quality
 attributes and each architecturally significant decision that Stage 01
-requirements need. No Architecture Description exists yet; the first change that
-needs one creates `01.descriptions/`. The owning role is named under Instruction Precedence.
+requirements need. The owning role is named under Instruction Precedence.
 
 #### Non-goals
 

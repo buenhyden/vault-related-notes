@@ -1,10 +1,10 @@
 ---
 title: "Workspace Control Plane"
-version: "1.0.8"
+version: "1.1.0"
 type: "governance/workspace-architecture"
 status: "active"
 owner: "System Architect"
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-AD-0001"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -18,26 +18,30 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 ##### Subject
 
-This view models the source and owner relationships of the current governance
-workspace: where policy, validation, provider bindings and private working state
-meet. In Template maintenance mode, those relationships include the maintained
-dev toolchain and its main projection flow. A derived workspace establishes its
-own branch, installed environment and runtime evidence; this source model does
-not assert their current values.
+This view models the governance, validation, provider-adapter, and shared-memory
+control plane of the `Vault Related Notes` derived workspace (`workspace_mode: "derived"`
+in `.project-template.json`, `main`-only delivery branch). Its companion workspace view,
+[Plugin Development and Delivery Workspace](0002-plugin-dev-and-delivery-workspace.md)
+(`WS-AD-0002`), covers the TypeScript plugin build, QA, GitHub Actions CI/CD, and BRAT
+release bindings for this repository.
 
-The harness is also a distributed product. Its reusable behavior, public
-interfaces and product decisions are reached through the retained
-[product architecture hub](../../../02.architecture/README.md). Their original
-descriptions remain product-owned rather than becoming runtime policy here.
+Product behavior, public interfaces, and product architecture decisions for the
+`Vault Related Notes` Obsidian plugin live in the Stage 02
+[product architecture hub](../../../02.architecture/README.md). In template-maintenance
+repositories (where `workspace_mode` is not `derived`), the inherited control plane also
+binds a `dev`/`main` projection flow; this derived workspace does not use a `dev` branch
+or self-hosted runners.
 
 ##### Audience and Boundary
 
-Maintainers, architects, QA and agents use this model to find the owner of a
-development or operating concern. [Common vocabulary](../../../../.agents/knowledge/glossary.md)
-defines reusable terms; the [workspace glossary](../../01.project/0002-glossary.md)
-owns local dev/main/derived meanings. This document adds neither policy authority nor
-a second Requirement Disposition table. It contains no private state values,
-machine-specific paths, live-host measurements or Task progress.
+Maintainers, architects, QA inspectors, and AI agents use this model to locate the
+owning policy or subsystem for governance, validation, provider adapters, and local
+cooperative state. [Common vocabulary](../../../../.agents/knowledge/glossary.md)
+defines reusable governance terms; the [workspace glossary](../../01.project/0002-glossary.md)
+records this derived workspace's identity bindings (`LOCAL-WORKSPACE-NAME` and
+`LOCAL-ACTIVE-MODE`). This document adds neither policy authority nor a Requirement
+Disposition table, and contains no private state values, machine-specific paths, live-host
+measurements, or Task progress.
 
 #### Structure
 
@@ -45,117 +49,108 @@ machine-specific paths, live-host measurements or Task progress.
 
 | Binding | Actual source or location | Owning concern |
 | --- | --- | --- |
-| Human and agent workspace policy | Project, process, quality and environment owners under Stage 00 | Governance Architect for its named policies; Security Engineer owns Data Handling; the SDLC map names each owner and layer |
-| Current workspace architecture | This binding model under workspace architecture | System Architect; product contracts stay in Stage 02 |
-| Current workspace maintenance | Workspace maintenance guidance and operating bindings | Ops Manager; the linked policy owner retains each rule |
-| Common agent execution, enforcement and machine contracts | `.agents/governance/`, `.agents/config/` (`interaction-policy.json`, `shared-memory-contract.json`, `workspace-runtime-profile.json`), roles, Skills and reusable prompt contracts | Canonical A/I owners; providers route here rather than copying meaning |
-| Native provider metadata | Independent Claude (`.claude/**`), Codex (`.codex/**`) and Antigravity (`.agents/hooks.json`, `.agents/rules/antigravity-workspace.md`, `.agents/agents/code-reviewer.md`) adapters | Provider Support and native source owners; configured output is not runtime observation |
-| Current product and execution records | Requirement, product architecture, Spec Tasks and operations documents | Their assigned stage roles; the owning Task alone records execution evidence |
-| Validation toolset | Hash lock in `scripts/setup/validation-env.lock`; workspace-owned `.workspace-env/venv` | Environment Readiness and the existing explicit environment manager |
-| Shared memory bodies, identity and write guard | Main-worktree `.workspace-memory/` (`identity.json` 5-state machine, `memory.sqlite3`; `sessions.sqlite3` and `analysis.sqlite3` only after the layout migration), `scripts/lib/workspace_memory_layout.py`, `scripts/harness/runtime-guard.py` and `scripts/harness/memory-store.py` | Memory and Context; D16 write fencing blocks non-`active` mutations; state remains outside product distribution |
-| Session capture and analysis | Main-worktree `.workspace-capture/` spool, capture database and `analysis.sqlite3` (non-destructively migratable via `workspace_memory_layout.py`) | Capture/analyzer consumers and the maintenance owner; no raw content is reproduced here |
-| Temporary candidate and diagnostic state | Invocation-owned temporary directories and ignored `.workspace/**` support | The creating operation; these paths are not durable authority |
+| Human and agent workspace policy | Project, process, quality, and environment owners under Stage 00 (`docs/00.workspace/**`) | Governance Architect for its named W-layer policies; Security Engineer owns Data Handling; [SDLC](../../03.process/0007-sdlc.md) Responsibility Layers names each owner and layer |
+| Current workspace architecture | This control-plane view (`WS-AD-0001`) and [WS-AD-0002](0002-plugin-dev-and-delivery-workspace.md) under `docs/00.workspace/02.architecture/01.descriptions/` | System Architect; product contracts stay in Stage 02 |
+| Current workspace maintenance | `docs/00.workspace/06.maintenance/0001-workspace-maintenance.md` | Ops Manager; the linked policy owner retains each operating rule |
+| Common agent execution, enforcement, and machine contracts | `.agents/governance/`, `.agents/config/` (`interaction-policy.json`, `shared-memory-contract.json`, `workspace-runtime-profile.json`), `.agents/roles/`, `.agents/skills/`, and reusable prompt contracts | Canonical A/I owners; provider surfaces route here rather than copying meaning |
+| Native provider metadata | Independent Claude (`.claude/**`), Codex (`.codex/**`), and Antigravity (`.agents/hooks.json`, `.agents/rules/antigravity-workspace.md`, `.agents/agents/code-reviewer.md`) adapters | Provider Support and native source owners; configured output is not runtime observation |
+| Current product and execution records | Stage 01 Requirements, Stage 02 Product Architecture, Stage 03 Spec Packages, and Stage 05 Operations | Assigned stage roles; the owning Spec Task records execution evidence |
+| Governance validation toolset | Hash lock in `scripts/setup/validation-env.lock`; workspace-owned `.workspace-env/venv` (Python `3.14.11`) and `.workspace-env/node-tools` | [Environment Readiness](../../05.environment/0001-environment-readiness.md) and `scripts/ws.sh` |
+| Shared memory bodies, identity, and write guard | Main-worktree `.workspace-memory/` (`identity.json` 5-state machine, `memory.sqlite3`, optional `sessions.sqlite3` and `analysis.sqlite3`), `scripts/lib/workspace_memory_layout.py`, `scripts/harness/runtime-guard.py`, and `scripts/harness/memory-store.py` | Memory and Context; write fencing blocks non-`active` mutations; state stays untracked outside product distribution |
+| Session capture and analysis | Main-worktree `.workspace-capture/` spool, capture database, and `analysis.sqlite3` | Capture/analyzer consumers and Ops Manager; no raw content is reproduced here |
+| Temporary candidate and diagnostic state | Invocation-owned temporary directories and ignored `.workspace/**` support | The creating operation; never durable authority |
 
 ##### Components and Flows
 
-The root router leads to Stage 00 policy and one canonical role. The selected
-procedure resolves a Registry profile and the current owning document before
-calling the shared tool. Common role/class intent and independent native
-metadata feed the projection renderer in Template maintenance mode; generated
-adapters lead back to common owners and never become another policy source.
+The root router ([AGENTS.md](../../../../AGENTS.md)) leads to Stage 00 policy and one
+canonical role. The selected procedure resolves a Stage 99 Registry profile and the
+owning document before invoking `scripts/ws.sh` or `scripts/validation/*`. Generated
+provider adapters under `.claude/**`, `.codex/**`, and Antigravity paths always route
+back to the common owners under `.agents/` and `docs/00.workspace/` and never establish
+a second policy source.
 
-For the adopted cooperative tools, the main worktree is the state anchor reached
-through the Git common directory.
-Linked worktrees therefore share the cooperative memory/capture services while
-retaining their own source/index inputs. An independent clone has a different
-binding to establish. The presence or activation of state in a particular
-workspace requires its own observation. A shared path or lease is not an OS sandbox, authentication
-boundary or proof of native provider access.
+For the adopted cooperative tools, the main worktree is the state anchor reached through
+the Git common directory. Linked worktrees share cooperative memory/capture services
+while retaining their own working trees and indexes. An independent clone establishes its
+own binding. A shared path or lease is not an OS sandbox, authentication boundary, or
+proof of native provider access.
 
 #### Runtime
 
 ##### Development and Validation
 
-The following routes describe the maintained Template toolchain. In Template
-maintenance mode the PR and publication rows apply to its dev/main flow; a
-derived workspace binds equivalent routes through its own policy and source.
+Governance validation runs through one shared selector (`scripts/validation/cli.py` and
+`scripts/validation/validation_impact.py`) across authoring, commit, push, and PR stages.
+Plugin-specific build, lint, typecheck, test, coverage, and release routes are detailed in
+[WS-AD-0002](0002-plugin-dev-and-delivery-workspace.md).
 
 | Event | Current input and consumer | Meaning boundary |
 | --- | --- | --- |
-| Authoring | Worktree changes enter the changed selector and affected regression route | Author feedback does not certify staged or hosted bytes |
-| Commit | Native hook index and staged settings enter an isolated candidate shared by selected validators | Mixed edits stay distinct; candidate drift rejects the observation |
-| Push | The installed chain replays all ref updates to native protection and framework consumers | Ref protection and its existing security checks are separate from PR corpus checks |
-| Pull request in Template maintenance mode | `ci-global.yml` supplies the event base and actual merge candidate to one PR plan | The always-run aggregate accounts for selected outcomes; valid application N/A is distinct from failed or missing execution |
-| Publication in Template maintenance mode | The trusted release workflow consumes the prepared main projection | Local dev evidence neither proves main publication nor grants its authority |
+| Authoring | Worktree changes enter `bash scripts/ws.sh validate --profile changed --base HEAD --stage author` and targeted validator commands | Author feedback does not certify staged or hosted bytes |
+| Commit | Installed `pre-commit` and `commit-msg` hooks validate staged files via `scripts/validation/cli.py --profile changed --base HEAD --stage commit`, `markdownlint-cli2`, `gitleaks`, `oxlint`, and Commitizen | Mixed edits stay distinct; candidate drift rejects the observation |
+| Push | Installed `pre-push` hook enforces direct-push refusal on `main` (`scripts/harness/protected-branch-push.py`), Bandit on Python changes, and plugin `typecheck` + `test:unit` | Ref protection and fast local checks are separate from full PR corpus checks |
+| Pull request (`main`) | GitHub-hosted `ci-global.yml` runs selected pre-commit checks, `test-coverage` (when application paths change), and 2-shard `contract-tests` (parallel + serial) | The always-run `ci-result` aggregate accounts for selected outcomes; valid N/A differs from failure or missing execution |
+| Publication (`main` tags) | `.github/workflows/plugin-release.yml` validates and publishes numeric version tags for BRAT (`WS-AD-0002`) | Local evidence neither proves hosted publication nor grants release authority |
 
-Ordinary document input shares one invocation index across five content leaves.
-Global identity and relationship context remains available while expensive body
-checks use changed/inbound dependencies. Global contract changes broaden their
-actual consumer corpus. A missing base or unmapped new surface remains an error;
-it is not an empty successful plan. The product description owns these public
-validation contracts, while [Git Workflow](../../03.process/0003-git-workflow.md)
-and [CI/CD Workflow](../../03.process/0001-ci-cd-workflow.md) own their operating rules.
+Ordinary Markdown input shares one invocation index across five content leaves
+(`document-contract-all`, `cross-links`, `document-relations`, `lifecycle-transitions`,
+`final-index-style`), while `doc-readiness` and full `lifecycle-corpus` run at the PR
+stage. Global contract changes broaden their consumer corpus; a missing base or unmapped
+path fails closed. [Git Workflow](../../03.process/0003-git-workflow.md) and
+[CI/CD Workflow](../../03.process/0001-ci-cd-workflow.md) own the operating rules.
 
 ##### Memory and Session Binding
 
-The memory CLI reaches shared state through the Git common directory and checks
-source eligibility on retrieval. Capture hooks append selected visible input
-to the local spool; a separate collector publishes archive events idempotently.
-The analyzer reads the archive and maintains its own cursors, lease and candidate
-state. A proposal reaches memory or Task scope only through its existing review
-path. None of those stores owns approval or acceptance.
+The memory CLI (`scripts/harness/memory-store.py`) reaches shared state through the Git
+common directory and checks source eligibility on retrieval. Capture hooks append
+selected visible input to the local spool; a separate collector publishes archive events
+idempotently; the analyzer reads the archive with its own cursors, lease, and candidate
+state. Proposals reach durable memory or Task scope only through review; none of these
+stores owns approval or acceptance.
 
 [Workspace Maintenance](../../06.maintenance/0001-workspace-maintenance.md) owns the
-current schedule, bounded provider-call binding and cleanup procedure. The
-policy owner retains the operating semantics. Status or inspection commands can initialize metadata; their names alone do not
-establish a non-mutating observation. This view describes ownership and current
-bindings without altering capture scope, retention behavior, account or model
-paths.
+maintenance schedule, bounded provider-call budget, and cleanup procedures (noting
+Windows limitations where POSIX systemd timers and `O_NOFOLLOW` capture are unavailable).
+Status or inspection commands can initialize local metadata; their names alone do not
+guarantee a read-only probe.
 
 ##### Provider and CI Binding
 
-Claude's native settings, Codex's native hooks (both wire the question tool to
-`scripts/harness/runtime-guard.py question`) and Antigravity's native
-projections (`.agents/hooks.json` wiring `PreToolUse` to
-`scripts/harness/runtime-guard.py`, `.agents/rules/antigravity-workspace.md`,
-and `.agents/agents/code-reviewer.md`) carry their own event routes. All three
-resolve common owners, while keeping independent trust, discovery and permission
-behavior. [Provider Support](../../../../.agents/governance/provider-support.md)
-distinguishes configured adoption from actual observation; this view claims no
-new native round trip or live Antigravity runtime hook observation.
+Claude's native settings, Codex's native hooks (both wiring the question tool to
+`scripts/harness/runtime-guard.py question`), and Antigravity's native projections
+(`.agents/hooks.json`, `.agents/rules/antigravity-workspace.md`,
+`.agents/agents/code-reviewer.md`) carry provider-local event routes while resolving
+common Stage 00 and `.agents/` owners. [Provider Support](../../../../.agents/governance/provider-support.md)
+distinguishes configured adoption from live runtime observation.
 
-In Template maintenance mode, the maintained dev PR workflow targets the
-disposable PR runner class, and its metadata consumers have their own trusted
-event boundaries. Release publication uses the separate trusted producer.
-[Runner operations](../../../05.operations/README.md) owns provisioning and actual
-host/network/credential isolation evidence. A derived workspace must observe its
-own installed runner and workflow bindings. A label,
-workflow file or successful local check does not prove that live boundary.
+In this derived repository, all active CI/CD workflows (`ci-global.yml`,
+`ci-security.yml`, `pr-lint.yml`, `labeler.yml`, `stale.yml`, `plugin-release.yml`) run
+exclusively on GitHub-hosted `ubuntu-latest` runners against `main` (no self-hosted
+runners and no `dev` branch). [Operations](../../../05.operations/README.md) owns the
+concrete QA and CI/CD operator guide (`GDE-0003`).
 
 #### Verification
 
 ##### Evidence and Limits
 
-Architecture checks establish owner/link/profile consistency. Actual hook
-delivery, scheduled analysis, isolation, CI execution and user acceptance remain
-separate observations in the owning Tasks. Missing evidence is not supplied by
-this diagram or by a configured source file. Environment Readiness owns the
-capability and prerequisite checks; the selected validation route is chosen
-for the changed input rather than by replaying completed work.
-
-New retention, capture and native-observation goals have their assigned later
-implementation owners. This view does not turn those goals into current runtime
-facts. It also supplies no authorization for deleting active state, copying
-private archives or changing a provider's credentials.
+Architecture and document checks establish owner, link, relation, and profile consistency.
+Actual hook execution, CI runs, security scans, and human acceptance remain separate
+observations recorded in the owning Spec Task. Neither this control-plane description nor
+a workflow file proves live runtime execution or grants authorization to mutate active
+state, copy private archives, or alter provider credentials.
 
 #### References
 
 ##### Canonical Owners
 
+- [Plugin Development and Delivery Workspace](0002-plugin-dev-and-delivery-workspace.md)
 - [SDLC responsibility map](../../03.process/0007-sdlc.md)
+- [CI/CD Workflow](../../03.process/0001-ci-cd-workflow.md)
+- [Git Workflow](../../03.process/0003-git-workflow.md)
 - [Environment Readiness](../../05.environment/0001-environment-readiness.md)
 - [Memory and Context](../../../../.agents/governance/memory-and-context.md)
 - [Provider Support](../../../../.agents/governance/provider-support.md)
 - [Workspace Maintenance](../../06.maintenance/0001-workspace-maintenance.md)
-- [Product architecture and decision navigation](../../../02.architecture/README.md)
-- [Document forms navigation](../../../99.templates/README.md)
+- [Product architecture hub](../../../02.architecture/README.md)
+- [Operations hub](../../../05.operations/README.md)
+- [Document forms hub](../../../99.templates/README.md)

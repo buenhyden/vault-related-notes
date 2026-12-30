@@ -1,10 +1,10 @@
 ---
 title: "Git Workflow Governance"
-version: "8.5.0"
+version: "8.5.1"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-25"
+updated: "2026-12-30"
 artifact_id: "WS-PRC-0003"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -43,7 +43,7 @@ applies.
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
 | R1 | Branch roles and topic branches | In the template, `main` is the release-template branch and `dev` the maintenance integration branch; topic branches normally start from `dev`. In this derived plugin repository, `main` is the product integration and release branch and topic branches start from `main`; branch names describe their work without a separate prefix gate (section 1). | none | none |
-| R2 | Changes to `main` and `dev` | Change only through a merged pull request (section 1). | PreToolUse guard (plain forms), Claude deny rules and the `protected-branch-push` pre-push hook where linked refuse direct pushes (section 4) | none |
+| R2 | Changes to protected delivery branches (`main`, and `dev` in template mode) | Change only through a merged pull request (section 1). | PreToolUse guard (plain forms), Claude deny rules and the `protected-branch-push` pre-push hook where linked refuse direct pushes (section 4) | none |
 | R3 | A template release branch based on `main` | Receives reviewed `release-prep` output for promotion; project-maintenance documents do not enter the `main` skeleton (section 1). | none | none |
 | R4 | Each commit | Represents one logical change and leaves the repository in a reviewable state (section 2). | manual review | none |
 | R5 | Commit message grammar | Use the Conventional Commit grammar in `.cz.toml`; that schema alone owns allowed types, optional scope and breaking-change markers and nonempty Unicode summary shape; no uppercase, character-count or trailing-period gate applies; consumers read that schema instead of maintaining another grammar or type list (section 2). | Commitizen `commit-msg` hook | none |
@@ -61,11 +61,11 @@ applies.
 | R17 | An agent merging a PR | Only after the Pull request row checks of section 6 pass for the candidate head and the disposition of the review its Review risk requires is recorded (section 4). | none | Review disposition in the owning Task or the PR body (section 4) |
 | R18 | A forced merge (`gh pr merge --admin`) | Prohibited (section 4). | PreToolUse guard; Claude deny rules | none |
 | R19 | Merging with a failed, pending, cancelled or unavailable section 6 Pull request row check for the candidate head, or an open merge conflict or changes-requested review | Prohibited as an agent conduct rule; integration without hosted success under the section 3 exception needs its own per-action approval (section 4). | none (no tool enforces it where server-side protection is absent) | Per-action approval (section 4) |
-| R20 | Pushes to `main` or `dev` | Do not push directly to `main` or `dev` (section 4). | PreToolUse guard (plain forms); Claude deny rules (`:main`/`:dev` text forms); `protected-branch-push` pre-push hook where linked; `install-push-guard.sh --check` verifies the installer's supported routes | none |
+| R20 | Direct pushes to `main` (or `dev` in template mode) | Do not push directly to `main` or `dev` (section 4). | PreToolUse guard (plain forms); Claude deny rules (`:main`/`:dev` text forms); `protected-branch-push` pre-push hook where linked; `install-push-guard.sh --check` verifies the installer's supported routes | none |
 | R21 | A custom hook chain | Verify it through its actual Git invocation and make any missing guard fail closed (section 4). | manual verification | none |
 | R22 | Git history and hooks | Do not rewrite Git history, force-push, or delete remote history, and do not bypass hooks with `--no-verify`, `SKIP` or a `core.hooksPath` override (section 4). | none (agent conduct, not enforced by the guard) | none |
-| R23 | Deleting a remote branch | Only after its tip is contained in `dev` or `main`, with the deletion recorded with the branch, its tip SHA, the ancestry check and the restore command; a branch deleted by hand still follows this rule (section 4). | none | Deletion record in the owning Task or PR (section 4) |
-| R24 | Synchronizing `main` into `dev` | Do not blanket-merge `main` back into `dev` when doing so would restore release-skeleton deletions; synchronize only reusable deltas (section 4). | none | none |
+| R23 | Deleting a remote branch | Only after its tip is contained in `main` (or `dev` in template mode), with the deletion recorded with the branch, its tip SHA, the ancestry check and the restore command; a branch deleted by hand still follows this rule (section 4). | none | Deletion record in the owning Task or PR (section 4) |
+| R24 | Synchronizing `main` into `dev` (template mode only) | Do not blanket-merge `main` back into `dev` when doing so would restore release-skeleton deletions; synchronize only reusable deltas (section 4). | none | none |
 | R25 | Worktree cleanup | Before cleanup inspect `git status`, the active branch, and whether the checkout is a normal repository or worktree; preserve host-managed, unknown, or concurrently owned worktrees; remove or discard work only with explicit approval that names the exact branch and path (section 5). | manual review | Explicit approval naming branch and path (section 5) |
 | R26 | Incomplete but valuable work | Remains in its worktree and is recorded in the owning Spec Task or PR; do not create WIP commits or merge incomplete work unless the user explicitly requests that workflow (section 5). | none | Owning Spec Task or PR record (section 5) |
 | R27 | Each point in the section 6 table | Run the required check that the table names for that point, from before execution through scheduled or manually invoked security (section 6). | the checks and profiles the table names | Owning Task record (section 6) |
@@ -209,8 +209,7 @@ Spec progress.
   that skips hooks, the GitHub web interface and the API stay outside these;
   where server-side protection is absent, they rely on review.
 - Agent conduct, not enforced by the guard: do not rewrite Git history,
-  force-push, or delete remote history (W04 package:
-  `Git 이력 재작성, force-push, 원격 과거 기록 삭제 … 수행하지 않는다`), and do not bypass hooks
+  force-push, or delete remote history, and do not bypass hooks
   with `--no-verify`, `SKIP` or a `core.hooksPath` override. The user excluded
   only the two actions [Approval Boundaries](../04.quality/0001-approval-boundaries.md) R10
   names from the delegation, and those are what the guard and settings
@@ -253,8 +252,8 @@ canonical profile registry owns exact leaf membership.
 | Commit | Always-run changed-impact check with `python3 scripts/validation/cli.py --profile changed --base HEAD --stage commit`; final-index lint/format is read-only on staged bytes/configuration, staged-hook-owned `yaml-lint`/`tracked-markdown-lint`/`shell-lint` leaves are not duplicated inside `validate-docs-schema`, derived plugin JS/TS commits run fast `plugin-lint` (`oxlint`) plus `final-index-style`, and changes require explicit writer then restaging. The leaves that evaluate every Spec Package (`doc-readiness`, `lifecycle-corpus`) do not run here; except for a change limited to application files, the author and Pull request stages run `lifecycle-corpus`, and also `doc-readiness` unless the change is limited to ordinary documents |
 | Commit message | Existing Commitizen hook using `.cz.toml` (with `.gitmessage` available via `git config --local commit.template .gitmessage`), then the separate exact generated-exception guard on the actual message file |
 | Push | Protected-branch guard (`main`/`dev` direct push refusal), `bandit` on Python changes, and `plugin-pre-push` (`npm run typecheck && npm run test:unit`) on plugin JS/TS, `.github/scripts/`, or manifest changes; no unconditional heavy bundle or coverage suite on push |
-| Pull request to `dev` or `main` | Changed-impact verification, including selected read-only format/lint checks, using a validated PR-base-to-candidate comparison in an isolated ephemeral job, including repository-confined document links; in this derived plugin workspace, PR workflows target `main` only (`workspace_mode == "derived"`), plugin-only PRs select `code-style` (plus `version-drift` when package manifests or lockfiles change) and single-execution static (`oxlint`, `tsc`) and coverage/test (`test:coverage`, active unit+integration test suite, 90% threshold and the `coverageFloors` of `package.json`) checks while `.github/scripts/` PRs also activate application checks and non-app PRs skip them; in this derived repository also the whole contract suite in the `contract-tests` job of `ci-global.yml` and, in the `security-audit` job of `ci-security.yml`, Gitleaks plus the `zizmor`, `actionlint` and `bandit` hooks on the changed files, plus the semantic review its Review risk requires and human integration authorization |
-| Integrated `dev` or `main` push | Operational metadata and authorized release/tag operations only; no repetition of authoring or PR QA |
+| Pull request (`main`, or `dev`/`main` in template mode) | Changed-impact verification in an isolated ephemeral job, including selected read-only format/lint checks and repository-confined document links; in this derived plugin workspace (`workspace_mode == "derived"`), PRs target `main` only and run the single-producer plugin static/coverage checks, full `contract-tests`, and PR `security-audit` defined in [CI/CD Workflow](0001-ci-cd-workflow.md) (R5, R8, R18), plus the semantic review its Review risk requires and human integration authorization |
+| Integrated `main` push (or `dev` in template mode) | Operational metadata and authorized release/tag operations only; no repetition of authoring or PR QA |
 | Final handoff | Integrator reviews applicable final-input evidence and the review its Review risk requires, retains valid unchanged-input leaf results, and refreshes affected checks; unresolved impact selects the complete applicable `full` scope through `bash scripts/ws.sh validate` |
 | Release preparation and publication | Stage 05 procedure; strict generated-byte verification and the committed materialized candidate's `release` profile; publication runs the selected read-only `lint-format` profile on its exact candidate before publishing |
 | Applicable server build or deployment | Read-only format/lint validation of the selected candidate before build or deployment; one consuming check owner for the same purpose, inputs and trust boundary |
@@ -379,4 +378,4 @@ policy's current revision. An amendment updates its affected consumers under the
 - [Approval Boundaries](../04.quality/0001-approval-boundaries.md)
 - [CI/CD Workflow](0001-ci-cd-workflow.md)
 - [Quality Standards](../04.quality/0005-quality-standards.md)
-- Operations procedures (`docs/05.operations/README.md`)
+- [Operations procedures](../../05.operations/README.md)

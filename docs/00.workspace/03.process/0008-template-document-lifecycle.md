@@ -1,10 +1,10 @@
 ---
 title: "Template Document Lifecycle and Ownership"
-version: "11.2.6"
+version: "11.2.7"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-PRC-0008"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -31,7 +31,7 @@ Surface or action table.
 ##### Applies To
 
 Applies to governed documents, reusable forms, derived-project seeds, current
-Spec Packages, `dev`-maintained Stage 90 evidence, and exceptional Stage 98
+Spec Packages, Stage 90 reference structure (plus `dev`-maintained Stage 90 evidence in template mode), and exceptional Stage 98
 Tombstones.
 
 ###### Exclusions
@@ -59,8 +59,8 @@ document's lifecycle states and transitions, and the
 | R10 | Runtime caches, diagnostics, previews, auth material, personal notes, and provider memory | They are never document authority [Requirements] | none | none |
 | R11 | Derived-project bootstrap | It creates only the smallest current seed required by intake; template-maintenance Stage 90 bodies are omitted from the release projection and are not copied into a derived project [Requirements] | strict distribution checks | none |
 | R12 | Completed Stage 03 packages | They stay only for a reason a Task records and leave only by explicitly authorized removal to Git history [Verification] | none | the Task-recorded reason |
-| R13 | Common Stage 98 archive contract and `P17` cutover | `docs/98.archive/` retains only officially `deprecated` persistent documents needed for audit or security provenance (requiring `lifecycle: "deprecated"`, `archived_at`, `archive_reason`, and `superseded_by`); a superseded or withdrawn registered Architecture Description or ADR is such a document and moves as Documentation Protocol section 5 states; unregistered Stage 02 working drafts, `docs/03.specs/`, and one-off `.workspace/**` outputs whose durable facts are promoted are retired directly at `P17` rather than archived; archived files are read-only and persistent documents under `docs/00.workspace/`, `docs/05.operations/`, and `.agents/` must never cite existing `docs/02.architecture/` or `docs/98.archive/` payload files as normative authority; `P17-FINAL-CUTOVER` resets Stage 98 to `docs/98.archive/README.md` only [Requirements] | document contract and reference-boundary validation | `docs/98.archive/README.md` baseline at `P17` |
-| R14 | Stage 90 reference initialization contract | After `P17`, `docs/90.references/` retains only `docs/90.references/README.md`, `docs/90.references/01.research/README.md`, `docs/90.references/02.audits/README.md`, and `docs/90.references/03.data/README.md` (with their standing folder routers); any operational facts in Stage 90 are promoted to `docs/00.workspace/` or `docs/05.operations/` before cutover, while temporary cutover evidence is marked `DELETE_AT_P17` until `P17` removes it [Requirements] | strict distribution and readiness checks | initialized Stage 90 skeleton |
+| R13 | Common Stage 98 archive contract and post-`P17` baseline | `docs/98.archive/` retains only officially `deprecated` persistent documents needed for audit or security provenance (requiring `lifecycle: "deprecated"`, `archived_at`, `archive_reason`, and `superseded_by`); a superseded or withdrawn registered Architecture Description or ADR is such a document and moves as Documentation Protocol section 5 states; unregistered Stage 02 working drafts, `docs/03.specs/`, and one-off `.workspace/**` outputs whose durable facts are promoted are retired directly rather than archived; archived files are read-only and persistent documents under `docs/00.workspace/`, `docs/05.operations/`, and `.agents/` must never cite existing `docs/02.architecture/` or `docs/98.archive/` payload files as normative authority; in this derived repository, `docs/98.archive/` is already at the `docs/98.archive/README.md`-only baseline [Requirements] | document contract and reference-boundary validation | `docs/98.archive/README.md` baseline |
+| R14 | Stage 90 reference initialization contract | Under the post-`P17` initialized baseline, `docs/90.references/` retains only `docs/90.references/README.md`, `docs/90.references/01.research/README.md`, `docs/90.references/02.audits/README.md`, and `docs/90.references/03.data/README.md` (with their standing folder routers) in this derived repository; any operational facts are promoted to `docs/00.workspace/` or `docs/05.operations/` rather than kept as unowned Stage 90 bodies [Requirements] | strict distribution and readiness checks | initialized Stage 90 skeleton |
 | R15 | A standing Incident or Postmortem | It may remain when law, audit, or operations policy defines a current retention need; the owning Operations policy must name that need; no exception creates a redirect or SHA-based recovery contract [Exceptions] | none | the owning Operations policy naming the need |
 | R16 | Acceptance-record-only update or merge | Updating or merging an acceptance record alone never automatically spawns a new acceptance obligation, product full check, or repeated independent review unless the accepted target's behavior, scope, verdict, or evidence changed [Requirements] | selective gate and lifecycle validation | existing acceptance scope and exclusions preserved |
 | R17 | Provider native-asset projections under `.agents/` | Provider-native hook, agent, and rule files under `.agents/` (including Antigravity native assets) are owned per file as `native-asset` projections distinct from common `.agents/governance/` and `.agents/roles/` owners, and are not forced into the common document envelope; presence of a provider file never proves native loading or enforcement [Requirements] | provider contract and readiness checks | per-file ownership binding and actual runtime observation |
@@ -110,20 +110,20 @@ The rule text below is canonical; this table is its index.
     section 5 states. Unregistered Stage 02 working drafts,
     `docs/03.specs/` packages, and one-off `.workspace/**`
     outputs whose durable knowledge has been promoted to persistent owners are
-    never archived as ROT data and are retired at `P17`. Archived bodies are
+    never archived as ROT data and are retired directly to Git history. Archived bodies are
     read-only; persistent documents under `docs/00.workspace/`,
     `docs/05.operations/`, and `.agents/` must not reference existing payload
-    files in `docs/02.architecture/` or `docs/98.archive/`. Pre-`P17` numbered
-    legacy documents remain an explicit migration boundary until
-    `P17-FINAL-CUTOVER` resets Stage 98 to `docs/98.archive/README.md` alone.
-11. Under the Stage 90 initialization contract, after `P17` only
+    files in `docs/02.architecture/` or `docs/98.archive/`. In this derived
+    repository, `docs/98.archive/` already holds `docs/98.archive/README.md`
+    alone (post-`P17` baseline).
+11. Under the Stage 90 initialization contract, `docs/90.references/` in this
+    derived repository holds only
     `docs/90.references/README.md`,
     `docs/90.references/01.research/README.md`,
     `docs/90.references/02.audits/README.md`, and
-    `docs/90.references/03.data/README.md` (plus standing folder routers)
-    remain under `docs/90.references/`. Durable operational content is relocated
-    to `docs/00.workspace/` or `docs/05.operations/`, and any evidence still
-    serving `A13`/`P17` is tagged `DELETE_AT_P17` until cutover deletion.
+    `docs/90.references/03.data/README.md` (plus standing folder routers).
+    Durable operational content belongs in `docs/00.workspace/` or
+    `docs/05.operations/` rather than unowned Stage 90 bodies.
 12. Acceptance records do not create recursive acceptance obligations. Re-opening
     acceptance or re-running full product verification requires a change in the
     accepted target's behavior, scope, verdict, or evidence; an
@@ -186,5 +186,5 @@ This policy records no separate migration or adoption step.
 
 - [SDLC](0007-sdlc.md)
 - [Documentation Protocol](0002-documentation-protocol.md)
-- Project Architecture (`docs/02.architecture/README.md`)
-- Document Registry (`docs/99.templates/registry.json`)
+- [Project Architecture](../../02.architecture/README.md)
+- [Document Registry](../../99.templates/README.md)

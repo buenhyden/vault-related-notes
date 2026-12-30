@@ -1,6 +1,6 @@
 ---
 title: "Spec Packages"
-version: "8.0.33"
+version: "8.0.34"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
@@ -64,6 +64,7 @@ Stage 03은 현재 Spec Package를 담습니다. 각 package는 `spec.md`, `plan
 | [0062-design-system-and-ux-hardening](./0062-design-system-and-ux-hardening/) | Design System Alignment and Plugin UX Hardening |
 | [0063-search-ux-a11y-and-guide-activation](./0063-search-ux-a11y-and-guide-activation/) | Search Modal UX, Graph Accessibility, Similarity Threshold, and QA Guide Activation |
 | [0064-graph-and-panel-enhancements](./0064-graph-and-panel-enhancements/) | Graph View Upgrade and Panel Discovery Workflow Enhancements |
+| [0065-workspace-and-architecture-refresh](./0065-workspace-and-architecture-refresh/) | Workspace Governance Refresh and Dual-Layer Architecture Documentation |
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
 

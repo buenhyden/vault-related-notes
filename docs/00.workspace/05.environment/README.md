@@ -1,10 +1,10 @@
 ---
 title: "Workspace Environment Policies"
-version: "2.0.4"
+version: "2.0.5"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-23"
+updated: "2026-12-30"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Workspace Environment Policies
@@ -17,7 +17,7 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 ##### Purpose
 
-개발 환경 준비·도구·격리 검증 환경의 기준을 담습니다. 정확한 명령 목록은 `scripts/README.md`가 소유합니다.
+개발 환경 준비·도구·격리 검증 환경의 기준을 담습니다. 정확한 명령 목록은 [스크립트 안내](../../../scripts/README.md)가 소유합니다.
 사람과 에이전트가 함께 지키는 워크스페이스(W) 계층 정책입니다.
 
 ###### Audience
@@ -61,12 +61,12 @@ SDLC의 Responsibility Layers가 정합니다.
 
 ###### Upstream and Downstream
 
-- [Workspace Policies](../README.md)
+- [Workspace Governance](../README.md)
 - [Agent Governance](../../../.agents/governance/README.md)
 
 ###### Policy and Templates
 
-- Document Registry (`docs/99.templates/registry.json`)
+- [Document Registry](../../99.templates/README.md)
 
 ##### Checks
 

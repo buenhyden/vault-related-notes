@@ -1,10 +1,10 @@
 ---
 title: "Project Initialization Intake"
-version: "4.0.6"
+version: "4.0.7"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-PRC-0005"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -103,7 +103,7 @@ Generated TODOs are draft intake prompts, not approved requirements.
 ###### 3. Release-template boundary
 
 `main` is the clean template-consumption surface. In the base release skeleton,
-The distribution validator selects the required empty README and folder `AGENTS.md` routing structure. Template
+the distribution validator selects the required empty README and folder `AGENTS.md` routing structure. Template
 maintenance artifacts remain on `dev` and are not copied into a derived
 project. Stage 98 keeps only its empty catalog router.
 
@@ -215,5 +215,5 @@ recorded checks are those under Verification.
 - [Documentation Protocol](0002-documentation-protocol.md)
 - [SDLC Gates](0006-sdlc-gates.md)
 - [Template Document Lifecycle](0008-template-document-lifecycle.md)
-- Stage 99 Templates (`docs/99.templates/README.md`)
-- Project Operations guides (`docs/05.operations/README.md`)
+- [Stage 99 Templates](../../99.templates/README.md)
+- [Project Operations guides](../../05.operations/README.md)

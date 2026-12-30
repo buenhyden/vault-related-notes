@@ -1,10 +1,10 @@
 ---
 title: "Workspace Architecture"
-version: "1.0.3"
+version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "System Architect"
-updated: "2026-12-23"
+updated: "2026-12-30"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Workspace Architecture
@@ -17,9 +17,8 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 ##### Purpose
 
-현재 governance workspace의 개발·검증·에이전트·메모리 구성과 소유 관계를 설명합니다.
-Template 유지보수 모드에서는 dev 작업환경의 실제 도구와 projection 흐름을 함께 다룹니다.
-배포되는 Template의 제공 기능과 인터페이스는 [제품 아키텍처](../../02.architecture/README.md)가 소유합니다.
+현재 `Vault Related Notes` 파생 워크스페이스(`workspace_mode: "derived"`)의 거버넌스·검증·에이전트·메모리 제어 평면(`WS-AD-0001`)과 플러그인 개발·QA·CI/CD·BRAT 릴리스 워크스페이스 바인딩(`WS-AD-0002`)을 설명합니다.
+배포되는 `Vault Related Notes` Obsidian 플러그인의 제품 기능·인터페이스·아키텍처 결정은 [제품 아키텍처 허브](../../02.architecture/README.md)가 소유합니다.
 
 ###### Audience
 
@@ -59,7 +58,7 @@ System Architect가 현재 구조 설명을 소유합니다. 유지 절차는
 
 ###### Upstream and Downstream
 
-- [Workspace Policies](../README.md)
+- [Workspace Governance](../README.md)
 - [Product Architecture](../../02.architecture/README.md)
 - [Workspace Maintenance](../06.maintenance/README.md)
 

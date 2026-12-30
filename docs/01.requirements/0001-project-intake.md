@@ -1,10 +1,10 @@
 ---
 title: "Project Initialization Intake"
-version: "1.4.0"
+version: "1.5.0"
 type: "sdlc/requirement"
 status: "approved"
 owner: "Product Manager"
-updated: "2026-12-28"
+updated: "2026-12-30"
 layer: "requirements"
 artifact_id: "REQ-0001"
 scope: {"subject": "Vault Related Notes", "layer": "product"}
@@ -99,6 +99,7 @@ The Product Manager judges each condition against the bootstrap output and the r
 No separate intake file was supplied.
 
 - [Requirements Guide](README.md)
+- [AD-0001](../02.architecture/01.descriptions/0001-vault-related-notes-architecture.md): current product architecture description and Requirement Disposition owner for Vault Related Notes
 - [ADR-0029](../02.architecture/02.decisions/0029-plugin-build-and-delivery.md): the accepted build and delivery decision behind the Stack and Delivery constraints
 - [ADR-0030](../02.architecture/02.decisions/0030-confirmed-index-update.md): the accepted decision behind the index update and its key boundary
 - [Project Initialization Intake Policy](../00.workspace/03.process/0005-project-initialization-intake.md)
@@ -107,12 +108,14 @@ No separate intake file was supplied.
 
 ##### Verification Links
 
-| Requirement | Covered by | Success measure |
+| Requirement | Architecture Owners | Success measure |
 | --- | --- | --- |
-| `REQ-0001-FR-0001` | Acceptance criterion `AC-001` | Reviewed intake is preserved |
-| `REQ-0001-FR-0003` | Acceptance criterion `AC-002` | Derived validation passes with registered profiles |
-| `REQ-0001-FR-0002` | Acceptance criterion `AC-003` | The ported 0.4.0 tests pass |
-| `REQ-0001-FR-0004` | Acceptance criterion `AC-004` | The CLI path tests pass |
-| `REQ-0001-FR-0005` | Acceptance criterion `AC-005` | A tagged release carries the three files |
-| `REQ-0001-FR-0006` | Acceptance criterion `AC-006` | The index update tests pass |
-| Product outcome | Product review | Tests fix the 0.4.0 behaviour; a tag publishes a GitHub Release with main.js, manifest.json and styles.css; BRAT installs and updates the plugin; the plugin reads or passes on no write or admin key. |
+| `REQ-0001-FR-0001` | AD-0001 | Acceptance criterion `AC-001`: reviewed intake is preserved |
+| `REQ-0001-FR-0002` | AD-0001, ADR-0029 | Acceptance criterion `AC-003`: related-notes panel (list and graph), semantic search, link copy/insert, exclusion patterns, and SecretStorage tests pass |
+| `REQ-0001-FR-0003` | AD-0001 | Acceptance criterion `AC-002`: derived validation passes with registered profiles |
+| `REQ-0001-FR-0004` | AD-0001, ADR-0029 | Acceptance criterion `AC-004`: CLI path resolution tests pass |
+| `REQ-0001-FR-0005` | AD-0001, ADR-0029 | Acceptance criterion `AC-005`: a tagged release carries `main.js`, `manifest.json`, and `styles.css` for BRAT |
+| `REQ-0001-FR-0006` | AD-0001, ADR-0030 | Acceptance criterion `AC-006`: confirmed-only index preview, update, prune, and stop tests pass |
+| `REQ-0001-NFR-0001` | AD-0001, ADR-0029, ADR-0030 | Security review and read-only key / `--env-file` / zero background write checks pass |
+| `REQ-0001-NFR-0002` | AD-0001, ADR-0029 | Data review confirms read-only Qdrant consumption and zero secrets or note bodies in `data.json` |
+| `REQ-0001-NFR-0003` | AD-0001, ADR-0029 | Derived validation confirms Obsidian notice/console observability, zero telemetry, and desktop-only runtime |

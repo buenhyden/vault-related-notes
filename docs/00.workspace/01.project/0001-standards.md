@@ -1,10 +1,10 @@
 ---
 title: "AI Agent Standards"
-version: "6.0.7"
+version: "6.0.8"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-PRJ-0001"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -294,6 +294,7 @@ recorded checks are those under Verification.
 ###### Related Documents
 
 - [Agent Governance](../../../.agents/README.md)
+- [Approval Boundaries](../04.quality/0001-approval-boundaries.md)
 - [SDLC](../03.process/0007-sdlc.md)
 - [SDLC Gates](../03.process/0006-sdlc-gates.md)
 - [Harness Governance](../../../.agents/governance/harness-library.md)

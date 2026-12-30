@@ -1,10 +1,10 @@
 ---
 title: "Agent Quality and Safety Standards"
-version: "8.2.0"
+version: "8.2.1"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-25"
+updated: "2026-12-30"
 artifact_id: "WS-QUA-0005"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -166,7 +166,9 @@ retain their separately assigned scope in
 ###### 2. Testing and coverage
 
 The base template has no application coverage obligation before a derived
-project declares an implementation stack. Once a stack is active, changed core
+project declares an implementation stack. Once a stack is active (in this
+derived `Vault Related Notes` repository, `src/core.ts` >= 90% and
+`coverageFloors["main.js"] = 90` in `package.json`), changed core
 behavior requires appropriate unit and integration tests. The project quality
 owner declares the measured scope, risk, baseline, measurement environment and
 line coverage threshold in its current policy or Task. No universal percentage

@@ -1,10 +1,10 @@
 ---
 title: "Documentation Protocol"
-version: "20.2.3"
+version: "20.2.4"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-PRC-0002"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -1002,6 +1002,6 @@ policy's current revision. An amendment updates its affected consumers under the
 - [SDLC](0007-sdlc.md)
 - [Approval Boundaries](../04.quality/0001-approval-boundaries.md)
 - [Template Document Lifecycle](0008-template-document-lifecycle.md)
-- Project Architecture (`docs/02.architecture/README.md`)
+- [Project Architecture](../../02.architecture/README.md)
 - [Memory and Context](../../../.agents/governance/memory-and-context.md)
-- Stage 99 Templates (`docs/99.templates/README.md`)
+- [Stage 99 Templates](../../99.templates/README.md)
