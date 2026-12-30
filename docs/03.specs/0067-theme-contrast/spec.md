@@ -1,6 +1,6 @@
 ---
 title: "Theme Contrast and 0.9.0"
-version: "0.1.0"
+version: "0.1.1"
 type: "sdlc/spec"
 status: "approved"
 owner: "Frontend Engineer"
@@ -24,7 +24,7 @@ Keep every text and graphic of the panel and the search readable in the default 
 
 ###### Owning Requirements
 
-[REQ-0001](../../01.requirements/0001-project-intake.md): REQ-0001-FR-0001 (the related notes panel), REQ-0001-FR-0002 (semantic search) and REQ-0001-FR-0005 (release). [ADR-0029](../../02.architecture/02.decisions/0029-plugin-build-and-delivery.md) keeps host variables first and adds no design dependency.
+[REQ-0001](../../01.requirements/0001-project-intake.md): REQ-0001-FR-0002 (the related notes panel and semantic search) and REQ-0001-FR-0005 (release). [ADR-0029](../../02.architecture/02.decisions/0029-plugin-build-and-delivery.md) keeps host variables first and adds no design dependency.
 
 ##### Consumers
 
@@ -75,7 +75,7 @@ A theme whose text colour itself lacks contrast stays below the floor; the plugi
 
 | ID | Observable result | Requirement ID |
 | --- | --- | --- |
-| AC-0001 | The contrast test passes for the default and Minimal themes, light and dark, and the rendered measurement shows no value below the floor in them | REQ-0001-FR-0001 |
+| AC-0001 | The contrast test passes for the default and Minimal themes, light and dark, and the rendered measurement shows no value below the floor in them | REQ-0001-FR-0002 |
 | AC-0002 | The high-contrast setting changes the rendered colours in those themes, no button is lower than 24px, and `npm run check` passes at version `0.9.0` | REQ-0001-FR-0005 |
 
 ##### Verification Strategy
@@ -89,5 +89,5 @@ A theme whose text colour itself lacks contrast stays below the floor; the plugi
 
 | Requirement ID | Architecture ID | Acceptance ID | Verification ID |
 | --- | --- | --- | --- |
-| REQ-0001-FR-0001 | ADR-0029 | AC-0001 | SPEC-0067-VER-0001 |
+| REQ-0001-FR-0002 | ADR-0029 | AC-0001 | SPEC-0067-VER-0001 |
 | REQ-0001-FR-0005 | ADR-0029 | AC-0002 | SPEC-0067-VER-0002 |

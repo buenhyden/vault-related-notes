@@ -1,6 +1,6 @@
 ---
 title: "Theme Contrast and 0.9.0"
-version: "0.3.0"
+version: "0.3.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "Frontend Engineer"
@@ -55,6 +55,8 @@ Frontend Engineer owns the change; the project owner accepts the work.
 2026-12-30, result: in the four renderings the lowest text value is 5.35 and the lowest graphic value 3.24, and no control is lower than 24px. The live application, other themes and user snippets were not measured; the project owner checks live Obsidian after the release.
 
 2026-12-30, review: an independent read-only review requested changes. One finding was blocking: Obsidian's `a:hover` colour replaced the readable link colour, 2.55 in the default light theme. Links now keep it, and a rendering with every `:hover` rule active measured 5.35 or more. Six of the seven other findings were fixed: the README wording, the high-contrast shares of the accent and link colours, the test's panel background and high-contrast check, the control-border fallback, a redundant `stroke-opacity` and the thinnest peer line. The legend chip's own colours, which Obsidian's button rule overrides since before this change, stay as they are, because the chips measure 8.56 or more.
+
+2026-12-30, hosted CI: the first run on PR #73 failed `doc-readiness`, because the Spec traced AC-0001 to REQ-0001-FR-0001 (project intake) instead of REQ-0001-FR-0002 (panel and search). That check had not been run locally for this package. The Spec now names the right requirement.
 
 2026-12-30, delivery authority: the project owner approved the work branch, commits, pull request, merge after review and CI, the `0.9.0` tag and release, and removal of the merged branch.
 
