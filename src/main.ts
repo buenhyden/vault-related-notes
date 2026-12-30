@@ -4,6 +4,7 @@
 // runs that CLI's query as a child process with the read-only key. The CLI's index runs only
 // after the user confirms it in the settings; Node loads its write key from the vault's env
 // file, so the plugin never reads, stores or passes on that key. Ollama is local.
+// The Wiki source, off by default, asks one HTTPS API for both instead (src/wiki.ts).
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -46,6 +47,7 @@ import {
   type Settings,
   type SortOrder,
 } from "./core.ts";
+import { wiki, type FileState } from "./wiki.ts";
 
 const MODE_KEY = "vault-related-notes-mode";
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -53,6 +55,11 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 const SECRET_URL = "vault-related-notes-qdrant-url";
 const SECRET_BASIC = "vault-related-notes-basic";
 const SECRET_KEY = "vault-related-notes-read-key";
+const SECRET_WIKI_URL = "vault-related-notes-wiki-url";
+const SECRET_WIKI_TOKEN = "vault-related-notes-wiki-token";
+// Saving a note does not ask the Wiki again, so its answers get old by time.
+const NO_NOTE = "마크다운 노트를 열면 관련 노트를 표시합니다.";
+const WIKI_CACHE_MS = 5 * 60_000;
 // Retired secrets; onload requests removal where SecretStorage supports it.
 const LEGACY_SECRETS = ["vault-related-notes-ollama-basic", "vault-related-notes-write-key"];
 
@@ -114,6 +121,22 @@ class RelatedView extends ItemView {
   constructor(leaf: WorkspaceLeaf, plugin: RelatedNotesPlugin) {
     super(leaf);
     this.plugin = plugin;
+  }
+  // Takes one note out of what is shown.
+  drop(path: string) {
+    const result = this.last?.result;
+    const gone = result?.items.findIndex((item) => item.path === path) ?? -1;
+    if (this.last && result && gone >= 0) {
+      const place = (i: number) => (i > gone ? i - 1 : i);
+      this.last.result = {
+        ...result,
+        items: result.items.filter((_, i) => i !== gone),
+        edges: result.edges.filter(([a, b]) => a !== gone && b !== gone).map(([a, b, s]) => [place(a), place(b), s]),
+      };
+      if (result.items.length === 1) this.last.message = "관련 노트가 없습니다.";
+    }
+    // Also when nothing was removed: the open note itself can have a new name.
+    this.rerender();
   }
   getViewType() {
     return VIEW_TYPE;
@@ -786,6 +809,14 @@ class SearchModal extends Modal {
     this.status.setText("찾는 중…");
     this.results.empty();
     try {
+      if (this.plugin.usesWiki()) {
+        const { notes, message } = await this.plugin.searchWiki(text);
+        if (ticket !== this.ticket || run.signal.aborted) return;
+        this.status.empty?.();
+        this.status.setText(message);
+        this.renderNotes(notes);
+        return;
+      }
       const rows = await this.plugin.searchRows(text, run.signal);
       if (ticket !== this.ticket || run.signal.aborted) return;
       const exclude = core.patterns(this.plugin.settings.exclude);
@@ -813,27 +844,31 @@ class SearchModal extends Modal {
         });
         update.addEventListener("click", () => void this.plugin.startOrStopIndex());
       }
-      const sourcePath = this.app.workspace.getActiveFile?.()?.path || "";
-      for (const row of notes.slice(0, 15)) {
-        const li = this.results.createEl("li");
-        const link = li.createEl("a", { cls: "vrn-link", text: core.visible(row.title || row.path), href: "#" });
-        link.addEventListener("click", (event) => {
-          event.preventDefault();
-          this.app.workspace.openLinkText(row.path, "", core.isNewTabModifier(event));
-          this.close();
-        });
-        wireLink(this.app, this, link, row.path, sourcePath);
-        li.createEl("span", { cls: "vrn-score", text: Number(row.score).toFixed(3) });
-        li.createEl("div", { cls: "vrn-meta", text: core.place(row.path, row.heading) });
-        const excerpt = this.plugin.settings.showExcerpt ? core.excerpt(row.text) : "";
-        if (excerpt) li.createEl("div", { cls: "vrn-excerpt", text: core.visible(excerpt) });
-      }
+      this.renderNotes(notes.map((row) => ({ ...row, score: Number(row.score).toFixed(3) })));
     } catch (error) {
       if (ticket !== this.ticket || run.signal.aborted) return;
       this.status.empty?.();
       this.status.setText(core.visible(`검색하지 못했습니다: ${(error as Error).message}`));
     } finally {
       if (this.queryRun === run) this.queryRun = undefined;
+    }
+  }
+
+  private renderNotes(notes: { path: string; title?: string; heading?: string; text?: string | null; score: string }[]) {
+    const sourcePath = this.app.workspace.getActiveFile?.()?.path || "";
+    for (const row of notes.slice(0, 15)) {
+      const li = this.results.createEl("li");
+      const link = li.createEl("a", { cls: "vrn-link", text: core.visible(row.title || row.path), href: "#" });
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        this.app.workspace.openLinkText(row.path, "", core.isNewTabModifier(event));
+        this.close();
+      });
+      wireLink(this.app, this, link, row.path, sourcePath);
+      li.createEl("span", { cls: "vrn-score", text: row.score });
+      li.createEl("div", { cls: "vrn-meta", text: core.place(row.path, row.heading) });
+      const excerpt = this.plugin.settings.showExcerpt ? core.excerpt(row.text) : "";
+      if (excerpt) li.createEl("div", { cls: "vrn-excerpt", text: core.visible(excerpt) });
     }
   }
 
@@ -945,7 +980,7 @@ class RelatedSettingTab extends PluginSettingTab {
       text: "값을 저장하지 않으면 사용자 환경변수를 씁니다. Qdrant 주소, 계정과 키는 Obsidian의 암호화된 비밀 저장소에 둡니다. 입력한 값은 칸을 벗어나거나 설정을 닫을 때 저장합니다.",
     });
 
-    type TextKey = { [K in keyof Settings]: Settings[K] extends string ? K : never }[keyof Settings];
+    type TextKey = Exclude<{ [K in keyof Settings]: Settings[K] extends string ? K : never }[keyof Settings], "source">;
     const textSetting = (name: string, desc: string, key: TextKey, placeholder: string, env = "") =>
       new Setting(containerEl)
         .setName(name)
@@ -984,7 +1019,7 @@ class RelatedSettingTab extends PluginSettingTab {
     const secretSetting = (name: string, desc: string, id: string, env: string) =>
       new Setting(containerEl)
         .setName(name)
-        .setDesc(canEncrypt ? desc : `${desc} 이 기기에서는 암호화 저장을 쓸 수 없어 환경변수만 씁니다.`)
+        .setDesc(canEncrypt ? desc : `${desc} 이 기기에서는 암호화 저장을 쓸 수 없어 ${env ? "환경변수만 씁니다" : "이 값을 저장할 수 없습니다"}.`)
         .addText((text) => {
           text.inputEl.type = "password";
           text.inputEl.autocomplete = "off";
@@ -995,9 +1030,9 @@ class RelatedSettingTab extends PluginSettingTab {
           const save = async () => {
             const value = text.inputEl.value.trim();
             if (!value) return;
-            if (id === SECRET_URL && !core.qdrantUrl(value)) {
+            if ((id === SECRET_URL || id === SECRET_WIKI_URL) && !core.qdrantUrl(value)) {
               text.inputEl.value = "";
-              new Notice("자격 증명, 쿼리, 프래그먼트가 없는 Qdrant HTTPS 주소를 넣으세요.");
+              new Notice(`자격 증명, 쿼리, 프래그먼트가 없는 ${id === SECRET_URL ? "Qdrant" : "Wiki"} HTTPS 주소를 넣으세요.`);
               return;
             }
             plugin.setSecret(id, value);
@@ -1021,6 +1056,50 @@ class RelatedSettingTab extends PluginSettingTab {
               this.display();
             }),
         );
+
+    const scoreSetting = (name: string, desc: string, key: "minScore" | "wikiMinScore") =>
+      new Setting(containerEl)
+        .setName(name)
+        .setDesc(`${desc} (${MIN_SCORE}–${MAX_SCORE}, 기본 ${MIN_SCORE}은 제한 없음, 예: 0.75)`)
+        .addText((text) => {
+          text
+            .setPlaceholder(String(MIN_SCORE))
+            .setValue(String(core.normalizeMinScore(plugin.settings[key])))
+            .onChange((value) => {
+              plugin.settings[key] = core.normalizeMinScore(value);
+              this.pending.set("settings", () => plugin.saveSettings());
+            });
+          text.inputEl.addEventListener("change", () => {
+            text.setValue(String(core.normalizeMinScore(plugin.settings[key])));
+            void this.saveTyped();
+          });
+        });
+
+    new Setting(containerEl)
+      .setName("검색 방식")
+      .setDesc("관련 노트와 의미 검색의 결과를 가져올 곳. Wiki는 시험 중인 기능이며, 아래 Wiki 주소와 토큰이 있어야 합니다.")
+      .addDropdown((dropdown) =>
+        dropdown
+          .addOption("qdrant", "기존 방식 (Qdrant)")
+          .addOption("wiki", "Wiki (시험 중)")
+          .setValue(plugin.settings.source)
+          .onChange(async (value) => {
+            plugin.settings.source = value === "wiki" ? "wiki" : "qdrant";
+            this.pending.set("settings", () => plugin.saveSettings());
+            await this.saveTyped();
+          }),
+      );
+
+    new Setting(containerEl).setName("Wiki (시험 중)").setHeading();
+    secretSetting("Wiki HTTPS 주소", "예: https://wiki.example.com", SECRET_WIKI_URL, "");
+    secretSetting("Wiki 토큰", "읽기 권한만 있는 플러그인 전용 토큰.", SECRET_WIKI_TOKEN, "");
+    textSetting("Wiki 프로젝트", "노트를 모아 둔 프로젝트의 이름. 토큰으로 읽을 수 있는 프로젝트가 하나뿐이면 비워도 됩니다.", "wikiProject", "비어 있음");
+    scoreSetting("Wiki 최소 유사도", "Wiki에서 찾은 관련 노트 중 이 점수보다 낮은 것을 숨깁니다. 기존 방식과 모델이 달라 값을 따로 둡니다", "wikiMinScore");
+    checkSetting("Wiki 연결 확인", "저장된 값으로 관련 노트와 검색 요청을 한 번씩 보냅니다.", "Wiki 연결 실패", async () => {
+      if (!plugin.usesWiki()) throw new Error("검색 방식을 Wiki로 바꾼 뒤 확인하세요");
+      await wiki.check(plugin.wikiCall(), plugin.settings.wikiProject);
+      return "Wiki에 연결됨: 관련 노트와 검색 요청이 정상입니다";
+    });
 
     new Setting(containerEl).setName("관련 노트 패널 (읽기 전용)").setHeading();
     secretSetting("Qdrant HTTPS 주소", "예: https://qdrant.example.com (환경변수 VAULT_SEARCH_QDRANT_URL).", SECRET_URL, "VAULT_SEARCH_QDRANT_URL");
@@ -1064,22 +1143,7 @@ class RelatedSettingTab extends PluginSettingTab {
           void this.saveTyped();
         });
       });
-    new Setting(containerEl)
-      .setName("최소 유사도")
-      .setDesc(`이 점수보다 낮은 관련 노트를 숨깁니다 (${MIN_SCORE}–${MAX_SCORE}, 기본 ${MIN_SCORE}은 제한 없음, 예: 0.75)`)
-      .addText((text) => {
-        text
-          .setPlaceholder(String(MIN_SCORE))
-          .setValue(String(core.normalizeMinScore(plugin.settings.minScore)))
-          .onChange((value) => {
-            plugin.settings.minScore = core.normalizeMinScore(value);
-            this.pending.set("settings", () => plugin.saveSettings());
-          });
-        text.inputEl.addEventListener("change", () => {
-          text.setValue(String(core.normalizeMinScore(plugin.settings.minScore)));
-          void this.saveTyped();
-        });
-      });
+    scoreSetting("최소 유사도", "이 점수보다 낮은 관련 노트를 숨깁니다", "minScore");
     new Setting(containerEl)
       .setName("일치한 부분 보이기")
       .setDesc("목록에서 각 노트의 가장 가까운 부분을 한 줄로 보여 줍니다.")
@@ -1164,6 +1228,8 @@ export default class RelatedNotesPlugin extends Plugin {
   onIndexStateChange = () => {};
   private settingTab?: RelatedSettingTab;
   private pendingLegacyUrl?: string;
+  private wikiSince = 0;
+  private wikiBusy?: Promise<unknown>;
 
   async onload() {
     this.cache = new RevisionCache();
@@ -1174,6 +1240,7 @@ export default class RelatedNotesPlugin extends Plugin {
       ...settings,
       limit: core.normalizeLimit(settings.limit),
       minScore: core.normalizeMinScore(settings.minScore),
+      wikiMinScore: core.normalizeMinScore(settings.wikiMinScore),
     };
     this.pendingLegacyUrl = legacyUrl || undefined;
     if (this.pendingLegacyUrl) await this.migrateQdrantUrl();
@@ -1217,16 +1284,16 @@ export default class RelatedNotesPlugin extends Plugin {
       this.indexRun?.abort();
     });
     this.app.workspace.onLayoutReady(() => {
-      if (loaded) this.registerEvent(this.app.vault.on("create", () => this.configChanged()));
+      if (loaded) this.registerEvent(this.app.vault.on("create", () => this.noteSaved()));
     });
-    this.registerEvent(this.app.vault.on("modify", () => this.configChanged()));
+    this.registerEvent(this.app.vault.on("modify", () => this.noteSaved()));
     this.registerEvent(this.app.vault.on("delete", (file) => {
       if (this.pinnedPath && file?.path === this.pinnedPath) this.pinnedPath = null;
-      this.configChanged();
+      this.noteGone(file?.path);
     }));
     this.registerEvent(this.app.vault.on("rename", (file, oldPath) => {
       if (this.pinnedPath && oldPath === this.pinnedPath && file?.path) this.pinnedPath = file.path;
-      this.configChanged();
+      this.noteGone(oldPath);
     }));
   }
 
@@ -1263,15 +1330,87 @@ export default class RelatedNotesPlugin extends Plugin {
     this.refresh();
   }
 
+  // The Wiki knows a note only after it is pushed, so a save cannot change its answer.
+  private noteSaved() {
+    if (!this.usesWiki()) this.configChanged();
+  }
+
+  // Nothing is asked for here either: the note leaves the panel, and the next opening asks again.
+  private noteGone(path: string) {
+    if (!this.usesWiki()) return this.configChanged();
+    this.cache.clear();
+    for (const modal of this.searchModals) modal.invalidate();
+    const view = this.view();
+    if (view?.last?.file?.path === path) {
+      this.ticket = Symbol("gone");
+      view.render(NO_NOTE);
+    } else view?.drop(path);
+  }
+
   async isCurrent(path: string, sha: string): Promise<boolean> {
-    if (!core.isVaultMarkdownPath(path)) return false;
+    return (await this.fileState(path, sha)) === "current";
+  }
+
+  async fileState(path: string, sha: string): Promise<FileState> {
+    if (!core.isVaultMarkdownPath(path)) return "missing";
     const file = this.app.vault.getAbstractFileByPath(path);
-    if (!(file instanceof TFile) || file.extension !== "md") return false;
+    if (!(file instanceof TFile) || file.extension !== "md") return "missing";
     try {
       const bytes = await this.app.vault.readBinary(file);
-      return createHash("sha256").update(Buffer.from(bytes)).digest("hex") === sha;
+      return createHash("sha256").update(Buffer.from(bytes)).digest("hex") === sha ? "current" : "changed";
     } catch {
-      return false;
+      return "missing";
+    }
+  }
+
+  usesWiki() {
+    return this.settings.source === "wiki";
+  }
+
+  wikiCall() {
+    return wiki.client({ url: this.getSecret(SECRET_WIKI_URL), token: this.getSecret(SECRET_WIKI_TOKEN) }, send);
+  }
+
+  private wikiFilter() {
+    return {
+      project: this.settings.wikiProject,
+      exclude: core.patterns(this.settings.exclude),
+      state: (path: string, sha: string) => this.fileState(path, sha),
+    };
+  }
+
+  searchWiki(text: string) {
+    return wiki.search(this.wikiCall(), text, this.wikiFilter());
+  }
+
+  private async refreshFromWiki(view: RelatedView, file: TFile, ticket: symbol) {
+    view.render("찾는 중…", file);
+    // One request at a time: of the notes opened meanwhile, only the last one is asked for.
+    while (this.wikiBusy) {
+      await this.wikiBusy;
+      if (ticket !== this.ticket) return;
+    }
+    if (Date.now() - this.wikiSince > WIKI_CACHE_MS) {
+      this.cache.clear();
+      this.wikiSince = Date.now();
+    }
+    let release: (() => void) | undefined;
+    if (!this.cache.has(file.path)) this.wikiBusy = new Promise<void>((resolve) => (release = resolve));
+    try {
+      const result = (await this.cache.get(file.path, () =>
+        wiki.related(this.wikiCall(), file.path, {
+          ...this.wikiFilter(),
+          limit: core.normalizeLimit(this.settings.limit),
+          minScore: this.settings.wikiMinScore,
+        })))!;
+      if (ticket === this.ticket) view.render(result.message ?? "", file, result);
+    } catch (error) {
+      if (ticket === this.ticket) view.render(`Wiki에서 불러오지 못했습니다: ${(error as Error).message}`, file);
+    } finally {
+      if (release) {
+        this.wikiBusy = undefined;
+        release();
+      }
     }
   }
 
@@ -1488,7 +1627,7 @@ export default class RelatedNotesPlugin extends Plugin {
     } finally {
       this.indexRun = undefined;
       // A stopped or failed run can have changed part of the index.
-      if (started) this.configChanged();
+      if (started) this.noteSaved();
     }
   }
 
@@ -1580,9 +1719,10 @@ export default class RelatedNotesPlugin extends Plugin {
     }
     if (!file) file = this.app.workspace.getActiveFile();
     if (!file || file.extension !== "md") {
-      view.render("마크다운 노트를 열면 관련 노트를 표시합니다.");
+      view.render(NO_NOTE);
       return;
     }
+    if (this.usesWiki()) return this.refreshFromWiki(view, file, ticket);
     const config = this.config();
     if (!config.url || !config.headers["api-key"]) {
       view.render(

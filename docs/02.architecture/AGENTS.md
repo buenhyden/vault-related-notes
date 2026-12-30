@@ -7,7 +7,7 @@
 ### Allowed Scope
 
 Stage 02 holds the Architecture Description (`01.descriptions/`, currently `AD-0001`) and the
-Architecture Decision Records (`02.decisions/`, currently `ADR-0029` and `ADR-0030`). Agents record structure, quality
+Architecture Decision Records (`02.decisions/`, currently `ADR-0029` to `ADR-0031`). Agents record structure, quality
 attributes and each architecturally significant decision that Stage 01
 requirements need. The owning role is named under Instruction Precedence.
 

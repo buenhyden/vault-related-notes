@@ -1,6 +1,6 @@
 ---
 title: "Vault Related Notes Architecture Description"
-version: "1.1.3"
+version: "1.2.0"
 type: "sdlc/architecture-description"
 status: "active"
 owner: "System Architect"
@@ -27,16 +27,17 @@ External actors and systems across the plugin boundary:
 
 - **Obsidian Desktop Host (Electron)**: supplies `Plugin`, `ItemView`, `Modal`, `PluginSettingTab`, `MarkdownView`, `Menu`, `Notice`, `Workspace`, `Vault`, `MetadataCache`, `FileManager`, `SecretStorage`, `requestUrl`, and host theme CSS custom properties.
 - **External Qdrant HTTPS Endpoint**: serves read-only vector/payload queries (`/points/scroll`, `/points/query`, `/points`) authenticated with an optional Basic proxy credential and a read-only Qdrant API key (JWT).
+- **Wiki HTTPS API (optional, off by default)**: answers `/v1/related` and `/v1/search` for the source setting `Wiki`, authenticated with a read-only token.
 - **Local Vault Search CLI (`scripts/ops/vault-semantic-search.mjs` or configured path) & Local Node.js Runtime**: spawned by the plugin as a child process for `query --json` (read-only) and confirmed `index` (using `--env-file=<path>` so Node loads write credentials directly from the user's env file).
 - **Local Ollama Instance**: reached exclusively by the local search CLI to embed search queries or index chunks; the plugin itself never calls Ollama directly.
 - **GitHub Releases & Obsidian BRAT**: distribute the three release assets (`main.js`, `manifest.json`, `styles.css`) published from numeric version tags on `main`.
 
 ##### Constraints
 
-- **Zero external runtime npm dependencies ([ADR-0029](../02.decisions/0029-plugin-build-and-delivery.md))**: `esbuild` bundles `src/core.ts` and `src/main.ts` into a single CommonJS `main.js` with only `obsidian`, `electron`, `@codemirror/*`, `@lezer/*`, and `node:*` built-ins external; no third-party runtime packages or external design-system npm packages are shipped.
+- **Zero external runtime npm dependencies ([ADR-0029](../02.decisions/0029-plugin-build-and-delivery.md))**: `esbuild` bundles `src/core.ts`, `src/wiki.ts` and `src/main.ts` into a single CommonJS `main.js` with only `obsidian`, `electron`, `@codemirror/*`, `@lezer/*`, and `node:*` built-ins external; no third-party runtime packages or external design-system npm packages are shipped.
 - **Strict read-only credential boundary & confirmed-only indexing ([ADR-0030](../02.decisions/0030-confirmed-index-update.md), `REQ-0001-NFR-0001`)**: Qdrant HTTPS URL, Basic credential, and read-only API key are read only from Obsidian `SecretStorage` or user environment variables (`data.json` stores no secrets). The plugin never reads, stores, displays, or passes a Qdrant write/admin key; confirmed `index` passes only `--env-file=<path>` with a minimal Node runtime environment (`core.indexEnv`).
 - **No background vault file mutations**: wikilink insertion (`insertOrCopyLink`) writes via `editor.replaceSelection` only when an editable `MarkdownView` (`getMode() === "source"`) matching the displayed source note is open; otherwise it falls back safely to clipboard copy with a Notice and never calls `vault.modify`, `vault.process`, or `fs.writeFile`.
-- **No telemetry and no undocumented network egress (`REQ-0001-NFR-0003`)**: observability uses Obsidian `Notice` and the developer console; all network calls target only the validated HTTPS Qdrant endpoint (or local CLI child process).
+- **No telemetry and no undocumented network egress (`REQ-0001-NFR-0003`)**: observability uses Obsidian `Notice` and the developer console; all network calls target only the validated HTTPS Qdrant endpoint (or local CLI child process) and, only while the user has chosen it, the validated HTTPS Wiki address ([ADR-0031](../02.decisions/0031-wiki-search-source.md)).
 - **Desktop-only runtime and Design System compliance**: requires `FileSystemAdapter` for CLI execution; UI styling (`styles.css` + root `DESIGN.md`) keeps Obsidian host CSS custom properties primary with scoped `--vrn-*` `hy.design-system` (`v3.16.3`, `console` / `Operate` mode) Daylight/Midnight fallbacks, `:focus-visible` focus rings, `>= 12px` metadata floor, and `prefers-reduced-motion` / `prefers-contrast` support.
 
 #### Structure
@@ -79,6 +80,7 @@ Legend: [Component] = internal module; (External) = host or external system; -->
 | Building Block | Location | Responsibility | Owning Role |
 | --- | --- | --- | --- |
 | Pure Core Logic | `src/core.ts` | URL/config/env sanitization, Qdrant read-only client, single-contract `related` lookup, `RevisionCache`, CLI exclusion/JSON/row validation, client-side filtering/sorting, dynamic folder grouping, force layout, auto-fit viewBox, label collision avoidance, edge styling, and wikilink formatting | Frontend Engineer |
+| Wiki Source | `src/wiki.ts` | Wiki API client with contract, status and timeout checks, exclusion mapping, related notes, search and connection check | Frontend Engineer |
 | Plugin Controller & Views | `src/main.ts` | `RelatedNotesPlugin` lifecycle, SecretStorage & legacy URL migration, SHA-256 local freshness checks (`isCurrent`), panel pin state, safe `insertOrCopyLink` / `copySingleLink`, `RelatedView` (list + interactive SVG graph + toolbar + legend chips + context menu + inspector), `SearchModal`, `IndexModal`, `RelatedSettingTab`, and abortable/timeout-bounded `spawnCli` | Frontend Engineer |
 | Scoped Stylesheet & Design System | `styles.css`, `DESIGN.md` | Obsidian host-variable-first styling with scoped `--vrn-*` Daylight/Midnight `console` tokens (`vrn-inbox`, `vrn-zk`, `vrn-para`, `vrn-cat-1..4`, `vrn-other`), accessibility outlines, reduced motion, and high-contrast overrides | Frontend Engineer |
 | Release Manifest & Build Config | `manifest.json`, `esbuild.config.mjs` | Obsidian plugin metadata (`id`, `version`, `minAppVersion`, `isDesktopOnly: true`) and deterministic single-file CommonJS production bundling | Frontend Engineer |
@@ -90,6 +92,7 @@ All external boundaries are narrow, validated, and read-only unless explicitly c
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
 | Qdrant Collection Read API (`/points/scroll`, `/points/query`, `/points`) | External Qdrant HTTPS service | `core.client`, `core.related`, `core.checkSearch` | HTTPS-only URL (no userinfo/query/fragment), optional Basic auth + read-only `api-key`; payloads carry `path`, `title`, `heading`, `text`, `embed_contract`, `file_sha256`; single dominant `embed_contract` per note; vectors fetched only for shown items | Login HTML page, HTTP 404 (`null`), non-2xx HTTP status, or timeout throws credential-redacted Korean error (`core.failureReason`) and shows Notice |
+| Wiki API (`/v1/related`, `/v1/search`, contract 1) | Wiki HTTPS service | `wiki.client`, `wiki.related`, `wiki.search`, `wiki.check` | HTTPS-only URL and Bearer token from SecretStorage; sends path, search text, project and exclusions; rows checked for `path`, `similarity`, `content_sha256` | No token, another major contract version, a missing contract header, an unknown status, a non-2xx status or 30 s without an answer throws a Korean error without address, token or server text |
 | Vault Search CLI (`query --json --limit 30 --vault <vault> -- <text>`) | Local search CLI script | `RelatedNotesPlugin.runCli`, `SearchModal`, `RelatedSettingTab` | Minimal read-only env (`core.cliEnv`: never passes write/admin keys); stdout JSON array validated by `core.isSearchRow`; default 30s timeout and `AbortController` cancellation | Missing script, non-desktop adapter, `ENOENT`, timeout, abort, non-zero exit, or schema mismatch rejects cleanly without crashing the modal |
 | Vault Search CLI (`index --vault=<vault> [--prune] [--dry-run]`) | Local search CLI script (Node `--env-file=<path>`) | `RelatedNotesPlugin.updateIndex`, `IndexModal` | Triggered only on user action; minimal Node-only env (`core.indexEnv`); `--prune --dry-run` preview first, then confirmed `index` (`--prune` optional); stdout validated by `core.indexSummary` | Missing env file, zero-file vault guard, user cancel, abort (`중지`), or incompatible summary halts safely and invalidates panel cache if execution started |
 | Obsidian Workspace & Editor API | Obsidian desktop host | `RelatedView`, `RelatedNotesPlugin` | `SecretStorage` for URL/Basic/read-key, `MetadataCache.resolvedLinks` for bidirectional link state, `Vault.readBinary` for SHA-256 verification, `MarkdownView` (`getMode() === "source"`) `editor.replaceSelection` for safe insertion | Unavailable SecretStorage disables secret inputs without corrupting legacy URL; missing/preview/mismatched editor falls back to clipboard copy with Notice |
@@ -165,6 +168,7 @@ flowchart LR
 
 ##### Failure and Recovery
 
+- **Wiki Source**: a note that differs from the collected version is shown with a remark, and one that this vault lacks is hidden. Vault events send nothing; `rename` and `delete` take the note out of the panel and drop kept answers, as the refresh command, a saved setting and an age of five minutes do. One related-notes request runs at a time, and of the notes opened meanwhile only the last is asked for. A failed request is not repeated by itself.
 - **Stale, Modified, or Missing Vault Files**: SHA-256 mismatch hides affected candidates and displays a stale-index notice with an inline confirmed-update action (`노트 색인 갱신`). Any `create`, `modify`, `rename`, or `delete` vault event increments `RevisionCache` revision, invalidates open `SearchModal` results, updates or clears `pinnedPath`, and triggers a fresh lookup.
 - **Race Conditions & Superseded Requests**: both `RelatedNotesPlugin.refresh` and `SearchModal.search` guard async completions with unique `Symbol` tickets; `RevisionCache` discards slow loads whose starting revision no longer matches; `spawnCli` guards settlement with a single-fire `finish()` helper and kills aborted or timed-out child processes cleanly.
 - **Network, Credential, and Clipboard Errors**: `core.failureReason` strips Basic auth, decoded credentials, and API keys from any server error text before surfacing a 200-character message; clipboard write rejections show a Notice instead of throwing unhandled promise rejections; empty filter results show `필터 조건과 일치하는 관련 노트가 없습니다.` while keeping filter controls and legend chips usable to clear filters.
@@ -196,6 +200,7 @@ Domain terms used in this document: *chunk* (an indexed section of a Markdown no
 
 - **[ADR-0029: Plugin Build and Delivery](../02.decisions/0029-plugin-build-and-delivery.md)** (`accepted`): establishes TypeScript + `esbuild` single-file CommonJS bundling, zero runtime npm dependencies, read-only Qdrant HTTPS + local search CLI query boundaries, `SecretStorage` credential storage, `oxlint`/`tsc`/`node:test` coverage verification, and numeric tag GitHub Releases for BRAT.
 - **[ADR-0030: Confirmed Index Update](../02.decisions/0030-confirmed-index-update.md)** (`accepted`): amends `ADR-0029` to permit user-confirmed CLI `index` execution via `--dry-run` preview, `IndexModal` confirmation, and `--env-file` delegation so the plugin never reads, stores, or passes a write key.
+- **[ADR-0031: Wiki Search Source](../02.decisions/0031-wiki-search-source.md)** (`accepted`): extends `ADR-0029` with an optional second source, off by default, for related notes and semantic search.
 
 ##### Adoption Boundaries
 
@@ -213,6 +218,7 @@ The exclusion meaning and the consumed CLI contract are pinned to blog-data `mai
 | `REQ-0001-FR-0004` | AD-0001, ADR-0029 | Configurable `검색 CLI 경로` resolved by `core.cliScript` as default vault script, vault-relative path, or explicit absolute path |
 | `REQ-0001-FR-0005` | AD-0001, ADR-0029 | Numeric version tag release workflow (`.github/workflows/plugin-release.yml`) builds, verifies, and publishes `main.js`, `manifest.json`, and `styles.css` for BRAT |
 | `REQ-0001-FR-0006` | AD-0001, ADR-0030 | Confirmed-only `노트 색인 갱신` flow (`updateIndex` + `IndexModal`) previews via `--prune --dry-run` and runs CLI `index` only after user confirmation |
-| `REQ-0001-NFR-0001` | AD-0001, ADR-0029, ADR-0030 | Enforces read-only Qdrant key usage, `--env-file` delegation without reading or forwarding write keys, SecretStorage-only secrets, credential redaction, and zero background vault file writes |
-| `REQ-0001-NFR-0002` | AD-0001, ADR-0029 | Consumes Qdrant payloads read-only in memory without persisting note content or secrets in `data.json` |
+| `REQ-0001-FR-0007` | AD-0001, ADR-0031 | `검색 방식` setting; `src/wiki.ts` serves the panel and the search from the Wiki's API when chosen |
+| `REQ-0001-NFR-0001` | AD-0001, ADR-0029, ADR-0030, ADR-0031 | Enforces read-only Qdrant key usage, `--env-file` delegation without reading or forwarding write keys, SecretStorage-only secrets, credential redaction, and zero background vault file writes |
+| `REQ-0001-NFR-0002` | AD-0001, ADR-0029, ADR-0031 | Consumes Qdrant payloads or Wiki answers read-only in memory without persisting note content or secrets in `data.json` |
 | `REQ-0001-NFR-0003` | AD-0001, ADR-0029 | Uses Obsidian `Notice` and developer console observability with zero telemetry under desktop-only scope |

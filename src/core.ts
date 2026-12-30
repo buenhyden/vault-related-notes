@@ -17,6 +17,11 @@ export const DEFAULT_CLI = "scripts/ops/vault-semantic-search.mjs";
 export const DEFAULT_ENV_FILE = ".env";
 
 export interface Settings {
+  /** Where related notes and search results come from. */
+  source: "qdrant" | "wiki";
+  wikiProject: string;
+  /** Apart from `minScore`: another model gives other values. */
+  wikiMinScore: number;
   collection: string;
   exclude: string;
   limit: number;
@@ -29,6 +34,9 @@ export interface Settings {
 }
 
 export const DEFAULTS: Settings = {
+  source: "qdrant",
+  wikiProject: "",
+  wikiMinScore: MIN_SCORE,
   collection: "",
   exclude: "AGENTS.md\nCLAUDE.md",
   limit: LIMIT,
@@ -97,6 +105,8 @@ export interface Related {
   items: Item[];
   edges: Edge[];
   withheld?: number;
+  /** What to tell the user beside the notes (Wiki source). */
+  message?: string;
 }
 
 type SearchRow = { path: string; score: number; title?: string; heading?: string; text?: string | null } &
@@ -145,6 +155,10 @@ export class RevisionCache<T> {
   clear() {
     this.revision++;
     this.values.clear();
+  }
+
+  has(path: string) {
+    return this.values.has(path);
   }
 
   async get(path: string, load: () => Promise<T>): Promise<T> {

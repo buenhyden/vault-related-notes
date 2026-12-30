@@ -7,6 +7,7 @@ Plugin releases are published as GitHub Releases via `.github/workflows/plugin-r
 
 ### Added
 - **display:** The panel, the graph and the search show characters that cannot be seen, such as a zero-width space or a text-direction override, as their code (`[U+200B]`). Opening, copying and inserting a link still use the original text
+- **search:** A `검색 방식` setting can take related notes and semantic search from the Wiki's HTTPS API instead of Qdrant and the search CLI. It is off by default and being tested. The Wiki address and its read-only token live in SecretStorage only
 
 ## [0.9.2] - 2026-12-30
 

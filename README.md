@@ -1,6 +1,6 @@
 ---
 title: "Vault Related Notes"
-version: "3.7.11"
+version: "3.8.0"
 type: "common/readme"
 status: "active"
 owner: "Project Maintainers"
@@ -33,6 +33,7 @@ Vault Related Notes는 열린 마크다운 노트의 저장된 chunk를 기준�
 - **향상된 그래프 뷰**: 캔버스 툴바(`+`/`−`/`맞춤`/`라벨`/`피어선`), 자동 맞춤 `viewBox`, 라벨 겹침 회피, 유사도 비례 연결선 굵기, 상위 폴더별 동적 색상 및 인터랙티브 범례 필터 칩(폴더·`이미 링크됨`·`서로 가까움`), 노드 우클릭 컨텍스트 메뉴, 마지막 호버/포커스 노드의 상세 인스펙터 스트립(`열기`·`새 탭`·`링크 복사`·`링크 삽입`), 키보드 포커스·`Enter`/`Space` 탐색 및 `+`/`-`/`0` 확대·축소·초기화를 지원합니다.
 - **의미 검색 모달**: 볼트 검색 CLI의 `query --json`을 자식 프로세스로 실행(기본 30초 제한 시간, 모달 닫힘·재검색 시 실행 중인 프로세스 자동 중단)해 현재 로컬 파일 해시(`file_sha256`)가 일치하는 검색 결과만 표시합니다. 일치 발췌문(`showExcerpt` 연동), hover preview, drag-to-link, 오래된 결과 숨김 시 인라인 확인형 색인 갱신 버튼을 지원합니다.
 - **보이지 않는 문자 표시**: 제목·경로·소제목·발췌문에 섞인 폭 없는 공백이나 글자 방향을 바꾸는 문자를 `[U+200B]`처럼 코드로 보여 줍니다. 링크 열기·복사·삽입은 원래 글자를 그대로 씁니다.
+- **Wiki 검색 방식 (시험 중, 기본 꺼짐)**: 설정의 `검색 방식`을 `Wiki`로 바꾸면 관련 노트와 의미 검색을 Qdrant와 검색 CLI 대신 Wiki의 HTTPS API에서 가져옵니다. Wiki 주소와 읽기 전용 토큰은 `SecretStorage`에만 저장합니다. Wiki는 푸시한 노트를 수집하므로, 그 뒤에 바뀐 노트가 있으면 결과와 함께 알려 줍니다.
 - **Obsidian 명령 5종**: `관련 노트 열기`, `관련 노트 새로 고침`, `의미 검색`, `노트 색인 갱신`, `관련 노트 링크 복사`
 - **보안 설정 탭**: Qdrant HTTPS 주소, Basic 계정, 읽기 전용 키를 Obsidian `SecretStorage`(암호화 저장소) 또는 사용자 환경변수로 관리하며, 컬렉션·제외 패턴·표시할 관련 노트 수·최소 유사도·검색 CLI 경로·로컬 Ollama 주소·Node 실행 파일 설정을 제공합니다. `연결 확인`은 Qdrant 읽기와 벡터 검색을, `의미 검색 확인`은 검색 CLI·Ollama·Qdrant를 함께 시험합니다(설정 닫힘·언로드 시 진행 중인 진단 자동 중단).
 - **노트 색인 갱신**: 설정 탭, 관련 노트 패널의 `⋯` 메뉴·오래된 색인 안내 인라인 버튼, 검색 모달 인라인 버튼 또는 명령 팔레트에서 바뀐 노트와 없어진 노트 수를 먼저 보여 주고, 사용자가 고른 대로 검색 CLI의 `index`를 실행합니다. 실행 중에는 중지할 수 있고 자동으로는 실행하지 않습니다.
@@ -40,7 +41,7 @@ Vault Related Notes는 열린 마크다운 노트의 저장된 chunk를 기준�
 ###### Boundaries
 
 - 패널과 의미 검색은 읽기 전용입니다. 플러그인은 Qdrant 읽기 전용 키만 사용하며 쓰기·관리 키는 읽지도 자식 프로세스로 넘기지도 않습니다. 색인 갱신과 정리는 사용자가 확인한 경우에만 검색 CLI의 `index`(`--prune`)로 실행합니다. 이때 플러그인은 색인용 환경 파일의 경로만 넘기고, 쓰기 키는 CLI를 실행하는 Node가 그 파일에서 직접 읽습니다.
-- 네트워크 통신은 설정한 Qdrant HTTPS 엔드포인트와, 플러그인이 실행하는 로컬 검색 CLI(및 그 CLI가 호출하는 로컬 Ollama)뿐이며 텔레메트리는 없습니다.
+- 네트워크 통신은 설정한 Qdrant HTTPS 엔드포인트와, 플러그인이 실행하는 로컬 검색 CLI(및 그 CLI가 호출하는 로컬 Ollama), 그리고 `검색 방식`을 `Wiki`로 바꾼 동안의 Wiki HTTPS 주소뿐이며 텔레메트리는 없습니다. Wiki에는 열린 노트의 경로, 검색어, 프로젝트 이름과 제외 설정만 보내고 노트 본문은 보내지 않습니다.
 - `0.5.1`부터 Qdrant HTTPS 주소·Basic 계정·읽기 전용 키는 Obsidian `SecretStorage`나 사용자 환경변수에서만 읽으며 `data.json`에는 저장하지 않습니다. 이전 `0.5.0`에서 주소 비공개를 유지하려면 `VAULT_SEARCH_QDRANT_URL`을 사용하고 주소 필드를 비웁니다. 어느 버전에서든 주소 문자열에 자격 증명을 넣지 않습니다.
 - 데스크톱 전용입니다(`isDesktopOnly: true`).
 
@@ -129,7 +130,7 @@ npm run check            # 단일 원샷 풀 검증 (lint + typecheck + test:cov
 
 | Path | Purpose |
 | --- | --- |
-| `src/` | 플러그인 TypeScript 원본(`core.ts` 순수 로직·Qdrant/CLI 계약, `main.ts` Obsidian UI·설정·패널) |
+| `src/` | 플러그인 TypeScript 원본(`core.ts` 순수 로직·Qdrant/CLI 계약, `wiki.ts` Wiki API 계약, `main.ts` Obsidian UI·설정·패널) |
 | `tests/` | 플러그인 단위·통합 시험(`tests/application/`)과 워크스페이스·워크플로우 계약 시험(`tests/template_contract/`) |
 | `manifest.json`, `styles.css` | Obsidian 플러그인 manifest(`0.9.2`)와 패널 스타일시트(릴리스 자산; `main.js`는 빌드 산출물로 gitignore) |
 | `package.json`, `package-lock.json`, `tsconfig.json`, `esbuild.config.mjs`, `.node-version`, `.python-version` | Node 26 npm 스크립트, 의존성 잠금(`esbuild`, `typescript`, `oxlint`, `obsidian`), 번들·타입 설정, Node·Python 버전 고정 |

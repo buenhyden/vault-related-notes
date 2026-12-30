@@ -23810,8 +23810,8 @@
     "issued_high_water": {
       "REQ": 1,
       "AD": 1,
-      "SPEC": 70,
-      "ADR": 30,
+      "SPEC": 71,
+      "ADR": 31,
       "GDE": 3
     },
     "numbering_generations": [
