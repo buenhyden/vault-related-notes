@@ -18,20 +18,17 @@ import {
 const repoRoot = path.resolve(import.meta.dirname, "../..");
 
 test("classifySize maps effective line counts across XS through XL boundaries", () => {
-  assert.deepEqual(
-    [0, 50, 51, 150, 151, 400, 401, 800, 801].map(classifySize),
-    [
-      "size/XS",
-      "size/XS",
-      "size/S",
-      "size/S",
-      "size/M",
-      "size/M",
-      "size/L",
-      "size/L",
-      "size/XL",
-    ],
-  );
+  assert.deepEqual([0, 50, 51, 150, 151, 400, 401, 800, 801].map(classifySize), [
+    "size/XS",
+    "size/XS",
+    "size/S",
+    "size/S",
+    "size/M",
+    "size/M",
+    "size/L",
+    "size/L",
+    "size/XL",
+  ]);
 });
 
 test("isHighRiskPath flags plugin security, supply-chain, CI, and governance surfaces", () => {

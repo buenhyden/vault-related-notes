@@ -5,27 +5,11 @@
   "canonical_root": ".workspace-memory",
   "temporary_root": ".workspace/**",
   "worktree_root": ".worktrees",
-  "providers": [
-    "codex",
-    "claude",
-    "antigravity"
-  ],
+  "providers": ["codex", "claude", "antigravity"],
   "identity": {
     "file": "identity.json",
-    "required_fields": [
-      "workspace_id",
-      "generation",
-      "contract_version",
-      "state",
-      "started_at"
-    ],
-    "states": [
-      "uninitialized",
-      "active",
-      "maintenance",
-      "fenced",
-      "verify_only"
-    ],
+    "required_fields": ["workspace_id", "generation", "contract_version", "state", "started_at"],
+    "states": ["uninitialized", "active", "maintenance", "fenced", "verify_only"],
     "generation_field": "generation",
     "duplicate_runtime_epoch_field": false,
     "derived_from_git_sha": false,

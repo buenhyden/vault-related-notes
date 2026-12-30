@@ -1,6 +1,6 @@
 ---
 title: "Environment Readiness"
-version: "4.6.3"
+version: "4.6.4"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -97,7 +97,7 @@ The base template provides these reusable assets:
 | Review and publishing | `gh` | Local PR creation, PR inspection, and CI status review | Missing `gh` blocks local GitHub workflow actions only; it does not make the template invalid. |
 | Documentation and lint | `markdownlint-cli2`, `yamllint`, `shellcheck` | Optional local linting | Missing tools downgrade to skip/warn unless the task explicitly requires that check. |
 | Security and dependency audit | `bandit`, `pip-audit`, `gitleaks` | Explicit local security validation or active stack manifests | Missing tools may warn locally, but CI must fail closed when an active declared stack requires the scanner. |
-| Derived stack runtime (`Vault Related Notes`) | `node` 26.15.1 (`.node-version`), `npm` (`package-lock.json`), `oxlint` 1.100.0, `typescript` 7.1.2, `esbuild` 0.28.2, `obsidian` 1.16.0 (devDependencies only; zero runtime dependencies) | Building, linting, typechecking, or testing the Obsidian plugin (`src/**`, `tests/application/**`, `.github/scripts/**`) | Missing tools block plugin build/lint/test tasks tied to declared intake and `package.json`. |
+| Derived stack runtime (`Vault Related Notes`) | `node` 26.15.1 (`.node-version`), `npm` (`package-lock.json`), `oxlint` 1.100.0, `oxfmt` 0.85.0, `typescript` 7.1.2, `esbuild` 0.28.2, `obsidian` 1.16.0 (devDependencies only; zero runtime dependencies) | Building, linting, typechecking, or testing the Obsidian plugin (`src/**`, `tests/application/**`, `.github/scripts/**`) | Missing tools block plugin build/lint/test tasks tied to declared intake and `package.json`. |
 
 `bash scripts/ws.sh setup` is the canonical local report command for these classes. It must remain non-mutating and must not install packages, write dotfiles, create environments, or change repository content.
 
@@ -169,7 +169,7 @@ only after product/software and stack intake records the selection.
 
 | Profile | Intake Must Declare | Environment / Structure | QA / Testing | CI/CD Baseline |
 | --- | --- | --- | --- | --- |
-| Obsidian plugin - TypeScript | Node version, npm, Obsidian API version, desktop-only scope | `package.json` with `package-lock.json`; `src/`, `tests/application/`, `esbuild.config.mjs` | `oxlint`, `tsc --noEmit`, `node:test` unit and integration tests with coverage | GitHub Actions with setup-node, `npm ci --ignore-scripts`, lint, type check, build and coverage |
+| Obsidian plugin - TypeScript | Node version, npm, Obsidian API version, desktop-only scope | `package.json` with `package-lock.json`; `src/`, `tests/application/`, `esbuild.config.mjs` | `oxfmt --check`, `oxlint`, `tsc --noEmit`, `node:test` unit and integration tests with coverage | GitHub Actions with setup-node, `npm ci --ignore-scripts`, lint, type check, build and coverage |
 | Testing / QA | Test frameworks, coverage targets, lint/format tools, fixture strategy, acceptance criteria | Tests live beside the adopted stack's structure; no template test tree is generated before stack intake | Project-declared coverage scope, risk, baseline, measurement environment and explicit threshold apply after active implementation stack manifests exist; RED-GREEN-REFACTOR evidence is required for `behavior` tasks (`Change kind: behavior`) | CI must run stack-appropriate lint, format/check, tests, coverage, and artifact upload only when relevant |
 | GitHub Actions CI/CD | CI target, deployment target, environments, approval requirements, secret storage | Base workflows remain governance-focused; derived workflows add stack jobs only after manifests and intake justify them | Workflow validation must pass; deployment jobs need rollback and operations docs | Protected environments and required reviewers are mandatory before real deployment pipelines promote to staging or production |
 
@@ -357,7 +357,7 @@ Use the smallest applicable check:
 | Full template validation | `bash scripts/ws.sh validate` | Requires the selected tools; the maintenance contract tests and their Python `jsonschema` 4.26.0 prerequisite belong to `--profile regression`. Missing prerequisites fail before the registered read-only leaves run. The legacy `fast` profile remains available but is not the commit-path selector. |
 | Explicit pre-commit validation | `pre-commit run --all-files` | Requires `pre-commit` on `PATH`; this workflow remains separate from profile prerequisite discovery. |
 | Local Git hook activation report | `bash scripts/ws.sh setup` | Reports where hooks resolve, whether a `pre-commit` hook is installed, and whether a repository hook references a missing script. Report-only; it never changes user-owned hook or Git configuration. |
-| Repository formatting | `bash scripts/ws.sh format` | Runs mutating formatter/fixer hooks only with explicit intent; review the resulting diff before handoff. |
+| Repository formatting | `bash scripts/ws.sh format` | Runs mutating formatter/fixer hooks and `npm run format` only with explicit intent; review the resulting diff before handoff. |
 | Parallel contract pre-check | `python3 scripts/qa/contract-shards.py [--jobs <n>] [--part parallel\|serial]` | Runs the test set of the `regression` profile's `contract-tests` leaf in disjoint module groups, and runs alone after them every module that declares `MUTATES_LIVE_TREE = True` or `USES_HOST_CAPACITY = True`. A group does not inherit `GITHUB_*` variables. A failing or killed group, a module that cannot be imported, an empty discovery or a count different from discovery fails it. Groups do not share one interpreter, so in template mode the leaf stays the authoritative gate. In this derived repository the leaf does not apply, and the `contract-tests` CI job runs this command as the gate, each part on its own runner; run it locally on Linux or WSL. |
 | Scoped security evidence | `bash scripts/qa/validate-security.sh` | Runs separately when security-sensitive scope requires it; it is not silently inserted into `ws validate`. |
 | Derived project after bootstrap | `bash scripts/ws.sh validate-derived` | Adds strict derived-project placeholder and metadata validation. |

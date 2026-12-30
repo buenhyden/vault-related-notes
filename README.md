@@ -1,10 +1,10 @@
 ---
 title: "Vault Related Notes"
-version: "3.9.0"
+version: "3.9.1"
 type: "common/readme"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-12-30"
+updated: "2026-12-31"
 scope: {"subject": "Vault Related Notes", "layer": "product"}
 ---
 # Vault Related Notes
@@ -93,7 +93,8 @@ npm ci
 bash scripts/harness/install-push-guard.sh  # 최초 1회: pre-commit/commit-msg/pre-push 훅 활성화
 git config --local commit.template .gitmessage # 선택(권장): 로컬 커밋 메시지 템플릿 연결
 npm run dev              # esbuild 개발 번들 감시(watch) 모드
-npm run lint             # oxlint --deny-warnings (TS/JS 정적 린트, pre-commit 자동 실행)
+npm run format           # oxfmt (TS/JS/CSS/JSON 모양 자동 정리)
+npm run lint             # oxfmt --check + oxlint --deny-warnings (pre-commit 자동 실행)
 npm run typecheck        # tsc --noEmit (TypeScript 7 타입 검사, pre-push 자동 실행)
 npm run test:unit        # 순수 단위 시험 (코어 + PR 트리아지, 빌드 없음, pre-push 자동 실행)
 npm run test:integration # esbuild 번들 후 main.js 통합 시험
@@ -128,7 +129,7 @@ npm run check            # 단일 원샷 풀 검증 (lint + typecheck + test:cov
 | `src/` | 플러그인 TypeScript 원본(`core.ts` 순수 로직, `wiki.ts` Wiki API 계약, `main.ts` Obsidian UI·설정·패널) |
 | `tests/` | 플러그인 단위·통합 시험(`tests/application/`)과 워크스페이스·워크플로우 계약 시험(`tests/template_contract/`) |
 | `manifest.json`, `styles.css` | Obsidian 플러그인 manifest(`0.9.2`)와 패널 스타일시트(릴리스 자산; `main.js`는 빌드 산출물로 gitignore) |
-| `package.json`, `package-lock.json`, `tsconfig.json`, `esbuild.config.mjs`, `.node-version`, `.python-version` | Node 26 npm 스크립트, 의존성 잠금(`esbuild`, `typescript`, `oxlint`, `obsidian`), 번들·타입 설정, Node·Python 버전 고정 |
+| `package.json`, `package-lock.json`, `tsconfig.json`, `.oxfmtrc.json`, `esbuild.config.mjs`, `.node-version`, `.python-version` | Node 26 npm 스크립트, 의존성 잠금(`esbuild`, `typescript`, `oxlint`, `oxfmt`, `obsidian`), 번들·타입·모양 설정, Node·Python 버전 고정 |
 | `.pre-commit-config.yaml`, `.cz.toml`, `.yamllint`, `.markdownlint-cli2.yaml`, `.ruff.toml`, `.shellcheckrc`, `.gitleaks.toml`, `bandit.yaml` | 로컬·CI 린트, 포맷, 시크릿 스캔, 커밋 컨벤션 설정 |
 | `.github/` | 활성 GitHub Actions 워크플로우 6종(`ci-global`, `ci-security`, `pr-lint`, `plugin-release`, `labeler`, `stale`), PR 트리아지 헬퍼(`scripts/triage-pr-review.mjs`), `CODEOWNERS`, `labeler.yml`, PR/Issue 양식, `repository-surface.md` |
 | `scripts/` | `ws.sh` 통합 진입점과 `validation/`, `qa/`, `setup/`, `docs/`, `harness/`, `lib/` 자동화 스크립트 |

@@ -1,10 +1,10 @@
 ---
 title: "Codex Runtime Surface"
-version: "3.3.3"
+version: "3.3.4"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-23"
+updated: "2026-12-31"
 scope: {"subject": "Vault Related Notes provider support", "layer": "provider"}
 ---
 # Codex Runtime Surface
@@ -55,7 +55,7 @@ native 기억만 끄는 [config.toml](./config.toml), 폴더 router·질문 횟�
 | [role-projections.json](./role-projections.json) | 모델·effort·권한·Skill 설정과 선택 제한의 단일 네이티브 원본 |
 | [agents/](./agents/) | 정규 역할별 하나의 네이티브 어댑터 |
 | [config.toml](./config.toml) | `[memories]` 생성·사용을 끄는 프로젝트 설정. 다른 key는 검증에서 거부 |
-| [hooks.json](./hooks.json) | 폴더 router, 질문 횟수 제한, 세션 수집, 분석 notice와 별도 UserPromptSubmit 요청 intake. 사건과 관측 경계는 [Provider Support](../.agents/governance/provider-support.md)가 소유하며 다른 hook은 검증에서 거부 |
+| [hooks.json](./hooks.json) | 폴더 router, 질문 횟수 제한, `apply_patch` 뒤의 `edit-check.py` 모양·린트 확인, 세션 수집, 분석 notice와 별도 UserPromptSubmit 요청 intake. 사건과 관측 경계는 [Provider Support](../.agents/governance/provider-support.md)가 소유하며 다른 hook은 검증에서 거부 |
 
 ##### Classification
 

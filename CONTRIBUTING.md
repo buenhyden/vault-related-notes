@@ -9,9 +9,9 @@
 3. **브랜치 생성**: `main` 브랜치에서 [Git Workflow](docs/00.workspace/03.process/0003-git-workflow.md)가 정한 작업 설명형 브랜치(`feat/`, `fix/`, `refactor/`, `docs/`, `chore/`, `ci/` 등)를 만듭니다.
 4. **변경 구현**: 비사소한 변경은 `docs/03.specs/####-*/` package에서 Spec, Plan, Task와 선택적 native contract를 함께 관리합니다.
 5. **로컬 검증**:
-   - 플러그인·`.github/scripts/` 변경 시: 개발 중에는 `npm run lint` (`oxlint`), `npm run typecheck`, `npm run test:unit` (순수 단위, 빌드 불필요), `npm run test:integration` (번들 통합)을 선택 실행하고, PR 전 전체 검증은 중복 없는 단일 원샷 **`npm run check`** (`lint` + `typecheck` + `test:coverage`)로 실행합니다.
+   - 플러그인·`.github/scripts/` 변경 시: 개발 중에는 `npm run format`(모양 자동 정리), `npm run lint` (`oxfmt --check` + `oxlint`), `npm run typecheck`, `npm run test:unit` (순수 단위, 빌드 불필요), `npm run test:integration` (번들 통합)을 선택 실행하고, PR 전 전체 검증은 중복 없는 단일 원샷 **`npm run check`** (`lint` + `typecheck` + `test:coverage`)로 실행합니다.
    - 문서/거버넌스/CI 변경 시: `bash scripts/ws.sh validate --profile changed --base HEAD --stage author` (영향 범위를 한정할 수 없을 때만 `bash scripts/ws.sh validate`)
-   - 커밋(`pre-commit`: 위생·시크릿·문서 린트·`plugin-lint` `oxlint`·`validate-docs-schema`)·메시지(`commit-msg`)·푸시(`pre-push`: `main` 직접 push 차단·`bandit`·`plugin-pre-push` `typecheck`+`test:unit`) 검증은 설치된 Git 훅이 자동으로 수행합니다([Quality Standards](docs/00.workspace/04.quality/0005-quality-standards.md)). 모든 Spec Package를 평가하는 `doc-readiness`와 `lifecycle-corpus`는 커밋에서 돌지 않으므로, Spec Package를 고쳤다면 push 전에 `python3 scripts/validation/readiness.py doc-readiness`와 `python3 scripts/validation/documents.py lifecycle`을 실행하세요.
+   - 커밋(`pre-commit`: 위생·시크릿·문서 린트·`plugin-lint` `oxfmt`+`oxlint`·`validate-docs-schema`)·메시지(`commit-msg`)·푸시(`pre-push`: `main` 직접 push 차단·`bandit`·`plugin-pre-push` `typecheck`+`test:unit`) 검증은 설치된 Git 훅이 자동으로 수행합니다([Quality Standards](docs/00.workspace/04.quality/0005-quality-standards.md)). 모든 Spec Package를 평가하는 `doc-readiness`와 `lifecycle-corpus`는 커밋에서 돌지 않으므로, Spec Package를 고쳤다면 push 전에 `python3 scripts/validation/readiness.py doc-readiness`와 `python3 scripts/validation/documents.py lifecycle`을 실행하세요.
 6. **PR 제출**: `.github/PULL_REQUEST_TEMPLATE.md` 의 모든 항목을 채워 `main` 대상으로 PR을 엽니다.
 
 ## Branch Strategy
@@ -54,7 +54,7 @@ main                ← product integration & release branch (PR-only merge)
 
 ## Code Review Guidelines
 
-- **자동화 vs 사람 리뷰 역할 분리**: 포맷팅(`final-index-style`, `ruff-format`, `.editorconfig`), 린트(`oxlint`, `yamllint`, `markdownlint-cli2`, `shellcheck`, `actionlint`, `zizmor`), 타입 검사(`tsc`), 단위/통합 테스트·커버리지(`src/core.ts` 90%, 번들 `main.js`는 `package.json`의 `coverageFloors`)·버전 동기화, 시크릿 스캔(`gitleaks`), Python 보안 검사(`bandit`), 커밋·PR 제목 규격(`cz`)은 로컬 훅과 PR CI가 자동 강제합니다. 리뷰어는 **설계·범위 정합성, 플러그인 보안 불변량(읽기 전용 Wiki 토큰·`SecretStorage` 전용·`content_sha256` 비교·허용 외 네트워크 금지), 경계 조건·실패 테스트, 유지보수성**에 집중합니다.
+- **자동화 vs 사람 리뷰 역할 분리**: 포맷팅(`final-index-style`, `ruff-format`, `oxfmt`, `.editorconfig`), 린트(`oxlint`, `yamllint`, `markdownlint-cli2`, `shellcheck`, `actionlint`, `zizmor`), 타입 검사(`tsc`), 단위/통합 테스트·커버리지(`src/core.ts` 90%, 번들 `main.js`는 `package.json`의 `coverageFloors`)·버전 동기화, 시크릿 스캔(`gitleaks`), Python 보안 검사(`bandit`), 커밋·PR 제목 규격(`cz`)은 로컬 훅과 PR CI가 자동 강제합니다. 리뷰어는 **설계·범위 정합성, 플러그인 보안 불변량(읽기 전용 Wiki 토큰·`SecretStorage` 전용·`content_sha256` 비교·허용 외 네트워크 금지), 경계 조건·실패 테스트, 유지보수성**에 집중합니다.
 - **권장 PR 크기 및 자동 트리아지**: lockfile을 제외한 유효 변경 라인 **400줄 이하(`size/XS`~`size/M`)**를 권장합니다. PR 생성·갱신 시 `.github/workflows/labeler.yml`의 `triage` job이 경로 라벨, 크기 라벨(`size/XS`~`size/XL`), 고위험 표면 라벨(`review/high-risk`)과 Job Summary를 자동 부여합니다. `size/L`/`size/XL` PR은 분할을 검토하거나 단일 유지 사유를 PR 본문에 기재하세요.
 - **위험 등급별 리뷰 기준**([Quality Standards](docs/00.workspace/04.quality/0005-quality-standards.md) §4):
   - `low`: 자동 체크 통과 + 작성자 셀프 디프 확인

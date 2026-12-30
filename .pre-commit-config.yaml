@@ -42,13 +42,16 @@ repos:
       - id: debug-statements
       - id: end-of-file-fixer
         stages: [manual]
-        exclude: '^docs/98\.archive/(01\.superseded|02\.retired|03\.resolved)/'
+        # Oxfmt and Ruff own these types; Oxfmt ignores some JSON, so JSON stays.
+        exclude: '^docs/98\.archive/(01\.superseded|02\.retired|03\.resolved)/|\.(ts|mjs|js|css|py)$'
       - id: mixed-line-ending
         stages: [manual]
-        exclude: '^docs/98\.archive/(01\.superseded|02\.retired|03\.resolved)/'
+        # Oxfmt and Ruff own these types; Oxfmt ignores some JSON, so JSON stays.
+        exclude: '^docs/98\.archive/(01\.superseded|02\.retired|03\.resolved)/|\.(ts|mjs|js|css|py)$'
       - id: trailing-whitespace
         stages: [manual]
-        exclude: '^docs/98\.archive/(01\.superseded|02\.retired|03\.resolved)/'
+        # Oxfmt and Ruff own these types; Oxfmt ignores some JSON, so JSON stays.
+        exclude: '^docs/98\.archive/(01\.superseded|02\.retired|03\.resolved)/|\.(ts|mjs|js|css|py)$'
 
   # --- 2. Linting (YAML, Markdown, Shell) ---
   - repo: https://github.com/adrienverge/yamllint.git
@@ -140,10 +143,11 @@ repos:
   - repo: local
     hooks:
       - id: plugin-lint
-        name: Plugin TS/JS Lint (oxlint)
+        name: Plugin Format and Lint (oxfmt, oxlint)
         entry: npm run lint
         language: system
-        files: '^(src|tests/application|\.github/scripts)/.*\.(ts|mjs|js)$|^esbuild\.config\.mjs$'
+        files: '\.(ts|mjs|js|css|json)$'
+        exclude: '^(docs/99\.templates|tests/template_contract)/'
         pass_filenames: false
         stages: [pre-commit]
 

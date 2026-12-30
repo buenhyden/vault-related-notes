@@ -1,0 +1,14 @@
+{
+  "printWidth": 100,
+  "ignorePatterns": [
+    "**/*.md",
+    "**/*.mdx",
+    "**/*.yaml",
+    "**/*.yml",
+    "**/*.toml",
+    "**/*.html",
+    "**/*.{vue,svelte,astro,scss,less,graphql,gql,hbs,handlebars,jsonc,json5}",
+    "docs/99.templates/**",
+    "tests/template_contract/**"
+  ]
+}

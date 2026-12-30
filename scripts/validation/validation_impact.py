@@ -783,5 +783,8 @@ def _application_impacted(paths: set[str], root: Path) -> bool:
         _is_application_only_path(p)
         or p in APP_HARNESS_PATHS
         or p.startswith((".github/checks/", ".github/scripts/"))
+        or p in {".oxfmtrc.json", ".project-template.json"}
+        # `npm run lint` checks the shape of the provider JSON files too.
+        or (p.endswith(".json") and p.startswith((".agents/", ".claude/", ".codex/")))
         for p in paths
     )

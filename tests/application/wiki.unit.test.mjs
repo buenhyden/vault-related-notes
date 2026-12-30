@@ -17,7 +17,11 @@ const row = (path, similarity, extra = {}) => ({
   content_sha256: "a".repeat(64),
   ...extra,
 });
-const answer = (json, { status = 200, headers = { "Wiki-Contract": "1.0" } } = {}) => ({ status, headers, json });
+const answer = (json, { status = 200, headers = { "Wiki-Contract": "1.0" } } = {}) => ({
+  status,
+  headers,
+  json,
+});
 const found = (results, extra = {}) => ({
   status: "FOUND",
   document: { path: OPEN, content_sha256: "o".repeat(64) },
@@ -29,13 +33,22 @@ const found = (results, extra = {}) => ({
 });
 
 // Runs `wiki.related` against one canned answer and returns the request beside the result.
-async function related(json, { limit = 10, exclude = [], minScore = 0, state = async () => "current" } = {}) {
+async function related(
+  json,
+  { limit = 10, exclude = [], minScore = 0, state = async () => "current" } = {},
+) {
   const requests = [];
   const call = wiki.client(CONFIG, async (request) => {
     requests.push(request);
     return answer(json);
   });
-  const result = await wiki.related(call, OPEN, { project: "vault", limit, exclude, minScore, state });
+  const result = await wiki.related(call, OPEN, {
+    project: "vault",
+    limit,
+    exclude,
+    minScore,
+    state,
+  });
   return { result, requests, body: requests[0] && JSON.parse(requests[0].body) };
 }
 
@@ -49,22 +62,33 @@ test("a request goes to the HTTPS address with the token in its header only", as
   assert.deepEqual(body.links, { min_similarity: 0.6, limit: 50 });
 
   const unsent = async () => assert.fail("no request without an HTTPS address and a token");
-  for (const config of [{ ...CONFIG, url: "http://wiki.example" }, { ...CONFIG, url: "" }, { ...CONFIG, token: "" }]) {
+  for (const config of [
+    { ...CONFIG, url: "http://wiki.example" },
+    { ...CONFIG, url: "" },
+    { ...CONFIG, token: "" },
+  ]) {
     await assert.rejects(wiki.client(config, unsent)("/v1/related", {}), /Wiki HTTPS 주소와 토큰/u);
   }
 });
 
 test("only patterns the Wiki understands are sent, and the personal bundle always is", async () => {
   const bundle = "**/R-Personal-Briefing";
-  assert.deepEqual(wiki.exclude(["/30_PARA/39_Archives/", "AGENTS.md", "**/README.md", "Templates"]), [
-    bundle,
-    "30_PARA/39_Archives",
-    "**/AGENTS.md",
-    "**/README.md",
-    "Templates",
-  ]);
+  assert.deepEqual(
+    wiki.exclude(["/30_PARA/39_Archives/", "AGENTS.md", "**/README.md", "Templates"]),
+    [bundle, "30_PARA/39_Archives", "**/AGENTS.md", "**/README.md", "Templates"],
+  );
   // The API would hide more than the plugin's own rule, or refuse the request.
-  assert.deepEqual(wiki.exclude(["**/Templates", "**/a/b.md", "*-Dashboard.md", "10_Inbox/**", "a?.md", "x".repeat(201)]), [bundle]);
+  assert.deepEqual(
+    wiki.exclude([
+      "**/Templates",
+      "**/a/b.md",
+      "*-Dashboard.md",
+      "10_Inbox/**",
+      "a?.md",
+      "x".repeat(201),
+    ]),
+    [bundle],
+  );
   assert.equal(wiki.exclude(Array.from({ length: 300 }, (_, i) => `folder-${i}`)).length, 200);
 
   const { result, body } = await related(
@@ -77,13 +101,22 @@ test("only patterns the Wiki understands are sent, and the personal bundle alway
     { limit: 1, exclude: ["*-Dashboard.md"] },
   );
   assert.equal(body.limit, 50, "spare notes replace those that the plugin leaves out");
-  assert.deepEqual(result.items.map((item) => item.path), ["20_ZK/kept.md"]);
+  assert.deepEqual(
+    result.items.map((item) => item.path),
+    ["20_ZK/kept.md"],
+  );
 });
 
 test("an excluded open note is never sent", async () => {
   for (const path of ["30_PARA/R-Personal-Briefing/today.md", "AGENTS.md"]) {
     const call = async () => assert.fail("no request");
-    const result = await wiki.related(call, path, { project: "", limit: 10, exclude: ["AGENTS.md"], minScore: 0, state: async () => "current" });
+    const result = await wiki.related(call, path, {
+      project: "",
+      limit: 10,
+      exclude: ["AGENTS.md"],
+      minScore: 0,
+      state: async () => "current",
+    });
     assert.deepEqual([result.items, result.edges], [[], []]);
     assert.match(result.message, /제외/u);
   }
@@ -114,17 +147,35 @@ test("notes keep their order and links follow the notes that are shown", async (
     { path: "20_ZK/c.md", title: "20_ZK/c.md", heading: "", excerpt: "body", score: 0.91 },
     { path: "20_ZK/d.md", title: "d.md", heading: "", excerpt: "body", score: 0.9 },
   ]);
-  assert.deepEqual(result.edges, [[0, 1, 0.97], [0, 2, 0.93]], "closest first, and closer than the open note's best match");
+  assert.deepEqual(
+    result.edges,
+    [
+      [0, 1, 0.97],
+      [0, 2, 0.93],
+    ],
+    "closest first, and closer than the open note's best match",
+  );
   assert.match(result.message, /볼트에 없는 노트 1개/u);
 });
 
 test("each state of the answer has its own message", async () => {
   const message = async (json, options) => (await related(json, options)).result.message;
   assert.equal(await message(found([row("20_ZK/b.md", 0.9)])), "");
-  assert.match(await message(found([row("20_ZK/b.md", 0.9)]), { state: async (path) => (path === OPEN ? "changed" : "current") }), /마지막으로 수집된 내용/u);
-  assert.match(await message(found([row("20_ZK/b.md", 0.9)], { complete: false, gaps: ["BEHIND"] })), /아직 반영되지 않은/u);
+  assert.match(
+    await message(found([row("20_ZK/b.md", 0.9)]), {
+      state: async (path) => (path === OPEN ? "changed" : "current"),
+    }),
+    /마지막으로 수집된 내용/u,
+  );
+  assert.match(
+    await message(found([row("20_ZK/b.md", 0.9)], { complete: false, gaps: ["BEHIND"] })),
+    /아직 반영되지 않은/u,
+  );
   assert.equal(await message(found([], { status: "NO_NEIGHBOR" })), "관련 노트가 없습니다.");
-  assert.match(await message({ status: "NO_NEIGHBOR", complete: false }), /관련 노트가 없습니다\. .*아직 반영되지 않은/u);
+  assert.match(
+    await message({ status: "NO_NEIGHBOR", complete: false }),
+    /관련 노트가 없습니다\. .*아직 반영되지 않은/u,
+  );
   assert.match(await message({ status: "NOT_COLLECTED" }), /수집되지 않은 노트/u);
   assert.match(await message({ status: "NOT_EMBEDDED" }), /준비 중/u);
   await assert.rejects(message({ status: "UNAVAILABLE" }), /잠시 뒤/u);
@@ -136,7 +187,10 @@ test("each state of the answer has its own message", async () => {
 test("HTTP failures say what to do and never show the token", async () => {
   const fail = async (response, pattern) => {
     const call = wiki.client(CONFIG, async () => response);
-    await assert.rejects(call("/v1/related", {}), (error) => pattern.test(error.message) && !error.message.includes(TOKEN));
+    await assert.rejects(
+      call("/v1/related", {}),
+      (error) => pattern.test(error.message) && !error.message.includes(TOKEN),
+    );
   };
   await fail(answer({}, { status: 401 }), /토큰/u);
   await fail(answer({}, { status: 403 }), /권한/u);
@@ -146,7 +200,13 @@ test("HTTP failures say what to do and never show the token", async () => {
   await fail(answer({}, { headers: {} }), /잠시 뒤/u);
   await fail(answer({}, { headers: { "wiki-contract": "2.0" } }), /업데이트/u);
   await fail(answer({}, { headers: { "content-type": "text/html" } }), /로그인 페이지/u);
-  const broken = { status: 200, headers: { "wiki-contract": "1.4" }, get json() { throw new SyntaxError(TOKEN); } };
+  const broken = {
+    status: 200,
+    headers: { "wiki-contract": "1.4" },
+    get json() {
+      throw new SyntaxError(TOKEN);
+    },
+  };
   await fail(broken, /응답 형식/u);
 });
 
@@ -156,7 +216,10 @@ test("a request that never ends is given up", async () => {
 });
 
 test("an answer without the contract header came from the gateway", async () => {
-  for (const [status, pattern] of [[403, /이 컴퓨터/u], [404, /열리지 않았/u]]) {
+  for (const [status, pattern] of [
+    [403, /이 컴퓨터/u],
+    [404, /열리지 않았/u],
+  ]) {
     for (const headers of [{}, { "content-type": "text/html" }]) {
       const call = wiki.client(CONFIG, async () => ({ status, headers }));
       await assert.rejects(call("/v1/related", {}), pattern);
@@ -168,7 +231,11 @@ test("a broken connection is reported without its address", async () => {
   const call = wiki.client(CONFIG, async () => {
     throw new Error(`connect ECONNREFUSED wiki.example ${TOKEN}`);
   });
-  await assert.rejects(call("/v1/related", {}), (error) => /연결하지 못했습니다/u.test(error.message) && !/example|made-up/u.test(error.message));
+  await assert.rejects(
+    call("/v1/related", {}),
+    (error) =>
+      /연결하지 못했습니다/u.test(error.message) && !/example|made-up/u.test(error.message),
+  );
 });
 
 test("the connection check excludes the personal bundle and reads both answers", async () => {

@@ -117,7 +117,8 @@ test("the personal bundle is excluded whatever the patterns say, as in the CLI",
   const fixture = JSON.parse(
     readFileSync(path.join(repoRoot, "tests/application/fixtures/exclusion-contract.json"), "utf8"),
   );
-  for (const [file, expected] of fixture.without_patterns) assert.equal(core.excluded(file, []), expected, file);
+  for (const [file, expected] of fixture.without_patterns)
+    assert.equal(core.excluded(file, []), expected, file);
 });
 
 test("characters that cannot be seen are shown as their code, and links keep the original text", () => {
@@ -131,7 +132,10 @@ test("characters that cannot be seen are shown as their code, and links keep the
     ["\u{1F468}\u200D\u{1F469}\u200D\u{1F467}", "\u{1F468}\u200D\u{1F469}\u200D\u{1F467}"],
     ["\u{E0041}", "[U+E0041]"],
     ["가\u200D\u{1F600}", "가[U+200D]\u{1F600}"],
-    ["\u2764\uFE0F\u200D\u{1F525} 1\uFE0F\u20E3 \u{1F469}\u{1F3FD}\u200D\u{1F4BB}", "\u2764\uFE0F\u200D\u{1F525} 1\uFE0F\u20E3 \u{1F469}\u{1F3FD}\u200D\u{1F4BB}"],
+    [
+      "\u2764\uFE0F\u200D\u{1F525} 1\uFE0F\u20E3 \u{1F469}\u{1F3FD}\u200D\u{1F4BB}",
+      "\u2764\uFE0F\u200D\u{1F525} 1\uFE0F\u20E3 \u{1F469}\u{1F3FD}\u200D\u{1F4BB}",
+    ],
     ["가\uFE0F\u{E0100}\u034F\u2800\u2028", "가[U+FE0F][U+E0100][U+034F][U+2800][U+2028]"],
     ["2026\uFE0F", "2026[U+FE0F]"],
     [2026, "2026"], // a stored title can be a number, as in `title: 2026`
@@ -284,24 +288,58 @@ test("minScore normalization clamps to [0, 1]", () => {
 test("wikilink formats path without .md and folderGroup assigns known, custom deterministic, and root groups", () => {
   assert.equal(core.wikilink({ path: "20_ZK/note.md", title: "Note" }), "[[20_ZK/note|Note]]");
   assert.equal(core.wikilink({ path: "plain", title: "Plain" }), "[[plain|Plain]]");
-  assert.deepEqual(core.folderGroup("10_Inbox/a.md"), { key: "10_Inbox", cls: "vrn-inbox", label: "Inbox" });
+  assert.deepEqual(core.folderGroup("10_Inbox/a.md"), {
+    key: "10_Inbox",
+    cls: "vrn-inbox",
+    label: "Inbox",
+  });
   assert.deepEqual(core.folderGroup("20_ZK/a.md"), { key: "20_ZK", cls: "vrn-zk", label: "ZK" });
-  assert.deepEqual(core.folderGroup("30_PARA/a.md"), { key: "30_PARA", cls: "vrn-para", label: "PARA" });
-  assert.deepEqual(core.folderGroup("orphan.md"), { key: "__other__", cls: "vrn-other", label: "기타" });
+  assert.deepEqual(core.folderGroup("30_PARA/a.md"), {
+    key: "30_PARA",
+    cls: "vrn-para",
+    label: "PARA",
+  });
+  assert.deepEqual(core.folderGroup("orphan.md"), {
+    key: "__other__",
+    cls: "vrn-other",
+    label: "기타",
+  });
   const custom1 = core.folderGroup("40_Journal/day.md");
   const custom2 = core.folderGroup("40_Journal/other.md");
   assert.deepEqual(custom1, custom2, "custom folder grouping is deterministic");
   assert.equal(custom1.key, "40_Journal");
   assert.equal(custom1.label, "40_Journal");
   assert.match(custom1.cls, /^vrn-cat-[1-4]$/u);
-  assert.equal(core.rootClass("40_Journal/day.md"), "vrn-other", "rootClass stays backwards-compatible");
+  assert.equal(
+    core.rootClass("40_Journal/day.md"),
+    "vrn-other",
+    "rootClass stays backwards-compatible",
+  );
 });
 
 test("filterAndSort and filterGraph filter by link state, folder group, and query, sort cleanly, and remap peer edges", () => {
   const items = [
-    { path: "20_ZK/beta.md", title: "Beta", heading: "Intro", excerpt: "vector search", score: 0.92 },
-    { path: "10_Inbox/alpha.md", title: "Alpha", heading: "Plan", excerpt: "graph notes", score: 0.85 },
-    { path: "40_Journal/gamma.md", title: "Gamma", heading: "Retro", excerpt: "daily log", score: 0.78 },
+    {
+      path: "20_ZK/beta.md",
+      title: "Beta",
+      heading: "Intro",
+      excerpt: "vector search",
+      score: 0.92,
+    },
+    {
+      path: "10_Inbox/alpha.md",
+      title: "Alpha",
+      heading: "Plan",
+      excerpt: "graph notes",
+      score: 0.85,
+    },
+    {
+      path: "40_Journal/gamma.md",
+      title: "Gamma",
+      heading: "Retro",
+      excerpt: "daily log",
+      score: 0.78,
+    },
   ];
   const linked = new Set(["20_ZK/beta.md"]);
   const isLinked = (p) => linked.has(p);
@@ -335,7 +373,14 @@ test("filterAndSort and filterGraph filter by link state, folder group, and quer
     ["10_Inbox/alpha.md", "20_ZK/beta.md", "40_Journal/gamma.md"],
   );
 
-  const result = { items, edges: [[0, 1, 0.9], [1, 2, 0.8], [0, 2, 0.75]] };
+  const result = {
+    items,
+    edges: [
+      [0, 1, 0.9],
+      [1, 2, 0.8],
+      [0, 2, 0.75],
+    ],
+  };
   const filteredGraph = core.filterGraph(result, isLinked, { unlinkedOnly: true });
   assert.deepEqual(
     filteredGraph.items.map((i) => i.path),
@@ -348,19 +393,35 @@ test("fitViewBox, labelOffsets, and edgeStyle produce deterministic bounded geom
   const emptyBox = core.fitViewBox([]);
   assert.ok(emptyBox.w >= 120 && emptyBox.h >= 120);
   const tightBox = core.fitViewBox([{ x: 105, y: 105 }]);
-  const wideBox = core.fitViewBox([{ x: 10, y: 15 }, { x: 190, y: 185 }]);
+  const wideBox = core.fitViewBox([
+    { x: 10, y: 15 },
+    { x: 190, y: 185 },
+  ]);
   assert.ok(wideBox.w > tightBox.w && wideBox.h > tightBox.h, "viewBox adapts to node spread");
-  assert.ok(wideBox.x < 10 && wideBox.x + wideBox.w > 190 && wideBox.y < 15 && wideBox.y + wideBox.h > 185);
+  assert.ok(
+    wideBox.x < 10 && wideBox.x + wideBox.w > 190 && wideBox.y < 15 && wideBox.y + wideBox.h > 185,
+  );
 
-  const crowded = [{ x: 100, y: 60 }, { x: 102, y: 61 }, { x: 100, y: 100 }];
+  const crowded = [
+    { x: 100, y: 60 },
+    { x: 102, y: 61 },
+    { x: 100, y: 100 },
+  ];
   const offsets = core.labelOffsets(crowded, ["Alpha Note", "Beta Note", "Center Near"]);
   assert.equal(offsets.length, 3);
-  assert.deepEqual(offsets, core.labelOffsets(crowded, ["Alpha Note", "Beta Note", "Center Near"]), "deterministic");
+  assert.deepEqual(
+    offsets,
+    core.labelOffsets(crowded, ["Alpha Note", "Beta Note", "Center Near"]),
+    "deterministic",
+  );
   const sep = Math.hypot(offsets[0].x - offsets[1].x, offsets[0].y - offsets[1].y);
   assert.ok(sep >= 8, `colliding labels separate (got ${sep.toFixed(2)})`);
   for (let i = 0; i < crowded.length; i++) {
     assert.ok(Math.abs(offsets[i].x - crowded[i].x) <= 20, "x stays near node");
-    assert.ok(offsets[i].y - crowded[i].y >= -18 && offsets[i].y - crowded[i].y <= 26, "y stays near node");
+    assert.ok(
+      offsets[i].y - crowded[i].y >= -18 && offsets[i].y - crowded[i].y <= 26,
+      "y stays near node",
+    );
   }
 
   const lo = core.edgeStyle(0.5, 0.5, 0.9);
@@ -375,7 +436,14 @@ test("fitViewBox, labelOffsets, and edgeStyle produce deterministic bounded geom
 test("DESIGN.md and styles.css define SPEC-0064 category tokens and graph/panel components", () => {
   const design = readFileSync(path.join(repoRoot, "DESIGN.md"), "utf8");
   const css = readFileSync(path.join(repoRoot, "styles.css"), "utf8");
-  for (const cls of [".vrn-pin", ".vrn-controls", ".vrn-filter-chip", ".vrn-graph-toolbar", ".vrn-inspector", ".vrn-item-actions"]) {
+  for (const cls of [
+    ".vrn-pin",
+    ".vrn-controls",
+    ".vrn-filter-chip",
+    ".vrn-graph-toolbar",
+    ".vrn-inspector",
+    ".vrn-item-actions",
+  ]) {
     assert.ok(design.includes(cls), `DESIGN.md documents ${cls}`);
     assert.ok(css.includes(cls), `styles.css defines ${cls}`);
   }
@@ -391,14 +459,18 @@ test("DESIGN.md and styles.css define SPEC-0064 category tokens and graph/panel 
 
 test("the theme colour mixes in styles.css meet WCAG 2.2 AA in the default and Minimal themes", () => {
   const css = readFileSync(path.join(repoRoot, "styles.css"), "utf8");
-  const themes = JSON.parse(readFileSync(new URL("./fixtures/theme-colors.json", import.meta.url), "utf8")).themes;
+  const themes = JSON.parse(
+    readFileSync(new URL("./fixtures/theme-colors.json", import.meta.url), "utf8"),
+  ).themes;
   const share = (pattern) => Number(css.match(pattern)[1]) / 100;
   const text = share(/--vrn-mix-text: (\d+)%/u);
   const graphic = {
     light: share(/--vrn-mix-graphic: (\d+)%/u),
     dark: share(/\.theme-dark[^{]*\{\s*--vrn-mix-graphic: (\d+)%/u),
   };
-  const [light, dark] = [...css.matchAll(/--vrn-surface: (#[0-9A-F]{6});/gu)].map((match) => match[1]);
+  const [light, dark] = [...css.matchAll(/--vrn-surface: (#[0-9A-Fa-f]{6});/gu)].map(
+    (match) => match[1],
+  );
   const surface = { light, dark };
   // A host background may be translucent (wallpaper snippets), so it cannot be a text colour.
   const supports = css.slice(css.indexOf("@supports (color: color-mix"));
@@ -410,7 +482,9 @@ test("the theme colour mixes in styles.css meet WCAG 2.2 AA in the default and M
   const mix = (a, b, part) => rgb(a).map((value, i) => value * part + rgb(b)[i] * (1 - part));
   const luminance = (color) =>
     color
-      .map((value) => (value / 255 <= 0.04045 ? value / 255 / 12.92 : ((value / 255 + 0.055) / 1.055) ** 2.4))
+      .map((value) =>
+        value / 255 <= 0.04045 ? value / 255 / 12.92 : ((value / 255 + 0.055) / 1.055) ** 2.4,
+      )
       .reduce((sum, value, i) => sum + value * [0.2126, 0.7152, 0.0722][i], 0);
   const contrast = (a, b) => {
     const [low, high] = [luminance(a), luminance(b)].sort((x, y) => x - y);

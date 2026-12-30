@@ -82,9 +82,16 @@ class FormatterScopeTests(unittest.TestCase):
     def test_formatter_attempts_every_hook_and_preserves_failures(self) -> None:
         hooks = _style_hooks()
         self.assertTrue(hooks)
-        for failed_hook in (None, hooks[0], hooks[-1]):
+        # Stubs and a temporary directory keep the real formatter off this checkout.
+        for failed_hook, installed in (
+            (None, True),
+            (hooks[0], True),
+            (hooks[-1], True),
+            ("npm-format", True),
+            (None, False),
+        ):
             with (
-                self.subTest(failed_hook=failed_hook),
+                self.subTest(failed_hook=failed_hook, installed=installed),
                 tempfile.TemporaryDirectory() as directory,
             ):
                 root = Path(directory)
@@ -97,9 +104,21 @@ class FormatterScopeTests(unittest.TestCase):
                     encoding="utf-8",
                 )
                 runner.chmod(0o700)
+                npm = root / "npm"
+                npm.write_text(
+                    "#!/bin/sh\n"
+                    'echo "npm-$2" >> "$FORMAT_TEST_CALLS"\n'
+                    'if [ "npm-$2" = "$FORMAT_TEST_FAILURE" ]; then exit 1; fi\n',
+                    encoding="utf-8",
+                )
+                npm.chmod(0o700)
+                if installed:
+                    program = root / "node_modules/oxfmt/bin/oxfmt"
+                    program.parent.mkdir(parents=True)
+                    program.write_text("", encoding="utf-8")
                 result = subprocess.run(
                     ["bash", str(FORMAT_SCRIPT)],
-                    cwd=ROOT,
+                    cwd=root,
                     env={
                         **os.environ,
                         "PATH": f"{root}{os.pathsep}{os.environ['PATH']}",
@@ -110,7 +129,8 @@ class FormatterScopeTests(unittest.TestCase):
                     text=True,
                     check=False,
                 )
-                self.assertEqual(list(hooks), calls.read_text("utf-8").splitlines())
+                expected = [*hooks, *(["npm-format"] if installed else [])]
+                self.assertEqual(expected, calls.read_text("utf-8").splitlines())
                 self.assertEqual(int(failed_hook is not None), result.returncode)
                 if failed_hook:
                     self.assertIn(

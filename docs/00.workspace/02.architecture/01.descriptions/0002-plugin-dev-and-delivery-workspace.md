@@ -1,10 +1,10 @@
 ---
 title: "Plugin Development and Delivery Workspace"
-version: "1.1.5"
+version: "1.1.6"
 type: "governance/workspace-architecture"
 status: "active"
 owner: "System Architect"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-AD-0002"
 initial_authorization: "SPEC-0065-TSK-0001"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
@@ -45,7 +45,7 @@ publication. This document does not redefine Stage 00 policies, Stage 99 forms, 
 | Binding | Actual source or location | Owning concern |
 | --- | --- | --- |
 | Plugin source, styles, design tokens, and manifest | `src/core.ts`, `src/wiki.ts`, `src/main.ts`, `styles.css`, `DESIGN.md`, `manifest.json`, `esbuild.config.mjs`, `tsconfig.json` | Frontend Engineer; product design and ADR boundaries live in Stage 02 |
-| Dependency lock and runtime pins | `package.json`, `package-lock.json`, `.node-version` (`26.15.1`), `.python-version` (`3.14.11`), `scripts/setup/validation-env.lock` | Frontend Engineer (Node devDependencies: `typescript 7.1.2`, `esbuild 0.28.2`, `oxlint 1.100.0`, `obsidian 1.16.0`, `@types/node 26.6.12`; zero runtime `dependencies`); Platform Engineer (validation lock) |
+| Dependency lock and runtime pins | `package.json`, `package-lock.json`, `.node-version` (`26.15.1`), `.python-version` (`3.14.11`), `scripts/setup/validation-env.lock` | Frontend Engineer (Node devDependencies: `typescript 7.1.2`, `esbuild 0.28.2`, `oxlint 1.100.0`, `oxfmt 0.85.0`, `obsidian 1.16.0`, `@types/node 26.6.12`; zero runtime `dependencies`); Platform Engineer (validation lock) |
 | Plugin unit and integration tests | `tests/application/` (`core.unit.test.mjs`, `plugin.integration.test.mjs`, `plugin.view.integration.test.mjs`, `wiki.unit.test.mjs`, `plugin.wiki.integration.test.mjs`, `plugin-harness.mjs`, `fixtures/exclusion-contract.json`) | Frontend Engineer; `tests/application/README.md` and `tests/application/triage-pr-review.unit.test.mjs` are owned by QA Inspector |
 | Repository contract tests | `tests/template_contract/**` executed via `scripts/qa/contract-shards.py` | QA Inspector |
 | Local Git hooks | `.pre-commit-config.yaml`, `.cz.toml`, `.gitmessage`, `scripts/harness/install-push-guard.sh`, `scripts/harness/git-hooks/pre-push`, `scripts/harness/protected-branch-push.py` | Governance Architect and Platform Engineer |
@@ -57,10 +57,10 @@ publication. This document does not redefine Stage 00 policies, Stage 99 forms, 
 The development loop separates fast zero-build static/unit feedback from single-pass
 bundle-and-coverage verification:
 
-1. **Authoring & Static Checks**: `npm run lint` (`oxlint --deny-warnings src tests/application esbuild.config.mjs .github/scripts`), `npm run typecheck` (`tsc --noEmit`), and `npm run test:unit` (Node 26 native TypeScript stripping against `src/core.ts` and `.github/scripts/triage-pr-review.mjs`).
+1. **Authoring & Static Checks**: `npm run lint` (`oxfmt --check .`, then `oxlint --deny-warnings src tests/application esbuild.config.mjs .github/scripts`), `npm run typecheck` (`tsc --noEmit`), and `npm run test:unit` (Node 26 native TypeScript stripping against `src/core.ts` and `.github/scripts/triage-pr-review.mjs`).
 2. **Bundling & Integration Coverage**: `npm run build:bundle` (`node esbuild.config.mjs production`) compiles `src/main.ts` + `src/core.ts` into `main.js` (keeping `obsidian`, `electron`, and `node:*` external). `npm run test:coverage` builds once, executes all `tests/application/` suites under `node --test --experimental-test-coverage`, and writes `coverage/lcov.info`. `npm run check` runs `lint` + `typecheck` + `test:coverage` in one non-redundant pass, and `.github/checks/check-coverage.sh` enforces `>= 90%` line coverage on `src/core.ts` and `coverageFloors["main.js"] = 90`.
 3. **PR Triage & Quality Gates**: opening or updating a PR against `main` triggers path-based checks in `ci-global.yml`, security checks in `ci-security.yml`, Conventional Commit PR title validation in `pr-lint.yml`, and trusted-base size/high-risk labeling in `labeler.yml` via `.github/scripts/triage-pr-review.mjs`.
-4. **Release Publication**: after bumping `manifest.json`, `package.json`, `package-lock.json`, `README.md`, and `CHANGELOG.md` on `main`, pushing a matching numeric Git tag (e.g. `0.9.2`, no `v` prefix) triggers `.github/workflows/plugin-release.yml`, which verifies `main` ancestry, version parity, `lint-format`, `oxlint`, `tsc`, and `npm test` in a clean checkout before uploading `main.js`, `manifest.json`, and `styles.css` to a Draft Release, verifying uploaded byte counts, and publishing for BRAT.
+4. **Release Publication**: after bumping `manifest.json`, `package.json`, `package-lock.json`, `README.md`, and `CHANGELOG.md` on `main`, pushing a matching numeric Git tag (e.g. `0.9.2`, no `v` prefix) triggers `.github/workflows/plugin-release.yml`, which verifies `main` ancestry, version parity, `lint-format`, `oxfmt --check`, `oxlint`, `tsc`, and `npm test` in a clean checkout before uploading `main.js`, `manifest.json`, and `styles.css` to a Draft Release, verifying uploaded byte counts, and publishing for BRAT.
 
 ###### Delivery Flow Diagram
 
@@ -88,8 +88,8 @@ flowchart LR
 
 | Stage | Trigger / Command | Checks Executed | Failure Boundary |
 | --- | --- | --- | --- |
-| Local development | `npm run dev` / `npm run check` | Watch build or single-pass `oxlint`, `tsc --noEmit`, `esbuild`, `node:test`, LCOV coverage | Blocks local readiness until 0 lint warnings, 0 type errors, 100% passing tests, and `>= 90%` floors |
-| Commit hook (`pre-commit`, `commit-msg`) | `git commit` | `plugin-lint` (`oxlint`), `markdownlint-cli2`, `check-json`, `gitleaks`, `validate-docs-schema` (`--stage commit`), Commitizen & merge/revert exception check | Blocks commit; `doc-readiness` and full `lifecycle-corpus` defer to PR |
+| Local development | `npm run dev` / `npm run check` | Watch build or single-pass `oxfmt --check`, `oxlint`, `tsc --noEmit`, `esbuild`, `node:test`, LCOV coverage | Blocks local readiness until 0 lint warnings, 0 type errors, 100% passing tests, and `>= 90%` floors |
+| Commit hook (`pre-commit`, `commit-msg`) | `git commit` | `plugin-lint` (`oxfmt --check`, `oxlint`), `markdownlint-cli2`, `check-json`, `gitleaks`, `validate-docs-schema` (`--stage commit`), Commitizen & merge/revert exception check | Blocks commit; `doc-readiness` and full `lifecycle-corpus` defer to PR |
 | Push hook (`pre-push`) | `git push` | `protected-branch-push.py` (refuses direct push to `main`), `bandit` (Python), `plugin-pre-push` (`typecheck` + `test:unit`) | Blocks push before touching remote refs |
 | PR CI (`main`) | Pull request to `main` | `ci-global.yml` (`pre-commit` incl. `lint`/`typecheck`, `test-coverage` when app/`.github/scripts/` touched, 2-shard `contract-tests`, `ci-result`), `ci-security.yml` (`gitleaks`, `zizmor`, `actionlint`, `bandit`), `pr-lint.yml`, `labeler.yml` | Blocks merge until all required checks pass |
 | Release tag (`[0-9]+.[0-9]+.[0-9]+`) | `git push origin <semver>` | `plugin-release.yml` clean-room verification, Draft Release asset upload, byte verification, publish | Aborts publication on ancestry, version, check, or asset mismatch |

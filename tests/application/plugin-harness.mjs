@@ -21,7 +21,14 @@ export class FakeElement {
       add: (name) => this.classes.add(name),
       remove: (name) => this.classes.delete(name),
       contains: (name) => this.classes.has(name),
-      toggle: (name, on) => (on === undefined ? (this.classes.has(name) ? (this.classes.delete(name), false) : (this.classes.add(name), true)) : on ? (this.classes.add(name), true) : (this.classes.delete(name), false)),
+      toggle: (name, on) =>
+        on === undefined
+          ? this.classes.has(name)
+            ? (this.classes.delete(name), false)
+            : (this.classes.add(name), true)
+          : on
+            ? (this.classes.add(name), true)
+            : (this.classes.delete(name), false),
     };
   }
   empty() {
@@ -49,7 +56,8 @@ export class FakeElement {
   }
   setAttribute(name, value) {
     this.attributes[name] = value;
-    if (name === "class") for (const part of value.split(" ").filter(Boolean)) this.classes.add(part);
+    if (name === "class")
+      for (const part of value.split(" ").filter(Boolean)) this.classes.add(part);
     if (name === "viewBox" && this.initialViewBoxWidth === undefined) {
       const width = Number(String(value).split(" ")[2]);
       if (Number.isFinite(width) && width > 0) this.initialViewBoxWidth = width;
@@ -367,18 +375,37 @@ export function loadBuiltPlugin() {
   };
 }
 
-export const wikiRow = (path, similarity) => ({ path, similarity, title: path, heading: "", text: "", content_sha256: "0".repeat(64) });
+export const wikiRow = (path, similarity) => ({
+  path,
+  similarity,
+  title: path,
+  heading: "",
+  text: "",
+  content_sha256: "0".repeat(64),
+});
 
 /** Answers each request with the rows that `rows` returns, and lists what was sent. */
 export function serveWiki(h, rows) {
   const requests = [];
-  h.app.secretStorage.getSecret = (id) => (id.endsWith("wiki-url") ? "https://wiki.example" : id.endsWith("wiki-token") ? "made-up-token" : null);
+  h.app.secretStorage.getSecret = (id) =>
+    id.endsWith("wiki-url")
+      ? "https://wiki.example"
+      : id.endsWith("wiki-token")
+        ? "made-up-token"
+        : null;
   h.setSendPanel(async (request) => {
     requests.push({ url: request.url, body: JSON.parse(request.body) });
     return {
       status: 200,
       headers: { "Wiki-Contract": "1.0" },
-      json: { status: "FOUND", meaning: "USED", results: rows(), links: [], complete: true, gaps: [] },
+      json: {
+        status: "FOUND",
+        meaning: "USED",
+        results: rows(),
+        links: [],
+        complete: true,
+        gaps: [],
+      },
     };
   });
   return requests;

@@ -72,7 +72,13 @@ const extra = (app: App) => app as unknown as AppExtra;
 const send: Send = (request) => requestUrl(request) as unknown as ReturnType<Send>;
 
 // Hover preview and drag-to-link, the way Obsidian's own file lists behave.
-function wireLink(app: App, hoverParent: unknown, el: HTMLElement | SVGElement, path: string, sourcePath: string) {
+function wireLink(
+  app: App,
+  hoverParent: unknown,
+  el: HTMLElement | SVGElement,
+  path: string,
+  sourcePath: string,
+) {
   (el as HTMLElement).draggable = true;
   el.addEventListener("dragstart", (event) => {
     const link = app.fileManager.generateMarkdownLink(
@@ -120,7 +126,9 @@ class RelatedView extends ItemView {
       this.last.result = {
         ...result,
         items: result.items.filter((_, i) => i !== gone),
-        edges: result.edges.filter(([a, b]) => a !== gone && b !== gone).map(([a, b, s]) => [place(a), place(b), s]),
+        edges: result.edges
+          .filter(([a, b]) => a !== gone && b !== gone)
+          .map(([a, b, s]) => [place(a), place(b), s]),
       };
       if (result.items.length === 1) this.last.message = "관련 노트가 없습니다.";
     }
@@ -147,7 +155,10 @@ class RelatedView extends ItemView {
     root.empty();
     root.addClass("vrn-view");
     const head = root.createEl("div", { cls: "vrn-head" });
-    head.createEl("div", { cls: "vrn-title", text: file ? core.visible(file.basename) : "관련 노트" });
+    head.createEl("div", {
+      cls: "vrn-title",
+      text: file ? core.visible(file.basename) : "관련 노트",
+    });
     const actions = head.createEl("div", { cls: "vrn-actions" });
     if (file) {
       const pinned = this.plugin.pinnedPath === file.path;
@@ -168,7 +179,10 @@ class RelatedView extends ItemView {
       });
       toggle.addEventListener("click", () => this.toggleMode());
     }
-    const more = actions.createEl("button", { cls: "vrn-menu clickable-icon", attr: { "aria-label": "메뉴" } });
+    const more = actions.createEl("button", {
+      cls: "vrn-menu clickable-icon",
+      attr: { "aria-label": "메뉴" },
+    });
     more.setText("⋯");
     more.addEventListener("click", (event) => this.openMenu(event));
     if (message) root.createEl("div", { cls: "vrn-status", text: core.visible(message) });
@@ -251,7 +265,10 @@ class RelatedView extends ItemView {
     }
     if (!visible.items.length) {
       if (result.items.length) {
-        this.bodyEl.createEl("div", { cls: "vrn-empty", text: "필터 조건과 일치하는 관련 노트가 없습니다." });
+        this.bodyEl.createEl("div", {
+          cls: "vrn-empty",
+          text: "필터 조건과 일치하는 관련 노트가 없습니다.",
+        });
       }
       return;
     }
@@ -388,13 +405,28 @@ class RelatedView extends ItemView {
       if (!seen.has(group.key)) seen.set(group.key, group);
     }
     const order = (key: string) =>
-      key === "10_Inbox" ? 0 : key === "20_ZK" ? 1 : key === "30_PARA" ? 2 : key === "__other__" ? 4 : 3;
-    return [...seen.values()].sort((a, b) => order(a.key) - order(b.key) || a.key.localeCompare(b.key, "ko"));
+      key === "10_Inbox"
+        ? 0
+        : key === "20_ZK"
+          ? 1
+          : key === "30_PARA"
+            ? 2
+            : key === "__other__"
+              ? 4
+              : 3;
+    return [...seen.values()].sort(
+      (a, b) => order(a.key) - order(b.key) || a.key.localeCompare(b.key, "ko"),
+    );
   }
 
   // Modelled on Obsidian's graph view: settled layout, wheel zoom, background pan, node drag,
   // hover focus that dims everything not connected, and solid lines for existing wikilinks.
-  renderGraph(root: HTMLElement, file: TFile, { items, edges }: Related, fullResult: Related = { items, edges }) {
+  renderGraph(
+    root: HTMLElement,
+    file: TFile,
+    { items, edges }: Related,
+    fullResult: Related = { items, edges },
+  ) {
     if (!fullResult.items.length) return;
     const el = (tag: string, attrs: Record<string, string | number>, parent: Element) => {
       const node = document.createElementNS(SVG_NS, tag) as SVGElement;
@@ -407,25 +439,49 @@ class RelatedView extends ItemView {
       const HOME = core.fitViewBox(pos);
       let box = { ...HOME };
       const toolbar = root.createEl("div", { cls: "vrn-graph-toolbar" });
-      const zoomInBtn = toolbar.createEl("button", { cls: "vrn-tool-btn vrn-zoom-in", text: "+", attr: { "aria-label": "확대" } });
-      const zoomOutBtn = toolbar.createEl("button", { cls: "vrn-tool-btn vrn-zoom-out", text: "−", attr: { "aria-label": "축소" } });
-      const fitBtn = toolbar.createEl("button", { cls: "vrn-tool-btn vrn-zoom-fit", text: "맞춤", attr: { "aria-label": "화면에 맞추기" } });
+      const zoomInBtn = toolbar.createEl("button", {
+        cls: "vrn-tool-btn vrn-zoom-in",
+        text: "+",
+        attr: { "aria-label": "확대" },
+      });
+      const zoomOutBtn = toolbar.createEl("button", {
+        cls: "vrn-tool-btn vrn-zoom-out",
+        text: "−",
+        attr: { "aria-label": "축소" },
+      });
+      const fitBtn = toolbar.createEl("button", {
+        cls: "vrn-tool-btn vrn-zoom-fit",
+        text: "맞춤",
+        attr: { "aria-label": "화면에 맞추기" },
+      });
       const labelsBtn = toolbar.createEl("button", {
-        cls: this.showLabels ? "vrn-tool-btn vrn-toggle-labels is-active" : "vrn-tool-btn vrn-toggle-labels",
+        cls: this.showLabels
+          ? "vrn-tool-btn vrn-toggle-labels is-active"
+          : "vrn-tool-btn vrn-toggle-labels",
         text: "라벨",
         attr: { "aria-pressed": String(this.showLabels) },
       });
       const peersBtn = toolbar.createEl("button", {
-        cls: this.showPeers ? "vrn-tool-btn vrn-toggle-peers is-active" : "vrn-tool-btn vrn-toggle-peers",
+        cls: this.showPeers
+          ? "vrn-tool-btn vrn-toggle-peers is-active"
+          : "vrn-tool-btn vrn-toggle-peers",
         text: "피어선",
         attr: { "aria-pressed": String(this.showPeers) },
       });
 
       const graphLabel = `${core.visible(file.basename)}와 관련 노트 ${items.length}개`;
-      const svgClasses = ["vrn-graph", !this.showLabels ? "vrn-hide-labels" : "", !this.showPeers ? "vrn-hide-peers" : ""]
+      const svgClasses = [
+        "vrn-graph",
+        !this.showLabels ? "vrn-hide-labels" : "",
+        !this.showPeers ? "vrn-hide-peers" : "",
+      ]
         .filter(Boolean)
         .join(" ");
-      const svg = el("svg", { class: svgClasses, role: "group", tabindex: 0, "aria-label": graphLabel }, root) as SVGSVGElement;
+      const svg = el(
+        "svg",
+        { class: svgClasses, role: "group", tabindex: 0, "aria-label": graphLabel },
+        root,
+      ) as SVGSVGElement;
       const setBox = () => svg.setAttribute("viewBox", `${box.x} ${box.y} ${box.w} ${box.h}`);
       setBox();
       el("title", {}, svg).textContent = graphLabel;
@@ -454,18 +510,31 @@ class RelatedView extends ItemView {
       });
       const peers = edges.map(([i, j, s]) => {
         const weakest = edges[edges.length - 1][2];
-        const width = (0.5 + 0.4 * Math.min(1, (s - weakest) / (edges[0][2] - weakest || 1))).toFixed(2);
+        const width = (
+          0.5 +
+          0.4 * Math.min(1, (s - weakest) / (edges[0][2] - weakest || 1))
+        ).toFixed(2);
         return el(
           "line",
-          { x1: pos[i].x, y1: pos[i].y, x2: pos[j].x, y2: pos[j].y, class: "vrn-edge-peer", "stroke-width": width },
+          {
+            x1: pos[i].x,
+            y1: pos[i].y,
+            x2: pos[j].x,
+            y2: pos[j].y,
+            class: "vrn-edge-peer",
+            "stroke-width": width,
+          },
           world,
         );
       });
       const centre = el("g", { class: "vrn-node-group vrn-centre-group" }, world);
       el("circle", { cx: 100, cy: 100, r: 7, class: "vrn-node vrn-center" }, centre);
       const centreTitle = core.visible(file.basename);
-      el("text", { x: 100, y: 114, "text-anchor": "middle", class: "vrn-label vrn-label-center" }, centre).textContent =
-        centreTitle.length > 16 ? `${centreTitle.slice(0, 15)}…` : centreTitle;
+      el(
+        "text",
+        { x: 100, y: 114, "text-anchor": "middle", class: "vrn-label vrn-label-center" },
+        centre,
+      ).textContent = centreTitle.length > 16 ? `${centreTitle.slice(0, 15)}…` : centreTitle;
 
       const shortLabels = items
         .map((item) => core.visible(item.title))
@@ -485,9 +554,18 @@ class RelatedView extends ItemView {
           },
           world,
         );
-        el("title", {}, g).textContent = `${core.visible(item.title)}\n${core.place(item.path, item.heading)}\n${item.score.toFixed(3)}${linked[i] ? "\n이미 링크됨" : ""}`;
-        const circle = el("circle", { cx: p.x, cy: p.y, r: (3 + 4 * item.score).toFixed(1), class: "vrn-node" }, g);
-        const label = el("text", { x: labelPos[i].x, y: labelPos[i].y, "text-anchor": "middle", class: "vrn-label" }, g);
+        el("title", {}, g).textContent =
+          `${core.visible(item.title)}\n${core.place(item.path, item.heading)}\n${item.score.toFixed(3)}${linked[i] ? "\n이미 링크됨" : ""}`;
+        const circle = el(
+          "circle",
+          { cx: p.x, cy: p.y, r: (3 + 4 * item.score).toFixed(1), class: "vrn-node" },
+          g,
+        );
+        const label = el(
+          "text",
+          { x: labelPos[i].x, y: labelPos[i].y, "text-anchor": "middle", class: "vrn-label" },
+          g,
+        );
         label.textContent = shortLabels[i];
         return { g, circle, label };
       });
@@ -496,31 +574,45 @@ class RelatedView extends ItemView {
       const renderInspector = (item?: Item) => {
         inspector.empty();
         if (!item) {
-          inspector.createEl("div", { cls: "vrn-inspector-empty", text: "노드에 마우스를 올리거나 포커스하면 상세 정보를 표시합니다." });
+          inspector.createEl("div", {
+            cls: "vrn-inspector-empty",
+            text: "노드에 마우스를 올리거나 포커스하면 상세 정보를 표시합니다.",
+          });
           return;
         }
         const top = inspector.createEl("div", { cls: "vrn-inspector-head" });
         top.createEl("span", { cls: "vrn-inspector-title", text: core.visible(item.title) });
         top.createEl("span", { cls: "vrn-score", text: item.score.toFixed(3) });
         const itemLinked = this.plugin.isLinked(file.path, item.path);
-        top.createEl("span", { cls: itemLinked ? "vrn-badge" : "vrn-badge vrn-badge-muted", text: itemLinked ? "링크됨" : "미링크" });
+        top.createEl("span", {
+          cls: itemLinked ? "vrn-badge" : "vrn-badge vrn-badge-muted",
+          text: itemLinked ? "링크됨" : "미링크",
+        });
         inspector.createEl("div", { cls: "vrn-meta", text: core.place(item.path, item.heading) });
         if (this.plugin.settings.showExcerpt && item.excerpt) {
           inspector.createEl("div", { cls: "vrn-excerpt", text: core.visible(item.excerpt) });
         }
         const bar = inspector.createEl("div", { cls: "vrn-inspector-actions" });
-        bar.createEl("button", { cls: "vrn-item-btn vrn-inspector-open", text: "열기" }).addEventListener("click", () => {
-          this.app.workspace.openLinkText(item.path, "", false);
-        });
-        bar.createEl("button", { cls: "vrn-item-btn vrn-inspector-newtab", text: "새 탭" }).addEventListener("click", () => {
-          this.app.workspace.openLinkText(item.path, "", true);
-        });
-        bar.createEl("button", { cls: "vrn-item-btn vrn-inspector-copy", text: "링크 복사" }).addEventListener("click", () => {
-          void this.plugin.copySingleLink(item);
-        });
-        bar.createEl("button", { cls: "vrn-item-btn vrn-inspector-insert", text: "링크 삽입" }).addEventListener("click", () => {
-          void this.plugin.insertOrCopyLink(file, item);
-        });
+        bar
+          .createEl("button", { cls: "vrn-item-btn vrn-inspector-open", text: "열기" })
+          .addEventListener("click", () => {
+            this.app.workspace.openLinkText(item.path, "", false);
+          });
+        bar
+          .createEl("button", { cls: "vrn-item-btn vrn-inspector-newtab", text: "새 탭" })
+          .addEventListener("click", () => {
+            this.app.workspace.openLinkText(item.path, "", true);
+          });
+        bar
+          .createEl("button", { cls: "vrn-item-btn vrn-inspector-copy", text: "링크 복사" })
+          .addEventListener("click", () => {
+            void this.plugin.copySingleLink(item);
+          });
+        bar
+          .createEl("button", { cls: "vrn-item-btn vrn-inspector-insert", text: "링크 삽입" })
+          .addEventListener("click", () => {
+            void this.plugin.insertOrCopyLink(file, item);
+          });
       };
       renderInspector(items.find((it) => it.path === this.inspectedPath));
 
@@ -567,8 +659,21 @@ class RelatedView extends ItemView {
       };
 
       type Drag =
-        | { kind: "node"; pointerId: number; i: number; start: { x: number; y: number }; moved: boolean }
-        | { kind: "pan"; pointerId: number; sx: number; sy: number; box: typeof box; moved: boolean };
+        | {
+            kind: "node";
+            pointerId: number;
+            i: number;
+            start: { x: number; y: number };
+            moved: boolean;
+          }
+        | {
+            kind: "pan";
+            pointerId: number;
+            sx: number;
+            sy: number;
+            box: typeof box;
+            moved: boolean;
+          };
       let drag: Drag | null = null;
       groups.forEach(({ g }, i) => {
         const item = items[i];
@@ -594,7 +699,13 @@ class RelatedView extends ItemView {
           event.stopPropagation();
           if (event.button !== 0 || drag) return;
           g.setPointerCapture(event.pointerId);
-          drag = { kind: "node", pointerId: event.pointerId, i, start: toWorld(event), moved: false };
+          drag = {
+            kind: "node",
+            pointerId: event.pointerId,
+            i,
+            start: toWorld(event),
+            moved: false,
+          };
         });
         g.addEventListener("contextmenu", (event) => {
           event.preventDefault();
@@ -612,7 +723,14 @@ class RelatedView extends ItemView {
       svg.addEventListener("pointerdown", (event) => {
         if (event.button !== 0 || drag) return;
         svg.setPointerCapture(event.pointerId);
-        drag = { kind: "pan", pointerId: event.pointerId, sx: event.clientX, sy: event.clientY, box: { ...box }, moved: false };
+        drag = {
+          kind: "pan",
+          pointerId: event.pointerId,
+          sx: event.clientX,
+          sy: event.clientY,
+          box: { ...box },
+          moved: false,
+        };
       });
       svg.addEventListener("pointermove", (event) => {
         if (!drag || event.pointerId !== drag.pointerId) return;
@@ -636,7 +754,8 @@ class RelatedView extends ItemView {
         drag = null;
         if (was.kind === "node") {
           focus(null);
-          if (!was.moved && event.type === "pointerup" && event.button === 0) this.openNote(items[was.i].path, event);
+          if (!was.moved && event.type === "pointerup" && event.button === 0)
+            this.openNote(items[was.i].path, event);
         }
       };
       svg.addEventListener("pointerup", end);
@@ -653,7 +772,9 @@ class RelatedView extends ItemView {
         setBox();
       };
       zoomInBtn.addEventListener("click", () => zoomAt(0.85, box.x + box.w / 2, box.y + box.h / 2));
-      zoomOutBtn.addEventListener("click", () => zoomAt(1 / 0.85, box.x + box.w / 2, box.y + box.h / 2));
+      zoomOutBtn.addEventListener("click", () =>
+        zoomAt(1 / 0.85, box.x + box.w / 2, box.y + box.h / 2),
+      );
       fitBtn.addEventListener("click", fit);
       labelsBtn.addEventListener("click", () => {
         this.showLabels = !this.showLabels;
@@ -699,7 +820,10 @@ class RelatedView extends ItemView {
       });
       svg.addEventListener("dblclick", fit);
     } else if (fullResult.items.length) {
-      root.createEl("div", { cls: "vrn-empty", text: "필터 조건과 일치하는 관련 노트가 없습니다." });
+      root.createEl("div", {
+        cls: "vrn-empty",
+        text: "필터 조건과 일치하는 관련 노트가 없습니다.",
+      });
     }
 
     const legend = root.createEl("div", { cls: "vrn-legend" });
@@ -763,7 +887,10 @@ class SearchModal extends Modal {
     contentEl.addClass("vrn-search-modal");
     this.setTitle?.("의미 검색");
     const form = contentEl.createEl("form", { cls: "vrn-search" });
-    const input = form.createEl("input", { type: "text", attr: { placeholder: "찾을 내용을 문장으로 (Enter)" } });
+    const input = form.createEl("input", {
+      type: "text",
+      attr: { placeholder: "찾을 내용을 문장으로 (Enter)" },
+    });
     this.status = contentEl.createEl("div", { cls: "vrn-status" });
     this.results = contentEl.createEl("ul", { cls: "vrn-list" });
     form.addEventListener("submit", (event) => {
@@ -796,7 +923,11 @@ class SearchModal extends Modal {
     const sourcePath = this.app.workspace.getActiveFile?.()?.path || "";
     for (const row of notes.slice(0, 15)) {
       const li = this.results.createEl("li");
-      const link = li.createEl("a", { cls: "vrn-link", text: core.visible(row.title || row.path), href: "#" });
+      const link = li.createEl("a", {
+        cls: "vrn-link",
+        text: core.visible(row.title || row.path),
+        href: "#",
+      });
       link.addEventListener("click", (event) => {
         event.preventDefault();
         this.app.workspace.openLinkText(row.path, "", core.isNewTabModifier(event));
@@ -893,7 +1024,11 @@ class RelatedSettingTab extends PluginSettingTab {
     const secretSetting = (name: string, desc: string, id: string) =>
       new Setting(containerEl)
         .setName(name)
-        .setDesc(canEncrypt ? desc : `${desc} 이 기기에서는 암호화 저장을 쓸 수 없어 이 값을 저장할 수 없습니다.`)
+        .setDesc(
+          canEncrypt
+            ? desc
+            : `${desc} 이 기기에서는 암호화 저장을 쓸 수 없어 이 값을 저장할 수 없습니다.`,
+        )
         .addText((text) => {
           text.inputEl.type = "password";
           text.inputEl.autocomplete = "off";
@@ -934,7 +1069,9 @@ class RelatedSettingTab extends PluginSettingTab {
     secretSetting("Wiki 토큰", "읽기 권한만 있는 플러그인 전용 토큰.", SECRET_WIKI_TOKEN);
     new Setting(containerEl)
       .setName("Wiki 프로젝트")
-      .setDesc("노트를 모아 둔 프로젝트의 이름. 토큰으로 읽을 수 있는 프로젝트가 하나뿐이면 비워도 됩니다.")
+      .setDesc(
+        "노트를 모아 둔 프로젝트의 이름. 토큰으로 읽을 수 있는 프로젝트가 하나뿐이면 비워도 됩니다.",
+      )
       .addText((text) => {
         text
           .setPlaceholder("비어 있음")
@@ -945,10 +1082,15 @@ class RelatedSettingTab extends PluginSettingTab {
           });
         text.inputEl.addEventListener("change", () => this.saveTyped());
       });
-    checkSetting("Wiki 연결 확인", "저장된 값으로 관련 노트와 검색 요청을 한 번씩 보냅니다.", "Wiki 연결 실패", async () => {
-      await wiki.check(plugin.wikiCall(), plugin.settings.wikiProject);
-      return "Wiki에 연결됨: 관련 노트와 검색 요청이 정상입니다";
-    });
+    checkSetting(
+      "Wiki 연결 확인",
+      "저장된 값으로 관련 노트와 검색 요청을 한 번씩 보냅니다.",
+      "Wiki 연결 실패",
+      async () => {
+        await wiki.check(plugin.wikiCall(), plugin.settings.wikiProject);
+        return "Wiki에 연결됨: 관련 노트와 검색 요청이 정상입니다";
+      },
+    );
 
     new Setting(containerEl).setName("관련 노트와 검색").setHeading();
     new Setting(containerEl)
@@ -985,7 +1127,9 @@ class RelatedSettingTab extends PluginSettingTab {
       });
     new Setting(containerEl)
       .setName("Wiki 최소 유사도")
-      .setDesc(`이 점수보다 낮은 관련 노트를 숨깁니다 (${MIN_SCORE}–${MAX_SCORE}, 기본 ${MIN_SCORE}은 제한 없음, 예: 0.85)`)
+      .setDesc(
+        `이 점수보다 낮은 관련 노트를 숨깁니다 (${MIN_SCORE}–${MAX_SCORE}, 기본 ${MIN_SCORE}은 제한 없음, 예: 0.85)`,
+      )
       .addText((text) => {
         text
           .setPlaceholder(String(MIN_SCORE))
@@ -1027,7 +1171,11 @@ export default class RelatedNotesPlugin extends Plugin {
     this.cache = new RevisionCache();
     const stored = ((await this.loadData()) ?? {}) as Partial<Settings>;
     // Keys of retired settings, an old address among them, are left out and dropped from the file.
-    const settings = Object.fromEntries(Object.keys(DEFAULTS).filter((key) => key in stored).map((key) => [key, stored[key as keyof Settings]])) as Partial<Settings>;
+    const settings = Object.fromEntries(
+      Object.keys(DEFAULTS)
+        .filter((key) => key in stored)
+        .map((key) => [key, stored[key as keyof Settings]]),
+    ) as Partial<Settings>;
     this.settings = {
       ...DEFAULTS,
       ...settings,
@@ -1044,10 +1192,12 @@ export default class RelatedNotesPlugin extends Plugin {
     }
     const settingTab = (this.settingTab = new RelatedSettingTab(this.app, this));
     this.addSettingTab(settingTab);
-    this.registerEvent(this.app.workspace.on("quit", (tasks) => {
-      settingTab.abortChecks();
-      tasks.addPromise(settingTab.saveTyped());
-    }));
+    this.registerEvent(
+      this.app.workspace.on("quit", (tasks) => {
+        settingTab.abortChecks();
+        tasks.addPromise(settingTab.saveTyped());
+      }),
+    );
     try {
       this.mode = extra(this.app).loadLocalStorage(MODE_KEY) === "graph" ? "graph" : "list";
     } catch {
@@ -1072,14 +1222,19 @@ export default class RelatedNotesPlugin extends Plugin {
       callback: () => this.copyLinks(this.view()?.last?.result?.items || []),
     });
     this.registerEvent(this.app.workspace.on("file-open", () => this.refresh()));
-    this.registerEvent(this.app.vault.on("delete", (file) => {
-      if (this.pinnedPath && file?.path === this.pinnedPath) this.pinnedPath = null;
-      this.noteGone(file?.path);
-    }));
-    this.registerEvent(this.app.vault.on("rename", (file, oldPath) => {
-      if (this.pinnedPath && oldPath === this.pinnedPath && file?.path) this.pinnedPath = file.path;
-      this.noteGone(oldPath);
-    }));
+    this.registerEvent(
+      this.app.vault.on("delete", (file) => {
+        if (this.pinnedPath && file?.path === this.pinnedPath) this.pinnedPath = null;
+        this.noteGone(file?.path);
+      }),
+    );
+    this.registerEvent(
+      this.app.vault.on("rename", (file, oldPath) => {
+        if (this.pinnedPath && oldPath === this.pinnedPath && file?.path)
+          this.pinnedPath = file.path;
+        this.noteGone(oldPath);
+      }),
+    );
   }
 
   async saveSettings() {
@@ -1111,14 +1266,19 @@ export default class RelatedNotesPlugin extends Plugin {
     if (!(file instanceof TFile) || file.extension !== "md") return "missing";
     try {
       const bytes = await this.app.vault.readBinary(file);
-      return createHash("sha256").update(Buffer.from(bytes)).digest("hex") === sha ? "current" : "changed";
+      return createHash("sha256").update(Buffer.from(bytes)).digest("hex") === sha
+        ? "current"
+        : "changed";
     } catch {
       return "missing";
     }
   }
 
   wikiCall() {
-    return wiki.client({ url: this.getSecret(SECRET_WIKI_URL), token: this.getSecret(SECRET_WIKI_TOKEN) }, send);
+    return wiki.client(
+      { url: this.getSecret(SECRET_WIKI_URL), token: this.getSecret(SECRET_WIKI_TOKEN) },
+      send,
+    );
   }
 
   private wikiFilter() {
@@ -1145,17 +1305,20 @@ export default class RelatedNotesPlugin extends Plugin {
       this.wikiSince = Date.now();
     }
     let release: (() => void) | undefined;
-    if (!this.cache.has(file.path)) this.wikiBusy = new Promise<void>((resolve) => (release = resolve));
+    if (!this.cache.has(file.path))
+      this.wikiBusy = new Promise<void>((resolve) => (release = resolve));
     try {
-      const result = (await this.cache.get(file.path, () =>
+      const result = await this.cache.get(file.path, () =>
         wiki.related(this.wikiCall(), file.path, {
           ...this.wikiFilter(),
           limit: core.normalizeLimit(this.settings.limit),
           minScore: this.settings.wikiMinScore,
-        })));
+        }),
+      );
       if (ticket === this.ticket) view.render(result.message ?? "", file, result);
     } catch (error) {
-      if (ticket === this.ticket) view.render(`Wiki에서 불러오지 못했습니다: ${(error as Error).message}`, file);
+      if (ticket === this.ticket)
+        view.render(`Wiki에서 불러오지 못했습니다: ${(error as Error).message}`, file);
     } finally {
       if (release) {
         this.wikiBusy = undefined;
@@ -1255,18 +1418,31 @@ export default class RelatedNotesPlugin extends Plugin {
 
   private findEditableMarkdownView(notePath: string): MarkdownView | null {
     const active = this.app.workspace.getActiveViewOfType?.(MarkdownView);
-    if (active instanceof MarkdownView && active.file?.path === notePath && active.getMode?.() === "source" && active.editor) {
+    if (
+      active instanceof MarkdownView &&
+      active.file?.path === notePath &&
+      active.getMode?.() === "source" &&
+      active.editor
+    ) {
       return active;
     }
     for (const leaf of this.app.workspace.getLeavesOfType?.("markdown") ?? []) {
-      if (leaf.view instanceof MarkdownView && leaf.view.file?.path === notePath && leaf.view.getMode?.() === "source" && leaf.view.editor) {
+      if (
+        leaf.view instanceof MarkdownView &&
+        leaf.view.file?.path === notePath &&
+        leaf.view.getMode?.() === "source" &&
+        leaf.view.editor
+      ) {
         return leaf.view;
       }
     }
     return null;
   }
 
-  async insertOrCopyLink(sourceFile: TFile | undefined, item: Pick<Item, "path" | "title">): Promise<boolean> {
+  async insertOrCopyLink(
+    sourceFile: TFile | undefined,
+    item: Pick<Item, "path" | "title">,
+  ): Promise<boolean> {
     const link = core.wikilink(item);
     const mdView = sourceFile ? this.findEditableMarkdownView(sourceFile.path) : null;
     if (mdView) {

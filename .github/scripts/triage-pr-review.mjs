@@ -123,7 +123,9 @@ async function githubRequest(url, token, options = {}) {
   });
   if (!response.ok) {
     const body = await response.text();
-    throw new Error(`GitHub API ${options.method || "GET"} ${url} failed (${response.status}): ${body.slice(0, 200)}`);
+    throw new Error(
+      `GitHub API ${options.method || "GET"} ${url} failed (${response.status}): ${body.slice(0, 200)}`,
+    );
   }
   return response.status === 204 ? null : response.json();
 }

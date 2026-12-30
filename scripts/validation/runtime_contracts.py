@@ -35,6 +35,7 @@ from claude_permissions import (  # noqa: E402,F401
 from hook_contracts import (  # noqa: E402,F401
     CLAUDE_CAPTURE_COMMAND,
     CLAUDE_CAPTURE_EVENTS,
+    CLAUDE_EDIT_CHECK_COMMAND,
     CLAUDE_GIT_GUARD_COMMAND,
     CLAUDE_HOOK_MATCHERS,
     CLAUDE_NATIVE_BRIEF_COMMAND,
@@ -493,7 +494,8 @@ def validate_hooks(settings: dict, errors: list[str]) -> None:
         errors.append(
             "hooks must configure only the advisory SessionStart hook (ADR-0018), "
             "the Git delivery guard on PreToolUse Bash|PowerShell (ADR-0018 amendment), "
-            "the question budget on PreToolUse AskUserQuestion (SPEC-0053) "
+            "the question budget on PreToolUse AskUserQuestion (SPEC-0053), "
+            "the edit check on PostToolUse Edit|Write (SPEC-0074) "
             "and the session capture hooks (ADR-0025)"
         )
 
@@ -570,6 +572,8 @@ def validate_hooks(settings: dict, errors: list[str]) -> None:
             errors.append(
                 f"hooks.{event} must run exactly its adopted capture/intake hooks"
             )
+    if event_commands(hooks, "PostToolUse") != [CLAUDE_EDIT_CHECK_COMMAND]:
+        errors.append("hooks.PostToolUse must run exactly the edit check")
     guards = event_commands(hooks, "PreToolUse")
     if [normalized_shell_command(command) for command in guards] != list(
         CLAUDE_PRE_TOOL_USE.values()
@@ -680,9 +684,7 @@ def validate_codex_hooks(path: Path, errors: list[str]) -> None:
     """Check the exact adopted router, capture, intake and analysis hooks."""
 
     if not path.is_file() or path.is_symlink():
-        errors.append(
-            ".codex/hooks.json must exist and run only the folder-router hook"
-        )
+        errors.append(".codex/hooks.json must exist and run only the adopted hooks")
         return
     try:
         hooks = json.loads(path.read_text(encoding="utf-8"))
@@ -692,7 +694,7 @@ def validate_codex_hooks(path: Path, errors: list[str]) -> None:
     if hooks != CODEX_HOOKS:
         errors.append(
             ".codex/hooks.json must configure exactly the shared folder-router "
-            "hooks, question budget, session capture, native request intake and "
+            "hooks, question budget, edit check, session capture, native request intake and "
             "analysis notice"
         )
 
