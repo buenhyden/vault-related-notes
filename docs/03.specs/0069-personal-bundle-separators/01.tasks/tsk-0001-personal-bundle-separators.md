@@ -1,8 +1,8 @@
 ---
 title: "Personal Bundle Separators and 0.9.2"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "draft"
+status: "ready"
 owner: "Frontend Engineer"
 updated: "2026-12-30"
 layer: "specs"
