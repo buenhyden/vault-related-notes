@@ -1,6 +1,6 @@
 ---
 title: "Project Initialization Intake"
-version: "1.6.0"
+version: "1.7.0"
 type: "sdlc/requirement"
 status: "approved"
 owner: "Product Manager"
@@ -17,9 +17,9 @@ scope: {"subject": "Vault Related Notes", "layer": "product"}
 
 #### Overview
 
-This Requirement Package records the reviewed initialization inputs for Vault Related Notes. The project owner approved it on 2026-12-09 by directing the Requirement, Spec and implementation sequence for the plugin migration. On 2026-12-22 the project owner directed that the plugin source get an owning role; the path rows under Constraints and Exclusions record it. On 2026-12-28 the project owner changed the read-only principle: the plugin may update and prune the index through the search CLI, only when the user confirms it. On 2026-12-30 the project owner directed that the vault's search and related notes move to the owner's Wiki, starting with a source that the user can choose beside the current one.
+This Requirement Package records the reviewed initialization inputs for Vault Related Notes. The project owner approved it on 2026-12-09 by directing the Requirement, Spec and implementation sequence for the plugin migration. On 2026-12-22 the project owner directed that the plugin source get an owning role; the path rows under Constraints and Exclusions record it. On 2026-12-28 the project owner changed the read-only principle: the plugin may update and prune the index through the search CLI, only when the user confirms it. On 2026-12-30 the project owner directed that the vault's search and related notes move to the owner's Wiki, starting with a source that the user can choose beside the current one. On the same day the project owner directed that Qdrant and Ollama be removed; the plugin then uses the Wiki alone and no longer updates an index.
 
-Product purpose: Show notes related to the open Obsidian note from the vault's Qdrant index, read-only, run semantic search through the vault's search CLI, and update that index through the same CLI when the user confirms it; the rest of the behaviour equals blog-data vault-related-notes 0.4.0, now maintained in its own repository and installed through BRAT.
+Product purpose: Show notes related to the open Obsidian note, and run semantic search, from the owner's Wiki, read-only; the display and link behaviour equals blog-data vault-related-notes 0.4.0, now maintained in its own repository and installed through BRAT.
 
 ##### Problem and Outcome
 
@@ -28,7 +28,7 @@ Problem: the Obsidian plugin vault-related-notes 0.4.0 lives inside the blog-dat
 | Kind | Statement |
 | --- | --- |
 | Goal | Tests fix the 0.4.0 behaviour; a tag publishes a GitHub Release with main.js, manifest.json and styles.css; BRAT installs and updates the plugin; the plugin reads or passes on no write or admin key. |
-| Intended capability | Related-notes panel (list and graph) built from the open note's stored chunks; semantic search modal through the search CLI query; copy related links; exclusion patterns; settings with SecretStorage for the Basic credential and read-only key; configurable search CLI path; index update through the search CLI after the user confirms it. |
+| Intended capability | Related-notes panel (list and graph) and semantic search modal from the Wiki's API; copy related links; exclusion patterns; settings with SecretStorage for the Wiki address and read-only token. |
 
 ##### Stakeholders
 
@@ -43,14 +43,14 @@ Problem: the Obsidian plugin vault-related-notes 0.4.0 lives inside the blog-dat
 
 | Kind | Statement |
 | --- | --- |
-| In scope | Related-notes panel (list and graph) built from the open note's stored chunks; semantic search modal through the search CLI query; copy related links; exclusion patterns; settings with SecretStorage for the Basic credential and read-only key; configurable search CLI path; index update through the search CLI after the user confirms it. |
+| In scope | Related-notes panel (list and graph) and semantic search modal from the Wiki's API; copy related links; exclusion patterns; settings with SecretStorage for the Wiki address and read-only token. |
 
 ##### Constraints and Exclusions
 
 | Area | Constraint or assumption | Review owner |
 | --- | --- | --- |
-| Stack | app=Obsidian desktop plugin, language=TypeScript, framework=Obsidian plugin API, runtime=Obsidian desktop (Electron); Node 26 for build and tests, package manager=npm, database=not selected; reads an external Qdrant collection | System Architect |
-| Integration | external services=The configured Qdrant (read-only) and the local search CLI started by the plugin, whose `index` runs only after the user confirms it; the Wiki API at the address the user sets, only while the user has chosen the Wiki as the source; no other network access. | System Architect |
+| Stack | app=Obsidian desktop plugin, language=TypeScript, framework=Obsidian plugin API, runtime=Obsidian desktop (Electron); Node 26 for build and tests, package manager=npm, database=not selected; reads the Wiki's API | System Architect |
+| Integration | external services=The Wiki API at the address the user sets, read-only; no child process and no other network access. | System Architect |
 | Delivery | deployment=GitHub Releases installed by BRAT, CI=GitHub Actions, release=Tagged GitHub Releases with main.js, manifest.json and styles.css | Delivery Lead |
 | Implementation paths | One writer, Frontend Engineer: `src/**`, `styles.css`, `manifest.json`, `package.json`, `package-lock.json`, `tsconfig.json`, `esbuild.config.mjs` | Product Manager |
 | Implementation-test paths | One writer, Frontend Engineer: `tests/application/**` except `tests/application/README.md` and `tests/application/triage-pr-review.unit.test.mjs` | Product Manager |
@@ -65,12 +65,12 @@ Problem: the Obsidian plugin vault-related-notes 0.4.0 lives inside the blog-dat
 | Requirement ID | Statement | Rationale | Acceptance | Priority |
 | --- | --- | --- | --- | --- |
 | REQ-0001-FR-0001 | Preserve reviewed intake before downstream authoring. | Bootstrap inputs | AC-001 | must |
-| REQ-0001-FR-0002 | Keep the behaviour of blog-data vault-related-notes 0.4.0: the related-notes panel (list and graph) built from the open note's stored chunks under one embedding contract, the semantic search modal through the search CLI `query`, copying related links, exclusion patterns with the CLI's meaning, and settings with SecretStorage for the Basic credential and read-only key. | Migration without behaviour change | AC-003 | must |
+| REQ-0001-FR-0002 | Keep the display and link behaviour of blog-data vault-related-notes 0.4.0: the related-notes panel (list and graph), the semantic search modal, copying related links, exclusion patterns with the vault search CLI's meaning, and settings with SecretStorage for the credential. The notes come from the Wiki (REQ-0001-FR-0007). | Migration without behaviour change | AC-003 | must |
 | REQ-0001-FR-0003 | Use registered profiles for every downstream governed record. | Document registry | AC-002 | must |
-| REQ-0001-FR-0004 | Offer a `검색 CLI 경로` setting. Empty means `scripts/ops/vault-semantic-search.mjs` under the vault; a relative value is read from the vault root and an absolute value is used as given. | The CLI path was fixed | AC-004 | must |
+| REQ-0001-FR-0004 | Withdrawn on 2026-12-30 by ADR-0032: the plugin starts no search CLI, so it offers no `검색 CLI 경로` setting. | The Wiki replaced the CLI | AC-004 | must |
 | REQ-0001-FR-0005 | A pushed version tag publishes a GitHub Release carrying `main.js`, `manifest.json` and `styles.css`, and the README explains installation and updates through BRAT. | Install and update without copying files | AC-005 | must |
-| REQ-0001-FR-0006 | Offer an index update in the settings. It first shows how many notes changed and how many stored notes are gone, then runs the search CLI's `index` only as the user confirms, with or without `--prune`. Nothing starts it automatically. | Update the index without a terminal | AC-006 | must |
-| REQ-0001-FR-0007 | Offer a `검색 방식` setting that takes related notes and semantic search either from the current Qdrant index and search CLI, the default, or from the Wiki's API. | Move the vault's search to the Wiki after a comparison | AC-007 | must |
+| REQ-0001-FR-0006 | Withdrawn on 2026-12-30 by ADR-0032: the plugin offers no index update; the Wiki collects pushed notes itself. | The Wiki replaced the index | AC-006 | must |
+| REQ-0001-FR-0007 | Take related notes and semantic search from the Wiki's API, and from nothing else. | Move the vault's search to the Wiki | AC-007 | must |
 
 No concrete interface is declared in this intake. A functional or quality requirement owns each interface need and connects its contract through interface_refs; no separate IF requirement identity is issued. Concrete OpenAPI, GraphQL or Proto artifacts belong to the implementing Spec Package.
 
@@ -78,11 +78,11 @@ No concrete interface is declared in this intake. A functional or quality requir
 | --- | --- | --- | --- | --- |
 | AC-001 | Reviewed initialization inputs | Bootstrap completes | This draft Requirement Package exists at the registered Stage 01 path | REQ-0001-FR-0001 |
 | AC-002 | A downstream record is needed | Its governed transition is reached | The matching registered profile and trace links are used | REQ-0001-FR-0003 |
-| AC-003 | The 0.4.0 test cases, ported to the TypeScript source | The plugin tests run | Every 0.4.0 case passes against the new source | REQ-0001-FR-0002 |
-| AC-004 | An empty, relative or absolute `검색 CLI 경로` | Semantic search starts the CLI | The script path is the vault default, vault-relative or as given | REQ-0001-FR-0004 |
+| AC-003 | The 0.4.0 test cases for display, links and exclusions, ported to the TypeScript source | The plugin tests run | Every such case passes against the new source | REQ-0001-FR-0002 |
+| AC-004 | The settings and the source | The plugin tests run | No setting names a CLI, and no child process starts | REQ-0001-FR-0004 |
 | AC-005 | A version tag equal to `manifest.json`'s version is pushed | The release workflow runs | A GitHub Release holds the three files, and BRAT can install from the repository | REQ-0001-FR-0005 |
-| AC-006 | A vault with changed or removed notes | The user starts the index update | A preview changes nothing, and only the confirmed update or prune runs | REQ-0001-FR-0006 |
-| AC-007 | A Wiki address and token are saved | The user changes `검색 방식` to the Wiki | The panel and the search show the Wiki's notes; before the change nothing is sent to the Wiki | REQ-0001-FR-0007 |
+| AC-006 | The commands and the settings | The plugin loads | No command and no button updates an index | REQ-0001-FR-0006 |
+| AC-007 | A Wiki address and token are saved | The user opens a note or searches | The panel and the search show the Wiki's notes; without an address and a token nothing is sent | REQ-0001-FR-0007 |
 
 The Product Manager judges each condition against the bootstrap output and the registered profile validation; a passing check is not approval.
 
@@ -90,8 +90,8 @@ The Product Manager judges each condition against the bootstrap output and the r
 
 | Requirement ID | Attribute | Measure | Unit | Environment | Criterion |
 | --- | --- | --- | --- | --- | --- |
-| REQ-0001-NFR-0001 | Security | Security review | pass or fail | Local development on Windows (Git Bash) and WSL; release build on GitHub Actions; no hosted environment. | The plugin uses the read-only Qdrant key only and never reads, stores or passes on a write or admin key; for a confirmed index update it gives the search CLI's Node process the path of the user's env file, from which that process loads its own key; Qdrant URL and credentials live only in Obsidian SecretStorage or the user environment; the Wiki address and its read-only token live only in SecretStorage; no secret in the repository; vulnerabilities are reported through GitHub private vulnerability reporting. |
-| REQ-0001-NFR-0002 | Data | Data review | pass or fail | Local development on Windows (Git Bash) and WSL; release build on GitHub Actions; no hosted environment. | Reads note paths, titles, headings and text excerpts from an external Qdrant collection or the chosen Wiki; sends the Wiki paths, search text and exclusions but no note text, and nothing about the personal bundle's notes; stores no note data; data.json holds no secret. |
+| REQ-0001-NFR-0001 | Security | Security review | pass or fail | Local development on Windows (Git Bash) and WSL; release build on GitHub Actions; no hosted environment. | The plugin uses the Wiki's read-only token only and never reads, stores or passes on a write or admin key; it starts no child process and reads no environment variable; the Wiki address and the token live only in Obsidian SecretStorage; no secret in the repository; vulnerabilities are reported through GitHub private vulnerability reporting. |
+| REQ-0001-NFR-0002 | Data | Data review | pass or fail | Local development on Windows (Git Bash) and WSL; release build on GitHub Actions; no hosted environment. | Reads note paths, titles, headings and text excerpts from the Wiki; sends it paths, search text and exclusions but no note text, and nothing about the personal bundle's notes; stores no note data; data.json holds no secret. |
 | REQ-0001-NFR-0003 | Operations | Derived validation | pass or fail | Local development on Windows (Git Bash) and WSL; release build on GitHub Actions; no hosted environment. | observability=Obsidian notices and the developer console; no telemetry.; SLO needed=no |
 
 #### Traceability
@@ -103,8 +103,9 @@ No separate intake file was supplied.
 - [Requirements Guide](README.md)
 - [AD-0001](../02.architecture/01.descriptions/0001-vault-related-notes-architecture.md): current product architecture description and Requirement Disposition owner for Vault Related Notes
 - [ADR-0029](../02.architecture/02.decisions/0029-plugin-build-and-delivery.md): the accepted build and delivery decision behind the Stack and Delivery constraints
-- [ADR-0030](../02.architecture/02.decisions/0030-confirmed-index-update.md): the accepted decision behind the index update and its key boundary
+- [ADR-0030](../02.architecture/02.decisions/0030-confirmed-index-update.md): the earlier decision for the index update, withdrawn by ADR-0032
 - [ADR-0031](../02.architecture/02.decisions/0031-wiki-search-source.md): the accepted decision behind the Wiki source
+- [ADR-0032](../02.architecture/02.decisions/0032-wiki-only-search.md): the accepted decision to use the Wiki alone
 - [Project Initialization Intake Policy](../00.workspace/03.process/0005-project-initialization-intake.md)
 - [Template Document Lifecycle](../00.workspace/03.process/0008-template-document-lifecycle.md)
 - [Requirement Package Form](../99.templates/02.templates/01.requirements/requirement-package.template.md)
@@ -116,10 +117,10 @@ No separate intake file was supplied.
 | `REQ-0001-FR-0001` | AD-0001 | Acceptance criterion `AC-001`: reviewed intake is preserved |
 | `REQ-0001-FR-0002` | AD-0001, ADR-0029 | Acceptance criterion `AC-003`: related-notes panel (list and graph), semantic search, link copy/insert, exclusion patterns, and SecretStorage tests pass |
 | `REQ-0001-FR-0003` | AD-0001 | Acceptance criterion `AC-002`: derived validation passes with registered profiles |
-| `REQ-0001-FR-0004` | AD-0001, ADR-0029 | Acceptance criterion `AC-004`: CLI path resolution tests pass |
+| `REQ-0001-FR-0004` | AD-0001, ADR-0032 | Acceptance criterion `AC-004`: no setting names a CLI and no child process starts |
 | `REQ-0001-FR-0005` | AD-0001, ADR-0029 | Acceptance criterion `AC-005`: a tagged release carries `main.js`, `manifest.json`, and `styles.css` for BRAT |
-| `REQ-0001-FR-0006` | AD-0001, ADR-0030 | Acceptance criterion `AC-006`: confirmed-only index preview, update, prune, and stop tests pass |
-| `REQ-0001-FR-0007` | AD-0001, ADR-0031 | Acceptance criterion `AC-007`: source setting and Wiki source tests pass |
-| `REQ-0001-NFR-0001` | AD-0001, ADR-0029, ADR-0030, ADR-0031 | Security review and read-only key / `--env-file` / zero background write checks pass |
-| `REQ-0001-NFR-0002` | AD-0001, ADR-0029, ADR-0031 | Data review confirms read-only Qdrant and Wiki consumption and zero secrets or note bodies in `data.json` |
+| `REQ-0001-FR-0006` | AD-0001, ADR-0032 | Acceptance criterion `AC-006`: no command or button updates an index |
+| `REQ-0001-FR-0007` | AD-0001, ADR-0031, ADR-0032 | Acceptance criterion `AC-007`: Wiki source tests pass |
+| `REQ-0001-NFR-0001` | AD-0001, ADR-0029, ADR-0031, ADR-0032 | Security review and read-only token / no child process / zero background write checks pass |
+| `REQ-0001-NFR-0002` | AD-0001, ADR-0029, ADR-0031, ADR-0032 | Data review confirms read-only Wiki consumption and zero secrets or note bodies in `data.json` |
 | `REQ-0001-NFR-0003` | AD-0001, ADR-0029 | Derived validation confirms Obsidian notice/console observability, zero telemetry, and desktop-only runtime |

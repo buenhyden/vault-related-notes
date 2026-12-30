@@ -105,7 +105,7 @@ export function renderSummary(analysis) {
       `- **Review risk**: \`high\` (\`${HIGH_RISK_LABEL}\`) — touched ${analysis.highRiskFiles.map((f) => `\`${f}\``).join(", ")}`,
     );
     lines.push(
-      "- **Required focus**: Security invariants (read-only Qdrant key, SecretStorage-only credentials, CI trust boundary, permissions) and independent read-only review or direct sole-owner review (`sole_owner_review=direct; model_inference=none`).",
+      "- **Required focus**: Security invariants (read-only Wiki token, SecretStorage-only credentials, CI trust boundary, permissions) and independent read-only review or direct sole-owner review (`sole_owner_review=direct; model_inference=none`).",
     );
   } else {
     lines.push(

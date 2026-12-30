@@ -1,6 +1,6 @@
 ---
 title: "Plugin Development and Delivery Workspace"
-version: "1.1.4"
+version: "1.1.5"
 type: "governance/workspace-architecture"
 status: "active"
 owner: "System Architect"
@@ -44,9 +44,9 @@ publication. This document does not redefine Stage 00 policies, Stage 99 forms, 
 
 | Binding | Actual source or location | Owning concern |
 | --- | --- | --- |
-| Plugin source, styles, design tokens, and manifest | `src/core.ts`, `src/main.ts`, `styles.css`, `DESIGN.md`, `manifest.json`, `esbuild.config.mjs`, `tsconfig.json` | Frontend Engineer; product design and ADR boundaries live in Stage 02 |
+| Plugin source, styles, design tokens, and manifest | `src/core.ts`, `src/wiki.ts`, `src/main.ts`, `styles.css`, `DESIGN.md`, `manifest.json`, `esbuild.config.mjs`, `tsconfig.json` | Frontend Engineer; product design and ADR boundaries live in Stage 02 |
 | Dependency lock and runtime pins | `package.json`, `package-lock.json`, `.node-version` (`26.15.1`), `.python-version` (`3.14.11`), `scripts/setup/validation-env.lock` | Frontend Engineer (Node devDependencies: `typescript 7.1.2`, `esbuild 0.28.2`, `oxlint 1.100.0`, `obsidian 1.16.0`, `@types/node 26.6.12`; zero runtime `dependencies`); Platform Engineer (validation lock) |
-| Plugin unit and integration tests | `tests/application/` (`core.unit.test.mjs`, `plugin.integration.test.mjs`, `plugin.view.integration.test.mjs`, `plugin.index.integration.test.mjs`, `plugin-harness.mjs`, `helpers.mjs`, `fixtures/exclusion-contract.json`) | Frontend Engineer; `tests/application/README.md` and `tests/application/triage-pr-review.unit.test.mjs` are owned by QA Inspector |
+| Plugin unit and integration tests | `tests/application/` (`core.unit.test.mjs`, `plugin.integration.test.mjs`, `plugin.view.integration.test.mjs`, `wiki.unit.test.mjs`, `plugin.wiki.integration.test.mjs`, `plugin-harness.mjs`, `fixtures/exclusion-contract.json`) | Frontend Engineer; `tests/application/README.md` and `tests/application/triage-pr-review.unit.test.mjs` are owned by QA Inspector |
 | Repository contract tests | `tests/template_contract/**` executed via `scripts/qa/contract-shards.py` | QA Inspector |
 | Local Git hooks | `.pre-commit-config.yaml`, `.cz.toml`, `.gitmessage`, `scripts/harness/install-push-guard.sh`, `scripts/harness/git-hooks/pre-push`, `scripts/harness/protected-branch-push.py` | Governance Architect and Platform Engineer |
 | GitHub Actions CI/CD & PR governance | `.github/workflows/` (`ci-global.yml`, `ci-security.yml`, `pr-lint.yml`, `labeler.yml`, `stale.yml`, `plugin-release.yml`), `.github/scripts/triage-pr-review.mjs`, `.github/checks/check-coverage.sh`, `.github/CODEOWNERS`, `.github/labeler.yml`, `.github/PULL_REQUEST_TEMPLATE.md` | Infra DevOps and Governance Architect (`repository-surface.md` indexes the GitHub surface) |

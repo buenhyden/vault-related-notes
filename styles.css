@@ -198,16 +198,6 @@
   margin-bottom: var(--vrn-space-sm);
 }
 
-.vrn-status button.vrn-inline-action {
-  display: inline-block;
-  margin-left: var(--vrn-space-sm);
-  padding: 2px var(--vrn-space-sm);
-  border-radius: var(--vrn-radius-sm);
-  font-size: var(--vrn-font-meta);
-  color: var(--vrn-on-strong);
-  background: var(--vrn-strong);
-}
-
 .vrn-list {
   list-style: none;
   margin: 0;
@@ -229,7 +219,6 @@
 .vrn-toggle:focus-visible,
 .vrn-pin:focus-visible,
 .vrn-menu:focus-visible,
-.vrn-inline-action:focus-visible,
 .vrn-filter-input:focus-visible,
 .vrn-filter-chip:focus-visible,
 .vrn-sort:focus-visible,

@@ -2,7 +2,7 @@
 
 > Common agent entrypoint for every provider.
 
-`Vault Related Notes` is an Obsidian desktop plugin that finds related notes using a read-only Qdrant index and a configurable search CLI.
+`Vault Related Notes` is an Obsidian desktop plugin that shows related notes and semantic search from a read-only Wiki API.
 
 ## Scope
 

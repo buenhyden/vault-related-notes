@@ -3,7 +3,6 @@
  * The fake keeps only what the plugin calls; it does not show how Obsidian lays anything out.
  */
 import assert from "node:assert/strict";
-import { EventEmitter } from "node:events";
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -128,22 +127,15 @@ export function loadBuiltPlugin() {
   const handlers = {};
   const workspaceHandlers = {};
   let viewFactory;
-  let layoutReady;
   let modal;
   let menu = {};
   const commands = {};
-  const unloads = [];
   let sendPanel = async () => {
     throw new Error("sendPanel not configured");
   };
-  const spawns = [];
   const notices = [];
   const fields = [];
   let settingTab;
-  // What the next CLI process does; a test replaces it to fail in one way.
-  // A function gets the arguments; `hang` keeps the process running until it is killed.
-  let cli = {};
-
   class File {
     constructor(filePath) {
       this.path = filePath;
@@ -173,14 +165,6 @@ export function loadBuiltPlugin() {
       commands[id] = callback;
     }
     registerEvent() {}
-    register(callback) {
-      unloads.push(callback);
-    }
-  }
-  class Adapter {
-    getBasePath() {
-      return repoRoot;
-    }
   }
   class Modal {
     constructor(app) {
@@ -293,14 +277,11 @@ export function loadBuiltPlugin() {
         setTooltip: keep("tooltip"),
         onChange: keep("change"),
         onClick: keep("click"),
-        addOption() {
-          return this;
-        },
       });
       return this;
     }
   }
-  for (const add of ["addText", "addTextArea", "addToggle", "addDropdown", "addButton", "addExtraButton"]) {
+  for (const add of ["addText", "addTextArea", "addToggle", "addButton", "addExtraButton"]) {
     Setting.prototype[add] = Setting.prototype.control;
   }
 
@@ -314,7 +295,6 @@ export function loadBuiltPlugin() {
       Menu,
       ItemView,
       MarkdownView,
-      FileSystemAdapter: Adapter,
       TFile: File,
       requestUrl: (request) => sendPanel(request),
     },
@@ -325,27 +305,6 @@ export function loadBuiltPlugin() {
     bundle,
     (id) => {
       if (id === "obsidian") return stub;
-      if (id === "node:child_process") {
-        return {
-          spawn(command, argv, options) {
-            spawns.push({ command, argv, options });
-            const child = Object.assign(new EventEmitter(), {
-              stdout: new EventEmitter(),
-              stderr: new EventEmitter(),
-              kill: () => child.emit("close", null),
-            });
-            const result = { stdout: "[]", stderr: "", code: 0, ...(typeof cli === "function" ? cli(argv) : cli) };
-            queueMicrotask(() => {
-              if (result.hang) return;
-              if (result.error) return child.emit("error", result.error);
-              child.stdout.emit("data", result.stdout);
-              if (result.stderr) child.stderr.emit("data", result.stderr);
-              child.emit("close", result.code);
-            });
-            return child;
-          },
-        };
-      }
       return createRequire(import.meta.url)(id);
     },
     mod,
@@ -369,9 +328,6 @@ export function loadBuiltPlugin() {
         workspaceHandlers[name] = fn;
       },
       getLeavesOfType: () => [],
-      onLayoutReady: (fn) => {
-        layoutReady = fn;
-      },
     },
     secretStorage: {
       isEncryptionAvailable: () => true,
@@ -387,29 +343,23 @@ export function loadBuiltPlugin() {
     PluginClass: mod.exports.default,
     File,
     MarkdownView,
-    Adapter,
     app,
     file,
     handlers,
     workspaceHandlers,
     deleted,
     readSecrets,
-    spawns,
     notices,
     getSettingTab: () => settingTab,
     field: (name) => fields.find((item) => item.name === name),
-    setCli: (next) => {
-      cli = next;
-    },
+    fieldNames: () => fields.map((item) => item.name),
     getBytes: () => bytes,
     setBytes: (next) => {
       bytes = next;
     },
-    getLayoutReady: () => layoutReady,
     getViewFactory: () => viewFactory,
     getModal: () => modal,
     commands,
-    unload: () => unloads.forEach((callback) => callback()),
     menuItem: (title) => menu[title],
     setSendPanel: (fn) => {
       sendPanel = fn;
@@ -417,14 +367,19 @@ export function loadBuiltPlugin() {
   };
 }
 
-// A developer's own Qdrant variables must not satisfy a missing-setting test.
-export async function withoutQdrantEnv(run) {
-  const names = Object.keys(process.env).filter((name) => /^VAULT_(?:SEARCH|RELATED)_/iu.test(name));
-  const saved = names.map((name) => [name, process.env[name]]);
-  for (const name of names) delete process.env[name];
-  try {
-    await run();
-  } finally {
-    for (const [name, value] of saved) process.env[name] = value;
-  }
+export const wikiRow = (path, similarity) => ({ path, similarity, title: path, heading: "", text: "", content_sha256: "0".repeat(64) });
+
+/** Answers each request with the rows that `rows` returns, and lists what was sent. */
+export function serveWiki(h, rows) {
+  const requests = [];
+  h.app.secretStorage.getSecret = (id) => (id.endsWith("wiki-url") ? "https://wiki.example" : id.endsWith("wiki-token") ? "made-up-token" : null);
+  h.setSendPanel(async (request) => {
+    requests.push({ url: request.url, body: JSON.parse(request.body) });
+    return {
+      status: 200,
+      headers: { "Wiki-Contract": "1.0" },
+      json: { status: "FOUND", meaning: "USED", results: rows(), links: [], complete: true, gaps: [] },
+    };
+  });
+  return requests;
 }

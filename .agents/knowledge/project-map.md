@@ -1,10 +1,10 @@
 ---
 title: "Project Map"
-version: "2.0.8"
+version: "2.0.9"
 type: "governance/knowledge"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-23"
+updated: "2026-12-30"
 scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Project Map
@@ -29,8 +29,8 @@ about the state of current work.
 
 ##### What this repository is
 
-An Obsidian desktop plugin that finds related notes using a read-only Qdrant
-index and a configurable search CLI. Its application is TypeScript, built and
+An Obsidian desktop plugin that shows related notes and semantic search from a
+read-only Wiki API. Its application is TypeScript, built and
 tested with Node.js; Python and Bash maintain the workspace governance and checks.
 
 ##### Where a concern is answered

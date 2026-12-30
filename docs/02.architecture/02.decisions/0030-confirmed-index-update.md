@@ -1,10 +1,10 @@
 ---
 title: "Confirmed Index Update"
-version: "1.0.0"
+version: "1.1.0"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "System Architect"
-updated: "2026-12-28"
+updated: "2026-12-30"
 layer: "architecture"
 artifact_id: "ADR-0030"
 initial_authorization: "SPEC-0061-TSK-0001"
@@ -16,7 +16,7 @@ scope: {"subject": "Vault Related Notes", "layer": "product"}
 
 ### 입력과 전제
 
-[ADR-0029](0029-plugin-build-and-delivery.md), up to its version 1.1.1, let the plugin start the search CLI with the read-only key only and said that it "never indexes". This decision amends that one point.
+[ADR-0029](0029-plugin-build-and-delivery.md), up to its version 1.1.1, let the plugin start the search CLI with the read-only key only and said that it "never indexes". This decision amends that one point. Since [ADR-0032](0032-wiki-only-search.md) the plugin has no index update, so nothing below is in effect; the text stays because completed Specs cite it.
 
 ### 본문과 규칙
 
@@ -77,7 +77,7 @@ A change to the index update keeps these points or amends this decision first.
 
 ### 확인 기준
 
-The tests in `tests/application/plugin.index.integration.test.mjs` and `tests/application/core.unit.test.mjs` show the decision applied.
+The tests for this decision were removed with the index update; Git history holds them.
 
 ## 관계와 출처
 
@@ -87,6 +87,7 @@ The tests in `tests/application/plugin.index.integration.test.mjs` and `tests/ap
 | --- | --- | --- |
 | requires | [REQ-0001](../../01.requirements/0001-project-intake.md) | The owning Requirement |
 | requires | [ADR-0029](0029-plugin-build-and-delivery.md) | The decision that this one amends in one point |
+| cites | [ADR-0032](0032-wiki-only-search.md) | Withdraws the index update |
 
 ### 외부 근거
 

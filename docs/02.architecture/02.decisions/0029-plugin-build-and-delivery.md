@@ -1,10 +1,10 @@
 ---
 title: "Plugin Build and Delivery"
-version: "1.2.0"
+version: "1.3.0"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "System Architect"
-updated: "2026-12-28"
+updated: "2026-12-30"
 layer: "architecture"
 artifact_id: "ADR-0029"
 scope: {"subject": "Vault Related Notes", "layer": "product"}
@@ -48,8 +48,8 @@ The build and static quality toolchain adds `esbuild`, `typescript`, `obsidian`,
 ##### Chosen Option
 
 - One component: `src/core.ts` holds logic with no Obsidian import, `src/main.ts` holds the Obsidian views; esbuild bundles them into `main.js`, keeping `obsidian`, `electron` and Node built-ins external.
-- The plugin reads Qdrant over HTTPS through Obsidian's `requestUrl` with the read-only key only, and starts the vault's search CLI as a child process with that key; it reaches nothing else. [ADR-0030](0030-confirmed-index-update.md) amends this point: the CLI's `index` runs when the user confirms it.
-- Secrets live in Obsidian SecretStorage or the user environment, never in `data.json` or the repository.
+- The plugin reads Qdrant over HTTPS through Obsidian's `requestUrl` with the read-only key only, and starts the vault's search CLI as a child process with that key; it reaches nothing else. [ADR-0030](0030-confirmed-index-update.md) amended this point, and [ADR-0032](0032-wiki-only-search.md) replaces it: the plugin reads the Wiki's HTTPS API only and starts no child process.
+- Secrets live in Obsidian SecretStorage, never in `data.json` or the repository.
 - Local and CI verification separates static checks (`npm run lint` with `oxlint --deny-warnings`, `npm run typecheck` with `tsc --noEmit`) from the single bundle-and-test coverage producer (`npm run test:coverage` using `npm run build:bundle` and `node:test`, 90% line coverage threshold) so no PR repeats compilation or test execution.
 - A version tag publishes `main.js`, `manifest.json` and `styles.css` to a GitHub Release; BRAT installs from the repository.
 
@@ -84,7 +84,8 @@ The plugin lint (`npm run lint`), typecheck (`npm run typecheck`), tests (`npm t
 | Relation | Target | Purpose |
 | --- | --- | --- |
 | requires | [REQ-0001](../../01.requirements/0001-project-intake.md) | The owning Requirement |
-| cites | [ADR-0030](0030-confirmed-index-update.md) | Amends this decision: the index update after a confirmation |
+| cites | [ADR-0030](0030-confirmed-index-update.md) | Amended this decision; withdrawn in effect by ADR-0032 |
+| cites | [ADR-0032](0032-wiki-only-search.md) | Amends this decision: the external boundary is the Wiki alone |
 
 ### 외부 근거
 

@@ -7,7 +7,15 @@ Plugin releases are published as GitHub Releases via `.github/workflows/plugin-r
 
 ### Added
 - **display:** The panel, the graph and the search show characters that cannot be seen, such as a zero-width space or a text-direction override, as their code (`[U+200B]`). Opening, copying and inserting a link still use the original text
-- **search:** A `검색 방식` setting can take related notes and semantic search from the Wiki's HTTPS API instead of Qdrant and the search CLI. It is off by default and being tested. The Wiki address and its read-only token live in SecretStorage only
+
+### Changed
+- **search:** Related notes and semantic search come from the Wiki's HTTPS API. The Wiki address and its read-only token live in SecretStorage only, and the plugin reads no environment variable
+- **panel:** A note that changed after the Wiki collected it is shown with a remark, and a note that this vault lacks is hidden. Saving, creating, renaming or deleting a note sends nothing; opening or unpinning a note, refreshing and saving a setting ask
+
+### Removed
+- **search:** The Qdrant connection, the vault's search CLI, the local Ollama address and their settings. The plugin starts no other program
+- **index:** The `노트 색인 갱신` command, buttons and window; the Wiki collects pushed notes itself
+- **settings:** On its first start this version deletes the stored Qdrant address, Basic account and read key from SecretStorage. Going back to `0.9.2` or earlier needs them entered again
 
 ## [0.9.2] - 2026-12-30
 

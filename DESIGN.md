@@ -1,7 +1,7 @@
 ---
 version: "1.1.1"
 name: "Vault Related Notes"
-description: "Obsidian desktop plugin showing related notes from a read-only Qdrant index, semantic search via the vault search CLI, and confirmed index updates."
+description: "Obsidian desktop plugin showing related notes and semantic search from a read-only Wiki API."
 source_design_system: "buenhyden/hy.design-system@3.16.3 (console archetype, operate surface mode, compact density)"
 colors:
   primary-base: "#0B6485"
@@ -151,7 +151,7 @@ Compact desktop sidebar density (`Operate` mode):
 Flat hairline-inset hierarchy inside Obsidian panes:
 
 - List rows use `1px` bottom hairline borders (`--background-modifier-border` / `--vrn-rim`).
-- Modals (`SearchModal`, `IndexModal`) and context menus (`Menu`) inherit Obsidian's native top-layer elevation and scrim rather than declaring custom arbitrary `z-index` values.
+- The modal (`SearchModal`) and context menus (`Menu`) inherit Obsidian's native top-layer elevation and scrim rather than declaring custom arbitrary `z-index` values.
 
 ## Shapes
 
@@ -166,9 +166,8 @@ Flat hairline-inset hierarchy inside Obsidian panes:
 - **Filter & Sort Bar (`.vrn-controls`, `.vrn-filter-input`, `.vrn-filter-chip`, `.vrn-sort`)**: client-side keyword search input, `미링크만` toggle chip synced across list and graph modes, and inline sort selector (`유사도순`, `미링크 우선`, `제목순`, `경로순`) that update `.vrn-body` without tearing down the focused filter input.
 - **Related List (`.vrn-list`, `.vrn-link`, `.vrn-score`, `.vrn-badge`, `.vrn-meta`, `.vrn-excerpt`, `.vrn-item-actions`)**: scannable vertical rows showing clickable note link, right-aligned tabular score, `링크됨` pill badge for existing wikilinks, path/heading metadata, optional one-line excerpt, and compact per-item quick actions (`링크 삽입` for unlinked notes, `복사`).
 - **Force Graph & Inspector (`.vrn-graph-toolbar`, `.vrn-graph`, `.vrn-node-group`, `.vrn-edge`, `.vrn-edge-linked`, `.vrn-edge-peer`, `.vrn-inspector`, `.vrn-legend`, `.vrn-hint`)**: canvas toolbar (`+`, `−`, `맞춤`, `라벨`, `피어선`), auto-fit viewBox, collision-adjusted labels, score-proportional spoke width, dynamic top-level folder color palette (`vrn-inbox`/`vrn-zk`/`vrn-para`/`vrn-cat-1..4`/`vrn-other`), interactive `<button>` legend filter chips, right-click node context menu, persistent compact `.vrn-inspector` strip with quick actions (`열기`, `새 탭`, `링크 복사`, `링크 삽입`), pointer-tracked node drag and pan, wheel and keyboard (`+`/`-`/`0`) zoom/reset, hover/focus neighborhood dimming, and reduced-motion suppression.
-- **Inline Status Action (`.vrn-inline-action`)**: compact accent button rendered inside stale-index `.vrn-status` notices in both panel and search modal to launch the confirmed index update flow, with visible `:focus-visible` outline.
-- **Search Modal (`.vrn-search`, `.vrn-search-modal`)**: full-width text input with visible focus ring, status region with optional inline index action, and clickable result list reusing `.vrn-list` (with optional `.vrn-excerpt`, hover preview, and drag-to-link).
-- **Index Confirmation Modal & Settings Tab**: uses native Obsidian `Modal`, `Setting`, `mod-cta`, and `mod-warning` affordances for preview counts, explicit confirmation, and live `갱신`/`중지` status.
+- **Search Modal (`.vrn-search`, `.vrn-search-modal`)**: full-width text input with visible focus ring, status region, and clickable result list reusing `.vrn-list` (with optional `.vrn-excerpt`, hover preview, and drag-to-link).
+- **Settings Tab**: uses native Obsidian `Setting` controls under two headings; the connection check disables its button while it runs.
 
 ## Do's and Don'ts
 

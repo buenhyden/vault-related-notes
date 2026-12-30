@@ -1,10 +1,10 @@
 ---
 title: "Application Test Surface"
-version: "1.7.0"
+version: "1.8.0"
 type: "common/readme"
 status: "active"
 owner: "QA Inspector"
-updated: "2026-12-28"
+updated: "2026-12-30"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Application Test Surface
@@ -50,16 +50,14 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 | Path | Purpose |
 | --- | --- |
-| [core.unit.test.mjs](./core.unit.test.mjs) | 빌드 없이 `src/core.ts`를 직접 로드해 Qdrant 읽기 전용 클라이언트, 임베딩 계약, 제외 규칙, 경로/검색 계약 검증(`isVaultMarkdownPath`, `isSearchRow`), HTTP 404/SHA 누락 필터링, `manifest.json`↔`package.json` 버전 동기화, 레이아웃, 캐시 최신성, CLI 환경 격리를 검증하는 순수 단위 테스트(`npm run test:unit`) |
+| [core.unit.test.mjs](./core.unit.test.mjs) | 빌드 없이 `src/core.ts`를 직접 로드해 HTTPS 주소 검사, 제외 규칙, 볼트 경로 검사(`isVaultMarkdownPath`), 필터·정렬, `manifest.json`↔`package.json` 버전 동기화, 레이아웃, 캐시 최신성을 검증하는 순수 단위 테스트(`npm run test:unit`) |
 | [triage-pr-review.unit.test.mjs](./triage-pr-review.unit.test.mjs) | 빌드 없이 `.github/scripts/triage-pr-review.mjs`를 직접 로드해 PR 크기 분류(lockfile 제외), 고위험 표면·이름 변경 감지, Job Summary 렌더링 및 `labeler.yml` trusted-base 체크아웃 경계를 검증하는 순수 단위 테스트(`npm run test:unit`) |
-| [plugin.integration.test.mjs](./plugin.integration.test.mjs) | 빌드된 `main.js`와 Obsidian 스텁 환경에서 번들 로딩, `onload`/시크릿 마이그레이션, 설정 탭의 시크릿 저장·연결 확인, `runCli`와 그 실패 경로, `isCurrent`, `SearchModal`, `RelatedView` 동작을 검증하는 격리 통합 테스트(`npm run test:integration`) |
+| [plugin.integration.test.mjs](./plugin.integration.test.mjs) | 빌드된 `main.js`와 Obsidian 스텁 환경에서 번들 로딩, `onload`와 옛 설정·비밀값 정리, 설정 탭, `fileState`, `SearchModal`, `RelatedView` 동작을 검증하는 격리 통합 테스트(`npm run test:integration`) |
 | [plugin.view.integration.test.mjs](./plugin.view.integration.test.mjs) | 같은 번들의 목록·그래프 화면, 노드 끌기·확대·이동, 명령, 메뉴, 링크 복사, 검색 창, 설정 저장, 종료 처리를 가짜 DOM에서 검증하는 통합 테스트(`npm run test:integration`). 실제 화면 배치는 검증하지 않습니다 |
-| [plugin.index.integration.test.mjs](./plugin.index.integration.test.mjs) | 설정의 노트 색인 갱신을 가짜 CLI 프로세스로 검증하는 통합 테스트(`npm run test:integration`): 미리 보기, 확인, 중지, 종료, 실패와 쓰기 키 격리. 실제 색인에는 연결하지 않습니다 |
 | [wiki.unit.test.mjs](./wiki.unit.test.mjs) | 빌드 없이 `src/wiki.ts`를 직접 로드해 Wiki API의 요청, 제외 규칙, 상태별 안내, 오류와 제한 시간을 가짜 응답으로 검증하는 단위 테스트 |
-| [plugin.wiki.integration.test.mjs](./plugin.wiki.integration.test.mjs) | 빌드된 `main.js`에서 `검색 방식`을 Wiki로 바꾼 패널, 검색 창, 설정과 요청 횟수를 가짜 응답으로 검증하는 통합 테스트 |
-| [plugin-harness.mjs](./plugin-harness.mjs) | 통합 테스트 공용 번들 로더, Obsidian 스텁과 가짜 DOM |
-| [helpers.mjs](./helpers.mjs) | 단위·통합 테스트 공용 Qdrant 스텁 및 픽스처 헬퍼 |
-| [fixtures](./fixtures/) | 고정된 blog-data CLI 제외·소비 계약 합성 픽스처 |
+| [plugin.wiki.integration.test.mjs](./plugin.wiki.integration.test.mjs) | 빌드된 `main.js`에서 패널, 검색 창, 설정과 Wiki 요청 횟수를 가짜 응답으로 검증하는 통합 테스트 |
+| [plugin-harness.mjs](./plugin-harness.mjs) | 통합 테스트 공용 번들 로더, Obsidian 스텁, 가짜 DOM과 가짜 Wiki 응답 |
+| [fixtures](./fixtures/) | 고정된 blog-data 제외 규칙 합성 픽스처 |
 
 ##### Classification
 
@@ -83,7 +81,7 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ##### Change and Retirement
 
 플러그인 소스(`src/`), `.github/scripts/`, 또는 소비 계약이 바뀌면 `core.unit.test.mjs`,
-`triage-pr-review.unit.test.mjs`, `plugin.integration.test.mjs`, `plugin.view.integration.test.mjs`, `plugin.index.integration.test.mjs`, `wiki.unit.test.mjs`, `plugin.wiki.integration.test.mjs`, `fixtures/`를 함께 갱신하고
+`triage-pr-review.unit.test.mjs`, `plugin.integration.test.mjs`, `plugin.view.integration.test.mjs`, `wiki.unit.test.mjs`, `plugin.wiki.integration.test.mjs`, `fixtures/`를 함께 갱신하고
 개발 중에는 `npm run test:unit` / `npm run test:integration`을, PR 전에는 중복 없는 단일 원샷
 `npm run check`(`lint` + `typecheck` + `test:coverage`)로 검증합니다.
 
