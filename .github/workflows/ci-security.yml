@@ -75,6 +75,8 @@ jobs:
         with:
           python-version-file: .python-version
 
+      # The action above reads commits and skips merges, so its installed program
+      # also reads the files as they are now.
       # The hooks and versions of .pre-commit-config.yaml, for changes that no local
       # hook saw (Dependabot, web edits). Only changed files are scanned, or all of
       # them when a scanner's own configuration changed. Without a PR base the
@@ -85,6 +87,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           set -euo pipefail
+          gitleaks dir . --config .gitleaks.toml --redact --no-banner
           python3 -m pip install --disable-pip-version-check --quiet pre-commit==4.7.0
           scope=(--all-files)
           if [[ -n "$BASE_SHA" ]] && git diff --quiet "$BASE_SHA...HEAD" -- \

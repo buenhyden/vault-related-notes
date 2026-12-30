@@ -1,6 +1,6 @@
 ---
 title: "Remove Unused Tools"
-version: "0.3.0"
+version: "0.3.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "Platform Engineer"
@@ -64,7 +64,7 @@ No blocker is open.
 
 2026-12-31, second independent review: request changes. A new test held a literal that the new rule reports; it is now built from parts. The evidence rows were too broad and are split, and the refusal of an unsupported lockfile has a test. The reviewer found the other corrections right.
 
-2026-12-31, left open from the review: Gitleaks reads the changes of commits, so a credential typed only while resolving a merge conflict is not seen. No check covers it.
+2026-12-31, automated security review of the first commit: two findings, both applied. The exemptions covered a whole line, so a real credential beside an exempt value was not reported; they now match the value only. A credential typed only while resolving a merge conflict was not seen; `ci-security.yml` now also scans the files themselves on every pull request.
 
 #### Verification Evidence
 

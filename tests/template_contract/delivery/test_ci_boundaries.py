@@ -1881,6 +1881,14 @@ class StackToolchainTests(unittest.TestCase):
         for pattern in allowed:
             with self.subTest(allowlist=pattern):
                 self.assertNotRegex(line, pattern)
+        # A value exemption must not cover another value on the same line.
+        for entry in rule["allowlists"]:
+            if entry["regexTarget"] == "secret":
+                for pattern in entry["regexes"]:
+                    with self.subTest(anchored=pattern):
+                        self.assertRegex(pattern, r"^\^.*\$$")
+            else:
+                self.assertEqual(["pragma: allowlist secret"], entry["regexes"])
 
     def test_standalone_security_rejects_a_broad_or_unreadable_allowlist(self) -> None:
         for policy, message in (

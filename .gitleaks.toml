@@ -23,10 +23,14 @@ secretGroup = 1
 keywords = ["secret_access_key", "secret_key", "password", "api_key", "token"]
 
 [[rules.allowlists]]
-description = "Names of stored secrets, made-up test values and marked fixtures"
-regexTarget = "line"
+description = "The value itself is the name of a stored secret or a made-up test value"
+regexTarget = "secret"
 regexes = [
-  '''"vault-related-notes-[a-z-]+"''',
-  '''"made-up-[a-z0-9-]+"''',
-  '''pragma: allowlist secret''',
+  '''^vault-related-notes-[a-z-]+$''',
+  '''^made-up-[a-z0-9-]+$''',
 ]
+
+[[rules.allowlists]]
+description = "Lines marked as reviewed fixtures"
+regexTarget = "line"
+regexes = ['''pragma: allowlist secret''']
