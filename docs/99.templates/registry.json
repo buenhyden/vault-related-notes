@@ -23810,7 +23810,7 @@
     "issued_high_water": {
       "REQ": 1,
       "AD": 1,
-      "SPEC": 68,
+      "SPEC": 69,
       "ADR": 30,
       "GDE": 3
     },
