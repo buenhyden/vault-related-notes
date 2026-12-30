@@ -78,7 +78,6 @@ class ProfileMembershipTests(unittest.TestCase):
             "workspace-paths": "paths",
             "script-inventory": "script-inventory",
             "version-drift": "version-drift",
-            "container-validation": "containers",
             "example-admissions": "example-admissions",
         }
         for member, command in commands.items():

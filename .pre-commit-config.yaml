@@ -17,16 +17,11 @@ default_install_hook_types: [pre-commit, commit-msg, pre-push]
 exclude: >-
   (?x)^(
     \.history($|/)|
-    \.mypy_cache($|/)|
-    \.pytest_cache($|/)|
     \.ruff_cache($|/)|
-    \.sisyphus($|/)|
     \.venv($|/)|
     coverage($|/)|
     dist($|/)|
-    graphify-out($|/)|
-    node_modules($|/)|
-    storybook-static($|/)
+    node_modules($|/)
   )
 
 repos:
@@ -195,23 +190,9 @@ repos:
                 fi
                 install_cmd="npm ci --ignore-scripts"
                 run_prefix="npm run"
-              elif [ "$package_manager" = "pnpm" ]; then
-                if ! command -v corepack >/dev/null 2>&1; then
-                  echo "[$d] corepack is required for pnpm verification."
-                  exit 1
-                fi
-                install_cmd="corepack pnpm install --frozen-lockfile"
-                run_prefix="corepack pnpm"
-              elif [ "$package_manager" = "yarn" ]; then
-                if ! command -v corepack >/dev/null 2>&1; then
-                  echo "[$d] corepack is required for yarn verification."
-                  exit 1
-                fi
-                install_cmd="corepack yarn install --immutable"
-                run_prefix="corepack yarn"
               else
-                echo "[$d] package.json present but no supported lockfile; skipping install-based verification."
-                continue
+                echo "[$d] package.json present but no supported lockfile (package-lock.json)."
+                exit 1
               fi
 
               # Ask the shared reader rather than searching the manifest text.

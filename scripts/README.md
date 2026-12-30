@@ -1,10 +1,10 @@
 ---
 title: "Scripts & Utilities"
-version: "3.4.12"
+version: "3.4.13"
 type: "common/readme"
 status: "active"
 owner: "Platform Engineer"
-updated: "2026-12-30"
+updated: "2026-12-31"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Scripts & Utilities
@@ -67,8 +67,8 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 | [validation/](./validation/)     | `ws validate`에서 도달 가능한 읽기 전용 프로덕션 구성원; 테스트를 임포트하지 않습니다.               |
 | [qa/](./qa/)             | 읽기 전용 검증 바깥에서의 증거 수집과 변경: 포매팅, 범위가 정해진 보안 검사, SBOM.                 |
 | [setup/](./setup/)          | 워크스페이스 라이프사이클: 환경 설정, 부트스트랩, 릴리스 준비.                                    |
-| [docs/](./docs/)           | 문서 색인 유지 보수와 격리된 MkDocs 소스 준비.                                                    |
 | [harness/](./harness/)        | 에이전트 런타임 디스패치와 그것이 소비하는 아티팩트.                                              |
+| [docs/](./docs/)           | 문서 색인과 파생 표 유지 보수.                                                    |
 
 ##### Classification
 
@@ -113,16 +113,15 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 - `ws dispatch`는 브랜치를 만들거나, Task 파일을 스캐폴딩하거나, 머신 특정 링크를 내보내서는 안 됩니다.
 - 생성된 인텔리전스와 SBOM 부재-보고(absence-report) 아티팩트는 초기화된 메타데이터나 저장소 컨텍스트에서 프로젝트 아이덴티티를 도출해야 합니다. 개인 경로나 재사용 가능한 체크아웃 이름을 생성된 증거에 하드코딩하지 않습니다.
 - `ws setup`으로 도구를 설치하거나 런타임 환경을 만들지 않습니다. 대신 `docs/00.workspace/05.environment/0001-environment-readiness.md`에서 핵심, 선택된 프로파일 검증, 명시적 워크플로, 선택적, 조건부 전제 조건 클래스를 보고합니다.
-- Node.js/Express.js, Python/Django/FastAPI, React/Next.js, React Native, Flutter, 데이터 분석 파이썬, 테스트/QA, GitHub Actions 도구는 인테이크가 활성화할 때까지 조건부 스택 프로파일로 취급합니다.
+- Environment Readiness의 플러그인 프로파일만 활성 상태입니다. 다른 스택 도구는 인테이크가 활성화할 때까지 추가하지 않습니다.
 - 스택별 스크립트는 조건부로 유지하거나 examples로 옮깁니다.
 - 현재 소유자, 직접 명령, 검증기 커버리지가 없는 한 호환성 래퍼를 활성 `scripts/`에 유지하지 않습니다.
 
 ###### 명령 오류와 모드
 
 알 수 없는 명령이나 지원되지 않는 인자는 어떤 대상도 실행하기 전에 종료 코드
-2로 종료합니다. `ws docs`는 기본으로 `build`를 실행합니다. `serve`는 유일한 다른
-모드입니다. `ws format`은 검사 옵션을 받지 않고 파일을 수정합니다. 읽기 전용 검사는
-`ws validate`를 사용합니다.
+2로 종료합니다. `ws format`은 검사 옵션을 받지 않고 파일을 수정합니다. 읽기 전용
+검사는 `ws validate`를 사용합니다.
 
 ```bash
 bash scripts/ws.sh help
@@ -151,7 +150,6 @@ bash scripts/ws.sh format
 | `validate-derived` | 부트스트랩 이후의 엄격한 파생 프로젝트 활성화 검사를 실행합니다. |
 | `validate-distribution` | `main` 릴리스 템플릿 스켈레톤이 허용된 README 가이드만 포함하는지 검증합니다. |
 | `release-prep`     | `dev` 이력을 변경하지 않고 `.workspace/repo-support/previews/` 아래에 깨끗한 릴리스 템플릿 미리보기를 만들며, 복사된 provider 모델 선택을 파생 프로젝트 intake 상태로 전환합니다. |
-| `docs`             | 문서를 빌드하거나 서빙(serve)합니다.                                              |
 | `sbom`             | 최소 SBOM을 생성합니다.                                                          |
 | `intelligence`     | 저장소 인텔리전스 아티팩트를 생성합니다.                                          |
 | `dispatch`         | 무시되는 일시적 서브에이전트 디스패치 패킷을 만듭니다.                            |
@@ -170,7 +168,7 @@ bash scripts/ws.sh format
 - `active-direct`: 인간이나 에이전트가 문서화된 직접 명령을 의도적으로 호출하므로 **Basis: documented direct governance use**로 보유됩니다.
 - `reserved-direct`: 로컬 훅이나 향후 직접 사용 조건에 명시적 소유자와 검증 경로가 있을 때만 **Basis: reserved direct use**로 보유됩니다.
 - `optional-example`: 활성 `scripts/` 밖에 보유되며, 활성 워크플로나 `ws.sh`가 이를 요구해서는 안 됩니다.
-- **Basis: derived-project conditional value**는 이 베이스 템플릿에서는 깔끔하게 건너뛸 수 있지만, 파생 프로젝트가 문서, 의존성, 컨테이너, 스택 매니페스트를 추가한 뒤 활성화되는 스크립트를 표시합니다.
+- **Basis: derived-project conditional value**는 이 베이스 템플릿에서는 깔끔하게 건너뛸 수 있지만, 파생 프로젝트가 문서, 의존성, 스택 매니페스트를 추가한 뒤 활성화되는 스크립트를 표시합니다.
 
 현재 감사 결과: `scripts/` 안에 소유자가 없거나 연결되지 않은 추적 `.sh`/`.py`
 파일은 없습니다. 조건부 무동작(no-op) 동작은 삭제 신호가 아니라 받아들여진 템플릿
@@ -214,7 +212,6 @@ bash scripts/ws.sh format
 | active-ws     | `setup/prepare-release-template.sh`       | Basis: ws consumer. 분류된 `dev` 유지 보수 이력을 삭제하지 않고 Stage 98 Archive 콘텐츠를 릴리스 서페이스에서 제외하면서, `ws release-prep`으로 `.workspace/repo-support/previews/` 아래에 유효한 템플릿 아이덴티티를 갖춘 엄격한 릴리스 템플릿 미리보기를 빌드합니다. 복사된 provider 매니페스트와 네이티브 어댑터를 intake 상태로 투영하고, dev 평가 기록은 빼고 그 README만 남깁니다. 남는 경로 식별 문서는 소스 Task의 최초 발행 승인을 검증한 뒤, preview에서 실제 제외한 그 Task의 `initial_authorization`만 초기화합니다. |
 | active-ci     | `setup/render-release-pr-body.py`         | Basis: CI consumer (템플릿 모드 전용). 저장소 템플릿과 명시적 릴리스 컨텍스트로부터 현재 릴리스 풀 리퀘스트 본문을 호출자가 선택한 임시 저장소 아래에 씁니다. 이 파생 저장소에는 이를 호출하는 워크플로가 없습니다. |
 | active-ci     | `setup/versioned-release.py`              | Basis: ci consumer (템플릿 모드 전용). 템플릿 저장소의 명시적 `release.yml` dispatch에서 버전별 `CHANGELOG.md`와 릴리스 태그·아카이브·노트를 발행합니다. 파생 플러그인 저장소는 `plugin-release.yml`을 사용합니다. |
-| active-ws     | `docs/build-docs.sh`                     | Basis: ws consumer; derived-project conditional value. `ws docs`로 저장소 서페이스 전반의 Registry 선택 Markdown과 범위가 한정된 추적 네이티브 문서, GitHub 구성을 빌드하거나 서빙합니다. 숨김 소스 포함 여부는 선택된 경로에서 도출하고, 명시적인 파생 `docs_dir`은 보존합니다. 보유된 Archive 본문은 사이트 소스가 아니며, Archive 루트는 카탈로그를 선언하는 Registry 프로파일에서 읽고, 카탈로그와 경로 처분은 선택된 상태로 유지됩니다. 구성이 없으면 N/A이고, 구성된 사이트에 MkDocs가 없으면 NOT_RUN(종료 코드 2, 차단)입니다. 기본 출력은 `.workspace/repo-support/previews/docs-site/`이며, 임시 소스는 종료 후 제거됩니다. 보유된 출력은 워크스페이스 QA와 공존합니다. 빌드된 사이트가 있어도 `ws validate`와 `pre-commit run --all-files`는 모두 0으로 종료합니다. |
 | active-direct | `harness/collect-context.sh`                | Basis: documented direct governance use. 운영자가 명시적으로 요청할 때 편집(redact)된 로컬 진단 번들을 수집하는 direct command(직접 명령)입니다. 호스팅된 실패 진단은 저장소 코드를 실행하지 않습니다. |
 | active-direct | `qa/redact-diagnostics.py`             | Basis: documented direct governance use. 명시적으로 전달된 진단 스트림을 폐쇄 실패(fail-closed) 방식으로 편집하는 direct helper(직접 헬퍼)입니다. 로컬 호출자는 편집된 출력만 게시합니다. |
 | active-direct | `qa/contract-shards.py`                | Basis: documented direct governance use. [Environment Readiness](../docs/00.workspace/05.environment/0001-environment-readiness.md) Readiness Checks의 병렬 계약 사전 점검 direct command(직접 명령)입니다. `regression` 프로필 `contract-tests`와 같은 테스트 집합(`test_*.py`)을 서로 겹치지 않는 모듈 묶음으로 병렬 실행하고, `MUTATES_LIVE_TREE = True`나 `USES_HOST_CAPACITY = True`를 선언한 모듈은 마지막에 단독으로 실행합니다. `--part`로 병렬 묶음이나 단독 실행 묶음만 고를 수 있습니다. 묶음 실패·강제 종료, 가져오기 실패, 빈 발견, 발견 수와 실행 수의 불일치는 실패로 처리하며 아무것도 바꾸지 않습니다. 묶음은 한 인터프리터를 공유하지 않으므로 템플릿 모드에서는 프로필의 leaf가, 이 파생 저장소에서는 CI의 `contract-tests` 작업이 판정합니다. |
@@ -296,7 +293,7 @@ bash scripts/ws.sh format
 | active-ws     | `lib/project-template-identity.sh`             | Basis: ws consumer. `DESIGN.md` 플레이스홀더나 체크아웃 디렉터리 이름에 의존하지 않고 재사용 가능한 베이스 템플릿과 파생 프로젝트를 구분하는 매니페스트 기반 셸 어댑터입니다. |
 | active-ws     | `lib/project_template_identity.py`             | Basis: ws consumer. setup, 릴리스, 검증 호출자가 사용하는 import 전용의 엄격한 schema-v1 워크스페이스 아이덴티티 로더이자 원자적 비교 후 교체(compare-and-swap) 전환 API입니다. |
 | active-ws     | `lib/markdown_links.py`                        | Basis: ws consumer. cross-link와 라이프사이클 검사가 공유하는, 괄호 짝을 인식하는 인라인 및 참조 스타일 Markdown 링크 추출용 공유 파이썬 헬퍼입니다. |
-| active-ws     | `lib/stack-discovery.sh`                       | Basis: ws consumer; CI consumer; derived-project conditional value. 활성 스택 매니페스트, 의존성 매니페스트, Dockerfile, JavaScript 패키지 매니저를 탐색하는 공유 셸 헬퍼입니다. |
+| active-ws     | `lib/stack-discovery.sh`                       | Basis: ws consumer; CI consumer; derived-project conditional value. 활성 스택 매니페스트, 의존성 매니페스트, npm 락파일을 탐색하는 공유 셸 헬퍼입니다. |
 | active-ws     | `lib/stack_discovery.py`                       | Basis: ws consumer; derived-project conditional value. 하드코딩된 앱 디렉터리 없이 활성 스택 매니페스트와 루트를 탐색하는 공유 파이썬 헬퍼입니다. |
 | active-ws     | `lib/test_impact.py`                           | Basis: ws consumer through validation_impact.py. 변경된 `scripts/`·`tests/` Python·shell 파일에서 import·경로·`-m` 호출 closure를 따라 영향받는 contract test 모듈을 고릅니다. 삭제·비 Python 경로·selector와 runner 변경·도달 테스트 없음은 None으로 전체 회귀를 유지합니다. |
 | active-ci     | `lib/commit_contract.py`                       | Basis: ci consumer. Commitizen 설정의 단일 문법, 생성된 Git 예외, breaking footer를 릴리스 소비자에 전달합니다. |
@@ -337,11 +334,10 @@ bash scripts/ws.sh format
 | active-ws     | `validation/workspace_constants.py` | Basis: ws consumer. 워크스페이스 하위 명령들이 공유하는 워크스페이스 경로 요구 사항, 허용 접두사, 등록된 `.workspace/**` 리프, 시크릿 패턴을 보관합니다. |
 | active-ws     | `validation/workspace_portability.py` | Basis: ws consumer. 파일시스템 간 체크아웃에 안전하지 않거나 까다로운 저장소 경로를 보고합니다. |
 | active-ws     | `validation/workspace_inventory.py` | Basis: ws consumer. 추적되는 모든 스크립트가 하나의 인벤토리 행, 하나의 보유 근거, 하나의 활성 소비자를 갖도록 강제합니다. |
-| active-ws     | `validation/workspace_version_drift.py` | Basis: ws consumer. 워크플로, 매니페스트, 컨테이너 파일 전반에 선언된 Node, Python, Docker 버전을 비교합니다. |
+| active-ws     | `validation/workspace_version_drift.py` | Basis: ws consumer. 활성 `package.json`과 `package-lock.json`의 버전 일치를 검증합니다. |
 | active-ws     | `validation/workspace_examples.py` | Basis: ws consumer. 예제 서페이스를 수용 원장(admissions ledger)에 맞추고, 수용되지 않은 예제 경로를 거부합니다. |
-| active-ws     | `validation/workspace_containers.py` | Basis: ws consumer. 파생 스택이 선언한 경우 활성 Dockerfile과 compose 파일을 검증합니다. |
 | active-ws     | `validation/workspace_distribution.py` | Basis: ws consumer. 릴리스 템플릿 서페이스를 허용된 배포 파일과 스켈레톤 가이드로 제한하고, dev 평가 기록과 인코딩된 홈 경로를 거부합니다. |
-| active-ws     | `validation/workspace.py`                      | Basis: ws consumer and documented direct governance use; release-prep and strict-distribution consumer; derived-project conditional value. 명시적 명령을 통해 워크스페이스 계약 디스패치, 경로 안전성과 시크릿 안전 진단, 예제 수용, 이식성 경고, 스크립트 인벤토리, 버전 드리프트, 컨테이너 검사, 릴리스 배포를 소유합니다. |
+| active-ws     | `validation/workspace.py`                      | Basis: ws consumer and documented direct governance use; release-prep and strict-distribution consumer; derived-project conditional value. 명시적 명령을 통해 워크스페이스 계약 디스패치, 경로 안전성과 시크릿 안전 진단, 예제 수용, 이식성 경고, 스크립트 인벤토리, 버전 드리프트, 릴리스 배포를 소유합니다. |
 | active-ws     | `validation/validate-derived-activation.sh`    | Basis: ws consumer. `ws validate-derived`로 부트스트랩 이후의 엄격한 파생 프로젝트 활성화 검사를 실행합니다. 명시적 파생 아이덴티티, 전체 검증, GitHub 메타데이터 플레이스홀더를 포함합니다. |
 | active-ws     | `validation/delivery.py`                       | Basis: ws consumer. 모듈들이 제공하는 워크플로 및 메타데이터 검사를 두 개의 명시적 명령 뒤에 조합합니다. |
 | active-ws     | `validation/delivery_scan.py`                  | Basis: ws consumer. 배포(delivery) 검사가 기반으로 삼는 워크플로 파일과 경로 기본 요소를 공유합니다. |
@@ -370,7 +366,7 @@ bash scripts/ws.sh format
 | active-ws     | `validation/root_router_specs.py`      | Basis: ws consumer. `root_router_contracts.py`가 검사하는 루트·provider router의 H1, 역할 줄, 필수 링크, 절별 링크와 경로, 금지 토큰, 줄 예산 데이터를 담습니다. |
 | active-ws     | `validation/claude_permissions.py`     | Basis: ws consumer. `runtime_contracts.py`가 정확히 일치를 검사하는 Claude 프로젝트 권한 기준선(allow·ask·deny)입니다. 사용자의 Git 전달 상시 위임과 그 밖의 거부 규칙을 담습니다. |
 | active-ws     | `validation/hook_contracts.py`         | Basis: ws consumer. `runtime_contracts.py`가 정확히 일치를 검사하는 Claude·Codex 프로젝트 훅 구성(사건, matcher, 명령)입니다. |
-| active-ci     | `qa/validate-security.sh`              | Basis: CI consumer; derived-project conditional value. 명시적인 로컬/Security CI 시크릿 스캐너 구성 가드레일, 출력이 정제된 집중 시크릿 스캔, 변경된 거버넌스/런타임 파일 스캔, CI에서 폐쇄 실패하는 활성 스택 SAST 검사를 실행합니다. |
+| active-ci     | `qa/validate-security.sh`              | Basis: CI consumer; derived-project conditional value. 명시적인 로컬/Security CI 시크릿 스캐너 구성 가드레일과 CI에서 폐쇄 실패하는 활성 스택 SAST 검사를 실행합니다. |
 | active-ws     | `ws.sh`                             | Basis: ws consumer. 통합 워크스페이스 명령 진입점입니다. |
 
 ###### Direct Commands
@@ -382,7 +378,7 @@ selected-profile prerequisite 검사를 수행합니다. `task` 프로파일은 
 `PyYAML==6.0.5`을 추가로 요구합니다. `full`과 릴리스 스켈레톤의 `release`는 유지 보수
 계약 테스트를 실행하지 않으므로 이 모듈이 필요하지 않습니다. `ws setup`은 이
 전제 조건을 보고만 하며 설치하지 않습니다. `pre-commit`은 그 명시적 워크플로가 호출될 때만 필요합니다. full
-프로파일은 거버넌스된 `security.py` 시크릿 스캔과 의존성 감사를 소유합니다.
+프로파일은 거버넌스된 `security.py` 의존성 감사를 소유합니다. 시크릿 스캔은 Gitleaks가 소유합니다.
 release 프로파일은 준비된 스켈레톤 위에서 현행 표면 리프들을 유지합니다. 엄격한 배포(distribution) 검증은
 별도의 검사로 남습니다. `bash scripts/ws.sh format`과 포매터/수정 pre-commit
 훅은 명시적 의도와 결과 diff 검토가 있을 때만 변경할 수 있습니다.
@@ -457,8 +453,7 @@ release 프로파일은 준비된 스켈레톤 위에서 현행 표면 리프들
 | `python3 scripts/validation/workspace.py paths [--repo-root PATH] [--workspace-root PATH]` | 아티팩트 내용이나 시크릿 값을 출력하지 않으면서, 현재 추적되는 생산자/명령과 저장소가 명시적으로 선택한 무시되는 워크스페이스 트리를 검증합니다. 선택된 저장소 밖의 경로는 거부됩니다. |
 | `python3 scripts/validation/workspace.py path-portability`                | 상대·절대 경로, 세그먼트, 공백, Windows 예약 문자에 대한 이식성(portability) 한도를 초과하는 저장소 경로에 대해 경고합니다.                             |
 | `python3 scripts/validation/workspace.py script-inventory`                | 스크립트 인벤토리, 보유 분류, 직접 명령 등록, 활성 소비자, 폐기된 참조 경계를 검증합니다. |
-| `python3 scripts/validation/workspace.py version-drift`                   | 활성 스택 매니페스트와 락파일(lockfile)의 선언 일치, Docker 이미지 태그의 고정 여부를 검증합니다. |
-| `python3 scripts/validation/workspace.py containers`                      | 선택적 도구 경고와 건너뛰기(skip) 동작을 보존하면서 조건부 Dockerfile과 이미지 검사를 실행합니다. |
+| `python3 scripts/validation/workspace.py version-drift`                   | 활성 스택 매니페스트와 락파일(lockfile)의 선언 일치를 검증합니다. |
 | `python3 scripts/validation/workspace.py template-distribution [--strict\|--warn-only]` | 릴리스 스켈레톤 레지스트리 계약과 허용된 문서 풋프린트를 검증합니다. 브랜치 인식(branch-aware) 모드가 기본값입니다. |
 | `python3 scripts/validation/workspace.py example-admissions [--root PATH] [--surface tracked\|filesystem] [--release-surface]` | 거버넌스된 예제 수용(example-admission) 원장, 일반 파일 경계, 추적되거나 파일시스템 기반의 릴리스 동작을 검증합니다. |
 | `python3 scripts/validation/runtime.py contracts`               | 폐쇄된 역할 프로젝션 매니페스트, 생성된 어댑터 바이트, 프로바이더 모델 정책, `.claude/settings.json` 훅 형태, Codex 구성, 로컬 설정 분리를 확인합니다. |
@@ -466,7 +461,7 @@ release 프로파일은 준비된 스켈레톤 위에서 현행 표면 리프들
 | `python3 scripts/validation/runtime.py doc-governance`               | 정확한 루트와 프로바이더 라우터 구조, 폴더 `AGENTS.md` 라우터 계약, 권위 링크, 중복 거버넌스 부재를 검증합니다. |
 | `python3 scripts/validation/delivery.py workflows` | 파생된 GitHub Actions 워크플로 아이덴티티, 안정적인 증거 레인(lane), 고유한 설정/실행 목적, 권한, 타임아웃, 보호된 브랜치 안전성, 액션 고정(pinning), PR 자동 승인 금지를 검증합니다. |
 | `python3 scripts/validation/delivery.py metadata [--strict-derived]` | 워크플로가 아닌 GitHub 메타데이터, PR 템플릿 커버리지 문구, 인간 승인 요구 문구, CODEOWNERS, 워크플로 역할 분류, 엄격 모드가 활성화되었을 때의 파생 프로젝트 플레이스홀더를 검증합니다. |
-| `python3 scripts/validation/security.py dependency-audit` | CI 필수 동작과 로컬 선택적 도구 동작을 보존하면서 활성 npm, pnpm, yarn, requirements, pyproject 의존성 서페이스를 감사합니다. |
+| `python3 scripts/validation/security.py dependency-audit` | CI 필수 동작과 로컬 선택적 도구 동작을 보존하면서 활성 npm, requirements, pyproject 의존성 서페이스를 감사합니다. |
 | `python3 tests/template_contract/runtime/test_security_contracts.py` | 보안 소유자 의존성, 스캐너 정책, 편집된 진단(redacted-diagnostic) 계약에 초점을 맞춘 테스트를 실행합니다. |
 | `python3 tests/template_contract/runtime/test_root_router_contracts.py`               | 정확히 지원되는 루트 경로, 의미 링크, 씬(thin) 프로바이더 경계, 중복 거버넌스 제거에 대해 뮤테이션 테스트(mutation-test)를 수행합니다. |
 | `python3 tests/template_contract/runtime/test_folder_router_contracts.py` | 폴더 `AGENTS.md` 라우터의 위치, 섹션, 길이, 라우트 링크, 중첩 금지를 검증합니다. |

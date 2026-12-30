@@ -498,8 +498,6 @@ def validate_coverage_check_contract() -> list[str]:
     required_discovery_markers = {
         "package.json",
         "pyproject.toml",
-        "go.mod",
-        "Cargo.toml",
     }
     for marker in sorted(required_check_markers):
         if marker not in text:

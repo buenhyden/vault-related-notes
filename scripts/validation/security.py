@@ -38,8 +38,6 @@ DEPENDENCY_NODE_NAMES = frozenset(
     {
         "package.json",
         "package-lock.json",
-        "pnpm-lock.yaml",
-        "yarn.lock",
         "requirements.txt",
         "pyproject.toml",
     }
@@ -122,17 +120,6 @@ def _dependency_nodes(root: Path) -> tuple[dict[str, list[Path]], list[str]]:
     return nodes, sorted(set(errors))
 
 
-def _package_manager(package_root: Path, nodes: dict[str, list[Path]]) -> str | None:
-    for lockfile, manager in (
-        ("package-lock.json", "npm"),
-        ("pnpm-lock.yaml", "pnpm"),
-        ("yarn.lock", "yarn"),
-    ):
-        if package_root / lockfile in nodes[lockfile]:
-            return manager
-    return None
-
-
 def _execute_audit(
     command: list[str],
     *,
@@ -179,46 +166,18 @@ def run_dependency_audit(
         package_root = package_json.parent
         package_relative = _display_path(_repo_relative(package_root, root))
         package_path = _display_path(_repo_relative(package_json, root))
-        manager = _package_manager(package_root, nodes)
-        if manager is None:
-            print(f"  ❌ FAIL: {package_path} exists without a supported lockfile.")
+        if package_root / "package-lock.json" not in nodes["package-lock.json"]:
+            print(f"  ❌ FAIL: {package_path} exists without a package-lock.json.")
             failures += 1
             continue
         js_audit_count += 1
 
-        if manager == "npm":
-            executable = _resolved_tool("npm", tool_lookup)
-            if executable is None:
-                print(f"  ❌ FAIL: npm is required to audit {package_relative}.")
-                failures += 1
-                continue
-            command = [executable, "audit", "--audit-level=high"]
-        else:
-            executable = _resolved_tool("corepack", tool_lookup)
-            if executable is None:
-                print(
-                    f"  ❌ FAIL: corepack is required to audit {package_relative} "
-                    f"with {manager}."
-                )
-                failures += 1
-                continue
-            if manager == "pnpm":
-                command = [
-                    executable,
-                    "pnpm",
-                    "audit",
-                    "--audit-level",
-                    "high",
-                ]
-            else:
-                command = [
-                    executable,
-                    "yarn",
-                    "npm",
-                    "audit",
-                    "--severity",
-                    "high",
-                ]
+        executable = _resolved_tool("npm", tool_lookup)
+        if executable is None:
+            print(f"  ❌ FAIL: npm is required to audit {package_relative}.")
+            failures += 1
+            continue
+        command = [executable, "audit", "--audit-level=high"]
 
         passed, timed_out = _execute_audit(
             command,

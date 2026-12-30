@@ -40,7 +40,6 @@ if [[ "$PURPOSE" == security ]]; then
 fi
 
 package_manifests="$(stack_discovery_find_package_manifests "$REPO_ROOT")"
-corepack_prepared=false
 while IFS= read -r manifest; do
   [[ -n "$manifest" ]] || continue
   package_dir="$(dirname "$manifest")"
@@ -53,19 +52,11 @@ while IFS= read -r manifest; do
     [[ -n "$manager" ]] || { echo "Active lint package requires a supported lockfile." >&2; exit 1; }
     continue
   fi
-  if [[ "$manager" == pnpm || "$manager" == yarn ]]; then
-    if [[ "$corepack_prepared" == false ]]; then
-      npm install -g corepack@0.34.6
-      corepack_prepared=true
-    fi
-  fi
   [[ "$PURPOSE" == security ]] || continue
   (
     cd "$package_dir"
     case "$manager" in
       npm) npm ci --ignore-scripts ;;
-      pnpm) corepack pnpm install --frozen-lockfile ;;
-      yarn) corepack yarn install --immutable ;;
       *) echo "Active lint package requires a supported lockfile." >&2; exit 1 ;;
     esac
   )

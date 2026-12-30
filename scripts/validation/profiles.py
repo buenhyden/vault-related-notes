@@ -122,7 +122,6 @@ PROFILES: dict[str, tuple[str, ...]] = {
         "skill-quality",
         "version-drift",
         "dependency-audit",
-        "container-validation",
         "design-initialization",
         "template-distribution",
     ),
@@ -172,9 +171,6 @@ LEAVES: dict[str, ValidationLeaf] = {
     ),
     "code-style": ValidationLeaf(
         argv=("bash", "scripts/validation/validate-code-style.sh")
-    ),
-    "container-validation": ValidationLeaf(
-        argv=("python3", "scripts/validation/workspace.py", "containers")
     ),
     "contract-tests": ValidationLeaf(
         template_only=True,

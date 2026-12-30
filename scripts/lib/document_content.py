@@ -582,12 +582,6 @@ def _native_diagnostic(
 
 
 def _native_header_obligations(profile: DocumentProfile) -> tuple[str, ...]:
-    if profile.profile == "openapi":
-        return ("openapi:", "info:", "paths:", "components:")
-    if profile.profile == "graphql-schema":
-        return ("GraphQL schema or type definition",)
-    if profile.profile == "proto-service":
-        return ('syntax = "proto3";', "package", "service", "message")
     if profile.profile == "claude-agent":
         return ("name:", "description:")
     if profile.profile == "codex-agent":
@@ -669,34 +663,7 @@ def _missing_native_headers(
                 return [f"one registered {token} placeholder"]
             text = text.replace(token, value)
         return _native_skill_headers(profile.profile, text)
-    if profile.profile == "openapi":
-        checks = (
-            ("openapi:", r"(?m)^openapi:\s*\S+"),
-            ("info:", r"(?m)^info:\s*(?:$|\{)"),
-            ("paths:", r"(?m)^paths:\s*(?:$|\{)"),
-            ("components:", r"(?m)^components:\s*(?:$|\{)"),
-        )
-    elif profile.profile == "graphql-schema":
-        checks = (
-            (
-                "GraphQL schema or type definition",
-                r"(?m)^(?:"
-                r"schema\s*\{|"
-                r"(?:type|interface|enum|input)\s+[_A-Za-z][_0-9A-Za-z]*[^\n{]*\{|"
-                r"scalar\s+[_A-Za-z][_0-9A-Za-z]*\b|"
-                r"directive\s+@[_A-Za-z][_0-9A-Za-z]*\b|"
-                r"union\s+[_A-Za-z][_0-9A-Za-z]*\s*="
-                r")",
-            ),
-        )
-    elif profile.profile == "proto-service":
-        checks = (
-            ('syntax = "proto3";', r'(?m)^syntax\s*=\s*["\']proto3["\'];'),
-            ("package", r"(?m)^package\s+[A-Za-z_][\w.]*\s*;"),
-            ("service", r"(?m)^service\s+[A-Za-z_]\w*\s*\{"),
-            ("message", r"(?m)^message\s+[A-Za-z_]\w*\s*\{"),
-        )
-    elif profile.profile == "claude-agent":
+    if profile.profile == "claude-agent":
         checks = (
             ("name:", r"(?m)^name:\s*\S"),
             ("description:", r"(?m)^description:\s*\S"),

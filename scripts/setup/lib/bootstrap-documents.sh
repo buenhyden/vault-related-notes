@@ -107,7 +107,6 @@ done < <(find "$REPO_ROOT" -type f \
   -not -path "*/build/*" \
   -not -path "*/.venv/*" \
   -not -path "*/.workspace/*" \
-  -not -path "*/graphify-out/*" \
   -not -path "*/.agent-work/*" \
   -not -path "*/.claude/*" \
   -not -path "$root_pattern/.agents/*" \
@@ -116,7 +115,7 @@ done < <(find "$REPO_ROOT" -type f \
   -not -path "*/docs/99.templates/*" \
   -not -path "*/bootstrap-project.sh" \
   -not -path "$root_pattern/.project-template.json" \
-  \( -name "*.md" -o -name "*.json" -o -name "*.yaml" -o -name "*.yml" -o -name "*.toml" -o -name "*.py" -o -name "*.dart" -o -name "Dockerfile" \) \
+  \( -name "*.md" -o -name "*.json" -o -name "*.yaml" -o -name "*.yml" -o -name "*.toml" -o -name "*.py" \) \
   -print0)
 
 rebind_workspace_scopes
@@ -384,7 +383,7 @@ content_by_section = {
         "No concrete interface is declared in this intake. A functional or quality "
         "requirement owns each interface need and connects its contract through "
         "interface_refs; no separate IF requirement identity is issued. Concrete "
-        "OpenAPI, GraphQL or Proto artifacts belong to the implementing Spec Package."
+        "interface artifacts belong to the implementing Spec Package."
     ),
     "Constraints and Assumptions": (
         "| Area | Constraint or assumption | Review owner |\n| --- | --- | --- |\n"

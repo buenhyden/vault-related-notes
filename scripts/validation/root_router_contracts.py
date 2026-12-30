@@ -555,7 +555,7 @@ def validate_root_router_contracts(
 FOLDER_ROUTER_ROUTES = (".agents/roles/", ".claude/", ".codex/")
 FOLDER_ROUTER_MAX_LINES = 90
 _HARD_STOPS_TARGET = re.compile(r"[^\s#]*\.agents/roles/[\w-]+\.md#hard-stops")
-_FOLDER_ROUTER_SKIP = {".git", "node_modules", "graphify-out", ".venv"}
+_FOLDER_ROUTER_SKIP = {".git", "node_modules", ".venv"}
 # A script path a router names, such as a Checks command (ADR-0021).
 # ponytail: paths only; flags, profiles and module names stay unchecked.
 _CHECK_SCRIPT = re.compile(r"(?<![\w./-])((?:scripts|tests)/[\w./-]+\.(?:py|sh))\b")

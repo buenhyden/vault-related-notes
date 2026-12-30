@@ -540,6 +540,7 @@ def validate_ci_skip_substitutes(
         or shell_commands(static_scans[0].get("run"))
         != [
             "set -euo pipefail",
+            "gitleaks dir . --config .gitleaks.toml --redact --verbose --no-banner",
             "python3 -m pip install --disable-pip-version-check --quiet pre-commit==4.7.0",
             "scope=(--all-files)",
             'if [[ -n "$BASE_SHA" ]] && git diff --quiet "$BASE_SHA...HEAD" -- \\',
@@ -555,7 +556,7 @@ def validate_ci_skip_substitutes(
     ):
         fail(
             security_path,
-            "PR workflow and Python scan must run zizmor, actionlint and bandit and propagate failure",
+            "PR workflow and Python scan must run gitleaks, zizmor, actionlint and bandit and propagate failure",
         )
     for step in static_scans:
         reachable_run(

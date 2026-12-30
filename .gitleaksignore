@@ -1,3 +1,14 @@
 # Reviewed non-secret historical policy text: password storage algorithm names.
 # Exact commit, path, rule and line only; no path-wide or rule-wide exclusion.
 53b81fb266378a5244e0b5db79673a75073af80b:.agent/workflows/Security/workflow-security-audit.md:generic-api-key:136
+# Reviewed history: made-up test values and variable names, never a real key.
+228949bc97a65978029fafbdd09146fb948c5c39:tests/application/vault-related-notes-plugin.test.mjs:assigned-credential:40
+3365269eea912ba69fcf2f84ab98e7115b23a89d:tests/application/core.unit.test.mjs:assigned-credential:403
+3365269eea912ba69fcf2f84ab98e7115b23a89d:tests/application/plugin.integration.test.mjs:assigned-credential:22
+8272ec95ffa3a77a6450a7078a31f8a92ceed5b3:tests/application/vault-related-notes-plugin.test.mjs:assigned-credential:361
+90cb901945d2478120af2dd16b47461088d22ef8:tests/application/helpers.mjs:assigned-credential:12
+b5a4206adcbaed98ff6922a98978aa2683c50b15:tests/application/vault-related-notes-plugin.test.mjs:assigned-credential:350
+b5a4206adcbaed98ff6922a98978aa2683c50b15:tests/application/vault-related-notes-plugin.test.mjs:assigned-credential:373
+bb9e3a560ba9ae496fdb40348d8c5c0e40fe02f7:tests/application/vault-related-notes-plugin.test.mjs:assigned-credential:371
+beb83580d9a7fcba3c005f4992b7a1bfd99b1f09:tests/application/vault-related-notes-plugin.test.mjs:assigned-credential:49
+fbd04f575580223c4814c460fc8511a13e7c529f:src/main.js:assigned-credential:59

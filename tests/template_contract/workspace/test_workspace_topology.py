@@ -58,7 +58,6 @@ class WorkspaceTopologyTests(WorkspacePathTestCase):
             "notignore",
             "docs/guides/policy.md",
             "docs/nested/.gitignore",
-            "docs/nested/.graphifyignore",
         )
         for relative in invalid_ignore_surfaces:
             with (

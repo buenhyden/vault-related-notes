@@ -366,27 +366,6 @@
       "status_mapping": {},
       "target_overrides": {}
     },
-    "sdlc:openapi": {
-      "kind": "native-asset",
-      "native_payload": true,
-      "scope_layer": "product",
-      "status_mapping": {},
-      "target_overrides": {}
-    },
-    "sdlc:graphql-schema": {
-      "kind": "native-asset",
-      "native_payload": true,
-      "scope_layer": "product",
-      "status_mapping": {},
-      "target_overrides": {}
-    },
-    "sdlc:proto-service": {
-      "kind": "native-asset",
-      "native_payload": true,
-      "scope_layer": "product",
-      "status_mapping": {},
-      "target_overrides": {}
-    },
     "operation:readme-docs-stage": {
       "kind": "readme",
       "native_payload": false,

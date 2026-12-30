@@ -163,10 +163,6 @@ class ToolchainInstallBoundaryTests(unittest.TestCase):
                     {"name": "pip-audit", "class": "required", "version": "2.10.1"},
                     "python3 -m pip install pip-audit==2.10.1",
                 ),
-                (
-                    {"name": "corepack", "class": "required", "version": "0.34.6"},
-                    "npm install -g corepack@0.34.6",
-                ),
             ):
                 with self.subTest(tool=tool):
                     result = install(
@@ -176,19 +172,6 @@ class ToolchainInstallBoundaryTests(unittest.TestCase):
                     self.assertEqual(
                         [expected], calls.read_text(encoding="utf-8").splitlines()
                     )
-
-            trivy = {
-                "application_required": False,
-                "required_tools": [{"name": "trivy", "class": "required"}],
-            }
-            missing = install(trivy)
-            self.assertNotEqual(0, missing.returncode)
-            self.assertEqual("", calls.read_text(encoding="utf-8"))
-            (stub_dir / "trivy").write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
-            (stub_dir / "trivy").chmod(0o755)
-            available = install(trivy)
-            self.assertEqual(0, available.returncode, available.stderr)
-            self.assertEqual("", calls.read_text(encoding="utf-8"))
 
     """Bind each installer's refusal to the host it has not yet changed."""
 

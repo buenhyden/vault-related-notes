@@ -151,7 +151,7 @@ class DesignInitializationTests(unittest.TestCase):
             )
             env = {**os.environ, "PYTHONIOENCODING": "cp949"}
             for script, command in (
-                ("workspace.py", "containers"),
+                ("workspace.py", "version-drift"),
                 ("readiness.py", "design-initialization"),
             ):
                 with self.subTest(command=command):

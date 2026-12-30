@@ -1,10 +1,10 @@
 ---
 title: "Template Catalog"
-version: "7.1.9"
+version: "7.1.10"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
-updated: "2026-12-28"
+updated: "2026-12-31"
 scope: {"subject": "Vault Related Notes document templates", "layer": "template"}
 ---
 # Template Catalog
@@ -126,7 +126,7 @@ commit 중 외부 HTTP 확인은 요구하지 않습니다.
 원래 문법을 소비하는 native Markdown은 정의의 명시적 native-payload marker와
 fence 안에 실제 출력 payload를 둡니다. renderer와 form reader는 그것만 꺼내며
 provider 설정·frontmatter·권한에 공통 문서 key나 제목을 주입하지 않습니다.
-JSON/YAML/TOML/GraphQL/Proto asset도 원래 문법과 기존 생산자를 유지하고 같은
+JSON/YAML/TOML asset도 원래 문법과 기존 생산자를 유지하고 같은
 읽기 전용 definition projection에 연결됩니다.
 
 기존 발급 Spec 125까지의 본문은 이행 중 원래 generation으로 읽습니다. 실제

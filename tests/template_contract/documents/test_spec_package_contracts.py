@@ -132,9 +132,6 @@ class SpecPackageContractTests(unittest.TestCase):
                 "sdlc:plan",
                 "sdlc:task",
                 "sdlc:data-model",
-                "sdlc:openapi",
-                "sdlc:graphql-schema",
-                "sdlc:proto-service",
             },
             spec_profiles,
         )

@@ -6,7 +6,6 @@ exclude_dirs:
   - dist
   - coverage
   - docs
-  - .mypy_cache
   - .history
   - .vscode
   # The contract suite executes fixed, in-repo source strings to assert Python

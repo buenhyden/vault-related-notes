@@ -37,7 +37,6 @@ class ShellTokenTests(WorkspacePathTestCase):
             root = Path(directory)
             fixtures = {
                 ".gitignore": ".workspace/\n",
-                ".graphifyignore": ".workspace/\n",
                 "scripts/find.sh": (
                     'find "$ROOT" \\\n'
                     '  -path "$ROOT/.workspace" -prune -o \\\n'

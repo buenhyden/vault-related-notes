@@ -50,16 +50,13 @@ ignores:
   - '.codex/agents/'
   - '.git/'
   - '.history/'
-  - '.mypy_cache/'
   - '.vscode/'
   - 'node_modules/'
-  - '.sisyphus/'
   # Root-local SDD controller artifacts are transient execution scratch, not product docs.
   - '.superpowers/'
   - '.superpowers/**'
   - 'dist/'
   - 'coverage/'
-  - 'storybook-static/'
   # Thin-router and provider overlay files intentionally use non-standard @import routing syntax.
   - 'AGENTS.md'
   - 'CLAUDE.md'
@@ -69,4 +66,3 @@ ignores:
   # Local-only generated workspace output; not canonical documentation.
   - '.agent-work/'
   - '.agent/'
-  - 'graphify-out/'

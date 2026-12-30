@@ -290,7 +290,7 @@ class ChangedProfileSelectionTests(unittest.TestCase):
             }
             python_paths = {
                 str(path.relative_to(root))
-                for path in stack_discovery.active_application_manifests(root)
+                for path in stack_discovery.active_stack_manifests(root)
             }
             self.assertEqual(
                 {"apps/examples/package.json", "apps/build/package.json"},
@@ -318,24 +318,11 @@ class ChangedProfileSelectionTests(unittest.TestCase):
                 )
             self.assertNotIn(root / ".workspace-env", visited)
 
-    def test_dockerfile_only_does_not_require_application_verification(self) -> None:
-        """Container scanning is separate from application tests and coverage."""
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            self.assertFalse(impact._active_application(root))
-            write(root, "Dockerfile", "FROM scratch\n")
-            self.assertFalse(impact._active_application(root))
-            write(root, "package.json", "{}\n")
-            self.assertTrue(impact._active_application(root))
-            (root / "package.json").unlink()
-            write(root, "requirements.txt", "example==1.0\n")
-            self.assertTrue(impact._active_application(root))
-
     def test_selected_tool_requirements_follow_active_stack_manifests(self) -> None:
         """Optional ecosystem tools are selected only for real active inputs."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            members = ("dependency-audit", "container-validation")
+            members = ("dependency-audit",)
 
             def names() -> set[str]:
                 return {
@@ -344,17 +331,12 @@ class ChangedProfileSelectionTests(unittest.TestCase):
                 }
 
             absent = names()
-            self.assertFalse({"pip-audit", "npm", "corepack", "trivy"} & absent)
+            self.assertFalse({"pip-audit", "npm"} & absent)
             write(root, "requirements.txt", "example==1.0\n")
-            write(root, "Dockerfile", "FROM scratch\n")
-            python_container = names()
-            self.assertIn("pip-audit", python_container)
-            self.assertIn("trivy", python_container)
-            self.assertNotIn("npm", python_container)
-            self.assertNotIn("corepack", python_container)
+            python_only = names()
+            self.assertIn("pip-audit", python_only)
+            self.assertNotIn("npm", python_only)
             write(root, "package.json", "{}\n")
-            write(root, "pnpm-lock.yaml", "lockfileVersion: '9.0'\n")
-            self.assertIn("corepack", names())
             self.assertNotIn("npm", names())
             write(root, "package-lock.json", "{}\n")
             self.assertIn("npm", names())

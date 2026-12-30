@@ -81,7 +81,7 @@ class WorkspaceVersionDriftTests(unittest.TestCase):
             self.assertEqual(1, result)
             self.assertIn("requires package-lock.json", output)
 
-    def test_malformed_manifest_and_unpinned_docker_base_fail_closed(self) -> None:
+    def test_malformed_manifest_fails_closed(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             app = root / "app"
@@ -91,31 +91,6 @@ class WorkspaceVersionDriftTests(unittest.TestCase):
             result, output = self.run_validator(root, app)
             self.assertEqual(1, result)
             self.assertIn("JSON parse failed", output)
-
-            manifest.unlink()
-            docker = app / "Dockerfile"
-            docker.write_text("FROM python:latest\n", encoding="utf-8")
-            result, output = self.run_validator(root, app)
-            self.assertEqual(1, result)
-            self.assertIn("explicit non-latest tag", output)
-
-            docker.write_text("FROM python:3.12-slim\n", encoding="utf-8")
-            result, output = self.run_validator(root, app)
-            self.assertEqual(0, result, output)
-
-    def test_tool_environment_dockerfile_is_not_an_application_image(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            tool = root / ".workspace-env" / "node-tools" / "Dockerfile"
-            tool.parent.mkdir(parents=True)
-            tool.write_text("FROM python:latest\n", encoding="utf-8")
-            result, output = self.run_validator(root, root)
-            self.assertEqual(0, result, output)
-
-            (root / "Dockerfile").write_text("FROM python:latest\n", encoding="utf-8")
-            result, output = self.run_validator(root, root)
-            self.assertEqual(1, result)
-            self.assertIn("explicit non-latest tag", output)
 
 
 if __name__ == "__main__":

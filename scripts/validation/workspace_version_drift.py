@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Check active manifest/lock consistency and explicit container image tags."""
+"""Check active manifest/lock consistency."""
 
 from __future__ import annotations
 
 from pathlib import Path
 import json
 import sys
-from workspace_constants import active_paths, active_stack_roots
+from workspace_constants import active_stack_roots
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()
@@ -57,30 +57,6 @@ def _validate_node(root: Path) -> list[str]:
     return errors
 
 
-def _validate_docker(root: Path) -> list[str]:
-    errors: list[str] = []
-    dockerfiles = [
-        path
-        for path in active_paths(ROOT)
-        if path.is_relative_to(root)
-        and (path.name == "Dockerfile" or path.suffix == ".Dockerfile")
-    ]
-    for path in dockerfiles:
-        text = path.read_text(encoding="utf-8", errors="ignore")
-        for line_number, line in enumerate(text.splitlines(), start=1):
-            stripped = line.strip()
-            if not stripped.upper().startswith("FROM "):
-                continue
-            image = stripped.split()[1]
-            if image in {"scratch"} or image.startswith("$"):
-                continue
-            if ":" not in image or image.endswith(":latest"):
-                errors.append(
-                    f"{path.relative_to(ROOT)}:{line_number}: Docker base image must use an explicit non-latest tag"
-                )
-    return errors
-
-
 def main() -> int:
     errors: list[str] = []
     roots = active_stack_roots(ROOT)
@@ -89,7 +65,6 @@ def main() -> int:
         return 0
     for root in roots:
         errors.extend(_validate_node(root))
-        errors.extend(_validate_docker(root))
     if errors:
         print("Version drift validation failed:")
         for error in errors:

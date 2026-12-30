@@ -12,3 +12,25 @@ regexes = [
   '''security@example\.com''',
   '''your-github-username-or-team''',
 ]
+
+# Gitleaks' own rules skip a guessable value such as a plain word. This rule
+# reports any literal assigned to a credential name, whatever its entropy.
+[[rules]]
+id = "assigned-credential"
+description = "Literal assigned to a credential name"
+regex = '''(?:^|[^A-Za-z0-9_])[A-Za-z0-9_]*(?:AWS_SECRET_ACCESS_KEY|SECRET_KEY|PASSWORD|API_KEY|TOKEN)[ \t]*[:=][ \t]*['"]?([A-Za-z0-9/+=_.-]{12,})'''
+secretGroup = 1
+keywords = ["secret_access_key", "secret_key", "password", "api_key", "token"]
+
+[[rules.allowlists]]
+description = "The value itself is the name of a stored secret or a made-up test value"
+regexTarget = "secret"
+regexes = [
+  '''^vault-related-notes-[a-z-]+$''',
+  '''^made-up-[a-z0-9-]+$''',
+]
+
+[[rules.allowlists]]
+description = "Lines marked as reviewed fixtures"
+regexTarget = "line"
+regexes = ['''pragma: allowlist secret''']

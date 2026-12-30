@@ -27,7 +27,7 @@ from workspace_constants import (  # noqa: E402
     WORKSPACE_TOKEN_RE,
 )
 
-_ROOT_WORKSPACE_IGNORE_FILES = frozenset({".gitignore", ".graphifyignore"})
+_ROOT_WORKSPACE_IGNORE_FILES = frozenset({".gitignore"})
 
 
 @dataclass(frozen=True, slots=True)

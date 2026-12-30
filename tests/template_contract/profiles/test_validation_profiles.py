@@ -43,9 +43,7 @@ export -f bash python3
             (["unknown\nargument"], "unknown workspace command"),
             (["format", "--check"], "unexpected workspace argument"),
             (["format", "--help"], "unexpected workspace argument"),
-            (["docs", "build", "extra"], "unexpected workspace argument"),
-            (["docs", "unknown"], "docs accepts only build or serve"),
-            (["docs", ""], "docs accepts only build or serve"),
+            (["docs", "build"], "unknown workspace command"),
         ]
         for command in (
             "setup",
@@ -108,9 +106,6 @@ export -f bash python3
                 "harness/dispatch-subagent.sh",
                 ["--role", "qa-inspector"],
             ),
-            (["docs"], "bash", "docs/build-docs.sh", ["build"]),
-            (["docs", "build"], "bash", "docs/build-docs.sh", ["build"]),
-            (["docs", "serve"], "bash", "docs/build-docs.sh", ["serve"]),
         )
         for arguments, executable, target, forwarded in cases:
             with self.subTest(arguments=arguments):

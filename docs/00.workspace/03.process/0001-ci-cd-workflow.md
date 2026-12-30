@@ -1,10 +1,10 @@
 ---
 title: "CI/CD Workflow Governance"
-version: "5.5.2"
+version: "5.5.3"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-PRC-0001"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -58,7 +58,7 @@ applies.
 | R13 | Each job | Declares least-privilege job-level `permissions` and a reviewed platform/process upper bound through `timeout-minutes`, which is not a work deadline, reserve or execution reapproval gate; termination preserves partial evidence and follows safe child cleanup (section 3). | `delivery.py workflows` (Verification) | none |
 | R14 | Branch-filtered, scheduled, tag-triggered, `workflow_run`, and write-capable workflows | Declare concurrency; pull-request concurrency identifies the workflow, event, and pull-request number; non-PR lanes use the full ref (section 3). | `delivery.py workflows` (Verification) | none |
 | R15 | Third-party actions and checkout credentials | Actions are pinned to full immutable commit SHAs; checkout credentials use `persist-credentials: false` except in the narrowly approved generated-branch step that needs them (section 3). | `delivery.py workflows` (Verification) | none |
-| R16 | Cloud authentication and credentials | Prefer OIDC; do not place credentials in workflow files, fixtures, logs, or generated artifacts (section 3). | `validate-security.sh` (Verification) | none |
+| R16 | Cloud authentication and credentials | Prefer OIDC; do not place credentials in workflow files, fixtures, logs, or generated artifacts (section 3). | Gitleaks at commit and in `ci-security.yml` | none |
 | R17 | Each consuming job | Prepares the runtime, tools and dependencies its selected validation and security producers require; installs in another job do not establish availability; runtime required-tool and version failures remain blocking; actual security scanners and their failure propagation remain required; the CI stack installer verifies its CI trust boundary before mutation and refuses ordinary local execution (section 3). | CI stack installer; runtime required-tool checks | none |
 | R18 | Observations within a stage | One job owns each observation within its assigned stage; avoid repeating application lint, tests or measured coverage in a second job with identical purpose and inputs (in this plugin workspace, `pre-commit` runs static `oxlint` and `tsc --noEmit` via `verify-application` when plugin, `.github/checks/`, or `.github/scripts/` paths change, while `test-coverage` is the sole CI producer running `build:bundle`, the active application unit and integration test suite, LCOV generation and the coverage check (90%, with a separate floor for each file in `coverageFloors` of `package.json`), both installing via `npm ci --ignore-scripts`); distinct scanner versions, trust boundaries and input scopes are not automatically equivalent; scheduled/manual security prepares its own dependencies and scanners (`validate-security.sh`, `security.py dependency-audit`, and CodeQL `actions, javascript-typescript, python`), and an application check from a different event cannot silently discharge that obligation; the PR `security-audit` job runs Gitleaks and the pinned `zizmor`, `actionlint` and `bandit` hooks on changed files (section 3). | `delivery.py workflows` for the PR security scan; otherwise manual review | none |
 | R19 | A skipped hook | Names a replacement whose event, branch, path, prerequisite, job and step execution conditions preserve execution and failure propagation for the adopted validation inputs; hook existence or matching branches alone is insufficient (section 3). | production delivery validation; contract tests verify its detection | none |
@@ -87,7 +87,6 @@ applies.
 | R42 | Retiring a test, production scanner, script or automation surface | Only after preserving its still-valid invariant in the durable current owner and tracing live callers across `.github/**`, hooks, profiles, Skills and operations; update consumers and focused checks together; rare but live commands and distinct security or environment observations remain; filename age or apparent duplication is not proof of obsolescence (section 6). | manual review | Owning Task records caller, event/trust scope, inventory classification and disposition (section 6) |
 | R43 | Housekeeping automation | May label an inactive Issue or pull request, but inactivity alone never closes, cancels or completes work (section 6). | none | none |
 | R44 | Permanent checks and their callers | Apply Quality Standards' necessity review; a discontinued requirement receives its authorized retirement disposition without a new substitute check; preserve actual security producers, required-tool failures and distinct trust-boundary observations (section 6). | manual review | none |
-| R45 | `.readthedocs.yaml` | When present (template workspaces), publishes documentation only: it cuts no release, approves nothing, and is neither an integration nor a deployment path; retired in this derived plugin workspace (section 6). | none | Settings or run capture (section 6) |
 | R46 | Workflow and metadata changes | Run `python3 scripts/validation/delivery.py workflows` and `metadata`; use `bash scripts/ws.sh validate` when the complete applicable scope is needed; for security-sensitive workflow changes also run `bash scripts/qa/validate-security.sh`; for hosted claims capture the actual run or settings evidence (Verification). | `delivery.py`; `ws.sh validate`; `validate-security.sh` | Actual run or settings capture (Verification) |
 | R47 | A conditionally absent check | Only when its owning policy declares the condition; workflow security, human approval, and protected-environment boundaries cannot be bypassed by a local tool limitation (Exceptions). | none | Owning policy's declared condition (Approval and Review) |
 | R48 | Plugin release | A version tag without a `v` prefix matches the plugin manifest and package versions, points to a commit on `main`, and triggers `.github/workflows/plugin-release.yml` (the sole active release workflow in this derived plugin repository, where template-only `release.yml` and `release-template-pr.yml` are retired); it runs cache-free `npm ci --ignore-scripts`, `lint-format`, `npm run lint`, `npm run typecheck`, and `npm test`, and its draft must contain the three verified plugin assets before publication (section 4). | `.github/workflows/plugin-release.yml` | Hosted workflow result and release assets |
@@ -398,17 +397,6 @@ disposition without a new substitute check. Preserve actual security producers,
 required-tool failures and distinct trust-boundary observations. A scanner of
 fixed historical vocabulary supplies no automatic proof of current authority.
 
-Automation that is not a workflow is named here, because `.github/workflows/**`
-cannot carry it. In template workspaces, `.readthedocs.yaml` asks Read the Docs
-to run `bash scripts/ws.sh docs build` and publish the site that `mkdocs.yml`
-writes to the registered preview root; it publishes documentation only (cutting
-no release, approving nothing, and acting as neither an integration nor a
-deployment path). In this derived plugin workspace, `.readthedocs.yaml` is
-retired and not tracked. When such a file is present in a workspace, it
-expresses intent only and does not prove that a hosted project is connected or
-that a build ran; that remains a settings or run capture under the evidence
-boundaries above.
-
 ##### Exceptions
 
 A check may be conditionally absent only when its owning policy declares the
@@ -452,9 +440,7 @@ input/version equivalence (section 3). The ban on a hand-made tag or release
 and on deleting, moving or overwriting a tag, Release or release asset is a
 conduct rule, not enforced by the guard; a tag alone proves neither QA nor
 successful publication (section 4). Each evidence type does not prove what the
-evidence-boundaries table lists against it (section 5), and a tracked file such
-as `.readthedocs.yaml` does not prove that a hosted project is connected or
-that a build ran (section 6). Retained local evidence cannot substitute for
+evidence-boundaries table lists against it (section 5). Retained local evidence cannot substitute for
 required hosted, generated-release or publication-candidate execution
 (Verification).
 

@@ -1,10 +1,10 @@
 ---
 title: "Role Activation"
-version: "5.1.7"
+version: "5.1.8"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-23"
+updated: "2026-12-31"
 scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Role Activation
@@ -174,8 +174,8 @@ worker can read other processes' environments. A failing unit's report keeps
 the tail of its event stream. Unit checks run one at a time
 in the dispatcher's loop and stop at once on cancel, but other units are not
 collected meanwhile, so a unit's timeout must also cover concurrent units'
-checks; a check gets no provider credential. Named Docker or
-Kubernetes resource claims are coordination names, not external locks. Ignored
+checks; a check gets no provider credential. Named
+resource claims are coordination names, not external locks. Ignored
 files a worker writes are not seen by the ownership check. Actual execution
 limits and ownership-verified recovery follow
 [Environment Readiness](../../docs/00.workspace/05.environment/0001-environment-readiness.md),

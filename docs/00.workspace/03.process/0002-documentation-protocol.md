@@ -1,10 +1,10 @@
 ---
 title: "Documentation Protocol"
-version: "20.3.0"
+version: "20.3.1"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-PRC-0002"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -651,9 +651,6 @@ receipt; Spec states acceptance and Tasks link verification evidence to it.
     the adopted outer and its section rules, metadata, kind and payload mapping. The local binding
     enumerates actual profiles/targets and is not an arbitrary Stage 99 file
     selector. Native output extraction grants no new setting or permission.
-  - Tracked contract JSON files actually selected by
-    `scripts/docs/build-docs.sh` for documentation publication: publication
-    inputs only, not runtime instruction authority or citation permission.
   Other relationships require review at this owner before use. No Stage 99
   wildcard, matching extension, sibling file or arbitrary Markdown reference
   inherits admission. Removing a consumer invalidates its admission; the

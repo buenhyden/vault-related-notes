@@ -66,8 +66,7 @@ class ApplicationVerificationBoundaryTests(unittest.TestCase):
         """A local manual application check cannot report PASS after skipping work."""
         for lockfile, missing in (
             ("package-lock.json", "npm"),
-            ("pnpm-lock.yaml", "corepack"),
-            ("yarn.lock", "corepack"),
+            ("yarn.lock", "no supported lockfile"),
         ):
             with (
                 self.subTest(lockfile=lockfile),
