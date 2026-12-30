@@ -342,6 +342,27 @@ test("synthetic exclusion contract matches the pinned blog-data implementation",
   }
 });
 
+test("the personal bundle is excluded whatever the patterns say, as in the CLI", async () => {
+  const fixture = JSON.parse(
+    readFileSync(path.join(repoRoot, "tests/application/fixtures/exclusion-contract.json"), "utf8"),
+  );
+  for (const [file, expected] of fixture.without_patterns) assert.equal(core.excluded(file, []), expected, file);
+
+  const personal = "30_PARA/R-Personal-Briefing/a.md";
+  assert.equal(await core.related(async () => assert.fail("no Qdrant request"), personal, 10, []), null);
+  const point = (id, file) => ({ id, score: 1, payload: { path: file, embed_contract: "c1", file_sha256: "s" } });
+  const call = async (route, body) =>
+    route === "/points/query"
+      ? { points: [point(2, personal), point(3, "20_ZK/b.md")] }
+      : { points: body.filter ? [point(1, "20_ZK/a.md")] : [point(2, personal), point(1, "20_ZK/a.md")] };
+  const { items } = await core.related(call, "20_ZK/a.md", 10, []);
+  assert.deepEqual(items.map((i) => i.path), ["20_ZK/b.md"]);
+
+  // Chunks indexed before the rule stay stored until a prune; they must not fail the check.
+  assert.equal(await core.checkSearch(call), "ok");
+  assert.equal(await core.checkSearch(async () => ({ points: [point(2, personal)] })), "empty");
+});
+
 test("force layout settles every note inside the box with a gap between them", () => {
   const items = [0.92, 0.91, 0.9, 0.89, 0.88, 0.87, 0.86, 0.85, 0.84, 0.83].map((score, i) => ({
     path: `20_ZK/${i}.md`,

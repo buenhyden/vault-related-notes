@@ -1,6 +1,6 @@
 {
-  "contract": "blog-data-isExcluded@0e85df3e73b2190473fa60a47e10ad0091f1c398",
-  "source_blob": "dc9e0501e6e0c61d2958d96bc7b0c914399f713a",
+  "contract": "blog-data-isExcluded@c9b2decaec30d1f65145c17fb87a8a0c1d99aaab",
+  "source_blob": "d0cbbc14c42443ed18be4a6fb43e5907edc3b2eb",
   "legacy_cases_commit": "fe371e391f42101d318b5ab15f27ea0db6685d5f",
   "legacy_cases_blob": "8eed1becda1ea4dadca53ced82fa3e89e9dded90",
   "files": [
@@ -146,6 +146,44 @@
       false,
       false,
       false,
+      false
+    ]
+  ],
+  "without_patterns": [
+    [
+      "30_PARA/R-Personal-Briefing/a.md",
+      true
+    ],
+    [
+      "30_PARA/39_Archives/R-Personal-Briefing/sub/a.md",
+      true
+    ],
+    [
+      "R-Personal-Briefing/a.md",
+      true
+    ],
+    [
+      "30_PARA/r-personal-briefing/a.md",
+      true
+    ],
+    [
+      "30_PARA/R-Personal-Briefing",
+      true
+    ],
+    [
+      "30_PARA/R-Personal-BriefingX/a.md",
+      false
+    ],
+    [
+      "30_PARA/XR-Personal-Briefing/a.md",
+      false
+    ],
+    [
+      "30_PARA/R-Personal-Briefing.md",
+      false
+    ],
+    [
+      "30_PARA\\R-Personal-Briefing\\a.md",
       false
     ]
   ]

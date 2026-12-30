@@ -1037,9 +1037,9 @@ class RelatedSettingTab extends PluginSettingTab {
         "패널과 의미 검색에서 뺍니다. 한 줄(또는 쉼표)에 하나씩: 폴더나 파일 경로(30_PARA/39_Archives), 어느 폴더에서나 같은 파일 이름(AGENTS.md), 패턴(**/README.md, *-Dashboard.md). 색인에서 뺄 노트는 색인용 환경 파일의 VAULT_SEARCH_EXCLUDE로 정합니다.",
       )
       .addTextArea((text) => {
-        // The placeholder must not look like a value: an empty field excludes nothing.
+        // The placeholder must not look like a value: an empty field excludes only the personal bundle.
         text
-          .setPlaceholder("비어 있으면 아무것도 빼지 않음 (예: AGENTS.md)")
+          .setPlaceholder("비어 있으면 개인 회고 묶음만 뺌 (예: AGENTS.md)")
           .setValue(plugin.settings.exclude)
           .onChange((value) => {
             plugin.settings.exclude = value;
