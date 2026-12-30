@@ -540,7 +540,7 @@ def validate_ci_skip_substitutes(
         or shell_commands(static_scans[0].get("run"))
         != [
             "set -euo pipefail",
-            "gitleaks dir . --config .gitleaks.toml --redact --no-banner",
+            "gitleaks dir . --config .gitleaks.toml --redact --verbose --no-banner",
             "python3 -m pip install --disable-pip-version-check --quiet pre-commit==4.7.0",
             "scope=(--all-files)",
             'if [[ -n "$BASE_SHA" ]] && git diff --quiet "$BASE_SHA...HEAD" -- \\',

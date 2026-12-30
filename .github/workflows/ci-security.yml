@@ -87,7 +87,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           set -euo pipefail
-          gitleaks dir . --config .gitleaks.toml --redact --no-banner
+          gitleaks dir . --config .gitleaks.toml --redact --verbose --no-banner
           python3 -m pip install --disable-pip-version-check --quiet pre-commit==4.7.0
           scope=(--all-files)
           if [[ -n "$BASE_SHA" ]] && git diff --quiet "$BASE_SHA...HEAD" -- \
@@ -108,7 +108,7 @@ jobs:
           ARTIFACT_RESULT: ${{ steps.report_artifact.outcome }}
         run: |
           set -euo pipefail
-          printf 'Gitleaks scan: %s\nRedacted report artifact: %s\nWorkflow and Python scan: %s\n' "$SCAN_RESULT" "$ARTIFACT_RESULT" "$STATIC_RESULT" >> "$GITHUB_STEP_SUMMARY"
+          printf 'Gitleaks scan: %s\nRedacted report artifact: %s\nFile, workflow and Python scan: %s\n' "$SCAN_RESULT" "$ARTIFACT_RESULT" "$STATIC_RESULT" >> "$GITHUB_STEP_SUMMARY"
           [[ "$SCAN_RESULT" == success && "$ARTIFACT_RESULT" == success && "$STATIC_RESULT" == success ]]
 
   security-deep:

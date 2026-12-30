@@ -1,10 +1,10 @@
 ---
 title: "QA 및 CI/CD 운영 가이드"
-version: "1.0.0"
+version: "1.0.1"
 type: "operation/guide"
 status: "active"
 owner: "Ops Manager"
-updated: "2026-12-30"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "GDE-0003"
 review_trigger: "On CI workflow, pre-commit hook, toolchain version, or coverage gate changes"
@@ -79,7 +79,7 @@ scope: {"subject": "Vault Related Notes", "layer": "product"}
 - **`pre-commit` 또는 `pre-push` 훅이 동작하지 않음**: 클론 직후 훅이 설치되지 않았거나 `core.hooksPath`가 외부 경로로 우회된 상태입니다.
 - **PR `test-coverage` 실패**: `src/core.ts` 라인 커버리지가 90% 미만이거나, 번들 `main.js`가 `package.json`의 `coverageFloors` 바닥값보다 낮거나, `coverage/lcov.info`가 현재 실행에서 생성되지 않은 경우입니다.
 - **커밋은 통과했는데 PR `doc-readiness`·`lifecycle-corpus` 실패**: 이 두 검사는 커밋 훅에서 돌지 않습니다. Spec Package를 고친 경우 push 전에 `python3 scripts/validation/readiness.py doc-readiness`와 `python3 scripts/validation/documents.py lifecycle`을 직접 실행합니다.
-- **PR `Scan workflows and Python` 단계 실패**: 로컬 훅을 거치지 않은 workflow나 Python 변경에 `zizmor`·`actionlint`·`bandit` 지적 사항이 있는 경우입니다.
+- **PR `Scan workflows and Python` 단계 실패**: 로컬 훅을 거치지 않은 workflow나 Python 변경에 `zizmor`·`actionlint`·`bandit` 지적 사항이 있거나, 파일에서 Gitleaks가 시크릿으로 보이는 값을 찾은 경우입니다. 로그에 파일과 줄이 나오고 값은 가려집니다.
 - **문서 라이프사이클 전이(`transitions.py`) 실패**: 거버넌스 문서 내용을 수정하면서 frontmatter `version`과 `updated`를 함께 올리지 않은 경우입니다.
 
 ##### Next Action
@@ -87,6 +87,7 @@ scope: {"subject": "Vault Related Notes", "layer": "product"}
 - Windows 셸 경로 문제: Git Bash를 사용하고 `.workspace-env/venv/Scripts` 및 `.workspace-env/node-tools/node_modules/.bin`을 작업 로컬 `PATH` 앞에 추가해 재실행합니다(전역 셸 프로필은 변경하지 않음).
 - 훅 미동작: `bash scripts/ws.sh setup`으로 진단 후 `bash scripts/harness/install-push-guard.sh`로 설치합니다. 해결되지 않으면 Infra DevOps 소유자에게 에스컬레이션합니다.
 - 커버리지·린트·보안 감사 실패: 로컬에서 `npm run lint`, `npm run test:coverage`, `python3 scripts/validation/security.py dependency-audit`로 재현해 수정합니다. 의존성 취약점이나 시크릿 노출 의심 시 즉시 작업을 중단하고 Security Engineer 및 [SECURITY.md](../../../.github/SECURITY.md) 절차로 에스컬레이션합니다.
+- Gitleaks 실패: 로컬에서 `gitleaks dir . --config .gitleaks.toml --redact --verbose --no-banner`로 재현합니다. 실제 시크릿이면 값을 폐기하고 새로 발급한 뒤 위 에스컬레이션 절차를 따릅니다.
 - `zizmor`·`actionlint`·`bandit` 실패: 로컬에서 `pre-commit run zizmor --all-files`, `pre-commit run actionlint --all-files`, `pre-commit run bandit --hook-stage pre-push --all-files`로 재현해 수정합니다.
 - 문서 계약·전이 실패: `python3 scripts/validation/documents.py contracts --mode all`과 `transitions.py` 출력에 따라 `version`/`updated` 및 양식을 교정하고 Docs Governance 소유자에게 확인을 요청합니다.
 
