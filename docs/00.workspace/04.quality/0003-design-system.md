@@ -1,10 +1,10 @@
 ---
 title: "Design System Governance"
-version: "3.0.4"
+version: "3.0.5"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-QUA-0003"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -70,7 +70,7 @@ The rule text below is canonical; this table is its index.
 
 - `DESIGN.md` at the repository root is the single source of truth for all UI and frontend visual design decisions.
 - `DESIGN.md` is intentionally kept at the workspace root and is not promoted into `docs/99.templates/`.
-- New projects that use this repository as a template must fill root `DESIGN.md` in place before frontend/mobile/app/UI Stage 03 specs are approved.
+- New projects that use this repository as a template must fill root `DESIGN.md` in place before frontend/mobile/app/UI Stage 03 specs are approved. In this derived `Vault Related Notes` repository, root `DESIGN.md` is initialized and active (`buenhyden/hy.design-system@3.16.3`, `console` / `Operate` mode) with Obsidian host CSS custom properties primary and scoped `--vrn-*` Daylight/Midnight fallbacks.
 - The owning Spec must include the registered frontend design
   contract when frontend, mobile, app, or UI implementation is in scope.
 - Design deviations that cannot be expressed through `DESIGN.md` tokens require an ADR in `docs/02.architecture/02.decisions/`.
@@ -98,7 +98,7 @@ Frontend code must reference tokens from `DESIGN.md` for:
 - radius
 - component styling and states
 
-Hardcoded visual values are forbidden unless an ADR records the exception and the feature spec links that ADR.
+Hardcoded visual values outside scoped `DESIGN.md`-backed fallback token blocks (such as `.vrn-view` `--vrn-*` declarations) are forbidden unless an ADR records the exception and the feature spec links that ADR.
 
 ###### Spec Contract
 
@@ -159,7 +159,7 @@ policy's current revision. This policy records no separate migration or adoption
 
 ###### Related Documents
 
-- `.agents/README.md`
+- [Agent Governance](../../../.agents/README.md)
 - [Documentation Protocol](../03.process/0002-documentation-protocol.md)
 - [Quality Standards](0005-quality-standards.md)
 - [SDLC Gates](../03.process/0006-sdlc-gates.md)

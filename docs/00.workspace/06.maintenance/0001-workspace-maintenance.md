@@ -1,10 +1,10 @@
 ---
 title: "Workspace Maintenance"
-version: "2.3.5"
+version: "2.3.6"
 type: "governance/workspace-maintenance"
 status: "active"
 owner: "Ops Manager"
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-MNT-0001"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -21,8 +21,12 @@ environment and temporary runs, shared memory, session capture and scheduled
 analysis. In the Template maintenance workspace these support template
 development. A derived workspace uses its own declared toolset and adopted
 runtime bindings. The [workspace control-plane view](../02.architecture/01.descriptions/0001-workspace-control-plane.md)
-owns the structural relationships; the [product architecture hub](../../02.architecture/README.md)
+and [Plugin Development and Delivery Workspace](../02.architecture/01.descriptions/0002-plugin-dev-and-delivery-workspace.md)
+own the structural relationships; the [product architecture hub](../../02.architecture/README.md)
 routes to delivered interfaces and decisions available in that workspace.
+On Windows hosts, `ws env` supports `doctor`, `install`, `update`, and `remove`
+(Linux-only `run`, `selftest`, `cleanup`, and systemd user timers do not apply),
+and session capture is unavailable where POSIX `O_NOFOLLOW` flags are absent.
 
 Ops Manager owns this operating procedure. Environment preparation, data
 handling and common memory behavior remain at the policy owners linked below;
@@ -222,6 +226,8 @@ changes implemented behavior.
 
 #### References
 
+- [Workspace Control Plane](../02.architecture/01.descriptions/0001-workspace-control-plane.md) and
+  [Plugin Development and Delivery Workspace](../02.architecture/01.descriptions/0002-plugin-dev-and-delivery-workspace.md): workspace architecture views.
 - [Environment Readiness](../05.environment/0001-environment-readiness.md): toolset,
   isolation and preparation authority.
 - [Memory and Context](../../../.agents/governance/memory-and-context.md): shared

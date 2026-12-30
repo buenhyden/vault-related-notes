@@ -1,10 +1,10 @@
 ---
 title: "Workspace Governance"
-version: "2.0.3"
+version: "2.0.4"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-23"
+updated: "2026-12-30"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Workspace Governance
@@ -73,7 +73,7 @@ SDLC의 Responsibility Layers가 정합니다.
 
 ###### Policy and Templates
 
-- Document Registry (`docs/99.templates/registry.json`)
+- [Document Registry](../99.templates/README.md)
 
 ##### Checks
 

@@ -1,10 +1,10 @@
 ---
 title: "Versioning"
-version: "5.0.7"
+version: "5.0.8"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-PRC-0009"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -38,8 +38,11 @@ document identity space and the input packages this workspace reads.
 
 ###### Exclusions
 
-A derived project's product versions belong to its own policy. Who may create
-a tag or publish a release is Stage 05 operations and
+A derived project's product versions follow its own release contract: in this
+derived `Vault Related Notes` repository, plugin releases use numeric SemVer tags
+without a `v` prefix synchronized across `manifest.json`, `package.json`,
+`package-lock.json`, and `CHANGELOG.md` under [CI/CD Workflow](0001-ci-cd-workflow.md)
+R48. Who may create a tag or publish a release is Stage 05 operations and
 [Git Workflow](0003-git-workflow.md); this policy states only what the version
 value means. Document status, Task completion and a merged PR are not version
 values.
@@ -53,10 +56,10 @@ values.
 | R1 | Each versioned object | Has one version field written in one place; every other mention is derived from it or refers to it, as the Version objects table records field, rule and producer (section 1) | manual review (the review its Review risk requires) | The Version objects table |
 | R2 | Status, approval, execution, acceptance, completion and integration | None of them is a version value, and none changes a version by itself (section 1) | manual review (the review its Review risk requires) | none |
 | R3 | A document or contract `version` value | The `version` pattern of `document-frontmatter.schema.json` owns the grammar: three dot-separated ASCII integers, no leading zero except for zero itself; whitespace, line terminators, prerelease and build suffixes, and a `v` prefix are rejected; the Python reader and JSON Schema use the same pattern; parts compare as integers (section 2) | The front matter schema and every reader of it (`scripts/lib/document_content.py`) | Schema and reader result |
-| R4 | A product release tag | Is `v` followed by MAJOR.MINOR.PATCH and an optional prerelease, with SemVer 2.0.0 precedence and no build metadata; the product parser owns that grammar; existing tags and published versions keep their original spelling (section 2) | The product parser | none |
+| R4 | A template product release tag | Is `v` followed by MAJOR.MINOR.PATCH and an optional prerelease, with SemVer 2.0.0 precedence and no build metadata (derived Obsidian plugin releases instead use numeric `MAJOR.MINOR.PATCH` tags without `v` per CI/CD Workflow R48); the product parser owns template tag grammar; existing tags and published versions keep their original spelling (section 2) | The product parser; `plugin-release.yml` for derived plugin tags | none |
 | R5 | Each versioned object | First declares its public contract; compatibility is whether every earlier valid producer and consumer still works without breaking that contract; an object with no such surface is not given one (section 3) | manual review (the review its Review risk requires) | The owning Task records the judgment |
 | R6 | A version change | Takes MAJOR, MINOR, PATCH or NO_CHANGE by the increment table, with its listed limits: fixing every consumer in the same change does not make a breaking change compatible; an added key a strict reader rejects is not MINOR; a checker fix is PATCH only when it rejects no earlier valid input; another object's change never raises this object's version; changes not yet adopted in one release unit take the highest increment of that unit; MAJOR resets MINOR and PATCH to 0 and MINOR resets PATCH; adopting the deprecation of an API in a contract is at least MINOR; in the 0.y.z range a breaking change or a feature raises MINOR and a compatible fix raises PATCH; `1.0.0` is an explicit act, never reached by renumbering (section 3) | manual review (the review its Review risk requires) | The owning Task records the judgment and the checks run |
-| R7 | A form generation that `dev` adopts while earlier-generation documents stay frozen and readable | Each adopted generation takes its own MAJOR even before the next `main` release; that release then publishes the latest adopted generation (section 3) | manual review (the review its Review risk requires) | The value `main` carries, read from Git |
+| R7 | A form generation that `dev` adopts (template mode) while earlier-generation documents stay frozen and readable | Each adopted generation takes its own MAJOR even before the next `main` release; that release then publishes the latest adopted generation (section 3) | manual review (the review its Review risk requires) | The value `main` carries, read from Git |
 | R8 | A released or adopted contract ID and version | Never silently overwrite it; changing a common contract's content makes a new edition, and each workspace records its own adoption after checking its actual producers and consumers; the adoption record pins the edition's content digest (section 4) | The Registry contract-adoption check, which pins each edition's digest | The adoption record and its pinned digest |
 | R9 | Existing editions such as `v14.5`, `v14.6` and the integer schema versions | Are not mass-converted to `1.0.0`; a meaning-preserving mapping comes from the actual release history; such mapping material is not kept as a history table in the current documents after the final cutover (section 4) | manual review (the review its Review risk requires) | none |
 | R10 | A published tag or release | Is never reused or rewound (section 4) | `scripts/setup/versioned-release.py`, which refuses an older version, an existing tag and a version already in the source CHANGELOG | none |
@@ -74,7 +77,8 @@ derived from it or refers to it.
 
 | Object | Version field | Rule | Producer |
 | --- | --- | --- | --- |
-| Template product release | Git tag `v<SemVer>` and its CHANGELOG entry | SemVer with the 0.y.z rule in section 3 | `scripts/setup/versioned-release.py`, the sole producer |
+| Template product release | Git tag `v<SemVer>` and its CHANGELOG entry | SemVer with the 0.y.z rule in section 3 | `scripts/setup/versioned-release.py`, the sole template producer |
+| Derived plugin release (`Vault Related Notes`) | Numeric Git tag `<SemVer>`, `manifest.json`, `package.json`, `package-lock.json`, and `CHANGELOG.md` | SemVer (no `v` prefix for Obsidian/BRAT) synchronized before tagging | Reviewed release-prep PR + `.github/workflows/plugin-release.yml` (CI/CD Workflow R48) |
 | Registry data structure | `schema_version` in `docs/99.templates/registry.json` | Registry Schema Version: MAJOR when a reader of the earlier structure breaks | The Registry change under its Spec |
 | Common contract edition | `contract_adoptions[].version` | Contract Version is X.Y.Z. The contract ID and external package label have their own fields | The common contract snapshot |
 | Per-profile form binding | `template_definition.contract_version` | The bound common edition, or the local template's own numeric edition when no shared form is bound | The Registry |
@@ -98,10 +102,12 @@ are rejected. The Python reader and JSON Schema use the same pattern. Parts
 compare as integers, so `1.9.0 < 1.10.0`. A transition reader can still compare
 a previous revision carrying a historical SemVer suffix.
 
-A product release tag is `v` followed by MAJOR.MINOR.PATCH and an optional
+A template product release tag is `v` followed by MAJOR.MINOR.PATCH and an optional
 prerelease, with SemVer 2.0.0 precedence and no build metadata. The product
-parser owns that grammar. Existing tags and published versions keep their
-original spelling.
+parser owns that grammar. Derived Obsidian plugin releases in this repository
+use numeric `MAJOR.MINOR.PATCH` tags without a `v` prefix (matching `manifest.json`
+and `package.json`) as defined in [CI/CD Workflow](0001-ci-cd-workflow.md) R48.
+Existing tags and published versions keep their original spelling.
 
 ###### 3. Compatibility and increments
 

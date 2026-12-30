@@ -1,10 +1,10 @@
 ---
 title: "Data Handling"
-version: "4.0.5"
+version: "4.0.6"
 type: "governance/control"
 status: "active"
 owner: "Security Engineer"
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-QUA-0002"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -160,4 +160,4 @@ This policy records no separate migration or adoption step.
 - [Approval boundaries](0001-approval-boundaries.md)
 - [Memory and context](../../../.agents/governance/memory-and-context.md)
 - [GitHub governance](../03.process/0004-github-repository-governance.md)
-- Project Operations policies (`docs/05.operations/README.md`)
+- [Project Operations policies](../../05.operations/README.md)

@@ -1,10 +1,10 @@
 ---
 title: "Workspace Maintenance"
-version: "2.0.4"
+version: "2.0.5"
 type: "common/readme"
 status: "active"
 owner: "Ops Manager"
-updated: "2026-12-23"
+updated: "2026-12-30"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Workspace Maintenance
@@ -65,8 +65,9 @@ Engineer가, 런타임 준비는 Infra DevOps가 소유합니다.
 
 ###### Upstream and Downstream
 
-- [Workspace Policies](../README.md)
+- [Workspace Governance](../README.md)
 - [Workspace control-plane view](../02.architecture/01.descriptions/0001-workspace-control-plane.md)
+- [Plugin Development and Delivery Workspace](../02.architecture/01.descriptions/0002-plugin-dev-and-delivery-workspace.md)
 - [Product operations](../../05.operations/README.md)
 
 ###### Policy and Templates

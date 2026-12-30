@@ -1,10 +1,10 @@
 ---
 title: "GitHub Repository Governance"
-version: "5.1.4"
+version: "5.1.5"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-PRC-0004"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -139,10 +139,15 @@ Resolve each approved action SHA from the
 current workflow declaration and its change evidence; do not copy a dated pin
 example from policy or replace an immutable pin with a mutable tag.
 
-Self-hosted PR jobs use the untrusted-code isolation boundary defined by
-[CI/CD Workflow](0001-ci-cd-workflow.md). Runner labels or read-only tokens alone
-provide no proof of ephemeral isolation; retain configuration and execution
-evidence before claiming that boundary is enforced.
+In this derived repository all PR jobs run on GitHub-hosted `ubuntu-latest`
+runners (no self-hosted runner is registered), and PR triage
+(`.github/workflows/labeler.yml` running `.github/scripts/triage-pr-review.mjs`)
+checks out the trusted base SHA with `persist-credentials: false`. If
+self-hosted PR jobs are ever adopted, they must use the untrusted-code isolation
+boundary defined by [CI/CD Workflow](0001-ci-cd-workflow.md); runner labels or
+read-only tokens alone provide no proof of ephemeral isolation, and
+configuration and execution evidence must be retained before claiming
+enforcement.
 
 The active workflow set and job topology are derived from
 `.github/workflows/**`. Do not maintain a frozen inventory or exact role matrix
@@ -234,5 +239,5 @@ recorded checks are those under Verification.
 - [CI/CD Workflow](0001-ci-cd-workflow.md)
 - [Approval Boundaries](../04.quality/0001-approval-boundaries.md)
 - [Quality Standards](../04.quality/0005-quality-standards.md)
-- Operations procedures (`docs/05.operations/README.md`)
+- [Operations procedures](../../05.operations/README.md)
 - [GitHub Repository Surface](../../../.github/repository-surface.md)

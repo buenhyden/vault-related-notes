@@ -22121,7 +22121,8 @@
         "prefixes": {}
       },
       "targets": [
-        "docs/00.workspace/02.architecture/01.descriptions/0001-workspace-control-plane.md"
+        "docs/00.workspace/02.architecture/01.descriptions/0001-workspace-control-plane.md",
+        "docs/00.workspace/02.architecture/01.descriptions/0002-plugin-dev-and-delivery-workspace.md"
       ],
       "required_keys": [
         "title",
@@ -23808,7 +23809,8 @@
     "path_identity_match": true,
     "issued_high_water": {
       "REQ": 1,
-      "SPEC": 64,
+      "AD": 1,
+      "SPEC": 65,
       "ADR": 30,
       "GDE": 3
     },
