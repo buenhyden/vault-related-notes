@@ -1,6 +1,6 @@
 ---
 title: "Plugin Development and Delivery Workspace"
-version: "1.0.0"
+version: "1.1.0"
 type: "governance/workspace-architecture"
 status: "active"
 owner: "System Architect"
@@ -61,6 +61,26 @@ bundle-and-coverage verification:
 2. **Bundling & Integration Coverage**: `npm run build:bundle` (`node esbuild.config.mjs production`) compiles `src/main.ts` + `src/core.ts` into `main.js` (keeping `obsidian`, `electron`, and `node:*` external). `npm run test:coverage` builds once, executes all `tests/application/` suites under `node --test --experimental-test-coverage`, and writes `coverage/lcov.info`. `npm run check` runs `lint` + `typecheck` + `test:coverage` in one non-redundant pass, and `.github/checks/check-coverage.sh` enforces `>= 90%` line coverage on `src/core.ts` and `coverageFloors["main.js"] = 90`.
 3. **PR Triage & Quality Gates**: opening or updating a PR against `main` triggers path-based checks in `ci-global.yml`, security checks in `ci-security.yml`, Conventional Commit PR title validation in `pr-lint.yml`, and trusted-base size/high-risk labeling in `labeler.yml` via `.github/scripts/triage-pr-review.mjs`.
 4. **Release Publication**: after bumping `manifest.json`, `package.json`, `package-lock.json`, `README.md`, and `CHANGELOG.md` on `main`, pushing a matching numeric Git tag (e.g. `0.8.0`, no `v` prefix) triggers `.github/workflows/plugin-release.yml`, which verifies `main` ancestry, version parity, `lint-format`, `oxlint`, `tsc`, and `npm test` in a clean checkout before uploading `main.js`, `manifest.json`, and `styles.css` to a Draft Release, verifying uploaded byte counts, and publishing for BRAT.
+
+###### Delivery Flow Diagram
+
+<!-- DIAGRAM:START id="plugin-delivery-pipeline" type="architecture"
+mermaid:
+flowchart LR
+    edit["소스 편집<br/>src / styles.css"] ==> check["로컬 검사<br/>npm run check"]
+    check ==> hooks["Git 훅<br/>commit / push"]
+    hooks ==> ci["PR CI<br/>ci-global / security"]
+    ci ==>|FAIL| edit
+    ci ==>|PASS| merge["main 병합<br/>pull request"]
+    merge ==> tag["버전 태그<br/>x.y.z"]
+    tag ==> release["릴리스 검증<br/>plugin-release.yml"]
+    release ==> assets["GitHub Release<br/>3 assets"]
+    assets ==> brat["BRAT 설치<br/>Obsidian"]
+-->
+
+![소스 편집에서 로컬 검사, Git 훅, PR CI, main 병합, 버전 태그, 릴리스 검증, GitHub Release를 거쳐 BRAT 설치까지 이어지는 배포 흐름](assets/plugin-delivery-pipeline.svg)
+
+<!-- DIAGRAM:END -->
 
 #### Runtime
 

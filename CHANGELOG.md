@@ -5,6 +5,12 @@ Plugin releases are published as GitHub Releases via `.github/workflows/plugin-r
 
 ## [Unreleased]
 
+### Changed
+- **privacy:** The panel and the semantic search always hide the personal bundle (`R-Personal-Briefing`, any parent folder and letter case), even with no exclusion pattern, as the vault's search CLI does since blog-data `c9b2decaec`
+
+### Fixed
+- **settings:** `연결 확인` no longer takes a leftover personal-bundle chunk as its sample note, which would have reported a healthy index as an old format
+
 ## [0.8.0] - 2026-12-30
 
 ### Added

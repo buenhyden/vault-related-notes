@@ -1,6 +1,6 @@
 ---
 title: "Vault Related Notes Architecture Description"
-version: "1.0.0"
+version: "1.1.0"
 type: "sdlc/architecture-description"
 status: "active"
 owner: "System Architect"
@@ -100,10 +100,68 @@ All external boundaries are narrow, validated, and read-only unless explicitly c
 ##### Normal Flow
 
 1. **Plugin Startup (`onload`)**: loads non-secret `Settings` from `data.json`, normalizes `limit` (`1–50`) and `minScore` (`0–1`), migrates any legacy `url` to `SecretStorage` (only removing it from `data.json` once secured or matched by env), deletes retired `LEGACY_SECRETS` without reading them, registers `RelatedView`, hover-link source, ribbon icon, 5 commands (`open`, `refresh`, `search`, `index-update`, `copy-links`), and workspace/vault listeners (`create` deferred until `onLayoutReady`).
-2. **Related Notes Lookup & Rendering (`refresh` → `RelatedView`)**: resolves either the pinned Markdown note (`pinnedPath`) or the active Markdown note, checks `RevisionCache`, queries Qdrant via `core.related` under the note's dominant `embed_contract`, verifies every source and neighbour chunk's `file_sha256` against local `Vault.readBinary`, filters by `exclude` and `minScore`, fetches vectors only for kept neighbours to compute peer edges, and renders either List mode or interactive SVG Graph mode.
+2. **Related Notes Lookup & Rendering (`refresh` → `RelatedView`)**: resolves either the pinned Markdown note (`pinnedPath`) or the active Markdown note, checks `RevisionCache`, queries Qdrant via `core.related` under the note's dominant `embed_contract`, verifies every source and neighbour chunk's `file_sha256` against local `Vault.readBinary`, filters by `exclude` and `minScore`, always drops the personal bundle (`R-Personal-Briefing`) whatever `exclude` says, fetches vectors only for kept neighbours to compute peer edges, and renders either List mode or interactive SVG Graph mode.
 3. **Client-Side Discovery & Graph Exploration**: live keyword filter (`결과 필터…`), `미링크만` toggle, and sort selector (`유사도순`/`미링크 우선`/`제목순`/`경로순`) operate purely client-side over cached results via `core.filterGraph` (re-rendering only `.vrn-body` to preserve filter input focus). Graph mode lays out nodes deterministically (`core.forceLayout`), auto-fits the canvas (`core.fitViewBox`), separates colliding labels (`core.labelOffsets`), weights spoke edges by score (`core.edgeStyle`), colors top-level folders (`core.folderGroup`), scopes legend chips (`hiddenGroups`, `이미 링크됨`) to Graph mode, and updates the persistent `.vrn-inspector` strip and right-click `Menu`.
 4. **Safe Wikilink Copy & Insertion**: `copySingleLink` writes `core.wikilink(item)` to the clipboard; `insertOrCopyLink` checks the active `MarkdownView` (or open `"markdown"` leaves when sidebar-focused) for `file.path === sourceFile.path && getMode() === "source"` and calls `editor.replaceSelection`, falling back to clipboard copy with Notice otherwise.
 5. **Semantic Search & Confirmed Indexing**: `SearchModal` spawns `query --json` with a 30s timeout and aborts any prior in-flight process on new query, invalidation, modal close, or unload, hiding unverified/stale rows and offering an inline `.vrn-inline-action` button. `startOrStopIndex` runs `--prune --dry-run`, opens `IndexModal` with changed/deleted counts, executes `index` only after explicit user choice, and synchronizes `중지` labels across settings, panel, and search modals while running.
+
+###### Plugin Lifecycle Diagram
+
+`onload` merges `data.json` over `DEFAULTS` and registers the view, commands and events.
+`file-open` starts a lookup; a vault `create`, `modify`, `rename` or `delete` event clears the
+cache first. `isCurrent` compares the local file's SHA-256 with the indexed one.
+
+<!-- DIAGRAM:START id="plugin-runtime-lifecycle" type="sequence"
+mermaid:
+sequenceDiagram
+    participant V as RelatedView
+    participant O as Obsidian
+    participant P as RelatedNotesPlugin
+    participant C as core.ts
+    participant Q as Qdrant
+    O->>P: onload()
+    P->>P: DEFAULTS + data.json
+    P->>O: register view/events
+    O->>P: file-open
+    opt 캐시에 결과가 없을 때
+        P->>C: core.related()
+        C->>Q: POST /points/*
+        Q->>C: payload
+        C->>P: isCurrent()
+        C->>P: items, edges
+    end
+    P->>V: render()
+    O->>P: onunload()
+-->
+
+![Obsidian이 플러그인을 초기화하고 file-open 이벤트로 Qdrant를 조회해 패널에 결과를 그린 뒤 onunload로 끝나는 순서](assets/plugin-runtime-lifecycle.svg)
+
+<!-- DIAGRAM:END -->
+
+###### Plugin Data Pipeline Diagram
+
+A saved setting or secret wins over an environment variable. The panel reads Qdrant itself; the
+semantic search parses the CLI's JSON. Both pass the exclusion and freshness check before
+anything is shown.
+
+<!-- DIAGRAM:START id="plugin-data-pipeline" type="architecture"
+mermaid:
+flowchart LR
+    note["열린 노트<br/>active / pinned"] ==> related["벡터 조회<br/>core.related"]
+    saved["설정·비밀값<br/>settings / env"] ==> config["설정 병합<br/>readConfig / cliEnv"]
+    query["검색어<br/>SearchModal"] ==> cli["CLI 실행·파싱<br/>parseCliJson"]
+    config ==> related
+    config ==> cli
+    related ==> gate["제외·최신성 검사<br/>excluded / isCurrent"]
+    cli ==> gate
+    gate ==>|PANEL| shape["정렬·그래프 변환<br/>filterGraph / layout"]
+    gate ==>|SEARCH| output["화면·링크 출력<br/>list / svg / link"]
+    shape ==> output
+-->
+
+![열린 노트와 검색어가 병합된 설정으로 조회되고 제외·최신성 검사를 지나 그래프, 목록과 링크로 출력되는 처리 흐름](assets/plugin-data-pipeline.svg)
+
+<!-- DIAGRAM:END -->
 
 ##### Failure and Recovery
 
@@ -142,6 +200,8 @@ Domain terms used in this document: *chunk* (an indexed section of a Markdown no
 ##### Adoption Boundaries
 
 Current described product version: **`Vault Related Notes` `0.8.0`** (evolved from the `0.4.0` blog-data migration baseline established in `REQ-0001` through `0.5.x` security/testing hardening, `0.6.0` confirmed index updates, `0.7.0` `DESIGN.md` alignment and UX hardening, and `0.8.0` graph view and panel discovery/linking enhancements). This is the initial canonical Architecture Description (`AD-0001`); it replaces no prior Architecture Description.
+
+The exclusion meaning and the consumed CLI contract are pinned to blog-data `main` commit `c9b2decaec30d1f65145c17fb87a8a0c1d99aaab` (`scripts/lib/search/vault-semantic-search.mjs` blob `d0cbbc14c42443ed18be4a6fb43e5907edc3b2eb`), recorded in `tests/application/fixtures/exclusion-contract.json`.
 
 ###### Requirement Disposition
 

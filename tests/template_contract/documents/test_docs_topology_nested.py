@@ -33,6 +33,19 @@ class DocsTopologyNestedTests(unittest.TestCase):
         )
         self.assertEqual([], present)
 
+    def test_assets_beside_documents_hold_only_svg(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            assets = root / "docs/02.architecture/01.descriptions/assets"
+            assets.mkdir(parents=True)
+            (assets / "a-flow.svg").write_text("<svg/>", encoding="utf-8")
+            with mock.patch.object(docs_topology, "ROOT", root):
+                only_svg = docs_topology.validate_docs_subfolder_registry()
+                (assets / "a-flow.png").write_bytes(b"")
+                mixed = docs_topology.validate_docs_subfolder_registry()
+        self.assertEqual([], only_svg)
+        self.assertEqual(1, len(mixed), mixed)
+
 
 if __name__ == "__main__":
     unittest.main()

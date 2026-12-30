@@ -37,6 +37,7 @@ from document_scope import (
     parse_registered_frontmatter as _parse_registered_frontmatter,
 )  # noqa: E402
 from lifecycle_types import LifecycleDocument, TaskCancellationObservation  # noqa: E402
+from diagram_blocks import report_diagrams  # noqa: E402
 from markdown_links import local_markdown_link_paths, local_markdown_link_occurrences  # noqa: E402
 from policy_paths import relocated_link_target  # noqa: E402
 from markdown_links import anchor_present as _anchor_present  # noqa: E402
@@ -551,7 +552,7 @@ def _validate_cross_links(root: Path | None = None) -> int:
     except OSError:
         print("  ERROR: SOURCE: Markdown source enumeration failed")
         return 1
-    broken = 0
+    broken = report_diagrams(root)
     template_tokens: dict[str, set[str]] = {}
     for profile in registry.profiles:
         if profile.template is not None:
@@ -626,7 +627,7 @@ def _validate_cross_links(root: Path | None = None) -> int:
                     broken += 1
     print("")
     if broken:
-        print(f"ERROR: {broken} broken link(s) found.")
+        print(f"ERROR: {broken} broken link(s) or diagram(s) found.")
         return 1
     print("All internal links are valid.")
     return 0

@@ -26,6 +26,7 @@ try:
     from .spec_plan_authority import selected_package_registry, ContractSelectionError
     from .document_scalar_validation import _valid_iso8601_offset_datetime
     from .document_index_validation import canonical_documents_table, documents_section
+    from .diagram_blocks import without_sources
 except ImportError:  # pragma: no cover - direct scripts/lib import mode
     from document_contract_types import *
     from document_path_binding import _normalized_repo_path, _posix_glob_match
@@ -38,6 +39,7 @@ except ImportError:  # pragma: no cover - direct scripts/lib import mode
     from spec_plan_authority import selected_package_registry, ContractSelectionError
     from document_scalar_validation import _valid_iso8601_offset_datetime
     from document_index_validation import canonical_documents_table, documents_section
+    from diagram_blocks import without_sources
 
 try:
     from .document_content import (
@@ -707,7 +709,9 @@ def _validate_document_result(
             message=f"Section {section!r} occurs more than once.",
         )
 
-    visible_body, has_authoring_comment = _markdown_projection(parsed.body)
+    visible_body, has_authoring_comment = _markdown_projection(
+        without_sources(path, parsed.body)
+    )
     placeholder_source = (
         "\n".join(scalar.raw for scalar in parsed.fields.values()) + "\n" + visible_body
     )

@@ -292,7 +292,9 @@ export const core = {
 
   // Same meaning as isExcluded in the vault's search CLI:
   // a folder or file path, a file name at any depth, or a glob (no "/" = file name).
+  // The personal bundle is excluded whatever the patterns say (isPersonalBundlePath there).
   excluded(file: string, patterns: string[]): boolean {
+    if (/(?:^|\/)R-Personal-Briefing(?:\/|$)/iu.test(file)) return true;
     const name = file.split("/").pop() ?? "";
     return patterns.some((raw) => {
       const p = raw.trim().replace(/^\/+|\/+$/gu, "");
@@ -379,9 +381,13 @@ export const core = {
   // Sends the panel's own requests for any stored note: a read alone can work while the
   // vector search fails.
   async checkSearch(call: Call): Promise<"missing" | "empty" | "unusable" | "ok"> {
-    const page = await call("/points/scroll", { limit: 1, with_payload: ["path"], with_vector: false });
+    // More than one point: a personal chunk left from before a prune cannot be the sample.
+    // ponytail: one page of 64; page on if a collection ever starts with 64 personal chunks.
+    const page = await call("/points/scroll", { limit: 64, with_payload: ["path"], with_vector: false });
     if (!page) return "missing";
-    const notePath: string | undefined = page.points?.[0]?.payload?.path;
+    const notePath = ((page.points || []) as Point[])
+      .map((p) => p.payload?.path)
+      .find((p) => p && !core.excluded(p, []));
     if (!notePath) return "empty";
     const result = await core.related(async (route, body) => {
       const answer = await call(route, body);
