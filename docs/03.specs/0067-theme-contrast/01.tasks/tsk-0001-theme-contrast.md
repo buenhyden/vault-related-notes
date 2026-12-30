@@ -1,8 +1,8 @@
 ---
 title: "Theme Contrast and 0.9.0"
-version: "0.3.1"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "Frontend Engineer"
 updated: "2026-12-30"
 layer: "specs"
@@ -75,10 +75,19 @@ No blocker is open.
 | EVD-0003 | AC-0002 | WU1 | automated | Lint, typecheck and 106 tests at `0.9.0` | Node 26.15.1, Windows 11 | `npm run check` | 0 | PASS | [Resolution Links](#resolution-links) | true | none |
 | EVD-0004 | AC-0002 | WU1 | automated | Document contracts with this package | Python venv, Windows 11 | `python3 scripts/validation/documents.py contracts --mode all` | 0 | PASS | [Resolution Links](#resolution-links) | true | none |
 | EVD-0005 | AC-0001 | WU1 | review | Whole change: 1 blocking finding (hovered links) | independent read-only code-reviewer | review | n/a | FAIL | [Resolution Links](#resolution-links) | true | none |
+| EVD-0006 | AC-0001 | WU1 | automated | Headless rendering of four theme modes with every `:hover` rule active, links 5.35 or more | Chromium headless, Windows 11 | `node work/run.mjs` | 0 | PASS | [Resolution Links](#resolution-links) | true | EVD-0005 |
+| EVD-0007 | AC-0001 | WU1 | review | Follow-up independent review: approve, and EVD-0006 resolves EVD-0005 | independent read-only code-reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
+| EVD-0008 | AC-0002 | WU1 | review | Follow-up independent review: approve, 0 blocking | independent read-only code-reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
+| EVD-0009 | AC-0001 | WU1 | automated | Coverage job on PR #73 candidate `c92874b` | GitHub-hosted Ubuntu, Node 26.15.1 | `bash .github/checks/prepare-coverage.sh coverage/coverage.xml` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52708772075 | true | none |
+| EVD-0010 | AC-0002 | WU1 | automated | Selected PR plan checks on PR #73 candidate `c92874b` | GitHub-hosted Ubuntu, Python 3.14.11 | `python3 scripts/validation/plan_contract.py --execute` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52708772075 | true | none |
+| EVD-0011 | AC-0002 | WU1 | automated | Parallel contract test suite on PR #73 candidate `c92874b` | GitHub-hosted Ubuntu, Python 3.14.11 | `python3 scripts/qa/contract-shards.py --jobs 4 --part parallel` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52708772075 | true | none |
+| EVD-0012 | AC-0002 | WU1 | automated | Serial contract test suite on PR #73 candidate `c92874b` | GitHub-hosted Ubuntu, Python 3.14.11 | `python3 scripts/qa/contract-shards.py --jobs 4 --part serial` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52708772075 | true | none |
 
 ##### Resolution Links
 
-- The commands ran in the working tree of this branch. The measuring script of `EVD-0002` is session scratch and is not kept; `EVD-0001` repeats its colour check in the repository.
+- The commands ran in the working tree of this branch. The measuring script of `EVD-0002` and `EVD-0006` is session scratch and is not kept; `EVD-0001` repeats its colour check in the repository.
+- `EVD-0006` resolves `EVD-0005`: hovered links keep the readable colour. The independent review `EVD-0007` confirmed it against the code.
+- `EVD-0009` to `EVD-0012` record the hosted runs on PR #73. The security run https://github.com/buenhyden/vault-related-notes/actions/runs/52708772173 passed as well; its two optional jobs were skipped. The commit that completes this Task needs its own hosted run before the merge.
 
 #### Acceptance Decision
 
@@ -86,12 +95,12 @@ No blocker is open.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | none | Await independent review and hosted CI | none | Frontend Engineer | none |
-| AC-0002 | undecided | pending | none | Await independent review and hosted CI | none | Frontend Engineer | none |
+| AC-0001 | accept | accepted | EVD-0001; EVD-0002; EVD-0006; EVD-0007; EVD-0009 | EVD-0006 resolves EVD-0005 (independent review EVD-0007); accepted under the project owner's instruction (2026-12-30) | project owner | Frontend Engineer | none |
+| AC-0002 | accept | accepted | EVD-0003; EVD-0004; EVD-0008; EVD-0010; EVD-0011; EVD-0012 | No failed evidence is open; accepted under the project owner's instruction (2026-12-30) | project owner | Frontend Engineer | none |
 
 ##### Remaining Conditions
 
-Independent review and hosted CI are pending.
+No condition blocks completion. The contrast test does not protect the two dark graphic shares, because those colours meet 3:1 unmixed. The project owner checks live Obsidian after the release.
 
 #### Handoff
 
@@ -105,4 +114,4 @@ This Task promotes nothing.
 
 ##### Next Owner
 
-Frontend Engineer, for review, hosted CI, merge and the release.
+Frontend Engineer, for the merge, the `0.9.0` tag and the check of the published release.
