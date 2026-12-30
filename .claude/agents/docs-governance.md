@@ -1,6 +1,6 @@
 ---
 name: docs-governance
-description: Document form and lifecycle specialist for the Stage 99 templates and Registry, the Stage 98 archive, the docs hub and mkdocs.yml. Reviews form and links elsewhere; Stage 00 policy goes to governance-architect and domain documents to their owning role.
+description: Document form and lifecycle specialist for the Stage 99 templates and Registry, the Stage 98 archive and the docs hub. Reviews form and links elsewhere; Stage 00 policy goes to governance-architect and domain documents to their owning role.
 model: haiku
 effort: high
 tools: Read, Grep, Glob, Bash, Write, Edit

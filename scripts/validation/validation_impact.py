@@ -28,9 +28,7 @@ from git_lineage import unborn_head  # noqa: E402
 from pending_merge_parent import merge_marker  # noqa: E402
 from registry_parsing import load_registry_structure  # noqa: E402
 from stack_discovery import (  # noqa: E402
-    active_application_manifests,
     active_stack_manifests,
-    is_dockerfile,
 )
 from task_proof import _origin_github_repository  # noqa: E402
 from test_impact import affected_test_modules  # noqa: E402
@@ -75,8 +73,6 @@ APP_EXACT_PATHS = frozenset(
     {
         "package.json",
         "package-lock.json",
-        "pnpm-lock.yaml",
-        "yarn.lock",
         "tsconfig.json",
         "esbuild.config.mjs",
         "manifest.json",
@@ -313,19 +309,12 @@ def _tools(
             tools.append(ToolRequirement("ruff", "required", version))
     manifests = active_stack_manifests(root)
     names = {path.name for path in manifests}
-    if "container-validation" in members and (
-        any(is_dockerfile(path) for path in manifests)
-        or bool(os.environ.get("CONTAINER_IMAGES", "").split())
-    ):
-        tools.append(ToolRequirement("trivy", "required"))
     if "dependency-audit" in members:
         if names & {"requirements.txt", "pyproject.toml"}:
             tools.append(ToolRequirement("pip-audit", "required", "2.10.1"))
         if "package.json" in names:
             if "package-lock.json" in names:
                 tools.append(ToolRequirement("npm", "required"))
-            if names & {"pnpm-lock.yaml", "yarn.lock"}:
-                tools.append(ToolRequirement("corepack", "required", "0.34.6"))
     return tuple(tools)
 
 
@@ -594,7 +583,7 @@ def _select_impact(
             if path.split("/", 1)[0] not in known_roots and path not in manifest_paths
         )
     )
-    if unmapped and not active_application_manifests(content_root):
+    if unmapped and not active_stack_manifests(content_root):
         raise ImpactError(
             "unmapped changed surface requires an owner and check mapping: "
             + ", ".join(repr(path) for path in unmapped)
@@ -636,7 +625,7 @@ def _select_impact(
     if mode == "derived":
         app_req = _application_impacted(paths, content_root)
         app_only = app_req and all(_is_application_only_path(p) for p in paths)
-        manifests = {"package.json", "package-lock.json", "pnpm-lock.yaml", "yarn.lock"}
+        manifests = {"package.json", "package-lock.json"}
         app_members = (
             ("code-style", "version-drift") if paths & manifests else ("code-style",)
         )
@@ -780,7 +769,7 @@ def _select_impact(
 
 def _active_application(root: Path) -> bool:
     """Use the active stack manifest contract, excluding template examples."""
-    return bool(active_application_manifests(root))
+    return bool(active_stack_manifests(root))
 
 
 def _is_application_only_path(path: str) -> bool:

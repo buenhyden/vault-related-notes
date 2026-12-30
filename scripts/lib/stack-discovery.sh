@@ -44,7 +44,7 @@ stack_discovery_find_dependency_manifests() {
     -path "$repo_root/coverage" -prune -o \
     -path "$repo_root/dist" -prune -o \
     -path "$repo_root/build" -prune -o \
-    \( -name "package-lock.json" -o -name "pnpm-lock.yaml" -o -name "yarn.lock" -o -name "requirements.txt" -o -name "pyproject.toml" -o -name "go.mod" -o -name "Cargo.toml" -o -name "pom.xml" -o -name "build.gradle" -o -name "build.gradle.kts" -o -name "Gemfile" -o -name "composer.json" -o -name "mix.exs" \) \
+    \( -name "package-lock.json" -o -name "requirements.txt" -o -name "pyproject.toml" \) \
     -type f -print
 }
 
@@ -63,26 +63,8 @@ stack_discovery_find_stack_manifests() {
     -path "$repo_root/coverage" -prune -o \
     -path "$repo_root/dist" -prune -o \
     -path "$repo_root/build" -prune -o \
-    \( -name "package.json" -o -name "pnpm-lock.yaml" -o -name "yarn.lock" -o -name "package-lock.json" -o -name "pyproject.toml" -o -name "requirements.txt" -o -name "poetry.lock" -o -name "Pipfile" -o -name "go.mod" -o -name "Cargo.toml" -o -name "pom.xml" -o -name "build.gradle" -o -name "build.gradle.kts" -o -name "Gemfile" -o -name "composer.json" -o -name "mix.exs" -o -name "Dockerfile" -o -name "*.Dockerfile" \) \
+    \( -name "package.json" -o -name "package-lock.json" -o -name "pyproject.toml" -o -name "requirements.txt" \) \
     -type f -print
-}
-
-stack_discovery_find_dockerfiles() {
-  local repo_root="$1"
-
-  find "$repo_root" \
-    -path "$repo_root/.git" -prune -o \
-    -path "$repo_root/.workspace-env" -prune -o \
-    -path "$repo_root/node_modules" -prune -o \
-    -path "$repo_root/.venv" -prune -o \
-    -path "$repo_root/venv" -prune -o \
-    -path "$repo_root/docs/99.templates" -prune -o \
-    -path "$repo_root/examples" -prune -o \
-    -path "$repo_root/.workspace" -prune -o \
-    -path "$repo_root/coverage" -prune -o \
-    -path "$repo_root/dist" -prune -o \
-    -path "$repo_root/build" -prune -o \
-    \( -name "Dockerfile" -o -name "*.Dockerfile" \) -type f -print
 }
 
 stack_discovery_has_active_stack_roots() {
@@ -95,10 +77,6 @@ stack_discovery_package_manager_for_dir() {
 
   if [[ -f "$dir/package-lock.json" ]]; then
     printf '%s\n' "npm"
-  elif [[ -f "$dir/pnpm-lock.yaml" ]]; then
-    printf '%s\n' "pnpm"
-  elif [[ -f "$dir/yarn.lock" ]]; then
-    printf '%s\n' "yarn"
   else
     return 1
   fi

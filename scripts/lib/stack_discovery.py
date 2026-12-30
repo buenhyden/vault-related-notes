@@ -25,21 +25,9 @@ EXCLUDED_PARTS = {
 
 STACK_MARKER_NAMES = {
     "package.json",
-    "pnpm-lock.yaml",
-    "yarn.lock",
     "package-lock.json",
     "pyproject.toml",
     "requirements.txt",
-    "poetry.lock",
-    "Pipfile",
-    "go.mod",
-    "Cargo.toml",
-    "pom.xml",
-    "build.gradle",
-    "build.gradle.kts",
-    "Gemfile",
-    "composer.json",
-    "mix.exs",
 }
 
 
@@ -48,10 +36,6 @@ def is_excluded(path: Path, root: Path) -> bool:
     if rel.parts and rel.parts[0] in EXCLUDED_PARTS:
         return True
     return path.is_relative_to(root / "docs/99.templates")
-
-
-def is_dockerfile(path: Path) -> bool:
-    return path.name == "Dockerfile" or path.suffix == ".Dockerfile"
 
 
 def active_paths(root: Path) -> Iterator[Path]:
@@ -74,16 +58,9 @@ def active_stack_manifests(root: Path) -> list[Path]:
     for path in active_paths(root):
         if not path.is_file():
             continue
-        if path.name in STACK_MARKER_NAMES or is_dockerfile(path):
+        if path.name in STACK_MARKER_NAMES:
             manifests.append(path)
     return sorted(manifests)
-
-
-def active_application_manifests(root: Path) -> list[Path]:
-    """Return application markers, excluding standalone container definitions."""
-    return [
-        path for path in active_stack_manifests(root) if path.name in STACK_MARKER_NAMES
-    ]
 
 
 def active_stack_roots(root: Path) -> list[Path]:

@@ -1,10 +1,10 @@
 ---
 title: "Project Initialization Intake"
-version: "1.7.0"
+version: "1.7.1"
 type: "sdlc/requirement"
 status: "approved"
 owner: "Product Manager"
-updated: "2026-12-30"
+updated: "2026-12-31"
 layer: "requirements"
 artifact_id: "REQ-0001"
 scope: {"subject": "Vault Related Notes", "layer": "product"}
@@ -72,7 +72,7 @@ Problem: the Obsidian plugin vault-related-notes 0.4.0 lives inside the blog-dat
 | REQ-0001-FR-0006 | Withdrawn on 2026-12-30 by ADR-0032: the plugin offers no index update; the Wiki collects pushed notes itself. | The Wiki replaced the index | AC-006 | must |
 | REQ-0001-FR-0007 | Take related notes and semantic search from the Wiki's API, and from nothing else. | Move the vault's search to the Wiki | AC-007 | must |
 
-No concrete interface is declared in this intake. A functional or quality requirement owns each interface need and connects its contract through interface_refs; no separate IF requirement identity is issued. Concrete OpenAPI, GraphQL or Proto artifacts belong to the implementing Spec Package.
+No concrete interface is declared in this intake. A functional or quality requirement owns each interface need and connects its contract through interface_refs; no separate IF requirement identity is issued. Concrete interface artifacts belong to the implementing Spec Package.
 
 | ID | Given | When | Then | Requirement |
 | --- | --- | --- | --- | --- |

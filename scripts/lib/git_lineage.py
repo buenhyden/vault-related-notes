@@ -471,10 +471,8 @@ def _converted(
 def _converted_file(generation: Generation, path: str):
     """Return the conversion's text transform for one file, or None if untouched."""
 
-    if (
-        path == REGISTRY_PATH
-        or path.startswith("graphify-out/")
-        or (path.startswith("docs/98.archive/") and path != "docs/98.archive/README.md")
+    if path == REGISTRY_PATH or (
+        path.startswith("docs/98.archive/") and path != "docs/98.archive/README.md"
     ):
         return None
     if path.startswith(PACKAGE_ROOT) and path != PACKAGE_ROOT + "README.md":

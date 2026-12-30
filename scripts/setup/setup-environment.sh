@@ -49,66 +49,6 @@ check_tool_version() {
   fi
 }
 
-check_docs_theme() {
-  local config="" candidate line inside=0 theme="" launcher shebang interpreter
-
-  for candidate in mkdocs.yml mkdocs.yaml; do
-    if [[ -f "$candidate" ]]; then
-      config="$candidate"
-      break
-    fi
-  done
-  [[ -n "$config" ]] || return 0
-
-  # Builtin-only parsing: this reporter must not fail when an inspection tool
-  # is absent from the environment it is reporting on.
-  while IFS= read -r line || [[ -n "$line" ]]; do
-    if [[ "$line" == "theme:"* ]]; then
-      inside=1
-      continue
-    fi
-    if ((inside)); then
-      [[ "$line" == [![:space:]]* ]] && break
-      if [[ "$line" =~ ^[[:space:]]+name:[[:space:]]*([^[:space:]#]+) ]]; then
-        theme="${BASH_REMATCH[1]}"
-        theme="${theme%\"}"
-        theme="${theme#\"}"
-        theme="${theme%\'}"
-        theme="${theme#\'}"
-        break
-      fi
-    fi
-  done < "$config"
-  [[ -n "$theme" ]] || return 0
-
-  if ! command -v mkdocs > /dev/null 2>&1; then
-    echo "  [OPTIONAL] mkdocs theme '$theme': needed alongside mkdocs before 'ws docs build' can run"
-    return 0
-  fi
-
-  launcher="$(command -v mkdocs)"
-  shebang=""
-  read -r shebang < "$launcher" 2> /dev/null || shebang=""
-  interpreter="${shebang#\#!}"
-  interpreter="${interpreter%% *}"
-  if [[ -z "$interpreter" || ! -x "$interpreter" ]]; then
-    echo "  [OPTIONAL] mkdocs theme '$theme': the mkdocs environment could not be inspected, so availability is unverified"
-    return 0
-  fi
-
-  if "$interpreter" - "$theme" << 'THEME_PROBE' > /dev/null 2>&1
-import sys
-from importlib.metadata import entry_points
-
-sys.exit(0 if sys.argv[1] in {entry.name for entry in entry_points(group="mkdocs.themes")} else 1)
-THEME_PROBE
-  then
-    echo "  [OK] mkdocs theme '$theme': available to the installed mkdocs"
-  else
-    echo "  [MISSING] mkdocs theme '$theme': mkdocs is installed but this theme is not, so 'ws docs build' fails"
-  fi
-}
-
 check_python_module() {
   local module_name="$1"
   local required="$2"
@@ -153,32 +93,20 @@ echo "[ Optional local lint tools ]"
 check_tool "markdownlint-cli2" "optional" "Markdown linting"
 check_tool "yamllint" "optional" "YAML linting"
 check_tool "shellcheck" "optional" "shell script linting"
-check_tool "mkdocs" "optional" "docs site build or serve"
-check_docs_theme
 
 echo "[ Optional security and stack tools ]"
 check_tool "bandit" "optional" "Python security checks"
 check_tool "pip-audit" "optional" "Python dependency audit"
 check_tool "gitleaks" "optional" "focused secret scan"
-check_tool "trivy" "optional" "container image scan"
 
 echo "[ Conditional stack profiles ]"
 echo "  [INFO] These tools are optional until project intake and manifests activate the related profile."
 check_tool "node" "optional" "derived JavaScript/TypeScript stacks"
 check_tool "npm" "optional" "derived JavaScript/TypeScript dependency tasks"
-check_tool "pnpm" "optional" "derived Node.js, Express.js, React, Next.js, or React Native projects"
-check_tool "yarn" "optional" "derived Node.js, Express.js, React, Next.js, or React Native projects"
 check_tool "npx" "optional" "derived JavaScript/TypeScript tool execution"
 check_tool "pip" "optional" "derived Python dependency tasks"
 check_tool "uv" "optional" "derived Python dependency and environment tasks"
-check_tool "poetry" "optional" "derived Python package management tasks"
 check_tool "ruff" "optional" "derived Python lint/format tasks"
-check_tool "black" "optional" "derived Python formatting tasks when adopted"
-check_tool "pytest" "optional" "derived Python tests"
-check_tool "mypy" "optional" "derived Python type checks when adopted"
-check_tool "flutter" "optional" "derived Flutter mobile projects"
-check_tool "dart" "optional" "derived Flutter/Dart checks"
-check_tool "docker" "optional" "derived container tasks"
 
 echo "[ Stack roots ]"
 if stack_discovery_has_active_stack_roots "$REPO_ROOT"; then

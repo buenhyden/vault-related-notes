@@ -59,14 +59,6 @@ run_coverage_for_package() {
       install_cmd=(npm ci --ignore-scripts)
       coverage_cmd=(npm run test:coverage)
       ;;
-    pnpm)
-      install_cmd=(corepack pnpm install --frozen-lockfile)
-      coverage_cmd=(corepack pnpm test:coverage)
-      ;;
-    yarn)
-      install_cmd=(corepack yarn install --immutable)
-      coverage_cmd=(corepack yarn test:coverage)
-      ;;
     *)
       return 1
       ;;

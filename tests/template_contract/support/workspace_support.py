@@ -66,8 +66,6 @@ WORKSPACE_PATH_VALIDATOR = ROOT / "scripts/validation/workspace.py"
 
 WORKSPACE_CONSTANTS = ROOT / "scripts/validation/workspace_constants.py"
 
-WORKSPACE_CONTAINER_VALIDATOR = ROOT / "scripts/validation/workspace_containers.py"
-
 WORKSPACE_DISTRIBUTION_VALIDATOR = ROOT / "scripts/validation/workspace_distribution.py"
 
 EXAMPLE_ADMISSION_VALIDATOR = ROOT / "scripts/validation/workspace.py"
@@ -143,11 +141,6 @@ workspace_shell_tokens = sys.modules["workspace_shell_tokens"]
 workspace_constants = load_module(
     WORKSPACE_CONSTANTS,
     "workspace_constants_under_test",
-)
-
-workspace_containers = load_module(
-    WORKSPACE_CONTAINER_VALIDATOR,
-    "workspace_container_validator_under_test",
 )
 
 workspace_distribution = load_module(

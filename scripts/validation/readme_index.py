@@ -25,9 +25,7 @@ DOCUMENTS_HEADER = (
 EMPTY_DOCUMENTS_ROW = "| None | No direct child documents are indexed. |"
 EMPTY_DOCUMENTS_ROW_G7 = "| None | 직접 하위 문서가 없습니다. |"
 # Every suffix a registered Stage 99 form uses.
-INDEXED_SUFFIXES = frozenset(
-    {".md", ".yaml", ".yml", ".graphql", ".proto", ".json", ".toml"}
-)
+INDEXED_SUFFIXES = frozenset({".md", ".yaml", ".yml", ".json", ".toml"})
 
 
 def direct_members(relative_dir: str, paths: Iterable[str]) -> list[str]:

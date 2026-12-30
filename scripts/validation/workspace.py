@@ -10,7 +10,6 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts/validation"))
 
 from workspace_constants import ROOT  # noqa: E402
-from workspace_containers import _containers  # noqa: E402
 from workspace_distribution import _template_distribution  # noqa: E402
 from workspace_examples import main as examples_main  # noqa: E402
 from workspace_inventory import main as inventory_main  # noqa: E402
@@ -31,7 +30,6 @@ def cli(argv: list[str] | None = None) -> int:
     commands.add_parser("path-portability")
     commands.add_parser("script-inventory")
     commands.add_parser("version-drift")
-    commands.add_parser("containers")
     distribution = commands.add_parser("template-distribution")
     distribution_mode = distribution.add_mutually_exclusive_group()
     distribution_mode.add_argument("--strict", action="store_true")
@@ -50,8 +48,6 @@ def cli(argv: list[str] | None = None) -> int:
         return inventory_main()
     if arguments.command == "version-drift":
         return version_drift_main()
-    if arguments.command == "containers":
-        return _containers()
     if arguments.command == "template-distribution":
         mode = (
             "strict"

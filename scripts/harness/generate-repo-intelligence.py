@@ -17,15 +17,11 @@ OUT_DIR = REPO_ROOT / ".workspace" / "repo-support" / "intelligence" / "reposito
 EXCLUDED_PREFIXES = (
     ".git/",
     ".history/",
-    ".mypy_cache/",
-    ".pytest_cache/",
     ".ruff_cache/",
     ".venv/",
     "node_modules/",
     "dist/",
     "coverage/",
-    "storybook-static/",
-    "graphify-out/cache/",
 )
 TEXT_SUFFIXES = {
     ".md",

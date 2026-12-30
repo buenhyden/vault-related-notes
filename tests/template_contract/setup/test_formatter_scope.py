@@ -24,7 +24,7 @@ YAMLLINT = ROOT / ".yamllint"
 # Generated and provider-local trees no linter should read. Each tool spells its
 # exclusions differently, so the contract is a shared minimum rather than one
 # canonical list: a tool may exclude more, never less.
-SHARED_EXCLUSIONS = ("node_modules", "dist", "coverage", ".history", ".mypy_cache")
+SHARED_EXCLUSIONS = ("node_modules", "dist", "coverage", ".history")
 
 
 def _tracked_paths() -> tuple[str, ...]:
@@ -124,7 +124,7 @@ class FormatterScopeTests(unittest.TestCase):
         """Each linter refuses the generated trees the others refuse.
 
         The exclusion lists were written separately and disagree about
-        `.pytest_cache`, `.vscode`, `.agent`, and `graphify-out`. Asserting each
+        `.vscode` and `.agent`. Asserting each
         list in full would freeze today's divergence as the contract, so the
         shared minimum is asserted instead: a tool may exclude more, never less.
         """

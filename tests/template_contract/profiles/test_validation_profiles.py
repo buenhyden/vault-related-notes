@@ -108,9 +108,6 @@ export -f bash python3
                 "harness/dispatch-subagent.sh",
                 ["--role", "qa-inspector"],
             ),
-            (["docs"], "bash", "docs/build-docs.sh", ["build"]),
-            (["docs", "build"], "bash", "docs/build-docs.sh", ["build"]),
-            (["docs", "serve"], "bash", "docs/build-docs.sh", ["serve"]),
         )
         for arguments, executable, target, forwarded in cases:
             with self.subTest(arguments=arguments):

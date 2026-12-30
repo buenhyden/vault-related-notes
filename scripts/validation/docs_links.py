@@ -60,8 +60,6 @@ PATH_LABEL_SUFFIXES = (
     ".md",
     ".yaml",
     ".yml",
-    ".graphql",
-    ".proto",
     ".sh",
     ".py",
     ".toml",

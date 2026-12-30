@@ -99,14 +99,12 @@ SUPPORT_NAME_RE = re.compile(
 )
 DIAGNOSTIC_NAME_RE = re.compile(
     r"(?:hook[-_]?errors|pre[-_]?compact|ci[-_]?failure|app[-_]?logs|"
-    r"docker[-_]?logs|system[-_]?top|network[-_]?ports|git[-_]?history|"
+    r"system[-_]?top|network[-_]?ports|git[-_]?history|"
     r"uncommitted[-_]?changes)",
     re.IGNORECASE,
 )
 
 PATH_REQUIREMENTS: dict[str, tuple[str, ...]] = {
-    "scripts/docs/build-docs.sh": (".workspace/repo-support/previews/docs-site",),
-    "mkdocs.yml": (".workspace/repo-support/previews/docs-site",),
     "scripts/harness/collect-context.sh": (".workspace/diagnostics/ci",),
     "scripts/qa/generate-sbom.sh": (".workspace/repo-support/audit",),
     "scripts/harness/dispatch-subagent.sh": (".workspace/repo-support/dispatch",),
@@ -147,8 +145,6 @@ PATH_ALLOWED_PREFIXES: dict[str, tuple[str, ...]] = {
     "docs/02.architecture/02.decisions/0017-hook-delivered-folder-routers.md": (
         ".workspace/diagnostics/hooks/folder-routers",
     ),
-    "scripts/docs/build-docs.sh": (".workspace/repo-support/previews/docs-site",),
-    "mkdocs.yml": (".workspace/repo-support/previews/docs-site",),
     "scripts/harness/collect-context.sh": (".workspace/diagnostics/ci",),
     "scripts/harness/generate-repo-intelligence.py": (
         ".workspace/repo-support/intelligence/repository",

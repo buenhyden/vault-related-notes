@@ -29,7 +29,6 @@ show_help() {
   echo "  validate-derived - Run post-bootstrap derived-project validation"
   echo "  validate-distribution - Verify the main release-template skeleton"
   echo "  release-prep - Build a clean release-template preview under the registered previews root"
-  echo "  docs       - Build or serve the documentation site (ws docs <build|serve>)"
   echo "  sbom       - Generate Software Bill of Materials (SBOM)"
   echo "  intelligence - Generate repository intelligence graph"
   echo "  dispatch   - Create a transient governed subagent dispatch packet"
@@ -43,16 +42,6 @@ case "$COMMAND" in
       echo "ERROR: unexpected workspace argument" >&2
       exit 2
     fi
-    ;;
-  docs)
-    if (( $# > 2 )); then
-      echo "ERROR: unexpected workspace argument" >&2
-      exit 2
-    fi
-    case "${2-build}" in
-      build|serve) ;;
-      *) echo "ERROR: docs accepts only build or serve" >&2; exit 2 ;;
-    esac
     ;;
   validate|validate-distribution|release-prep|dispatch|bootstrap|env) ;;
   *) echo "ERROR: unknown workspace command" >&2; exit 2 ;;
@@ -88,9 +77,6 @@ case "$COMMAND" in
     ;;
   bootstrap)
     bash "$REPO_ROOT/scripts/setup/bootstrap-project.sh" "${@:2}"
-    ;;
-  docs)
-    bash "$REPO_ROOT/scripts/docs/build-docs.sh" "${2-build}"
     ;;
   sbom)
     bash "$REPO_ROOT/scripts/qa/generate-sbom.sh"

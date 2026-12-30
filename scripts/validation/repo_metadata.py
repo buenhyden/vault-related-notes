@@ -73,7 +73,6 @@ REQUIRED_CODEOWNERS_PATHS = {
     "README.md": "the root documentation router requires governance owner review",
     "CONTRIBUTING.md": "the contributor workflow requires governance owner review",
     "DESIGN.md": "the design contract exception requires governance owner review",
-    "mkdocs.yml": "the published documentation navigation requires governance owner review",
     ".claude/**": "Claude runtime adapters require governance owner review",
     ".codex/**": "Codex runtime adapters require governance owner review",
     ".agents/**": "governance rules, controls, roles, and provider routes require governance owner review",

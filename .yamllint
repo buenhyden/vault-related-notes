@@ -4,12 +4,9 @@ ignore: |
   .claude/
   .codex/
   .history/
-  .mypy_cache/
-  .sisyphus/
   node_modules/
   dist/
   coverage/
-  storybook-static/
 rules:
   braces:
     max-spaces-inside: 1

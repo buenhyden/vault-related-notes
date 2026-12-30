@@ -11,6 +11,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from unittest import mock
 import shutil
@@ -1859,203 +1860,35 @@ class StackToolchainTests(unittest.TestCase):
             environment["PATH"] = str(tools) + os.pathsep + environment["PATH"]
         return environment
 
-    def test_standalone_security_counts_one_full_target_finding_once(self) -> None:
-        cases = (
-            "docs/probe.md",
-            "docs/package.json",
-            "docs/package-lock.json",
-            "docs/team.local.md",
-            "docs/settings.local.json",
-        )
-        for relative in cases:
-            for changed in (False, True):
-                with (
-                    self.subTest(relative=relative, changed=changed),
-                    tempfile.TemporaryDirectory() as temp,
-                ):
-                    root = Path(temp)
-                    source_relatives = (
-                        "scripts/qa/validate-security.sh",
-                        "scripts/lib/stack-discovery.sh",
-                        ".gitignore",
-                    )
-                    for source_relative in source_relatives:
-                        destination = root / source_relative
-                        destination.parent.mkdir(parents=True, exist_ok=True)
-                        shutil.copy2(ROOT / source_relative, destination)
-                    subprocess.run(["git", "init", "-q"], cwd=root, check=True)
-                    subprocess.run(
-                        ["git", "add", "--", *source_relatives], cwd=root, check=True
-                    )
-                    subprocess.run(
-                        [
-                            "git",
-                            "-c",
-                            "user.name=Contract Test",
-                            "-c",
-                            "user.email=contract@example.invalid",
-                            "commit",
-                            "-qm",
-                            "test: Seed security fixture",
-                        ],
-                        cwd=root,
-                        check=True,
-                    )
-                    probe = root / relative
-                    probe.parent.mkdir(parents=True, exist_ok=True)
-                    target_relatives = [relative]
-                    if probe.name in {"package.json", "package-lock.json"}:
-                        (probe.parent / "package.json").write_text(
-                            '{"scripts": {}}\n', encoding="utf-8"
-                        )
-                        (probe.parent / "package-lock.json").write_text(
-                            "{}\n", encoding="utf-8"
-                        )
-                        target_relatives = [
-                            (probe.parent / name).relative_to(root).as_posix()
-                            for name in ("package.json", "package-lock.json")
-                        ]
-                    fixture_name = "_".join(("SERVICE", "TOKEN"))
-                    fixture_value = "".join(("abcdefgh", "ijklmnop"))
-                    fixture_assignment = "=".join((fixture_name, fixture_value))
-                    if probe.suffix == ".json":
-                        probe.write_text(
-                            json.dumps({"note": fixture_assignment}) + "\n",
-                            encoding="utf-8",
-                        )
-                    else:
-                        probe.write_text(fixture_assignment + "\n", encoding="utf-8")
-                    if not changed:
-                        subprocess.run(
-                            ["git", "add", "--", *target_relatives],
-                            cwd=root,
-                            check=True,
-                        )
-                        subprocess.run(
-                            [
-                                "git",
-                                "-c",
-                                "user.name=Contract Test",
-                                "-c",
-                                "user.email=contract@example.invalid",
-                                "commit",
-                                "-qm",
-                                "test: Seed security target",
-                            ],
-                            cwd=root,
-                            check=True,
-                        )
+    def test_gitleaks_reports_a_guessable_credential_and_no_plain_name(self) -> None:
+        """Gitleaks' own rules skip low-entropy values; the added rule must not."""
+        policy = tomllib.loads((ROOT / ".gitleaks.toml").read_text(encoding="utf-8"))
+        self.assertTrue(policy["extend"]["useDefault"])
+        rule = next(r for r in policy["rules"] if r["id"] == "assigned-credential")
+        # Built from parts so that scanners of this source see no assignment.
+        for name in ("SERVICE_TOKEN", "DB_PASSWORD", "AWS_SECRET_ACCESS_KEY"):
+            with self.subTest(name=name):
+                self.assertRegex("=".join((name, "welcome12345")), rule["regex"])
+        for text in ("Set GITHUB_TOKEN first.", "=".join(("API_TOKEN", "short"))):
+            with self.subTest(text=text):
+                self.assertNotRegex(text, rule["regex"])
+        allowed = [
+            pattern
+            for owner in (policy.get("allowlist", {}), *rule["allowlists"])
+            for pattern in owner["regexes"]
+        ]
+        line = "=".join(("DB_PASSWORD", '"welcome12345"'))
+        for pattern in allowed:
+            with self.subTest(allowlist=pattern):
+                self.assertNotRegex(line, pattern)
 
-                    result = subprocess.run(
-                        [BASH, "scripts/qa/validate-security.sh"],
-                        cwd=root,
-                        capture_output=True,
-                        text=True,
-                        env=self.security_environment(root),
-                        check=False,
-                    )
-
-                    self.assertEqual(
-                        1, result.returncode, result.stdout + result.stderr
-                    )
-                    self.assertEqual(
-                        1, result.stdout.count("Potential hardcoded secret")
-                    )
-                    self.assertIn("FAILED with 1 failure(s)", result.stdout)
-                    self.assertNotIn("abcdefghijklmnop", result.stdout + result.stderr)
-
-    def test_standalone_security_keeps_private_and_generated_inputs_out(self) -> None:
-        cases = (
-            (".claude/settings.local.json", False),
-            (".claude/team.local.md", False),
-            ("docs/build/probe.md", False),
-            ("docs/symlink.local.md", True),
-        )
-        for relative, is_symlink in cases:
-            with (
-                self.subTest(relative=relative, is_symlink=is_symlink),
-                tempfile.TemporaryDirectory() as temp,
-            ):
-                root = Path(temp)
-                for source_relative in (
-                    "scripts/qa/validate-security.sh",
-                    "scripts/lib/stack-discovery.sh",
-                    ".gitignore",
-                ):
-                    destination = root / source_relative
-                    destination.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copy2(ROOT / source_relative, destination)
-                subprocess.run(["git", "init", "-q"], cwd=root, check=True)
-                probe = root / relative
-                probe.parent.mkdir(parents=True, exist_ok=True)
-                fixture_name = "_".join(("SERVICE", "TOKEN"))
-                fixture_value = "".join(("abcdefgh", "ijklmnop"))
-                fixture_assignment = "=".join((fixture_name, fixture_value)) + "\n"
-                if is_symlink:
-                    private_target = root / "private.txt"
-                    private_target.write_text(fixture_assignment, encoding="utf-8")
-                    probe.symlink_to(private_target)
-                else:
-                    probe.write_text(fixture_assignment, encoding="utf-8")
-
-                result = subprocess.run(
-                    [BASH, "scripts/qa/validate-security.sh"],
-                    cwd=root,
-                    capture_output=True,
-                    text=True,
-                    env=self.security_environment(root),
-                    check=False,
-                )
-
-                self.assertEqual(0, result.returncode, result.stdout + result.stderr)
-                self.assertNotIn("Potential hardcoded secret", result.stdout)
-
-    def test_standalone_security_fails_closed_when_inventory_is_unavailable(
-        self,
-    ) -> None:
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            for source_relative in (
-                "scripts/qa/validate-security.sh",
-                "scripts/lib/stack-discovery.sh",
-            ):
-                destination = root / source_relative
-                destination.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(ROOT / source_relative, destination)
-
-            result = subprocess.run(
-                [BASH, "scripts/qa/validate-security.sh"],
-                cwd=root,
-                capture_output=True,
-                text=True,
-                env=self.security_environment(root),
-                check=False,
-            )
-
-            self.assertEqual(1, result.returncode, result.stdout + result.stderr)
-            self.assertIn("Secret scan inventory could not be read", result.stdout)
-
-    def test_standalone_security_separates_match_clean_and_scan_error(
-        self,
-    ) -> None:
-        cases = (
-            ("clean", "Policy text only.\n", False, 0, None),
-            (
-                "planted secret",
-                # Split so scanners of this source do not flag the fixture token.
-                'API_TOKEN = "' + "abcd1234" + 'efgh5678ijkl"\n',
-                False,
-                1,
-                "Potential hardcoded secret assignment found in '.agents'",
-            ),
-            ("unreadable", "Policy text only.\n", True, 1, "could not complete"),
-        )
-        for label, payload, unreadable, status, message in cases:
-            if unreadable and os.name != "nt" and os.geteuid() == 0:
-                with self.subTest(label=label):
-                    self.skipTest("mode-000 denial is unavailable as root")
-                continue
-            with self.subTest(label=label), tempfile.TemporaryDirectory() as temp:
+    def test_standalone_security_rejects_a_broad_or_unreadable_allowlist(self) -> None:
+        for policy, message in (
+            ("[extend]\nuseDefault = true\n", None),
+            ("[allowlist]\npaths = ['docs/99']\n", "broad template-path"),
+            ("[[", "could not be read"),
+        ):
+            with self.subTest(policy=policy), tempfile.TemporaryDirectory() as temp:
                 root = Path(temp)
                 for relative in (
                     "scripts/qa/validate-security.sh",
@@ -2064,45 +1897,19 @@ class StackToolchainTests(unittest.TestCase):
                     destination = root / relative
                     destination.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(ROOT / relative, destination)
-                policy = root / ".agents/policy.md"
-                policy.parent.mkdir()
-                policy.write_text(payload, encoding="utf-8")
+                (root / ".gitleaks.toml").write_text(policy, encoding="utf-8")
                 subprocess.run(["git", "init", "-q"], cwd=root, check=True)
-                if unreadable:
-                    if os.name == "nt":
-                        subprocess.run(
-                            ["icacls", str(policy), "/deny", "*S-1-1-0:(RD)"],
-                            check=True,
-                            stdout=subprocess.DEVNULL,
-                        )
-                    else:
-                        policy.chmod(0)
-                try:
-                    if unreadable and os.name == "nt":
-                        with self.assertRaises(PermissionError):
-                            policy.read_text(encoding="utf-8")
-                    result = subprocess.run(
-                        [BASH, "scripts/qa/validate-security.sh", "--skip-js-lint"],
-                        cwd=root,
-                        capture_output=True,
-                        text=True,
-                        env=self.security_environment(root),
-                        check=False,
-                    )
-                finally:
-                    if unreadable and os.name == "nt":
-                        subprocess.run(
-                            ["icacls", str(policy), "/remove:d", "*S-1-1-0"],
-                            check=True,
-                            stdout=subprocess.DEVNULL,
-                        )
-                    else:
-                        policy.chmod(0o644)
-                self.assertEqual(
-                    status, result.returncode, result.stdout + result.stderr
+                result = subprocess.run(
+                    [BASH, "scripts/qa/validate-security.sh", "--skip-js-lint"],
+                    cwd=root,
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    env=self.security_environment(root),
+                    check=False,
                 )
-                if message is not None:
-                    self.assertIn(message, result.stdout)
+                self.assertEqual(1 if message else 0, result.returncode, result.stdout)
+                self.assertIn(message or "allowlist scope: OK", result.stdout)
 
     def test_standalone_security_distinguishes_invalid_manifest_from_no_lint(
         self,
@@ -2159,7 +1966,7 @@ class StackToolchainTests(unittest.TestCase):
             else shutil.which("python3")
         )
         assert python is not None
-        for name in ("python3", "npm", "corepack"):
+        for name in ("python3", "npm"):
             executable = tools / name
             program = "#!/usr/bin/env bash\nset -e\n"
             if name == "python3":
@@ -2209,7 +2016,7 @@ class StackToolchainTests(unittest.TestCase):
             with self.subTest(payload=payload), tempfile.TemporaryDirectory() as temp:
                 root = Path(temp)
                 (root / "package.json").write_text(payload)
-                (root / "pnpm-lock.yaml").write_text("{}")
+                (root / "package-lock.json").write_text("{}")
                 result, calls = self.run_installer(root, "security")
                 self.assertNotEqual(0, result.returncode)
                 self.assertIn("Invalid package script manifest", result.stderr)
@@ -2219,7 +2026,7 @@ class StackToolchainTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             (root / "package.json").write_text('{"scripts":{"test":"example"}}')
-            (root / "pnpm-lock.yaml").write_text("{}")
+            (root / "package-lock.json").write_text("{}")
             result, calls = self.run_installer(root, "security")
             self.assertEqual(0, result.returncode, result.stderr)
             self.assertEqual([], calls)
@@ -2253,29 +2060,22 @@ class StackToolchainTests(unittest.TestCase):
             self.assertEqual(0, result.returncode, result.stderr)
             self.assertEqual([], calls)
 
-    def test_security_installs_the_declared_js_lockfile(self) -> None:
-        for manager, lock, expected in (
-            ("npm", "package-lock.json", "npm|{root}/service|ci --ignore-scripts"),
-            (
-                "pnpm",
-                "pnpm-lock.yaml",
-                "corepack|{root}/service|pnpm install --frozen-lockfile",
-            ),
-            ("yarn", "yarn.lock", "corepack|{root}/service|yarn install --immutable"),
+    def test_security_installs_only_from_the_npm_lockfile(self) -> None:
+        for lock, status, expected in (
+            ("package-lock.json", 0, ["npm|{root}/service|ci --ignore-scripts"]),
+            ("yarn.lock", 1, []),
         ):
-            with self.subTest(manager=manager), tempfile.TemporaryDirectory() as temp:
+            with self.subTest(lock=lock), tempfile.TemporaryDirectory() as temp:
                 root = Path(temp)
                 package = root / "service"
                 package.mkdir()
                 (package / "package.json").write_text('{"scripts":{"lint":"example"}}')
                 (package / lock).write_text("{}")
                 result, calls = self.run_installer(root, "security")
-                self.assertEqual(0, result.returncode, result.stderr)
-                self.assertIn(expected.format(root=_bash_pwd(root)), calls)
-                if manager != "npm":
-                    self.assertEqual(
-                        f"npm|{_bash_pwd(root)}|install -g corepack@0.34.6", calls[0]
-                    )
+                self.assertEqual(status, result.returncode, result.stderr)
+                self.assertEqual(
+                    [call.format(root=_bash_pwd(root)) for call in expected], calls
+                )
 
     def test_installation_failure_propagates(self) -> None:
         with tempfile.TemporaryDirectory() as temp:

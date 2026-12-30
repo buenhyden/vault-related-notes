@@ -48,10 +48,6 @@ if [[ -d "logs" ]]; then
       | xargs -0 -r tail -n 100 2>/dev/null || true
   } | write_redacted "$DIAG_DIR/app_logs.txt"
 fi
-if [[ -f "docker-compose.yml" ]] && command -v docker-compose >/dev/null 2>&1; then
-  { docker-compose logs --tail=100 2>/dev/null || true; } \
-    | write_redacted "$DIAG_DIR/docker_logs.txt"
-fi
 
 # 2. System Metrics (CPU/Mem)
 echo "[ Context 2 ] System snapshot (top)..."

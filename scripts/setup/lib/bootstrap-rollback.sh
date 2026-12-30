@@ -19,7 +19,7 @@ acquire_bootstrap_lock() {
 
 bootstrap_transaction_excludes() {
   case "$1" in
-    .git | .workspace | .agent-work | node_modules | .next | dist | build | .venv | graphify-out | .claude)
+    .git | .workspace | .agent-work | node_modules | .next | dist | build | .venv | .claude)
       return 0
       ;;
     *)

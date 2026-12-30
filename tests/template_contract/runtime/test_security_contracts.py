@@ -39,12 +39,12 @@ class SecurityOwnerContractTests(unittest.TestCase):
 
         self.assertEqual(1, status)
         self.assertIn(
-            "package.json exists without a supported lockfile",
+            "package.json exists without a package-lock.json",
             output.getvalue(),
         )
         self.assertIn("FAILED with 1 issues", output.getvalue())
 
-    def test_dependency_audit_preserves_manager_commands_and_accumulates(self) -> None:
+    def test_dependency_audit_runs_npm_in_the_package_root(self) -> None:
         security = load_security()
         calls: list[tuple[tuple[str, ...], Path | None]] = []
         executable = str(Path("/bin/true").resolve())
@@ -56,15 +56,11 @@ class SecurityOwnerContractTests(unittest.TestCase):
             return subprocess.CompletedProcess(command, 0, "", "")
 
         def lookup(tool: str) -> str | None:
-            return executable if tool in {"npm", "corepack"} else None
+            return executable if tool == "npm" else None
 
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            for name, lockfile in (
-                ("npm-app", "package-lock.json"),
-                ("pnpm-app", "pnpm-lock.yaml"),
-                ("yarn-app", "yarn.lock"),
-            ):
+            for name, lockfile in (("npm-app", "package-lock.json"),):
                 package_root = root / name
                 package_root.mkdir()
                 (package_root / "package.json").write_text("{}\n", encoding="utf-8")
@@ -82,14 +78,6 @@ class SecurityOwnerContractTests(unittest.TestCase):
         self.assertEqual(
             [
                 ((executable, "audit", "--audit-level=high"), root / "npm-app"),
-                (
-                    (executable, "pnpm", "audit", "--audit-level", "high"),
-                    root / "pnpm-app",
-                ),
-                (
-                    (executable, "yarn", "npm", "audit", "--severity", "high"),
-                    root / "yarn-app",
-                ),
             ],
             calls,
         )

@@ -9,11 +9,7 @@ import { pathToFileURL } from "node:url";
 export const SIZE_LABELS = ["size/XS", "size/S", "size/M", "size/L", "size/XL"];
 export const HIGH_RISK_LABEL = "review/high-risk";
 
-const SIZE_IGNORED_FILES = new Set([
-  "package-lock.json",
-  "pnpm-lock.yaml",
-  "yarn.lock",
-]);
+const SIZE_IGNORED_FILES = new Set(["package-lock.json"]);
 
 const HIGH_RISK_EXACT = new Set([
   "src/core.ts",

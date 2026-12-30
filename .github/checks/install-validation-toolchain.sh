@@ -78,9 +78,7 @@ pins = {
     "ruff": "0.17.8",
     "shellcheck": "0.11.0",
     "pip-audit": "2.10.1",
-    "corepack": "0.34.6",
     "npm": None,
-    "trivy": None,
     "rsync": None,
 }
 try:
@@ -111,7 +109,7 @@ PY
   # Check host-only requirements before any package install or download.
   while IFS= read -r selected; do
     case "$selected" in
-      npm|trivy|rsync)
+      npm|rsync)
         command -v "$selected" >/dev/null || {
           echo "Selected validation requires $selected, which is unavailable." >&2
           exit 1
@@ -134,9 +132,8 @@ PY
       ruff) pip_specs+=(ruff==0.17.8) ;;
       pip-audit) pip_specs+=(pip-audit==2.10.1) ;;
       markdownlint-cli2) npm_specs+=(markdownlint-cli2@0.23.0) ;;
-      corepack) npm_specs+=(corepack@0.34.6) ;;
       shellcheck) install_shellcheck ;;
-      npm|trivy|rsync) ;;
+      npm|rsync) ;;
       *) echo "Selected validation tool is unsupported." >&2; exit 1 ;;
     esac
   done <<< "$selected_tools"
