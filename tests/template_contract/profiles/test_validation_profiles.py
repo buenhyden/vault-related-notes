@@ -43,9 +43,7 @@ export -f bash python3
             (["unknown\nargument"], "unknown workspace command"),
             (["format", "--check"], "unexpected workspace argument"),
             (["format", "--help"], "unexpected workspace argument"),
-            (["docs", "build", "extra"], "unexpected workspace argument"),
-            (["docs", "unknown"], "docs accepts only build or serve"),
-            (["docs", ""], "docs accepts only build or serve"),
+            (["docs", "build"], "unknown workspace command"),
         ]
         for command in (
             "setup",
