@@ -1,10 +1,10 @@
 ---
 title: "Application Test Surface"
-version: "1.8.0"
+version: "1.8.1"
 type: "common/readme"
 status: "active"
 owner: "QA Inspector"
-updated: "2026-12-30"
+updated: "2026-12-31"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Application Test Surface
@@ -19,7 +19,7 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 이 디렉터리는 Vault Related Notes Obsidian 데스크톱 플러그인의 애플리케이션 및 Node 자동화
 테스트(`npm run test:unit`, `npm run test:integration`, `npm test`, `npm run test:coverage`, `npm run check`)와
-고정된 합성 픽스처(fixture)를 보유합니다. 로컬에서는 `pre-commit`이 `oxlint`(`plugin-lint`)를,
+고정된 합성 픽스처(fixture)를 보유합니다. 로컬에서는 `pre-commit`이 `oxfmt --check`와 `oxlint`(`plugin-lint`)를,
 `pre-push`가 `tsc --noEmit` + 순수 단위 테스트(`test:unit`)를 실행하며, CI에서는 `pre-commit` 잡의
 `verify-application`이 정적 검사(`npm run lint`, `npm run typecheck`)를, `test-coverage` 잡이
 `npm run test:coverage`와 커버리지 기준 검사를 단 한 번 실행해 중복 테스트를 방지합니다.

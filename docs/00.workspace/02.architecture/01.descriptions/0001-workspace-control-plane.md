@@ -1,10 +1,10 @@
 ---
 title: "Workspace Control Plane"
-version: "1.1.0"
+version: "1.1.1"
 type: "governance/workspace-architecture"
 status: "active"
 owner: "System Architect"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-AD-0001"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -87,7 +87,7 @@ Plugin-specific build, lint, typecheck, test, coverage, and release routes are d
 | Event | Current input and consumer | Meaning boundary |
 | --- | --- | --- |
 | Authoring | Worktree changes enter `bash scripts/ws.sh validate --profile changed --base HEAD --stage author` and targeted validator commands | Author feedback does not certify staged or hosted bytes |
-| Commit | Installed `pre-commit` and `commit-msg` hooks validate staged files via `scripts/validation/cli.py --profile changed --base HEAD --stage commit`, `markdownlint-cli2`, `gitleaks`, `oxlint`, and Commitizen | Mixed edits stay distinct; candidate drift rejects the observation |
+| Commit | Installed `pre-commit` and `commit-msg` hooks validate staged files via `scripts/validation/cli.py --profile changed --base HEAD --stage commit`, `markdownlint-cli2`, `gitleaks`, `oxfmt`, `oxlint`, and Commitizen | Mixed edits stay distinct; candidate drift rejects the observation |
 | Push | Installed `pre-push` hook enforces direct-push refusal on `main` (`scripts/harness/protected-branch-push.py`), Bandit on Python changes, and plugin `typecheck` + `test:unit` | Ref protection and fast local checks are separate from full PR corpus checks |
 | Pull request (`main`) | GitHub-hosted `ci-global.yml` runs selected pre-commit checks, `test-coverage` (when application paths change), and 2-shard `contract-tests` (parallel + serial) | The always-run `ci-result` aggregate accounts for selected outcomes; valid N/A differs from failure or missing execution |
 | Publication (`main` tags) | `.github/workflows/plugin-release.yml` validates and publishes numeric version tags for BRAT (`WS-AD-0002`) | Local evidence neither proves hosted publication nor grants release authority |

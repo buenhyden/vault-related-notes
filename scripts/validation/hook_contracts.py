@@ -14,6 +14,13 @@ QUESTION_GUARD = "scripts/harness/runtime-guard.py"
 CLAUDE_QUESTION_COMMAND = (
     f'python3 "$CLAUDE_PROJECT_DIR/{QUESTION_GUARD}" question --provider claude'
 )
+# Shape and lint feedback on the edited files (SPEC-0074); it never writes.
+EDIT_CHECK_SCRIPT = "scripts/harness/edit-check.py"
+# A checkout without the script must not exit 2, which means a finding here.
+CLAUDE_EDIT_CHECK_COMMAND = (
+    f'[ ! -f "$CLAUDE_PROJECT_DIR/{EDIT_CHECK_SCRIPT}" ]'
+    f' || python3 "$CLAUDE_PROJECT_DIR/{EDIT_CHECK_SCRIPT}"'
+)
 CLAUDE_PRE_TOOL_USE = {
     "Bash|PowerShell": CLAUDE_GIT_GUARD_COMMAND,
     "AskUserQuestion": CLAUDE_QUESTION_COMMAND,
@@ -41,6 +48,7 @@ CLAUDE_CAPTURE_EVENTS = (
 CLAUDE_HOOK_MATCHERS = {
     "SessionStart": "*",
     "PreToolUse": tuple(CLAUDE_PRE_TOOL_USE),
+    "PostToolUse": "Edit|Write",
     **dict.fromkeys(CLAUDE_CAPTURE_EVENTS, "*"),
 }
 CODEX_FOLDER_ROUTER_COMMAND = (
@@ -52,6 +60,10 @@ CODEX_HOOK = {"type": "command", "command": CODEX_FOLDER_ROUTER_COMMAND, "timeou
 CODEX_QUESTION_COMMAND = (
     'python3 "$(git rev-parse --show-toplevel 2>/dev/null'
     f' || pwd)/{QUESTION_GUARD}" question --provider codex'
+)
+CODEX_EDIT_CHECK_COMMAND = (
+    'f="$(git rev-parse --show-toplevel 2>/dev/null'
+    f' || pwd)/{EDIT_CHECK_SCRIPT}"; [ ! -f "$f" ] || python3 "$f"'
 )
 CODEX_STATUS = {"statusMessage": "Loading folder AGENTS.md router"}
 CODEX_CAPTURE_HOOK = {
@@ -83,6 +95,12 @@ CODEX_HOOKS = {
                 "matcher": "^request_user_input(_async)?$",
                 "hooks": [CODEX_HOOK | {"command": CODEX_QUESTION_COMMAND}],
             },
+        ],
+        "PostToolUse": [
+            {
+                "matcher": "apply_patch",
+                "hooks": [CODEX_HOOK | {"command": CODEX_EDIT_CHECK_COMMAND}],
+            }
         ],
         "PostCompact": [{"matcher": "*", "hooks": [CODEX_HOOK]}],
     }

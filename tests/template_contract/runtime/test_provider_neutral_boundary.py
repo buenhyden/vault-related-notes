@@ -439,7 +439,7 @@ class ProviderNeutralBoundaryTests(unittest.TestCase):
             },
         )
 
-    def test_intake_derivation_writes_prettier_layout(self) -> None:
+    def test_intake_derivation_writes_the_formatter_layout(self) -> None:
         preview = (
             Path(self.temporary.name)
             / ".workspace/repo-support/previews/release-template"
@@ -448,7 +448,7 @@ class ProviderNeutralBoundaryTests(unittest.TestCase):
         shutil.rmtree(preview / ".git")
         self.renderer.derive_intake(preview)
         text = (preview / ".claude/role-projections.json").read_text(encoding="utf-8")
-        # Prettier keeps a scalar array that fits printWidth 100 on one line.
+        # Oxfmt keeps a scalar array that fits printWidth 100 on one line.
         self.assertNotIn('"tools": [\n', text)
         self.assertIn('"tools": ["Read", "Grep", "Glob", "Bash"', text)
         self.assertTrue(all(len(line) <= 100 for line in text.splitlines()))

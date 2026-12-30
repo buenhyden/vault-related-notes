@@ -1,10 +1,10 @@
 ---
 title: "Git Workflow Governance"
-version: "8.5.1"
+version: "8.5.2"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-PRC-0003"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -249,7 +249,7 @@ canonical profile registry owns exact leaf membership.
 | Before execution | Record purpose, changed surfaces, prerequisite plan, actual resource constraints and cancellation/failure handling in the owning Task; no work deadline or verification-reserve approval |
 | While authoring | Meaningful affected negative/boundary regressions for changed behavior; the explicit regression profile supplies broader acceptance only when that scope or unknown impact requires it |
 | Local ordinary Markdown authoring | Common read-only diff hygiene plus profile/shape, document relationships, links and lifecycle checks; no implementation regressions solely because prose changed |
-| Commit | Always-run changed-impact check with `python3 scripts/validation/cli.py --profile changed --base HEAD --stage commit`; final-index lint/format is read-only on staged bytes/configuration, staged-hook-owned `yaml-lint`/`tracked-markdown-lint`/`shell-lint` leaves are not duplicated inside `validate-docs-schema`, derived plugin JS/TS commits run fast `plugin-lint` (`oxlint`) plus `final-index-style`, and changes require explicit writer then restaging. The leaves that evaluate every Spec Package (`doc-readiness`, `lifecycle-corpus`) do not run here; except for a change limited to application files, the author and Pull request stages run `lifecycle-corpus`, and also `doc-readiness` unless the change is limited to ordinary documents |
+| Commit | Always-run changed-impact check with `python3 scripts/validation/cli.py --profile changed --base HEAD --stage commit`; final-index lint/format is read-only on staged bytes/configuration, staged-hook-owned `yaml-lint`/`tracked-markdown-lint`/`shell-lint` leaves are not duplicated inside `validate-docs-schema`, commits of JS, TS, CSS or JSON run fast `plugin-lint` (`oxfmt --check`, `oxlint`) plus `final-index-style`, and changes require explicit writer then restaging. The leaves that evaluate every Spec Package (`doc-readiness`, `lifecycle-corpus`) do not run here; except for a change limited to application files, the author and Pull request stages run `lifecycle-corpus`, and also `doc-readiness` unless the change is limited to ordinary documents |
 | Commit message | Existing Commitizen hook using `.cz.toml` (with `.gitmessage` available via `git config --local commit.template .gitmessage`), then the separate exact generated-exception guard on the actual message file |
 | Push | Protected-branch guard (`main`/`dev` direct push refusal), `bandit` on Python changes, and `plugin-pre-push` (`npm run typecheck && npm run test:unit`) on plugin JS/TS, `.github/scripts/`, or manifest changes; no unconditional heavy bundle or coverage suite on push |
 | Pull request (`main`, or `dev`/`main` in template mode) | Changed-impact verification in an isolated ephemeral job, including selected read-only format/lint checks and repository-confined document links; in this derived plugin workspace (`workspace_mode == "derived"`), PRs target `main` only and run the single-producer plugin static/coverage checks, full `contract-tests`, and PR `security-audit` defined in [CI/CD Workflow](0001-ci-cd-workflow.md) (R5, R8, R18), plus the semantic review its Review risk requires and human integration authorization |

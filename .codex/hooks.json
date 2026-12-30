@@ -23,6 +23,18 @@
         ]
       }
     ],
+    "PostToolUse": [
+      {
+        "matcher": "apply_patch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/scripts/harness/edit-check.py\"; [ ! -f \"$f\" ] || python3 \"$f\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
     "PostCompact": [
       {
         "matcher": "*",

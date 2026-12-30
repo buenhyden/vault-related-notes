@@ -920,6 +920,17 @@ print(json.dumps([list(plan.changed_paths), contents, style]))
                 self.assertTrue(pr_manifest.application_required)
                 self.assertEqual(("code-style", "version-drift"), pr_manifest.members)
 
+                # 5. `npm run lint` owns the shape of these JSON files too.
+                for name in (
+                    ".oxfmtrc.json",
+                    ".project-template.json",
+                    ".agents/config/sample.json",
+                    ".claude/settings.json",
+                    ".codex/hooks.json",
+                ):
+                    self.assertTrue(impact._application_impacted({name}, root), name)
+                self.assertFalse(impact._application_impacted({".agents/a.md"}, root))
+
 
 if __name__ == "__main__":
     unittest.main()

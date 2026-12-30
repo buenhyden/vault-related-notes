@@ -277,7 +277,7 @@ class FolderRouterHookWiringTests(unittest.TestCase):
         # Claude uses no folder-router hook (ADR-0027); its one PreToolUse hook
         # is the Git delivery guard, and the capture hooks carry no router context.
         self.assertEqual(
-            {"SessionStart", "PreToolUse", *CAPTURE_EVENTS["claude"]},
+            {"SessionStart", "PreToolUse", "PostToolUse", *CAPTURE_EVENTS["claude"]},
             set(settings["hooks"]),
         )
         self.assertNotIn("folder-router-context", json.dumps(settings["hooks"]))
@@ -303,7 +303,8 @@ class FolderRouterHookWiringTests(unittest.TestCase):
     def test_codex_pre_tool_use_runs_the_shared_script(self) -> None:
         hooks = json.loads((ROOT / ".codex/hooks.json").read_text())["hooks"]
         self.assertEqual(
-            {"PreToolUse", "PostCompact", *CAPTURE_EVENTS["codex"]}, set(hooks)
+            {"PreToolUse", "PostToolUse", "PostCompact", *CAPTURE_EVENTS["codex"]},
+            set(hooks),
         )
         entry = hooks["PreToolUse"][0]
         self.assertEqual("apply_patch|Bash", entry["matcher"])

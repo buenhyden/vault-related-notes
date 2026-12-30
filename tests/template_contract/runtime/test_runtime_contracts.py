@@ -387,7 +387,12 @@ class NativeProviderBoundaryTests(unittest.TestCase):
             (ROOT / ".claude/settings.json").read_text(encoding="utf-8")
         )
         self.assertEqual(
-            {"SessionStart", "PreToolUse", *RUNTIME_CONTRACTS.CLAUDE_CAPTURE_EVENTS},
+            {
+                "SessionStart",
+                "PreToolUse",
+                "PostToolUse",
+                *RUNTIME_CONTRACTS.CLAUDE_CAPTURE_EVENTS,
+            },
             set(settings["hooks"]),
         )
         self.assertEqual(
@@ -408,6 +413,9 @@ class NativeProviderBoundaryTests(unittest.TestCase):
             lambda h: h["PreToolUse"][0]["hooks"][0].__setitem__(
                 "command", "python3 other.py"
             ),
+            lambda h: h.pop("PostToolUse"),
+            lambda h: h["PostToolUse"][0].__setitem__("matcher", "*"),
+            lambda h: h["PostToolUse"][0]["hooks"][0].__setitem__("command", "true"),
             lambda h: h.pop("UserPromptSubmit"),
             lambda h: h["Stop"][0]["hooks"][0].__setitem__("command", "true"),
             lambda h: h["SessionStart"].pop(),

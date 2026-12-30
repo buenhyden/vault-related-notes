@@ -31,6 +31,13 @@ for hook in "${STYLE_HOOKS[@]}"; do
   fi
 done
 
+# Oxfmt is an npm dependency, not a pre-commit hook; `npm run lint` checks it.
+if [[ -f node_modules/oxfmt/bin/oxfmt ]]; then
+  npm run format || STATUS=1
+else
+  echo '⚠️ oxfmt not installed; install the npm dependencies to format TypeScript, JavaScript, CSS and JSON.'
+fi
+
 if [[ "$STATUS" -ne 0 ]]; then
   echo "❌ Code style formatting reported failures; review the hook results and rerun."
   exit "$STATUS"

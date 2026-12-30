@@ -1,10 +1,10 @@
 ---
 title: "Formatting and Linting Ownership"
-version: "3.1.7"
+version: "3.2.0"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-23"
+updated: "2026-12-31"
 scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Formatting and Linting Ownership
@@ -45,7 +45,7 @@ tool owns.
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
-| R1 | Formatter and linter execution | `.pre-commit-config.yaml` owns formatter and linter versions and file scopes; local final-index hooks provide read-only feedback; formatting/fixing is an explicitly invoked writer followed by review, restaging and checks of changed inputs, and hooks do not silently correct the candidate; canonical worktree and server checks consume the same tool contracts read-only, and server checks report violations without rewriting the candidate; a tool configuration outside the adopted consumers binds only its explicit invocations; every current declaration agrees with its consumer or is corrected (section 1) | The local final-index hooks, the canonical worktree and server checks | Check results |
+| R1 | Formatter and linter execution | `.pre-commit-config.yaml` owns formatter and linter versions and file scopes, except Oxfmt and Oxlint, which `package.json` and `.oxfmtrc.json` own; local final-index hooks provide read-only feedback; formatting/fixing is an explicitly invoked writer followed by review, restaging and checks of changed inputs, and hooks do not silently correct the candidate; canonical worktree and server checks consume the same tool contracts read-only, and server checks report violations without rewriting the candidate; a tool configuration outside the adopted consumers binds only its explicit invocations; every current declaration agrees with its consumer or is corrected (section 1) | The local final-index hooks, the canonical worktree and server checks | Check results |
 | R2 | Hosted check blocking and local hook results | Record the observed server setting and its date in the Stage 90 Data family; use a local hook result as evidence for its own invocation and input (section 1) | `bash scripts/ws.sh setup` reports hook configuration | The Stage 90 Data record; the local hook result |
 | R3 | Commit-stage evidence | The always-run hook executes `python3 scripts/validation/cli.py --profile changed --base HEAD --stage commit` against the final index and its staged configuration; unstaged bytes or configuration cannot stand in for final-index evidence; a formatter's changed bytes invalidate earlier evidence, and the affected checks are rerun against the resulting tree before claiming completion (section 1) | The always-run commit hook | The selected plan's reported input scope and check results |
 | R4 | Hook file filters and exclusions | A formatter that must not rewrite a generated adapter names that path in its own hook; each provider path still needs an owner for the observation a staged hook cannot make; a global exclusion must not match a path that a stage itself supplies (section 1) | The staged Gitleaks hook, the hosted Gitleaks job, the runtime contract check and `shell-lint` | none |
@@ -65,6 +65,9 @@ The rule text below is canonical; this table is its index.
 ###### 1. One tool contract, distinct execution boundaries
 
 `.pre-commit-config.yaml` owns formatter and linter versions and file scopes.
+Oxfmt and Oxlint are the exception on versions: `package.json` pins them, and
+the `plugin-lint` hook, CI and the edit check of both providers run those
+pins. `.oxfmtrc.json` holds the scope of Oxfmt.
 Local final-index hooks provide read-only lint and format feedback on staged
 bytes and staged configuration. Formatting/fixing is an explicitly invoked
 writer, followed by review, restaging and checks of changed inputs. Hooks do
@@ -212,7 +215,9 @@ This policy records no separate approver or review step for that exclusion.
 
 Run `python3 scripts/validation/delivery.py workflows` and
 `bash scripts/ws.sh validate`. Check each formatter against its declared scope:
-read-only Ruff checks the Python files its hook claims and explicit
+read-only Ruff checks the Python files its hook claims, read-only Oxfmt checks
+the TypeScript, JavaScript, CSS and JSON files `.oxfmtrc.json` leaves in
+scope, and explicit
 manual formatting writes only requested inputs. Confirm that claimed
 types reach a formatting fixed point and that fixture exclusions resolve to
 current files. `bash scripts/ws.sh format` attempts every selected hook and

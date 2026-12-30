@@ -646,7 +646,7 @@ def derive_intake(root: Path) -> None:
             "classes": {class_name: {} for class_name in native["classes"]},
             "model_policy": {},
         }
-        path.write_text(_prettier_json(projected), encoding="utf-8", newline="\n")
+        path.write_text(_oxfmt_json(projected), encoding="utf-8", newline="\n")
     load_projection_manifests(root)
 
 
@@ -656,10 +656,10 @@ _SCALAR_ARRAY = re.compile(
 )
 
 
-def _prettier_json(value: object) -> str:
-    """Serialize JSON the way the pinned Prettier lays it out (printWidth 100).
+def _oxfmt_json(value: object) -> str:
+    """Serialize JSON the way the pinned Oxfmt lays it out (printWidth 100).
 
-    ponytail: only arrays of ASCII scalars match Prettier; nested arrays,
+    ponytail: only arrays of ASCII scalars match Oxfmt; nested arrays,
     numeric fills and wide characters do not. The derived projections hold
     only schema-bound ASCII `tools` arrays.
     """

@@ -34,7 +34,7 @@
 
 ## Code Review Focus / 코드 리뷰 집중 항목
 
-> Formatting (`final-index-style`, `ruff-format`), lint (`oxlint`, `yamllint`, `markdownlint-cli2`, `shellcheck`, `actionlint`, `zizmor`), typecheck, unit/integration tests, coverage (90%, and the `coverageFloors` of `package.json`), the PR title format, `bandit`, and secret scans are enforced automatically and are not repeated below. Reviewers focus on design, security invariants, edge cases, and maintainability.
+> Formatting (`final-index-style`, `ruff-format`, `oxfmt`), lint (`oxlint`, `yamllint`, `markdownlint-cli2`, `shellcheck`, `actionlint`, `zizmor`), typecheck, unit/integration tests, coverage (90%, and the `coverageFloors` of `package.json`), the PR title format, `bandit`, and secret scans are enforced automatically and are not repeated below. Reviewers focus on design, security invariants, edge cases, and maintainability.
 
 - **Review Risk (`docs/00.workspace/04.quality/0005-quality-standards.md` §4):** `[low / medium / high]`
 - **Review Route & Verdict:** `[self-check | read-only code-reviewer | sole_owner_review=direct; model_inference=none]` → `[approve / request-changes / reject]`
