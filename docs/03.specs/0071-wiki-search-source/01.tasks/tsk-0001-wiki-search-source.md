@@ -1,10 +1,10 @@
 ---
 title: "Wiki Search Source"
-version: "0.3.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "Frontend Engineer"
-updated: "2026-12-30"
+updated: "2026-12-31"
 layer: "specs"
 artifact_id: "SPEC-0071-TSK-0001"
 parent_ids: ["SPEC-0071-PLAN-0001"]
@@ -57,7 +57,13 @@ Frontend Engineer owns the change; the project owner accepts the work.
 
 ##### Blockers and Decisions
 
-The real test waits for the deployed Wiki, the registered vault, the gateway route and a token. Each needs the project owner's approval outside this repository.
+The real test waited for the deployed Wiki, the registered vault, the gateway route and a token, which the project owner arranged outside this repository.
+
+2026-12-30, comparison on real notes: the project owner used a test build of pull request 77 with the real Wiki. The connection check succeeded, and the project owner judged the Wiki better than Qdrant. The owner reported no counts or times.
+
+2026-12-30, merge authority: the project owner approved merging pull request 77 and then pull request 79 into `main` after their checks pass, and deleting both merged branches. A release is not covered.
+
+2026-12-30, issued numbers: the Registry high-water rises to SPEC 72 and ADR 32, because the branch of pull request 79 already issued those numbers. Pull request 79 holds the same values.
 
 2026-12-30, independent review, first pass: two blocking findings. The connection check could send requests while Qdrant was chosen, and an exclusion such as `**/Templates` hid more in the Wiki than the plugin's own rule. Nine smaller findings covered the gateway's error page, a raw connection error, the check's exclusions and status, the order of links, spare results, a missing remark, requests on a rename or deletion, and two inexact texts. All were corrected before the first commit, with tests that failed on the earlier code.
 
@@ -74,11 +80,25 @@ A saved setting also asks once, so that the panel shows the new choice; it is th
 | EVD-0001 | AC-0001 | WU1 | automated | Lint, typecheck and all tests, the earlier ones among them | Node 26.15.1, Windows 11 | `npm run check` | 0 | PASS | [Resolution Links](#resolution-links) | true | none |
 | EVD-0002 | AC-0002 | WU1 | automated | Wiki answers in the panel, the graph and the search | Node 26.15.1, Windows 11 | `npm test` | 0 | PASS | [Resolution Links](#resolution-links) | true | none |
 | EVD-0003 | AC-0003 | WU1 | automated | Token, exclusions and settings file | Node 26.15.1, Windows 11 | `npm test` | 0 | PASS | [Resolution Links](#resolution-links) | true | none |
+| EVD-0004 | AC-0002 | WU1 | automated | RED: the tests of `d66e3b3` on the source of `e85fb88`: 108 pass, 9 fail, and `wiki.unit.test.mjs` with 10 tests cannot load | Node 26.15.1, Windows 11 | `npm test` | 1 | FAIL | [Resolution Links](#resolution-links) | true | none |
+| EVD-0005 | AC-0002 | WU1 | automated | GREEN: the same tests on the source of `d66e3b3`: 127 pass | Node 26.15.1, Windows 11 | `npm test` | 0 | PASS | [Resolution Links](#resolution-links) | true | EVD-0004 |
+| EVD-0006 | AC-0002 | WU1 | review | Independent review of the before and after runs: EVD-0005 resolves EVD-0004 | independent read-only code-reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
+| EVD-0007 | AC-0001 | WU1 | review | Second-pass independent review: 0 blocking | independent read-only code-reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
+| EVD-0008 | AC-0002 | WU1 | review | Second-pass independent review: 0 blocking | independent read-only code-reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
+| EVD-0009 | AC-0003 | WU1 | review | Second-pass independent review: 0 blocking | independent read-only code-reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
+| EVD-0010 | AC-0001 | WU1 | automated | Coverage job on PR #77 candidate `d66e3b3` | GitHub-hosted Ubuntu, Node 26.15.1 | `bash .github/checks/prepare-coverage.sh coverage/coverage.xml` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52764121559 | true | none |
+| EVD-0011 | AC-0002 | WU1 | automated | Coverage job on PR #77 candidate `d66e3b3` | GitHub-hosted Ubuntu, Node 26.15.1 | `bash .github/checks/prepare-coverage.sh coverage/coverage.xml` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52764121559 | true | none |
+| EVD-0012 | AC-0003 | WU1 | automated | Coverage job on PR #77 candidate `d66e3b3` | GitHub-hosted Ubuntu, Node 26.15.1 | `bash .github/checks/prepare-coverage.sh coverage/coverage.xml` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52764121559 | true | none |
+| EVD-0013 | AC-0001 | WU1 | automated | Selected PR plan checks on PR #77 candidate `d66e3b3` | GitHub-hosted Ubuntu, Python 3.14.11 | `python3 scripts/validation/plan_contract.py --execute` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52764121559 | true | none |
+| EVD-0014 | AC-0001 | WU1 | automated | Parallel contract test suite on PR #77 candidate `d66e3b3` | GitHub-hosted Ubuntu, Python 3.14.11 | `python3 scripts/qa/contract-shards.py --jobs 4 --part parallel` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52764121559 | true | none |
+| EVD-0015 | AC-0001 | WU1 | automated | Serial contract test suite on PR #77 candidate `d66e3b3` | GitHub-hosted Ubuntu, Python 3.14.11 | `python3 scripts/qa/contract-shards.py --jobs 4 --part serial` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52764121559 | true | none |
 
 ##### Resolution Links
 
 - No failed evidence is open.
 - The commands ran in the working tree of this branch.
+- `EVD-0005` resolves `EVD-0004`: the independent review `EVD-0006` read both logs and confirmed that the same tests fail before the change and pass after it. Node counts the file that cannot load as one more failure. The pair is recorded for AC-0002 only: the failures that touch AC-0001 and AC-0003 come from the missing setting, fields and module, and do not show the old source breaking either guarantee. The runs were made on 2026-12-30 in temporary copies of the two commits, after the change was written.
+- `EVD-0010` to `EVD-0015` record the hosted runs on PR #77. The security run https://github.com/buenhyden/vault-related-notes/actions/runs/52764121627 passed as well; its two optional jobs were skipped. The commit that completes this Task needs its own hosted run before the merge.
 
 #### Acceptance Decision
 
@@ -86,13 +106,13 @@ A saved setting also asks once, so that the panel shows the new choice; it is th
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | none | Await independent review, hosted CI and the real test | none | Frontend Engineer | none |
-| AC-0002 | undecided | pending | none | Await independent review, hosted CI and the real test | none | Frontend Engineer | none |
-| AC-0003 | undecided | pending | none | Await independent review, hosted CI and the real test | none | Frontend Engineer | none |
+| AC-0001 | accept | accepted | EVD-0001; EVD-0007; EVD-0010; EVD-0013; EVD-0014; EVD-0015 | No failed evidence is open; accepted under the project owner's instruction (2026-12-30) | project owner | Frontend Engineer | none |
+| AC-0002 | accept | accepted | EVD-0002; EVD-0005; EVD-0006; EVD-0008; EVD-0011 | EVD-0005 resolves EVD-0004 (independent review EVD-0006); accepted under the project owner's instruction (2026-12-30) | project owner | Frontend Engineer | none |
+| AC-0003 | accept | accepted | EVD-0003; EVD-0009; EVD-0012 | No failed evidence is open; accepted under the project owner's instruction (2026-12-30) | project owner | Frontend Engineer | none |
 
 ##### Remaining Conditions
 
-Independent review, hosted CI, a test against the real Wiki and the project owner's approval of the merge are pending.
+No condition blocks completion.
 
 #### Handoff
 
@@ -106,4 +126,4 @@ This Task promotes nothing.
 
 ##### Next Owner
 
-Frontend Engineer, for the review and hosted CI; then the project owner, for the access to the Wiki and the merge.
+Frontend Engineer, for the merge; SPEC-0072 then removes the earlier source.
