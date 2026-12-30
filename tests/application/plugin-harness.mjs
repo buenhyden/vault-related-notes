@@ -13,6 +13,7 @@ import vm from "node:vm";
 export class FakeElement {
   constructor(tag) {
     this.tag = tag;
+    this.value = "";
     this.empty();
     this.attributes = {};
     this.listeners = {};
@@ -20,17 +21,19 @@ export class FakeElement {
     this.classList = {
       add: (name) => this.classes.add(name),
       remove: (name) => this.classes.delete(name),
-      toggle: (name, on) => (on ? this.classes.add(name) : this.classes.delete(name)),
+      contains: (name) => this.classes.has(name),
+      toggle: (name, on) => (on === undefined ? (this.classes.has(name) ? (this.classes.delete(name), false) : (this.classes.add(name), true)) : on ? (this.classes.add(name), true) : (this.classes.delete(name), false)),
     };
   }
   empty() {
     this.children = [];
     this.textContent = "";
   }
-  createEl(tag, { cls = "", text = "", attr = {} } = {}) {
+  createEl(tag, { cls = "", text = "", attr = {}, value } = {}) {
     const child = new FakeElement(tag);
     child.setAttribute("class", cls);
     child.setText(text);
+    if (value !== undefined) child.value = String(value);
     Object.assign(child.attributes, attr);
     return this.appendChild(child);
   }
@@ -48,6 +51,10 @@ export class FakeElement {
   setAttribute(name, value) {
     this.attributes[name] = value;
     if (name === "class") for (const part of value.split(" ").filter(Boolean)) this.classes.add(part);
+    if (name === "viewBox" && this.initialViewBoxWidth === undefined) {
+      const width = Number(String(value).split(" ")[2]);
+      if (Number.isFinite(width) && width > 0) this.initialViewBoxWidth = width;
+    }
   }
   addEventListener(name, listener) {
     (this.listeners[name] ??= []).push(listener);
@@ -86,9 +93,9 @@ export class FakeElement {
   setPointerCapture(pointerId) {
     this.capturedPointer = pointerId;
   }
-  // One screen pixel is one unit of the graph.
+  // One screen pixel is one unit of the initial graph viewBox.
   getBoundingClientRect() {
-    return { width: 260 };
+    return { width: this.initialViewBoxWidth ?? 260 };
   }
   getScreenCTM() {
     return { inverse: () => "identity" };
@@ -194,6 +201,16 @@ export function loadBuiltPlugin() {
       this.contentEl = new FakeElement("div");
     }
   }
+  class MarkdownView {
+    constructor(file, { mode = "source", editor } = {}) {
+      this.file = file;
+      this.mode = mode;
+      this.editor = editor;
+    }
+    getMode() {
+      return this.mode;
+    }
+  }
   class Menu {
     constructor() {
       menu = {};
@@ -293,6 +310,7 @@ export function loadBuiltPlugin() {
       Modal,
       Menu,
       ItemView,
+      MarkdownView,
       FileSystemAdapter: Adapter,
       TFile: File,
       requestUrl: (request) => sendPanel(request),
@@ -365,6 +383,7 @@ export function loadBuiltPlugin() {
   return {
     PluginClass: mod.exports.default,
     File,
+    MarkdownView,
     Adapter,
     app,
     file,

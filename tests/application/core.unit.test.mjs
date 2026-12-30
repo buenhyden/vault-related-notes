@@ -691,3 +691,113 @@ test("isSearchRow accepts optional text string or null and rejects non-string te
   assert.equal(core.isSearchRow({ path: "20_ZK/a.md", score: 0.8, source: "changed", text: null }), true);
   assert.equal(core.isSearchRow({ path: "20_ZK/a.md", score: 0.8, source: "current", file_sha256: sha, text: 42 }), false);
 });
+
+test("wikilink formats path without .md and folderGroup assigns known, custom deterministic, and root groups", () => {
+  assert.equal(core.wikilink({ path: "20_ZK/note.md", title: "Note" }), "[[20_ZK/note|Note]]");
+  assert.equal(core.wikilink({ path: "plain", title: "Plain" }), "[[plain|Plain]]");
+  assert.deepEqual(core.folderGroup("10_Inbox/a.md"), { key: "10_Inbox", cls: "vrn-inbox", label: "Inbox" });
+  assert.deepEqual(core.folderGroup("20_ZK/a.md"), { key: "20_ZK", cls: "vrn-zk", label: "ZK" });
+  assert.deepEqual(core.folderGroup("30_PARA/a.md"), { key: "30_PARA", cls: "vrn-para", label: "PARA" });
+  assert.deepEqual(core.folderGroup("orphan.md"), { key: "__other__", cls: "vrn-other", label: "기타" });
+  const custom1 = core.folderGroup("40_Journal/day.md");
+  const custom2 = core.folderGroup("40_Journal/other.md");
+  assert.deepEqual(custom1, custom2, "custom folder grouping is deterministic");
+  assert.equal(custom1.key, "40_Journal");
+  assert.equal(custom1.label, "40_Journal");
+  assert.match(custom1.cls, /^vrn-cat-[1-4]$/u);
+  assert.equal(core.rootClass("40_Journal/day.md"), "vrn-other", "rootClass stays backwards-compatible");
+});
+
+test("filterAndSort and filterGraph filter by link state, folder group, and query, sort cleanly, and remap peer edges", () => {
+  const items = [
+    { path: "20_ZK/beta.md", title: "Beta", heading: "Intro", excerpt: "vector search", score: 0.92 },
+    { path: "10_Inbox/alpha.md", title: "Alpha", heading: "Plan", excerpt: "graph notes", score: 0.85 },
+    { path: "40_Journal/gamma.md", title: "Gamma", heading: "Retro", excerpt: "daily log", score: 0.78 },
+  ];
+  const linked = new Set(["20_ZK/beta.md"]);
+  const isLinked = (p) => linked.has(p);
+
+  assert.deepEqual(
+    core.filterAndSort(items, isLinked, { unlinkedOnly: true }).map((i) => i.path),
+    ["10_Inbox/alpha.md", "40_Journal/gamma.md"],
+  );
+  assert.deepEqual(
+    core.filterAndSort(items, isLinked, { linkState: "linked" }).map((i) => i.path),
+    ["20_ZK/beta.md"],
+  );
+  assert.deepEqual(
+    core.filterAndSort(items, isLinked, { hiddenGroups: ["10_Inbox"] }).map((i) => i.path),
+    ["20_ZK/beta.md", "40_Journal/gamma.md"],
+  );
+  assert.deepEqual(
+    core.filterAndSort(items, isLinked, { query: "RETRO" }).map((i) => i.path),
+    ["40_Journal/gamma.md"],
+  );
+  assert.deepEqual(
+    core.filterAndSort(items, isLinked, { sort: "unlinked" }).map((i) => i.path),
+    ["10_Inbox/alpha.md", "40_Journal/gamma.md", "20_ZK/beta.md"],
+  );
+  assert.deepEqual(
+    core.filterAndSort(items, isLinked, { sort: "title" }).map((i) => i.title),
+    ["Alpha", "Beta", "Gamma"],
+  );
+  assert.deepEqual(
+    core.filterAndSort(items, isLinked, { sort: "path" }).map((i) => i.path),
+    ["10_Inbox/alpha.md", "20_ZK/beta.md", "40_Journal/gamma.md"],
+  );
+
+  const result = { items, edges: [[0, 1, 0.9], [1, 2, 0.8], [0, 2, 0.75]] };
+  const filteredGraph = core.filterGraph(result, isLinked, { unlinkedOnly: true });
+  assert.deepEqual(
+    filteredGraph.items.map((i) => i.path),
+    ["10_Inbox/alpha.md", "40_Journal/gamma.md"],
+  );
+  assert.deepEqual(filteredGraph.edges, [[0, 1, 0.8]], "kept peer edge remaps from [1,2] to [0,1]");
+});
+
+test("fitViewBox, labelOffsets, and edgeStyle produce deterministic bounded geometry and monotonic weights", () => {
+  const emptyBox = core.fitViewBox([]);
+  assert.ok(emptyBox.w >= 120 && emptyBox.h >= 120);
+  const tightBox = core.fitViewBox([{ x: 105, y: 105 }]);
+  const wideBox = core.fitViewBox([{ x: 10, y: 15 }, { x: 190, y: 185 }]);
+  assert.ok(wideBox.w > tightBox.w && wideBox.h > tightBox.h, "viewBox adapts to node spread");
+  assert.ok(wideBox.x < 10 && wideBox.x + wideBox.w > 190 && wideBox.y < 15 && wideBox.y + wideBox.h > 185);
+
+  const crowded = [{ x: 100, y: 60 }, { x: 102, y: 61 }, { x: 100, y: 100 }];
+  const offsets = core.labelOffsets(crowded, ["Alpha Note", "Beta Note", "Center Near"]);
+  assert.equal(offsets.length, 3);
+  assert.deepEqual(offsets, core.labelOffsets(crowded, ["Alpha Note", "Beta Note", "Center Near"]), "deterministic");
+  const sep = Math.hypot(offsets[0].x - offsets[1].x, offsets[0].y - offsets[1].y);
+  assert.ok(sep >= 8, `colliding labels separate (got ${sep.toFixed(2)})`);
+  for (let i = 0; i < crowded.length; i++) {
+    assert.ok(Math.abs(offsets[i].x - crowded[i].x) <= 20, "x stays near node");
+    assert.ok(offsets[i].y - crowded[i].y >= -18 && offsets[i].y - crowded[i].y <= 26, "y stays near node");
+  }
+
+  const lo = core.edgeStyle(0.5, 0.5, 0.9);
+  const mid = core.edgeStyle(0.7, 0.5, 0.9);
+  const hi = core.edgeStyle(0.9, 0.5, 0.9);
+  const equal = core.edgeStyle(0.8, 0.8, 0.8);
+  assert.ok(lo.width < mid.width && mid.width < hi.width);
+  assert.ok(lo.opacity < mid.opacity && mid.opacity < hi.opacity);
+  assert.ok(lo.width >= 0.55 && hi.width <= 1.85);
+  assert.ok(lo.opacity >= 0.35 && hi.opacity <= 1);
+  assert.deepEqual(equal, hi);
+});
+
+test("DESIGN.md and styles.css define SPEC-0064 category tokens and graph/panel components", () => {
+  const design = readFileSync(path.join(repoRoot, "DESIGN.md"), "utf8");
+  const css = readFileSync(path.join(repoRoot, "styles.css"), "utf8");
+  for (const cls of [".vrn-pin", ".vrn-controls", ".vrn-filter-chip", ".vrn-graph-toolbar", ".vrn-inspector", ".vrn-item-actions"]) {
+    assert.ok(design.includes(cls), `DESIGN.md documents ${cls}`);
+    assert.ok(css.includes(cls), `styles.css defines ${cls}`);
+  }
+  for (const cat of ["--vrn-cat-1", "--vrn-cat-2", "--vrn-cat-3", "--vrn-cat-4"]) {
+    assert.ok(css.includes(cat), `styles.css defines ${cat}`);
+  }
+  assert.doesNotMatch(
+    css,
+    /\.vrn-edge(?:-linked)?\s*\{[^}]*stroke-width\s*:/u,
+    "CSS must not override SVG presentation stroke-width set by core.edgeStyle",
+  );
+});

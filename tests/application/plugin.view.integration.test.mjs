@@ -518,3 +518,271 @@ test("SearchModal renders optional excerpts, wires hover preview and drag-to-lin
   await modal.search("test");
   assert.equal(modal.contentEl.querySelectorAll(".vrn-excerpt").length, 0);
 });
+
+test("panel pin locks displayed note across file-open, follows rename, clears on delete, and refreshes on unpin", async () => {
+  const { h, plugin, find } = await openPanel();
+  const second = new h.File("30_PARA/other.md");
+  const hash = createHash("sha256").update(h.getBytes()).digest("hex");
+  const ownA = point("a", h.file.path, 1);
+  const ownB = point("b", second.path, 1);
+  ownA.payload.file_sha256 = ownB.payload.file_sha256 = hash;
+  let active = h.file;
+  const files = new Map([[h.file.path, h.file], [second.path, second]]);
+  h.app.vault.getAbstractFileByPath = (p) => files.get(p) ?? null;
+  h.app.workspace.getActiveFile = () => active;
+  plugin.config = () => core.readConfig(env);
+  h.setSendPanel(fakeSend([ownA, ownB], []));
+
+  await plugin.refresh();
+  assert.equal(find("vrn-title")[0].textContent, "a");
+  const [pinBtn] = find("vrn-pin");
+  assert.ok(pinBtn, "pin button renders in header");
+  assert.equal(pinBtn.attributes["aria-pressed"], "false");
+  pinBtn.fire("click");
+  assert.equal(plugin.pinnedPath, h.file.path);
+  assert.equal(find("vrn-pin")[0].attributes["aria-pressed"], "true");
+
+  active = second;
+  await plugin.refresh();
+  assert.equal(find("vrn-title")[0].textContent, "a", "pinned note stays displayed when active file changes");
+
+  const oldPath = h.file.path;
+  h.file.path = "20_ZK/renamed.md";
+  h.file.basename = "renamed";
+  files.delete(oldPath);
+  files.set(h.file.path, h.file);
+  h.handlers.rename(h.file, oldPath);
+  assert.equal(plugin.pinnedPath, "20_ZK/renamed.md", "pin follows renamed file");
+
+  files.delete(h.file.path);
+  h.handlers.delete(h.file);
+  assert.equal(plugin.pinnedPath, null, "pin clears when pinned file is deleted");
+
+  plugin.pinnedPath = second.path;
+  active = second;
+  await plugin.refresh();
+  find("vrn-pin")[0].fire("click");
+  assert.equal(plugin.pinnedPath, null, "clicking pin again unpins");
+});
+
+test("panel inline filter, unlinked-only toggle, sort selector, and empty filter state work client-side without losing input", async () => {
+  const { h, view, find } = await openPanel();
+  const extended = {
+    items: [
+      { path: NEAR, title: "Zulu", heading: "Part", score: 0.9, excerpt: "alpha match" },
+      { path: FAR, title: "Bravo", heading: "", score: 0.5, excerpt: "beta text" },
+      { path: "40_Journal/daily.md", title: "Alpha", heading: "Log", score: 0.7, excerpt: "journal entry" },
+    ],
+    edges: [[0, 1, 0.8], [1, 2, 0.75]],
+  };
+  view.render("", h.file, extended);
+  const [filterInput] = find("vrn-filter-input");
+  const [unlinkedChip] = find("vrn-filter-chip");
+  const [sortSelect] = find("vrn-sort");
+  assert.ok(filterInput && unlinkedChip && sortSelect, "controls bar renders filter input, unlinked chip, and sort select");
+
+  sortSelect.value = "title";
+  sortSelect.fire("change");
+  assert.deepEqual(find("vrn-link").map((el) => el.textContent), ["Alpha", "Bravo", "Zulu"]);
+
+  sortSelect.value = "unlinked";
+  sortSelect.fire("change");
+  assert.deepEqual(find("vrn-link").map((el) => el.textContent), ["Alpha", "Bravo", "Zulu"]);
+
+  unlinkedChip.fire("click");
+  assert.equal(unlinkedChip.attributes["aria-pressed"], "true");
+  assert.deepEqual(find("vrn-link").map((el) => el.textContent), ["Alpha", "Bravo"]);
+
+  // Mode toggle preserves unlinked-only filter across list -> graph.
+  find("vrn-toggle")[0].fire("click");
+  const graphNodes = find("vrn-node-group").filter((g) => g.attributes.role === "link");
+  assert.equal(graphNodes.length, 2, "unlinked-only filter carries over into graph view");
+  find("vrn-toggle")[0].fire("click");
+
+  const inputBefore = find("vrn-filter-input")[0];
+  inputBefore.value = "journal";
+  inputBefore.fire("input");
+  assert.equal(find("vrn-filter-input")[0], inputBefore, "typing keeps the same input element mounted so focus is preserved");
+  assert.deepEqual(find("vrn-link").map((el) => el.textContent), ["Alpha"]);
+
+  inputBefore.value = "no-such-match";
+  inputBefore.fire("input");
+  assert.equal(find("vrn-link").length, 0);
+  assert.match(find("vrn-empty")[0]?.textContent || "", /필터 조건과 일치하는 관련 노트가 없습니다/u);
+});
+
+test("per-item copy and safe wikilink insertion edit active source MarkdownView or fall back to clipboard without disk writes", async (t) => {
+  const { h, plugin, view, find } = await openPanel();
+  const before = Object.getOwnPropertyDescriptor(globalThis.navigator, "clipboard");
+  t.after(() => {
+    if (before) Object.defineProperty(globalThis.navigator, "clipboard", before);
+    else delete globalThis.navigator.clipboard;
+  });
+  let copied;
+  const clipboard = { writeText: async (text) => { copied = text; } };
+  Object.defineProperty(globalThis.navigator, "clipboard", { configurable: true, value: clipboard });
+
+  let diskWrites = 0;
+  h.app.vault.modify = () => { diskWrites++; };
+  h.app.vault.process = () => { diskWrites++; };
+
+  view.render("", h.file, RESULT);
+  const copyBtns = find("vrn-item-copy");
+  const insertBtns = find("vrn-item-insert");
+  assert.equal(copyBtns.length, 2, "every list item has a copy button");
+  assert.equal(insertBtns.length, 1, "only unlinked items show insert button in list");
+
+  await copyBtns[0].fire("click");
+  await new Promise(setImmediate);
+  assert.equal(copied, "[[20_ZK/b|a title over ten]]");
+
+  // Case 1: Active editable MarkdownView matching sourceFile.path inserts at cursor.
+  const inserted = [];
+  const sourceMd = new h.MarkdownView(h.file, {
+    mode: "source",
+    editor: { replaceSelection: (text) => inserted.push(text) },
+  });
+  h.app.workspace.getActiveViewOfType = () => sourceMd;
+  await plugin.insertOrCopyLink(h.file, RESULT.items[1]);
+  assert.deepEqual(inserted, ["[[10_Inbox/c|c]]"]);
+  assert.match(h.notices.at(-1), /삽입했습니다/u);
+
+  // Case 1b: Sidebar focus (active view null) falls back to open markdown leaves in source mode only.
+  h.app.workspace.getActiveViewOfType = () => null;
+  const sidebarInserted = [];
+  const previewLeaf = { view: new h.MarkdownView(h.file, { mode: "preview", editor: { replaceSelection: () => assert.fail("preview leaf must not edit") } }) };
+  const otherLeaf = { view: new h.MarkdownView(new h.File("30_PARA/other.md"), { mode: "source", editor: { replaceSelection: () => assert.fail("other file leaf must not edit") } }) };
+  const sourceLeaf = { view: new h.MarkdownView(h.file, { mode: "source", editor: { replaceSelection: (text) => sidebarInserted.push(text) } }) };
+  const origGetLeaves = h.app.workspace.getLeavesOfType;
+  h.app.workspace.getLeavesOfType = (type) => (type === "markdown" ? [previewLeaf, otherLeaf, sourceLeaf] : origGetLeaves(type));
+  await plugin.insertOrCopyLink(h.file, RESULT.items[1]);
+  assert.deepEqual(sidebarInserted, ["[[10_Inbox/c|c]]"]);
+  h.app.workspace.getLeavesOfType = origGetLeaves;
+
+  // Case 2: Reading mode (preview) never writes to disk and falls back to clipboard.
+  copied = undefined;
+  const previewMd = new h.MarkdownView(h.file, {
+    mode: "preview",
+    editor: { replaceSelection: () => assert.fail("preview must not edit") },
+  });
+  h.app.workspace.getActiveViewOfType = () => previewMd;
+  await plugin.insertOrCopyLink(h.file, RESULT.items[1]);
+  assert.equal(copied, "[[10_Inbox/c|c]]");
+  assert.match(h.notices.at(-1), /클립보드에 복사했습니다/u);
+
+  // Case 3: Different note open (e.g. panel pinned) never inserts into wrong note and falls back to clipboard.
+  copied = undefined;
+  const otherMd = new h.MarkdownView(new h.File("30_PARA/other.md"), {
+    mode: "source",
+    editor: { replaceSelection: () => assert.fail("wrong file must not be edited") },
+  });
+  h.app.workspace.getActiveViewOfType = () => otherMd;
+  await plugin.insertOrCopyLink(h.file, RESULT.items[1]);
+  assert.equal(copied, "[[10_Inbox/c|c]]");
+  assert.equal(diskWrites, 0, "no background vault file write ever occurs");
+
+  // Case 4: Clipboard failure reports error cleanly.
+  clipboard.writeText = async () => { throw new Error("clipboard denied"); };
+  await plugin.copySingleLink(RESULT.items[0]);
+  assert.match(h.notices.at(-1), /복사하지 못했습니다: clipboard denied/u);
+});
+
+test("graph toolbar, dynamic legend filter chips, right-click context menu, and persistent node inspector work end-to-end", async (t) => {
+  const { h, view, opened, find } = await openPanel("graph");
+  const before = Object.getOwnPropertyDescriptor(globalThis.navigator, "clipboard");
+  t.after(() => {
+    if (before) Object.defineProperty(globalThis.navigator, "clipboard", before);
+    else delete globalThis.navigator.clipboard;
+  });
+  let copied;
+  Object.defineProperty(globalThis.navigator, "clipboard", {
+    configurable: true,
+    value: { writeText: async (text) => { copied = text; } },
+  });
+
+  const graphData = {
+    items: [
+      { path: NEAR, title: "Linked ZK", heading: "Part", score: 0.92, excerpt: "zk excerpt" },
+      { path: FAR, title: "Inbox Item", heading: "", score: 0.65, excerpt: "inbox excerpt" },
+      { path: "40_Journal/log.md", title: "Journal Log", heading: "Today", score: 0.52, excerpt: "" },
+    ],
+    edges: [[0, 1, 0.85], [1, 2, 0.72]],
+  };
+  view.render("", h.file, graphData);
+
+  const [svg] = find("vrn-graph");
+  const box = () => svg.attributes.viewBox.split(" ").map(Number);
+  const initialBox = box();
+
+  // Score-proportional spoke stroke widths.
+  const spokes = find("vrn-edge");
+  assert.ok(Number(spokes[0].attributes["stroke-width"]) > Number(spokes[2].attributes["stroke-width"]));
+
+  // Toolbar zoom in/out/fit and label/peer toggles.
+  find("vrn-zoom-in")[0].fire("click");
+  assert.ok(box()[2] < initialBox[2], "toolbar + zooms in");
+  find("vrn-zoom-out")[0].fire("click");
+  find("vrn-zoom-fit")[0].fire("click");
+  assert.deepEqual(box(), initialBox, "toolbar 맞춤 fits viewBox");
+
+  const [labelToggle] = find("vrn-toggle-labels");
+  labelToggle.fire("click");
+  assert.ok(svg.classes.has("vrn-hide-labels"));
+  assert.equal(labelToggle.attributes["aria-pressed"], "false");
+  labelToggle.fire("click");
+  assert.ok(!svg.classes.has("vrn-hide-labels"));
+
+  const [peerToggle] = find("vrn-toggle-peers");
+  peerToggle.fire("click");
+  assert.ok(svg.classes.has("vrn-hide-peers"));
+  peerToggle.fire("click");
+  assert.ok(!svg.classes.has("vrn-hide-peers"));
+
+  // Inspector persists after mouseleave and quick actions work.
+  const nodes = () => find("vrn-node-group").filter((g) => g.attributes.role === "link");
+  nodes()[0].fire("mouseenter");
+  nodes()[0].fire("mouseleave");
+  assert.equal(find("vrn-inspector-title")[0]?.textContent, "Linked ZK");
+  find("vrn-inspector-open")[0].fire("click");
+  find("vrn-inspector-newtab")[0].fire("click");
+  assert.deepEqual(opened, [[NEAR, false], [NEAR, true]]);
+  find("vrn-inspector-copy")[0].fire("click");
+  await new Promise(setImmediate);
+  assert.equal(copied, "[[20_ZK/b|Linked ZK]]");
+
+  // Right-click context menu on node exposes all 4 actions.
+  const ctxEvent = nodes()[1].fire("contextmenu");
+  assert.ok(ctxEvent.defaultPrevented);
+  h.menuItem("노트 열기")();
+  h.menuItem("새 탭에서 열기")();
+  assert.deepEqual(opened.slice(-2), [[FAR, false], [FAR, true]]);
+  await h.menuItem("위키링크 복사")();
+  assert.equal(copied, "[[10_Inbox/c|Inbox Item]]");
+  assert.equal(typeof h.menuItem("현재 노트에 링크 삽입"), "function");
+
+  // Dynamic folder legend chips filter nodes and can re-enable them.
+  const folderChips = find("vrn-key");
+  assert.ok(folderChips.some((chip) => chip.textContent === "40_Journal"), "custom top-level folder chip appears in legend");
+  const journalChip = folderChips.find((chip) => chip.textContent === "40_Journal");
+  journalChip.fire("click");
+  assert.equal(nodes().length, 2, "clicking folder legend chip hides that folder's nodes");
+  find("vrn-key").find((chip) => chip.textContent === "40_Journal").fire("click");
+  assert.equal(nodes().length, 3, "clicking again restores hidden folder");
+
+  // Linked-only legend chip filters to linked notes, and graph-only legend filters do not strand list mode.
+  find("vrn-key-linked")[0].fire("click");
+  assert.equal(nodes().length, 1, "linked chip shows only linked notes");
+  find("vrn-key").find((chip) => chip.textContent === "ZK").fire("click");
+  assert.equal(nodes().length, 0, "hiding the only linked folder leaves 0 graph nodes");
+  find("vrn-toggle")[0].fire("click");
+  assert.equal(find("vrn-link").length, 3, "switching to list mode does not leak graph-only legend filters");
+  find("vrn-toggle")[0].fire("click");
+  find("vrn-key").find((chip) => chip.textContent === "ZK").fire("click");
+  find("vrn-key-linked")[0].fire("click");
+  assert.equal(nodes().length, 3);
+
+  // Empty result in graph mode renders no orphan legend or hint.
+  view.render("관련 노트가 없습니다.", h.file, { items: [], edges: [] });
+  assert.equal(find("vrn-legend").length, 0);
+  assert.equal(find("vrn-hint").length, 0);
+});

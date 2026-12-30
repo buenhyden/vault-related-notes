@@ -12,6 +12,7 @@ import {
   ButtonComponent,
   FileSystemAdapter,
   ItemView,
+  MarkdownView,
   Menu,
   Modal,
   Notice,
@@ -36,11 +37,14 @@ import {
   RevisionCache,
   VIEW_TYPE,
   type Env,
+  type FolderGroup,
   type Item,
+  type LinkState,
   type Related,
   type Saved,
   type Send,
   type Settings,
+  type SortOrder,
 } from "./core.ts";
 
 const MODE_KEY = "vault-related-notes-mode";
@@ -96,6 +100,16 @@ function wireLink(app: App, hoverParent: unknown, el: HTMLElement | SVGElement, 
 class RelatedView extends ItemView {
   plugin: RelatedNotesPlugin;
   last?: { message: string; file?: TFile; result?: Related; stale?: boolean };
+  filterText = "";
+  unlinkedOnly = false;
+  sortOrder: SortOrder = "score";
+  hiddenGroups = new Set<string>();
+  linkState: LinkState = "all";
+  showLabels = true;
+  showPeers = true;
+  inspectedPath: string | null = null;
+  private bodyEl?: HTMLElement;
+  private unlinkedBtn?: HTMLElement;
 
   constructor(leaf: WorkspaceLeaf, plugin: RelatedNotesPlugin) {
     super(leaf);
@@ -123,6 +137,18 @@ class RelatedView extends ItemView {
     const head = root.createEl("div", { cls: "vrn-head" });
     head.createEl("div", { cls: "vrn-title", text: file ? file.basename : "관련 노트" });
     const actions = head.createEl("div", { cls: "vrn-actions" });
+    if (file) {
+      const pinned = this.plugin.pinnedPath === file.path;
+      const pin = actions.createEl("button", {
+        cls: pinned ? "vrn-pin is-active" : "vrn-pin",
+        text: pinned ? "고정됨" : "고정",
+        attr: {
+          "aria-pressed": String(pinned),
+          "aria-label": pinned ? "패널 고정 해제" : "현재 노트에 패널 고정",
+        },
+      });
+      pin.addEventListener("click", () => this.plugin.togglePin(file.path));
+    }
     if (result?.items.length) {
       const toggle = actions.createEl("button", {
         cls: "vrn-toggle",
@@ -143,9 +169,90 @@ class RelatedView extends ItemView {
         update.addEventListener("click", () => void this.plugin.startOrStopIndex());
       }
     }
-    if (!result || !file) return;
-    if (this.plugin.mode === "graph") this.renderGraph(root, file, result);
-    else this.renderList(root, file, result.items);
+    if (!result || !file) {
+      this.bodyEl = undefined;
+      this.unlinkedBtn = undefined;
+      return;
+    }
+    if (result.items.length) {
+      const controls = root.createEl("div", { cls: "vrn-controls" });
+      const filterInput = controls.createEl("input", {
+        cls: "vrn-filter-input",
+        value: this.filterText,
+        attr: { type: "search", placeholder: "결과 필터…", "aria-label": "결과 필터" },
+      });
+      filterInput.addEventListener("input", () => {
+        this.filterText = filterInput.value;
+        this.renderBody();
+      });
+      const unlinked = controls.createEl("button", {
+        cls: this.unlinkedOnly ? "vrn-filter-chip is-active" : "vrn-filter-chip",
+        text: "미링크만",
+        attr: { "aria-pressed": String(this.unlinkedOnly) },
+      });
+      this.unlinkedBtn = unlinked;
+      unlinked.addEventListener("click", () => {
+        this.unlinkedOnly = !this.unlinkedOnly;
+        if (this.unlinkedOnly) this.linkState = "unlinked";
+        else if (this.linkState === "unlinked") this.linkState = "all";
+        this.syncUnlinkedButton();
+        this.renderBody();
+      });
+      const sort = controls.createEl("select", {
+        cls: "vrn-sort",
+        value: this.sortOrder,
+        attr: { "aria-label": "정렬 기준" },
+      });
+      for (const [value, label] of [
+        ["score", "유사도순"],
+        ["unlinked", "미링크 우선"],
+        ["title", "제목순"],
+        ["path", "경로순"],
+      ] as [SortOrder, string][]) {
+        const option = sort.createEl("option", { text: label, value });
+        if (value === this.sortOrder) option.setAttribute("selected", "selected");
+      }
+      sort.addEventListener("change", () => {
+        this.sortOrder = (sort.value as SortOrder) || "score";
+        this.renderBody();
+      });
+    } else {
+      this.unlinkedBtn = undefined;
+    }
+    this.bodyEl = root.createEl("div", { cls: "vrn-body" });
+    this.renderBody();
+  }
+
+  private syncUnlinkedButton() {
+    if (!this.unlinkedBtn) return;
+    this.unlinkedBtn.classList.toggle("is-active", this.unlinkedOnly);
+    this.unlinkedBtn.setAttribute("aria-pressed", String(this.unlinkedOnly));
+  }
+
+  renderBody() {
+    if (!this.bodyEl || !this.last?.result || !this.last.file) return;
+    const { file, result } = this.last;
+    this.bodyEl.empty();
+    const isLinked = (target: string) => this.plugin.isLinked(file.path, target);
+    const inGraph = this.plugin.mode === "graph";
+    const visible = core.filterGraph(result, isLinked, {
+      query: this.filterText,
+      unlinkedOnly: this.unlinkedOnly,
+      linkState: inGraph ? this.linkState : "all",
+      hiddenGroups: inGraph ? this.hiddenGroups : [],
+      sort: this.sortOrder,
+    });
+    if (inGraph) {
+      this.renderGraph(this.bodyEl, file, visible, result);
+      return;
+    }
+    if (!visible.items.length) {
+      if (result.items.length) {
+        this.bodyEl.createEl("div", { cls: "vrn-empty", text: "필터 조건과 일치하는 관련 노트가 없습니다." });
+      }
+      return;
+    }
+    this.renderList(this.bodyEl, file, visible.items);
   }
 
   rerender() {
@@ -221,224 +328,422 @@ class RelatedView extends ItemView {
       });
       wireLink(this.app, this, link, item.path, file.path);
       li.createEl("span", { cls: "vrn-score", text: item.score.toFixed(3) });
-      if (this.plugin.isLinked(file.path, item.path)) {
+      const linked = this.plugin.isLinked(file.path, item.path);
+      if (linked) {
         li.createEl("span", { cls: "vrn-badge", text: "링크됨" });
       }
       li.createEl("div", { cls: "vrn-meta", text: item.heading ? `${item.path} › ${item.heading}` : item.path });
       if (this.plugin.settings.showExcerpt && item.excerpt) {
         li.createEl("div", { cls: "vrn-excerpt", text: item.excerpt });
       }
+      const rowActions = li.createEl("div", { cls: "vrn-item-actions" });
+      if (!linked) {
+        const insert = rowActions.createEl("button", {
+          cls: "vrn-item-btn vrn-item-insert",
+          text: "링크 삽입",
+          attr: { "aria-label": `${item.title} 링크 삽입` },
+        });
+        insert.addEventListener("click", () => void this.plugin.insertOrCopyLink(file, item));
+      }
+      const copy = rowActions.createEl("button", {
+        cls: "vrn-item-btn vrn-item-copy",
+        text: "복사",
+        attr: { "aria-label": `${item.title} 위키링크 복사` },
+      });
+      copy.addEventListener("click", () => void this.plugin.copySingleLink(item));
     }
+  }
+
+  private openNodeMenu(event: MouseEvent, file: TFile, item: Item) {
+    const menu = new Menu();
+    menu.addItem((i) =>
+      i
+        .setTitle("노트 열기")
+        .setIcon("file-text")
+        .onClick(() => this.app.workspace.openLinkText(item.path, "", false)),
+    );
+    menu.addItem((i) =>
+      i
+        .setTitle("새 탭에서 열기")
+        .setIcon("external-link")
+        .onClick(() => this.app.workspace.openLinkText(item.path, "", true)),
+    );
+    menu.addSeparator();
+    menu.addItem((i) =>
+      i
+        .setTitle("위키링크 복사")
+        .setIcon("copy")
+        .onClick(() => void this.plugin.copySingleLink(item)),
+    );
+    menu.addItem((i) =>
+      i
+        .setTitle("현재 노트에 링크 삽입")
+        .setIcon("link")
+        .onClick(() => void this.plugin.insertOrCopyLink(file, item)),
+    );
+    menu.showAtMouseEvent(event);
+  }
+
+  private collectLegendGroups(items: Item[]): FolderGroup[] {
+    const seen = new Map<string, FolderGroup>();
+    for (const item of items) {
+      const group = core.folderGroup(item.path);
+      if (!seen.has(group.key)) seen.set(group.key, group);
+    }
+    const order = (key: string) =>
+      key === "10_Inbox" ? 0 : key === "20_ZK" ? 1 : key === "30_PARA" ? 2 : key === "__other__" ? 4 : 3;
+    return [...seen.values()].sort((a, b) => order(a.key) - order(b.key) || a.label.localeCompare(b.label, "ko"));
   }
 
   // Modelled on Obsidian's graph view: settled layout, wheel zoom, background pan, node drag,
   // hover focus that dims everything not connected, and solid lines for existing wikilinks.
-  renderGraph(root: HTMLElement, file: TFile, { items, edges }: Related) {
+  renderGraph(root: HTMLElement, file: TFile, { items, edges }: Related, fullResult: Related = { items, edges }) {
+    if (!fullResult.items.length) return;
     const el = (tag: string, attrs: Record<string, string | number>, parent: Element) => {
       const node = document.createElementNS(SVG_NS, tag) as SVGElement;
       for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
       parent.appendChild(node);
       return node;
     };
-    const HOME = { x: -30, y: -5, w: 260, h: 215 };
-    let box = { ...HOME };
-    const graphLabel = `${file.basename}와 관련 노트 ${items.length}개`;
-    const svg = el("svg", { class: "vrn-graph", role: "group", tabindex: 0, "aria-label": graphLabel }, root) as SVGSVGElement;
-    const setBox = () => svg.setAttribute("viewBox", `${box.x} ${box.y} ${box.w} ${box.h}`);
-    setBox();
-    el("title", {}, svg).textContent = graphLabel;
-    const world = el("g", {}, svg);
-    const pos = core.forceLayout(items, edges);
-    const linked = items.map((item) => this.plugin.isLinked(file.path, item.path));
-
-    // Lines first so nodes sit on top.
-    const spokes = pos.map((p, i) =>
-      el("line", { x1: 100, y1: 100, x2: p.x, y2: p.y, class: `vrn-edge${linked[i] ? " vrn-edge-linked" : ""}` }, world),
-    );
-    const peers = edges.map(([i, j, s]) => {
-      const weakest = edges[edges.length - 1][2];
-      const opacity = (0.35 + 0.65 * Math.min(1, (s - weakest) / (edges[0][2] - weakest || 1))).toFixed(2);
-      return el(
-        "line",
-        { x1: pos[i].x, y1: pos[i].y, x2: pos[j].x, y2: pos[j].y, class: "vrn-edge-peer", "stroke-opacity": opacity },
-        world,
-      );
-    });
-    const centre = el("g", { class: "vrn-node-group vrn-centre-group" }, world);
-    el("circle", { cx: 100, cy: 100, r: 7, class: "vrn-node vrn-center" }, centre);
-    el("text", { x: 100, y: 114, "text-anchor": "middle", class: "vrn-label vrn-label-center" }, centre).textContent =
-      file.basename.length > 16 ? `${file.basename.slice(0, 15)}…` : file.basename;
-
-    const groups = items.map((item, i) => {
-      const p = pos[i];
-      const g = el(
-        "g",
-        {
-          class: `vrn-node-group ${core.rootClass(item.path)}`,
-          tabindex: 0,
-          role: "link",
-          "aria-label": `${item.title} (${item.score.toFixed(3)})`,
-        },
-        world,
-      );
-      const where = item.heading ? `${item.path} › ${item.heading}` : item.path;
-      el("title", {}, g).textContent = `${item.title}\n${where}\n${item.score.toFixed(3)}${linked[i] ? "\n이미 링크됨" : ""}`;
-      const circle = el("circle", { cx: p.x, cy: p.y, r: (3 + 4 * item.score).toFixed(1), class: "vrn-node" }, g);
-      const label = el("text", { x: p.x, y: p.y + 12, "text-anchor": "middle", class: "vrn-label" }, g);
-      label.textContent = item.title.length > 10 ? `${item.title.slice(0, 9)}…` : item.title;
-      return { g, circle, label };
-    });
-
-    // Hover focus: the node, the centre and its peers stay; the rest fades.
-    const focus = (i: number | null) => {
-      svg.classList.toggle("vrn-focusing", i !== null);
-      for (const n of world.querySelectorAll(".vrn-hl")) n.classList.remove("vrn-hl");
-      if (i === null) return;
-      groups[i].g.classList.add("vrn-hl");
-      centre.classList.add("vrn-hl");
-      spokes[i].classList.add("vrn-hl");
-      edges.forEach(([a, b], k) => {
-        if (a !== i && b !== i) return;
-        peers[k].classList.add("vrn-hl");
-        groups[a === i ? b : a].g.classList.add("vrn-hl");
+    if (items.length) {
+      const pos = core.forceLayout(items, edges);
+      const HOME = core.fitViewBox(pos);
+      let box = { ...HOME };
+      const toolbar = root.createEl("div", { cls: "vrn-graph-toolbar" });
+      const zoomInBtn = toolbar.createEl("button", { cls: "vrn-tool-btn vrn-zoom-in", text: "+", attr: { "aria-label": "확대" } });
+      const zoomOutBtn = toolbar.createEl("button", { cls: "vrn-tool-btn vrn-zoom-out", text: "−", attr: { "aria-label": "축소" } });
+      const fitBtn = toolbar.createEl("button", { cls: "vrn-tool-btn vrn-zoom-fit", text: "맞춤", attr: { "aria-label": "화면에 맞추기" } });
+      const labelsBtn = toolbar.createEl("button", {
+        cls: this.showLabels ? "vrn-tool-btn vrn-toggle-labels is-active" : "vrn-tool-btn vrn-toggle-labels",
+        text: "라벨",
+        attr: { "aria-pressed": String(this.showLabels) },
       });
-    };
+      const peersBtn = toolbar.createEl("button", {
+        cls: this.showPeers ? "vrn-tool-btn vrn-toggle-peers is-active" : "vrn-tool-btn vrn-toggle-peers",
+        text: "피어선",
+        attr: { "aria-pressed": String(this.showPeers) },
+      });
 
-    const toWorld = (event: MouseEvent) => {
-      const m = svg.getScreenCTM();
-      if (!m) return { x: 0, y: 0 };
-      const pt = new DOMPoint(event.clientX, event.clientY).matrixTransform(m.inverse());
-      return { x: pt.x, y: pt.y };
-    };
-    const moveNode = (i: number, x: number, y: number) => {
-      pos[i] = { x, y };
-      const { circle, label } = groups[i];
-      circle.setAttribute("cx", String(x));
-      circle.setAttribute("cy", String(y));
-      label.setAttribute("x", String(x));
-      label.setAttribute("y", String(y + 12));
-      spokes[i].setAttribute("x2", String(x));
-      spokes[i].setAttribute("y2", String(y));
-      edges.forEach(([a, b], k) => {
-        if (a === i) {
-          peers[k].setAttribute("x1", String(x));
-          peers[k].setAttribute("y1", String(y));
+      const graphLabel = `${file.basename}와 관련 노트 ${items.length}개`;
+      const svgClasses = ["vrn-graph", !this.showLabels ? "vrn-hide-labels" : "", !this.showPeers ? "vrn-hide-peers" : ""]
+        .filter(Boolean)
+        .join(" ");
+      const svg = el("svg", { class: svgClasses, role: "group", tabindex: 0, "aria-label": graphLabel }, root) as SVGSVGElement;
+      const setBox = () => svg.setAttribute("viewBox", `${box.x} ${box.y} ${box.w} ${box.h}`);
+      setBox();
+      el("title", {}, svg).textContent = graphLabel;
+      const world = el("g", {}, svg);
+      const linked = items.map((item) => this.plugin.isLinked(file.path, item.path));
+      const scores = items.map((item) => item.score);
+      const minScore = Math.min(...scores);
+      const maxScore = Math.max(...scores);
+
+      // Lines first so nodes sit on top.
+      const spokes = pos.map((p, i) => {
+        const style = core.edgeStyle(items[i].score, minScore, maxScore);
+        const width = linked[i] ? Math.max(1.1, style.width) : style.width;
+        return el(
+          "line",
+          {
+            x1: 100,
+            y1: 100,
+            x2: p.x,
+            y2: p.y,
+            class: `vrn-edge${linked[i] ? " vrn-edge-linked" : ""}`,
+            "stroke-width": width.toFixed(2),
+            "stroke-opacity": style.opacity.toFixed(2),
+          },
+          world,
+        );
+      });
+      const peers = edges.map(([i, j, s]) => {
+        const weakest = edges[edges.length - 1][2];
+        const opacity = (0.35 + 0.65 * Math.min(1, (s - weakest) / (edges[0][2] - weakest || 1))).toFixed(2);
+        return el(
+          "line",
+          { x1: pos[i].x, y1: pos[i].y, x2: pos[j].x, y2: pos[j].y, class: "vrn-edge-peer", "stroke-opacity": opacity },
+          world,
+        );
+      });
+      const centre = el("g", { class: "vrn-node-group vrn-centre-group" }, world);
+      el("circle", { cx: 100, cy: 100, r: 7, class: "vrn-node vrn-center" }, centre);
+      el("text", { x: 100, y: 114, "text-anchor": "middle", class: "vrn-label vrn-label-center" }, centre).textContent =
+        file.basename.length > 16 ? `${file.basename.slice(0, 15)}…` : file.basename;
+
+      const shortLabels = items.map((item) => (item.title.length > 10 ? `${item.title.slice(0, 9)}…` : item.title));
+      const labelPos = core.labelOffsets(pos, shortLabels);
+
+      const groups = items.map((item, i) => {
+        const p = pos[i];
+        const group = core.folderGroup(item.path);
+        const g = el(
+          "g",
+          {
+            class: `vrn-node-group ${group.cls}`,
+            tabindex: 0,
+            role: "link",
+            "aria-label": `${item.title} (${item.score.toFixed(3)})`,
+          },
+          world,
+        );
+        const where = item.heading ? `${item.path} › ${item.heading}` : item.path;
+        el("title", {}, g).textContent = `${item.title}\n${where}\n${item.score.toFixed(3)}${linked[i] ? "\n이미 링크됨" : ""}`;
+        const circle = el("circle", { cx: p.x, cy: p.y, r: (3 + 4 * item.score).toFixed(1), class: "vrn-node" }, g);
+        const label = el("text", { x: labelPos[i].x, y: labelPos[i].y, "text-anchor": "middle", class: "vrn-label" }, g);
+        label.textContent = shortLabels[i];
+        return { g, circle, label };
+      });
+
+      const inspector = root.createEl("div", { cls: "vrn-inspector" });
+      const renderInspector = (item?: Item) => {
+        inspector.empty();
+        if (!item) {
+          inspector.createEl("div", { cls: "vrn-inspector-empty", text: "노드에 마우스를 올리거나 포커스하면 상세 정보를 표시합니다." });
+          return;
         }
-        if (b === i) {
-          peers[k].setAttribute("x2", String(x));
-          peers[k].setAttribute("y2", String(y));
+        const top = inspector.createEl("div", { cls: "vrn-inspector-head" });
+        top.createEl("span", { cls: "vrn-inspector-title", text: item.title });
+        top.createEl("span", { cls: "vrn-score", text: item.score.toFixed(3) });
+        const itemLinked = this.plugin.isLinked(file.path, item.path);
+        top.createEl("span", { cls: itemLinked ? "vrn-badge" : "vrn-badge vrn-badge-muted", text: itemLinked ? "링크됨" : "미링크" });
+        inspector.createEl("div", { cls: "vrn-meta", text: item.heading ? `${item.path} › ${item.heading}` : item.path });
+        if (this.plugin.settings.showExcerpt && item.excerpt) {
+          inspector.createEl("div", { cls: "vrn-excerpt", text: item.excerpt });
         }
-      });
-    };
+        const bar = inspector.createEl("div", { cls: "vrn-inspector-actions" });
+        bar.createEl("button", { cls: "vrn-item-btn vrn-inspector-open", text: "열기" }).addEventListener("click", () => {
+          this.app.workspace.openLinkText(item.path, "", false);
+        });
+        bar.createEl("button", { cls: "vrn-item-btn vrn-inspector-newtab", text: "새 탭" }).addEventListener("click", () => {
+          this.app.workspace.openLinkText(item.path, "", true);
+        });
+        bar.createEl("button", { cls: "vrn-item-btn vrn-inspector-copy", text: "링크 복사" }).addEventListener("click", () => {
+          void this.plugin.copySingleLink(item);
+        });
+        bar.createEl("button", { cls: "vrn-item-btn vrn-inspector-insert", text: "링크 삽입" }).addEventListener("click", () => {
+          void this.plugin.insertOrCopyLink(file, item);
+        });
+      };
+      renderInspector(items.find((it) => it.path === this.inspectedPath));
 
-    type Drag =
-      | { kind: "node"; pointerId: number; i: number; start: { x: number; y: number }; moved: boolean }
-      | { kind: "pan"; pointerId: number; sx: number; sy: number; box: typeof box; moved: boolean };
-    let drag: Drag | null = null;
-    groups.forEach(({ g }, i) => {
-      const item = items[i];
-      g.addEventListener("mouseenter", () => !drag && focus(i));
-      g.addEventListener("mouseleave", () => !drag && focus(null));
-      g.addEventListener("focus", () => !drag && focus(i));
-      g.addEventListener("blur", () => !drag && focus(null));
-      wireLink(this.app, this, g, item.path, file.path);
-      (g as unknown as HTMLElement).draggable = false; // pointer drag moves the node; links are dragged from the list
-      g.addEventListener("pointerdown", (event) => {
-        event.stopPropagation();
-        if (event.button !== 0 || drag) return;
-        g.setPointerCapture(event.pointerId);
-        drag = { kind: "node", pointerId: event.pointerId, i, start: toWorld(event), moved: false };
-      });
-      g.addEventListener("keydown", (event) => {
-        if (event.key === "Enter" || event.key === " ") {
+      // Hover focus: the node, the centre and its peers stay; the rest fades.
+      const focus = (i: number | null) => {
+        svg.classList.toggle("vrn-focusing", i !== null);
+        for (const n of world.querySelectorAll(".vrn-hl")) n.classList.remove("vrn-hl");
+        if (i === null) return;
+        groups[i].g.classList.add("vrn-hl");
+        centre.classList.add("vrn-hl");
+        spokes[i].classList.add("vrn-hl");
+        edges.forEach(([a, b], k) => {
+          if (a !== i && b !== i) return;
+          peers[k].classList.add("vrn-hl");
+          groups[a === i ? b : a].g.classList.add("vrn-hl");
+        });
+      };
+
+      const toWorld = (event: MouseEvent) => {
+        const m = svg.getScreenCTM();
+        if (!m) return { x: 0, y: 0 };
+        const pt = new DOMPoint(event.clientX, event.clientY).matrixTransform(m.inverse());
+        return { x: pt.x, y: pt.y };
+      };
+      const moveNode = (i: number, x: number, y: number) => {
+        pos[i] = { x, y };
+        const { circle, label } = groups[i];
+        circle.setAttribute("cx", String(x));
+        circle.setAttribute("cy", String(y));
+        label.setAttribute("x", String(x));
+        label.setAttribute("y", String(y + 12));
+        spokes[i].setAttribute("x2", String(x));
+        spokes[i].setAttribute("y2", String(y));
+        edges.forEach(([a, b], k) => {
+          if (a === i) {
+            peers[k].setAttribute("x1", String(x));
+            peers[k].setAttribute("y1", String(y));
+          }
+          if (b === i) {
+            peers[k].setAttribute("x2", String(x));
+            peers[k].setAttribute("y2", String(y));
+          }
+        });
+      };
+
+      type Drag =
+        | { kind: "node"; pointerId: number; i: number; start: { x: number; y: number }; moved: boolean }
+        | { kind: "pan"; pointerId: number; sx: number; sy: number; box: typeof box; moved: boolean };
+      let drag: Drag | null = null;
+      groups.forEach(({ g }, i) => {
+        const item = items[i];
+        const inspect = () => {
+          this.inspectedPath = item.path;
+          renderInspector(item);
+        };
+        g.addEventListener("mouseenter", () => {
+          if (drag) return;
+          focus(i);
+          inspect();
+        });
+        g.addEventListener("mouseleave", () => !drag && focus(null));
+        g.addEventListener("focus", () => {
+          if (drag) return;
+          focus(i);
+          inspect();
+        });
+        g.addEventListener("blur", () => !drag && focus(null));
+        wireLink(this.app, this, g, item.path, file.path);
+        (g as unknown as HTMLElement).draggable = false; // pointer drag moves the node; links are dragged from the list
+        g.addEventListener("pointerdown", (event) => {
+          event.stopPropagation();
+          if (event.button !== 0 || drag) return;
+          g.setPointerCapture(event.pointerId);
+          drag = { kind: "node", pointerId: event.pointerId, i, start: toWorld(event), moved: false };
+        });
+        g.addEventListener("contextmenu", (event) => {
           event.preventDefault();
-          this.openNote(item.path, event);
+          event.stopPropagation();
+          inspect();
+          this.openNodeMenu(event as MouseEvent, file, item);
+        });
+        g.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            this.openNote(item.path, event);
+          }
+        });
+      });
+      svg.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0 || drag) return;
+        svg.setPointerCapture(event.pointerId);
+        drag = { kind: "pan", pointerId: event.pointerId, sx: event.clientX, sy: event.clientY, box: { ...box }, moved: false };
+      });
+      svg.addEventListener("pointermove", (event) => {
+        if (!drag || event.pointerId !== drag.pointerId) return;
+        if (drag.kind === "node") {
+          const p = toWorld(event);
+          if (Math.hypot(p.x - drag.start.x, p.y - drag.start.y) > 2) drag.moved = true;
+          if (drag.moved) moveNode(drag.i, p.x, p.y);
+        } else {
+          const rect = svg.getBoundingClientRect();
+          const scale = box.w / (rect.width || 1);
+          const dx = (event.clientX - drag.sx) * scale;
+          const dy = (event.clientY - drag.sy) * scale;
+          if (Math.abs(dx) + Math.abs(dy) > 1) drag.moved = true;
+          box = { ...drag.box, x: drag.box.x - dx, y: drag.box.y - dy };
+          setBox();
         }
       });
-    });
-    svg.addEventListener("pointerdown", (event) => {
-      if (event.button !== 0 || drag) return;
-      svg.setPointerCapture(event.pointerId);
-      drag = { kind: "pan", pointerId: event.pointerId, sx: event.clientX, sy: event.clientY, box: { ...box }, moved: false };
-    });
-    svg.addEventListener("pointermove", (event) => {
-      if (!drag || event.pointerId !== drag.pointerId) return;
-      if (drag.kind === "node") {
-        const p = toWorld(event);
-        if (Math.hypot(p.x - drag.start.x, p.y - drag.start.y) > 2) drag.moved = true;
-        if (drag.moved) moveNode(drag.i, p.x, p.y);
-      } else {
-        const rect = svg.getBoundingClientRect();
-        const scale = box.w / (rect.width || 1);
-        const dx = (event.clientX - drag.sx) * scale;
-        const dy = (event.clientY - drag.sy) * scale;
-        if (Math.abs(dx) + Math.abs(dy) > 1) drag.moved = true;
-        box = { ...drag.box, x: drag.box.x - dx, y: drag.box.y - dy };
+      const end = (event: PointerEvent) => {
+        if (!drag || event.pointerId !== drag.pointerId) return;
+        const was: Drag = drag;
+        drag = null;
+        if (was.kind === "node") {
+          focus(null);
+          if (!was.moved && event.type === "pointerup" && event.button === 0) this.openNote(items[was.i].path, event);
+        }
+      };
+      svg.addEventListener("pointerup", end);
+      svg.addEventListener("pointercancel", end);
+      for (const { g } of groups) g.addEventListener("pointerup", end);
+      const zoomAt = (factor: number, cx: number, cy: number) => {
+        const w = Math.min(HOME.w * 3, Math.max(HOME.w / 4, box.w * factor));
+        const k = w / box.w;
+        box = { x: cx - (cx - box.x) * k, y: cy - (cy - box.y) * k, w, h: box.h * k };
         setBox();
-      }
-    });
-    const end = (event: PointerEvent) => {
-      if (!drag || event.pointerId !== drag.pointerId) return;
-      const was: Drag = drag;
-      drag = null;
-      if (was.kind === "node") {
-        focus(null);
-        if (!was.moved && event.type === "pointerup" && event.button === 0) this.openNote(items[was.i].path, event);
-      }
-    };
-    svg.addEventListener("pointerup", end);
-    svg.addEventListener("pointercancel", end);
-    for (const { g } of groups) g.addEventListener("pointerup", end);
-    const zoomAt = (factor: number, cx: number, cy: number) => {
-      const w = Math.min(HOME.w * 3, Math.max(HOME.w / 4, box.w * factor));
-      const k = w / box.w;
-      box = { x: cx - (cx - box.x) * k, y: cy - (cy - box.y) * k, w, h: box.h * k };
-      setBox();
-    };
-    svg.addEventListener(
-      "wheel",
-      (event) => {
-        event.preventDefault();
-        const p = toWorld(event);
-        zoomAt(Math.exp(event.deltaY * 0.0015), p.x, p.y);
-      },
-      { passive: false },
-    );
-    svg.addEventListener("keydown", (event) => {
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
-      const cx = box.x + box.w / 2;
-      const cy = box.y + box.h / 2;
-      if (event.key === "+" || event.key === "=") {
-        event.preventDefault();
-        zoomAt(0.85, cx, cy);
-      } else if (event.key === "-") {
-        event.preventDefault();
-        zoomAt(1 / 0.85, cx, cy);
-      } else if (event.key === "0") {
-        event.preventDefault();
-        box = { ...HOME };
+      };
+      const fit = () => {
+        box = core.fitViewBox(pos);
         setBox();
-      }
-    });
-    svg.addEventListener("dblclick", () => {
-      box = { ...HOME };
-      setBox();
-    });
+      };
+      zoomInBtn.addEventListener("click", () => zoomAt(0.85, box.x + box.w / 2, box.y + box.h / 2));
+      zoomOutBtn.addEventListener("click", () => zoomAt(1 / 0.85, box.x + box.w / 2, box.y + box.h / 2));
+      fitBtn.addEventListener("click", fit);
+      labelsBtn.addEventListener("click", () => {
+        this.showLabels = !this.showLabels;
+        svg.classList.toggle("vrn-hide-labels", !this.showLabels);
+        labelsBtn.classList.toggle("is-active", this.showLabels);
+        labelsBtn.setAttribute("aria-pressed", String(this.showLabels));
+      });
+      peersBtn.addEventListener("click", () => {
+        this.showPeers = !this.showPeers;
+        svg.classList.toggle("vrn-hide-peers", !this.showPeers);
+        peersBtn.classList.toggle("is-active", this.showPeers);
+        peersBtn.setAttribute("aria-pressed", String(this.showPeers));
+        const peerChip = root.querySelectorAll(".vrn-key-peer")[0];
+        if (peerChip) {
+          peerChip.classList.toggle("is-active", this.showPeers);
+          peerChip.classList.toggle("is-hidden", !this.showPeers);
+          peerChip.setAttribute("aria-pressed", String(this.showPeers));
+        }
+      });
+      svg.addEventListener(
+        "wheel",
+        (event) => {
+          event.preventDefault();
+          const p = toWorld(event);
+          zoomAt(Math.exp(event.deltaY * 0.0015), p.x, p.y);
+        },
+        { passive: false },
+      );
+      svg.addEventListener("keydown", (event) => {
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        const cx = box.x + box.w / 2;
+        const cy = box.y + box.h / 2;
+        if (event.key === "+" || event.key === "=") {
+          event.preventDefault();
+          zoomAt(0.85, cx, cy);
+        } else if (event.key === "-") {
+          event.preventDefault();
+          zoomAt(1 / 0.85, cx, cy);
+        } else if (event.key === "0") {
+          event.preventDefault();
+          fit();
+        }
+      });
+      svg.addEventListener("dblclick", fit);
+    } else if (fullResult.items.length) {
+      root.createEl("div", { cls: "vrn-empty", text: "필터 조건과 일치하는 관련 노트가 없습니다." });
+    }
 
     const legend = root.createEl("div", { cls: "vrn-legend" });
-    for (const [cls, name] of [
-      ["vrn-inbox", "Inbox"],
-      ["vrn-zk", "ZK"],
-      ["vrn-para", "PARA"],
-      ["vrn-other", "기타"],
-    ]) {
-      legend.createEl("span", { cls: `vrn-key ${cls}`, text: name });
+    for (const group of this.collectLegendGroups(fullResult.items)) {
+      const hidden = this.hiddenGroups.has(group.key);
+      const chip = legend.createEl("button", {
+        cls: `vrn-key ${group.cls}${hidden ? " is-hidden" : ""}`,
+        text: group.label,
+        attr: { "aria-pressed": String(!hidden) },
+      });
+      chip.addEventListener("click", () => {
+        if (this.hiddenGroups.has(group.key)) this.hiddenGroups.delete(group.key);
+        else this.hiddenGroups.add(group.key);
+        this.renderBody();
+      });
     }
-    legend.createEl("span", { cls: "vrn-key-line vrn-key-linked", text: "이미 링크됨" });
-    legend.createEl("span", { cls: "vrn-key-line vrn-key-peer", text: "서로 가까움" });
+    const linkedActive = this.linkState === "linked";
+    const linkedChip = legend.createEl("button", {
+      cls: `vrn-key-line vrn-key-linked${linkedActive ? " is-active" : ""}`,
+      text: "이미 링크됨",
+      attr: { "aria-pressed": String(linkedActive) },
+    });
+    linkedChip.addEventListener("click", () => {
+      this.linkState = this.linkState === "linked" ? "all" : "linked";
+      if (this.linkState === "linked") {
+        this.unlinkedOnly = false;
+        this.syncUnlinkedButton();
+      }
+      this.renderBody();
+    });
+    const peerChip = legend.createEl("button", {
+      cls: `vrn-key-line vrn-key-peer${this.showPeers ? " is-active" : " is-hidden"}`,
+      text: "서로 가까움",
+      attr: { "aria-pressed": String(this.showPeers) },
+    });
+    peerChip.addEventListener("click", () => {
+      this.showPeers = !this.showPeers;
+      this.renderBody();
+    });
     root.createEl("div", {
       cls: "vrn-hint",
-      text: "휠·+/-: 확대·축소 · 빈 곳 끌기: 이동 · 노드 끌기: 옮기기 · 두 번 클릭·0: 처음 보기",
+      text: "휠·+/-: 확대·축소 · 끌기: 이동/노드 옮기기 · 우클릭: 메뉴 · 두 번 클릭·0: 맞춤",
     });
   }
 }
@@ -851,6 +1156,7 @@ export default class RelatedNotesPlugin extends Plugin {
   searchModals = new Set<SearchModal>();
   settings: Settings = { ...DEFAULTS };
   mode: Mode = "list";
+  pinnedPath: string | null = null;
   ticket?: symbol;
   indexRun?: AbortController;
   queryTimeoutMs = DEFAULT_QUERY_TIMEOUT_MS;
@@ -913,8 +1219,14 @@ export default class RelatedNotesPlugin extends Plugin {
       if (loaded) this.registerEvent(this.app.vault.on("create", () => this.configChanged()));
     });
     this.registerEvent(this.app.vault.on("modify", () => this.configChanged()));
-    this.registerEvent(this.app.vault.on("delete", () => this.configChanged()));
-    this.registerEvent(this.app.vault.on("rename", () => this.configChanged()));
+    this.registerEvent(this.app.vault.on("delete", (file) => {
+      if (this.pinnedPath && file?.path === this.pinnedPath) this.pinnedPath = null;
+      this.configChanged();
+    }));
+    this.registerEvent(this.app.vault.on("rename", (file, oldPath) => {
+      if (this.pinnedPath && oldPath === this.pinnedPath && file?.path) this.pinnedPath = file.path;
+      this.configChanged();
+    }));
   }
 
   async saveSettings() {
@@ -1002,6 +1314,17 @@ export default class RelatedNotesPlugin extends Plugin {
     }
   }
 
+  togglePin(notePath?: string) {
+    if (this.pinnedPath) {
+      this.pinnedPath = null;
+      void this.refresh();
+      return;
+    }
+    if (!notePath) return;
+    this.pinnedPath = notePath;
+    this.view()?.rerender();
+  }
+
   view() {
     const leaf = this.app.workspace.getLeavesOfType(VIEW_TYPE)[0];
     return leaf && !leaf.isDeferred && leaf.view instanceof RelatedView ? leaf.view : null;
@@ -1036,6 +1359,46 @@ export default class RelatedNotesPlugin extends Plugin {
     } catch (error) {
       new Notice(`관련 노트 링크를 복사하지 못했습니다: ${(error as Error).message}`);
     }
+  }
+
+  async copySingleLink(item: Pick<Item, "path" | "title">) {
+    const link = core.wikilink(item);
+    try {
+      await navigator.clipboard.writeText(link);
+      new Notice(`링크를 복사했습니다: ${link}`);
+    } catch (error) {
+      new Notice(`링크를 복사하지 못했습니다: ${(error as Error).message}`);
+    }
+  }
+
+  private findEditableMarkdownView(notePath: string): MarkdownView | null {
+    const active = this.app.workspace.getActiveViewOfType?.(MarkdownView);
+    if (active instanceof MarkdownView && active.file?.path === notePath && active.getMode?.() === "source" && active.editor) {
+      return active;
+    }
+    for (const leaf of this.app.workspace.getLeavesOfType?.("markdown") ?? []) {
+      if (leaf.view instanceof MarkdownView && leaf.view.file?.path === notePath && leaf.view.getMode?.() === "source" && leaf.view.editor) {
+        return leaf.view;
+      }
+    }
+    return null;
+  }
+
+  async insertOrCopyLink(sourceFile: TFile | undefined, item: Pick<Item, "path" | "title">): Promise<boolean> {
+    const link = core.wikilink(item);
+    const mdView = sourceFile ? this.findEditableMarkdownView(sourceFile.path) : null;
+    if (mdView) {
+      mdView.editor.replaceSelection(link);
+      new Notice(`현재 노트에 링크를 삽입했습니다: ${link}`);
+      return true;
+    }
+    try {
+      await navigator.clipboard.writeText(link);
+      new Notice(`편집 중인 에디터가 없어 클립보드에 복사했습니다: ${link}`);
+    } catch (error) {
+      new Notice(`링크를 복사하지 못했습니다: ${(error as Error).message}`);
+    }
+    return false;
   }
 
   async searchRows(text: string, signal?: AbortSignal) {
@@ -1207,8 +1570,14 @@ export default class RelatedNotesPlugin extends Plugin {
     const leaf = this.app.workspace.getLeavesOfType(VIEW_TYPE)[0];
     if (!leaf || leaf.isDeferred) return;
     const view = leaf.view;
-    const file = this.app.workspace.getActiveFile();
     if (!(view instanceof RelatedView)) return;
+    let file: TFile | null = null;
+    if (this.pinnedPath) {
+      const pinned = this.app.vault.getAbstractFileByPath(this.pinnedPath);
+      if (pinned instanceof TFile && pinned.extension === "md") file = pinned;
+      else this.pinnedPath = null;
+    }
+    if (!file) file = this.app.workspace.getActiveFile();
     if (!file || file.extension !== "md") {
       view.render("마크다운 노트를 열면 관련 노트를 표시합니다.");
       return;

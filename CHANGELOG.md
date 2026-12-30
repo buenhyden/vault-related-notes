@@ -5,6 +5,10 @@ Plugin releases are published as GitHub Releases via `.github/workflows/plugin-r
 
 ## [Unreleased]
 
+### Added
+- **graph:** Added canvas toolbar (`+`, `−`, `맞춤`, `라벨`, `피어선`), auto-fit viewBox (`core.fitViewBox`), deterministic label collision avoidance (`core.labelOffsets`), score-proportional spoke edge width/opacity (`core.edgeStyle`), dynamic top-level folder coloring (`core.folderGroup` + `vrn-cat-1..4`), interactive legend filter chips, right-click node context menu, and a persistent compact node detail inspector strip with quick actions (`열기`, `새 탭`, `링크 복사`, `링크 삽입`)
+- **panel:** Added panel pin toggle (`고정`/`고정됨`, following rename and clearing on delete), `미링크만` filter synced across list and graph modes, client-side sort selector (`유사도순`/`미링크 우선`/`제목순`/`경로순`) and live keyword filter (`결과 필터…`), plus per-item wikilink copy (`복사`) and safe `링크 삽입` (inserts at the active editable `MarkdownView` cursor for the source note, or safely falls back to clipboard copy without background file writes)
+
 ## [0.7.0] - 2026-12-30
 
 ### Added
