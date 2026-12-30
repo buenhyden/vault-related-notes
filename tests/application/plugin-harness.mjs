@@ -293,11 +293,14 @@ export function loadBuiltPlugin() {
         setTooltip: keep("tooltip"),
         onChange: keep("change"),
         onClick: keep("click"),
+        addOption() {
+          return this;
+        },
       });
       return this;
     }
   }
-  for (const add of ["addText", "addTextArea", "addToggle", "addButton", "addExtraButton"]) {
+  for (const add of ["addText", "addTextArea", "addToggle", "addDropdown", "addButton", "addExtraButton"]) {
     Setting.prototype[add] = Setting.prototype.control;
   }
 

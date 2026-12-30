@@ -1,6 +1,6 @@
 ---
 title: "Spec Packages"
-version: "8.0.39"
+version: "8.0.40"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
@@ -70,6 +70,7 @@ Stage 03은 현재 Spec Package를 담습니다. 각 package는 `spec.md`, `plan
 | [0068-active-button-text](./0068-active-button-text/) | Active Button Text and 0.9.1 |
 | [0069-personal-bundle-separators](./0069-personal-bundle-separators/) | Personal Bundle Separators and 0.9.2 |
 | [0070-visible-hidden-characters](./0070-visible-hidden-characters/) | Visible Hidden Characters |
+| [0071-wiki-search-source](./0071-wiki-search-source/) | Wiki Search Source |
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
 
