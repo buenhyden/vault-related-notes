@@ -800,9 +800,7 @@ test("fitViewBox, labelOffsets, and edgeStyle produce deterministic bounded geom
   const hi = core.edgeStyle(0.9, 0.5, 0.9);
   const equal = core.edgeStyle(0.8, 0.8, 0.8);
   assert.ok(lo.width < mid.width && mid.width < hi.width);
-  assert.ok(lo.opacity < mid.opacity && mid.opacity < hi.opacity);
   assert.ok(lo.width >= 0.55 && hi.width <= 1.85);
-  assert.ok(lo.opacity >= 0.35 && hi.opacity <= 1);
   assert.deepEqual(equal, hi);
 });
 
@@ -821,4 +819,50 @@ test("DESIGN.md and styles.css define SPEC-0064 category tokens and graph/panel 
     /\.vrn-edge(?:-linked)?\s*\{[^}]*stroke-width\s*:/u,
     "CSS must not override SVG presentation stroke-width set by core.edgeStyle",
   );
+});
+
+test("the theme colour mixes in styles.css meet WCAG 2.2 AA in the default and Minimal themes", () => {
+  const css = readFileSync(path.join(repoRoot, "styles.css"), "utf8");
+  const themes = JSON.parse(readFileSync(new URL("./fixtures/theme-colors.json", import.meta.url), "utf8")).themes;
+  const share = (pattern) => Number(css.match(pattern)[1]) / 100;
+  const text = share(/--vrn-mix-text: (\d+)%/u);
+  const graphic = {
+    light: share(/--vrn-mix-graphic: (\d+)%/u),
+    dark: share(/\.theme-dark[^{]*\{\s*--vrn-mix-graphic: (\d+)%/u),
+  };
+  const strong = share(/--vrn-mix-strong: (\d+)%/u);
+  const link = share(/--vrn-mix-link: (\d+)%/u);
+  const rgb = (hex) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+  const mix = (a, b, part) => rgb(a).map((value, i) => value * part + rgb(b)[i] * (1 - part));
+  const luminance = (color) =>
+    color
+      .map((value) => (value / 255 <= 0.04045 ? value / 255 / 12.92 : ((value / 255 + 0.055) / 1.055) ** 2.4))
+      .reduce((sum, value, i) => sum + value * [0.2126, 0.7152, 0.0722][i], 0);
+  const contrast = (a, b) => {
+    const [low, high] = [luminance(a), luminance(b)].sort((x, y) => x - y);
+    return (high + 0.05) / (low + 0.05);
+  };
+  for (const [name, c] of Object.entries(themes)) {
+    const mode = name.endsWith("dark") ? "dark" : "light";
+    const accent = mix(c.accent, c.text, strong);
+    assert.ok(contrast(rgb(c.primary), accent) >= 4.5, `${name}: text on the strong accent`);
+    for (const background of [c.primary, c.secondary, c.panel]) {
+      const on = rgb(background);
+      assert.ok(contrast(mix(c.muted, c.text, text), on) >= 4.5, `${name}: secondary text`);
+      assert.ok(contrast(mix(c.link, c.text, link), on) >= 4.5, `${name}: link`);
+      assert.ok(contrast(accent, on) >= 3, `${name}: accent graphic`);
+      assert.ok(contrast(rgb(c.muted), on) >= 3, `${name}: line and input border`);
+      for (const node of c.nodes) {
+        assert.ok(contrast(mix(node, c.text, graphic[mode]), on) >= 3, `${name}: node ${node}`);
+      }
+    }
+  }
+  const more = css.slice(css.indexOf("@media (prefers-contrast: more)"));
+  for (const [name, value] of Object.entries({ text, graphic: graphic.light, strong, link })) {
+    const raised = Number(more.match(new RegExp(`--vrn-mix-${name}: (\\d+)%`, "u"))[1]) / 100;
+    assert.ok(raised < value, `high contrast adds text colour to ${name}`);
+  }
+  assert.match(css, /\.vrn-link:hover \{\s*color: var\(--vrn-link-ink\)/u);
+  assert.match(css, /\.vrn-edge \{\s*stroke: var\(--vrn-line\)/u);
+  assert.doesNotMatch(readFileSync(path.join(repoRoot, "src/main.ts"), "utf8"), /stroke-opacity/u);
 });

@@ -1,6 +1,6 @@
 ---
 title: "Vault Related Notes Architecture Description"
-version: "1.1.0"
+version: "1.1.1"
 type: "sdlc/architecture-description"
 status: "active"
 owner: "System Architect"
@@ -19,7 +19,7 @@ scope: {"subject": "Vault Related Notes", "layer": "product"}
 
 ##### System Boundary
 
-Vault Related Notes (`0.8.0`) is a desktop-only (`isDesktopOnly: true`) Obsidian (`1.5.0+`) plugin that discovers related notes for the open Markdown note from a read-only Qdrant vector index, runs free-text semantic search through the vault's local search CLI (`query`), and runs an explicit user-confirmed index update (`index`, optionally `--prune`) through that same CLI.
+Vault Related Notes (`0.9.0`) is a desktop-only (`isDesktopOnly: true`) Obsidian (`1.5.0+`) plugin that discovers related notes for the open Markdown note from a read-only Qdrant vector index, runs free-text semantic search through the vault's local search CLI (`query`), and runs an explicit user-confirmed index update (`index`, optionally `--prune`) through that same CLI.
 
 Intended readers are maintainers, architects, QA inspectors, operators, and AI agents reviewing the plugin's module boundaries, runtime data flows, security boundaries, and requirement traceability.
 
@@ -46,7 +46,7 @@ External actors and systems across the plugin boundary:
 Solution strategy: separate pure deterministic logic (`src/core.ts`, zero Obsidian imports) from the Obsidian UI and process-integration adapter (`src/main.ts`) so pure logic is unit-tested directly by Node 26 without mocks while the built CommonJS `main.js` bundle is verified end-to-end against a lightweight fake Obsidian DOM harness (`tests/application/`).
 
 ```text
-Title: Vault Related Notes v0.8.0 Component Architecture
+Title: Vault Related Notes v0.9.0 Component Architecture
 Type: Static Component and Boundary Diagram
 Scope: Delivered Obsidian desktop plugin bundle (main.js + styles.css + manifest.json)
 Legend: [Component] = internal module; (External) = host or external system; --> = call / data flow
@@ -199,7 +199,7 @@ Domain terms used in this document: *chunk* (an indexed section of a Markdown no
 
 ##### Adoption Boundaries
 
-Current described product version: **`Vault Related Notes` `0.8.0`** (evolved from the `0.4.0` blog-data migration baseline established in `REQ-0001` through `0.5.x` security/testing hardening, `0.6.0` confirmed index updates, `0.7.0` `DESIGN.md` alignment and UX hardening, and `0.8.0` graph view and panel discovery/linking enhancements). This is the initial canonical Architecture Description (`AD-0001`); it replaces no prior Architecture Description.
+Current described product version: **`Vault Related Notes` `0.9.0`** (evolved from the `0.4.0` blog-data migration baseline established in `REQ-0001` through `0.5.x` security/testing hardening, `0.6.0` confirmed index updates, `0.7.0` `DESIGN.md` alignment and UX hardening, `0.8.0` graph view and panel discovery/linking enhancements, and `0.9.0` theme contrast and personal-bundle exclusion). This is the initial canonical Architecture Description (`AD-0001`); it replaces no prior Architecture Description.
 
 The exclusion meaning and the consumed CLI contract are pinned to blog-data `main` commit `c9b2decaec30d1f65145c17fb87a8a0c1d99aaab` (`scripts/lib/search/vault-semantic-search.mjs` blob `d0cbbc14c42443ed18be4a6fb43e5907edc3b2eb`), recorded in `tests/application/fixtures/exclusion-contract.json`.
 

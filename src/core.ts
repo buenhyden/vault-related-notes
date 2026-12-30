@@ -133,7 +133,6 @@ export interface ViewBox {
 
 export interface EdgeStyle {
   width: number;
-  opacity: number;
 }
 
 type Grouped = Item & { id: Point["id"] };
@@ -692,7 +691,6 @@ export const core = {
     const t = maxScore > minScore ? Math.min(1, Math.max(0, (score - minScore) / (maxScore - minScore))) : 1;
     return {
       width: Number((0.55 + 1.3 * t).toFixed(2)),
-      opacity: Number((0.35 + 0.65 * t).toFixed(2)),
     };
   },
 };

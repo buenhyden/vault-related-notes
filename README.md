@@ -1,6 +1,6 @@
 ---
 title: "Vault Related Notes"
-version: "3.7.7"
+version: "3.7.8"
 type: "common/readme"
 status: "active"
 owner: "Project Maintainers"
@@ -25,12 +25,12 @@ scope: {"subject": "Vault Related Notes", "layer": "product"}
 
 ##### Outcome
 
-Vault Related Notes는 열린 마크다운 노트의 저장된 chunk를 기준으로 Qdrant에서 가장 가까운 노트를 찾아 사이드바 패널의 목록과 그래프로 보여 주고, 볼트의 검색 CLI(`query`)를 호출해 의미 검색 모달을 제공합니다. 동작은 blog-data의 `vault-related-notes 0.4.0`을 계승하며, `0.5.0`부터 이 독립 저장소에서 TypeScript(`esbuild`)로 관리하고 `0.8.0` 현재 버전 기준으로 GitHub Release와 BRAT을 통해 배포합니다.
+Vault Related Notes는 열린 마크다운 노트의 저장된 chunk를 기준으로 Qdrant에서 가장 가까운 노트를 찾아 사이드바 패널의 목록과 그래프로 보여 주고, 볼트의 검색 CLI(`query`)를 호출해 의미 검색 모달을 제공합니다. 동작은 blog-data의 `vault-related-notes 0.4.0`을 계승하며, `0.5.0`부터 이 독립 저장소에서 TypeScript(`esbuild`)로 관리하고 `0.9.0` 현재 버전 기준으로 GitHub Release와 BRAT을 통해 배포합니다.
 
 ###### 주요 기능
 
 - **관련 노트 사이드바 패널**: 리본 아이콘(`network`) 또는 명령으로 열며, 목록과 SVG 포스 그래프 모드를 전환할 수 있습니다. 패널 고정(`고정`/`고정됨`), `미링크만` 필터, 실시간 키워드 필터(`결과 필터…`), 정렬(`유사도순`/`미링크 우선`/`제목순`/`경로순`), 항목별 위키링크 `복사` 및 안전한 `링크 삽입`(열린 소스 편집기 커서에 삽입, 편집기가 없으면 디스크 쓰기 없이 클립보드 복사 폴백), hover preview, drag-to-link, 일치 구절 한 줄 요약 토글, 표시 개수 설정(`1–50`, 기본 `10`), 최소 유사도 필터(`0–1`, 기본 `0`), 오래된 색인 안내 인라인 갱신 버튼, 파일·설정 변경 시 캐시 무효화를 지원합니다.
-- **향상된 그래프 뷰**: 캔버스 툴바(`+`/`−`/`맞춤`/`라벨`/`피어선`), 자동 맞춤 `viewBox`, 라벨 겹침 회피, 유사도 비례 연결선 굵기·투명도, 상위 폴더별 동적 색상 및 인터랙티브 범례 필터 칩(폴더·`이미 링크됨`·`서로 가까움`), 노드 우클릭 컨텍스트 메뉴, 마지막 호버/포커스 노드의 상세 인스펙터 스트립(`열기`·`새 탭`·`링크 복사`·`링크 삽입`), 키보드 포커스·`Enter`/`Space` 탐색 및 `+`/`-`/`0` 확대·축소·초기화를 지원합니다.
+- **향상된 그래프 뷰**: 캔버스 툴바(`+`/`−`/`맞춤`/`라벨`/`피어선`), 자동 맞춤 `viewBox`, 라벨 겹침 회피, 유사도 비례 연결선 굵기, 상위 폴더별 동적 색상 및 인터랙티브 범례 필터 칩(폴더·`이미 링크됨`·`서로 가까움`), 노드 우클릭 컨텍스트 메뉴, 마지막 호버/포커스 노드의 상세 인스펙터 스트립(`열기`·`새 탭`·`링크 복사`·`링크 삽입`), 키보드 포커스·`Enter`/`Space` 탐색 및 `+`/`-`/`0` 확대·축소·초기화를 지원합니다.
 - **의미 검색 모달**: 볼트 검색 CLI의 `query --json`을 자식 프로세스로 실행(기본 30초 제한 시간, 모달 닫힘·재검색 시 실행 중인 프로세스 자동 중단)해 현재 로컬 파일 해시(`file_sha256`)가 일치하는 검색 결과만 표시합니다. 일치 발췌문(`showExcerpt` 연동), hover preview, drag-to-link, 오래된 결과 숨김 시 인라인 확인형 색인 갱신 버튼을 지원합니다.
 - **Obsidian 명령 5종**: `관련 노트 열기`, `관련 노트 새로 고침`, `의미 검색`, `노트 색인 갱신`, `관련 노트 링크 복사`
 - **보안 설정 탭**: Qdrant HTTPS 주소, Basic 계정, 읽기 전용 키를 Obsidian `SecretStorage`(암호화 저장소) 또는 사용자 환경변수로 관리하며, 컬렉션·제외 패턴·표시할 관련 노트 수·최소 유사도·검색 CLI 경로·로컬 Ollama 주소·Node 실행 파일 설정을 제공합니다. `연결 확인`은 Qdrant 읽기와 벡터 검색을, `의미 검색 확인`은 검색 CLI·Ollama·Qdrant를 함께 시험합니다(설정 닫힘·언로드 시 진행 중인 진단 자동 중단).
@@ -130,7 +130,7 @@ npm run check            # 단일 원샷 풀 검증 (lint + typecheck + test:cov
 | --- | --- |
 | `src/` | 플러그인 TypeScript 원본(`core.ts` 순수 로직·Qdrant/CLI 계약, `main.ts` Obsidian UI·설정·패널) |
 | `tests/` | 플러그인 단위·통합 시험(`tests/application/`)과 워크스페이스·워크플로우 계약 시험(`tests/template_contract/`) |
-| `manifest.json`, `styles.css` | Obsidian 플러그인 manifest(`0.8.0`)와 패널 스타일시트(릴리스 자산; `main.js`는 빌드 산출물로 gitignore) |
+| `manifest.json`, `styles.css` | Obsidian 플러그인 manifest(`0.9.0`)와 패널 스타일시트(릴리스 자산; `main.js`는 빌드 산출물로 gitignore) |
 | `package.json`, `package-lock.json`, `tsconfig.json`, `esbuild.config.mjs`, `.node-version`, `.python-version` | Node 26 npm 스크립트, 의존성 잠금(`esbuild`, `typescript`, `oxlint`, `obsidian`), 번들·타입 설정, Node·Python 버전 고정 |
 | `.pre-commit-config.yaml`, `.cz.toml`, `.yamllint`, `.markdownlint-cli2.yaml`, `.ruff.toml`, `.shellcheckrc`, `.gitleaks.toml`, `bandit.yaml` | 로컬·CI 린트, 포맷, 시크릿 스캔, 커밋 컨벤션 설정 |
 | `.github/` | 활성 GitHub Actions 워크플로우 6종(`ci-global`, `ci-security`, `pr-lint`, `plugin-release`, `labeler`, `stale`), PR 트리아지 헬퍼(`scripts/triage-pr-review.mjs`), `CODEOWNERS`, `labeler.yml`, PR/Issue 양식, `repository-surface.md` |
