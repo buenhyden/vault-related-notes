@@ -1,4 +1,4 @@
-// Related notes from the Wiki's API instead of the vault's own Qdrant index. Pure logic: no Obsidian import.
+// Related notes and search from the Wiki's API. Pure logic: no Obsidian import.
 import { core, type Edge, type Item, type Related, type Send } from "./core.ts";
 
 const CONTRACT = "1"; // major version of the Wiki-Contract header this code reads
@@ -75,7 +75,7 @@ export const wiki = {
   // Errors carry no address, token or server text.
   client(config: WikiConfig, send: Send, timeoutMs = TIMEOUT_MS): WikiCall {
     return async (route, body) => {
-      const url = core.qdrantUrl(config.url);
+      const url = core.httpsUrl(config.url);
       if (!url || !config.token) throw new Error("Wiki HTTPS 주소와 토큰이 필요합니다");
       let timer: ReturnType<typeof setTimeout> | undefined;
       const response = await Promise.race([
@@ -173,7 +173,8 @@ export const wiki = {
       score: row.similarity!,
     }));
 
-    // Same rule as for the Qdrant index: two notes are linked when they are closer than the best match.
+    // Two notes are linked when they are closer to each other than the open note is to its best
+    // match; scores sit high, so a fixed cut-off fails.
     const place = new Map(shown.map(({ index }, i) => [index, i]));
     const floor = Math.max(LINK_MIN, items[0]?.score ?? LINK_MIN);
     const edges: Edge[] = [];

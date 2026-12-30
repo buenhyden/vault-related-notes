@@ -1,17 +1,8 @@
-// Related notes from the shared Qdrant index that the vault's search CLI builds. The panel is
-// read-only: it finds the open note's stored chunks and asks Qdrant for their nearest
-// neighbours, so no embedding call is made and only the read-only key is used. Semantic search
-// runs that CLI's query as a child process with the read-only key. The CLI's index runs only
-// after the user confirms it in the settings; Node loads its write key from the vault's env
-// file, so the plugin never reads, stores or passes on that key. Ollama is local.
-// The Wiki source, off by default, asks one HTTPS API for both instead (src/wiki.ts).
-import { spawn } from "node:child_process";
+// Related notes and semantic search from the Wiki's HTTPS API (src/wiki.ts). The plugin only reads:
+// it sends note paths, search text and exclusions, never note text, and starts no other program.
 import { createHash } from "node:crypto";
-import fs from "node:fs";
 import {
   App,
-  ButtonComponent,
-  FileSystemAdapter,
   ItemView,
   MarkdownView,
   Menu,
@@ -26,9 +17,6 @@ import {
 } from "obsidian";
 import {
   core,
-  DEFAULT_CLI,
-  DEFAULT_ENV_FILE,
-  DEFAULT_QUERY_TIMEOUT_MS,
   DEFAULTS,
   LIMIT,
   MAX_LIMIT,
@@ -37,31 +25,32 @@ import {
   MIN_SCORE,
   RevisionCache,
   VIEW_TYPE,
-  type Env,
   type FolderGroup,
   type Item,
   type LinkState,
   type Related,
-  type Saved,
   type Send,
   type Settings,
   type SortOrder,
 } from "./core.ts";
-import { wiki, type FileState } from "./wiki.ts";
+import { wiki, type FileState, type FoundNote } from "./wiki.ts";
 
 const MODE_KEY = "vault-related-notes-mode";
 const SVG_NS = "http://www.w3.org/2000/svg";
 // Secret ids in Obsidian's SecretStorage; the values never touch data.json.
-const SECRET_URL = "vault-related-notes-qdrant-url";
-const SECRET_BASIC = "vault-related-notes-basic";
-const SECRET_KEY = "vault-related-notes-read-key";
 const SECRET_WIKI_URL = "vault-related-notes-wiki-url";
 const SECRET_WIKI_TOKEN = "vault-related-notes-wiki-token";
-// Saving a note does not ask the Wiki again, so its answers get old by time.
 const NO_NOTE = "마크다운 노트를 열면 관련 노트를 표시합니다.";
+// Saving a note does not ask the Wiki again, so its answers get old by time.
 const WIKI_CACHE_MS = 5 * 60_000;
 // Retired secrets; onload requests removal where SecretStorage supports it.
-const LEGACY_SECRETS = ["vault-related-notes-ollama-basic", "vault-related-notes-write-key"];
+const LEGACY_SECRETS = [
+  "vault-related-notes-ollama-basic",
+  "vault-related-notes-write-key",
+  "vault-related-notes-qdrant-url",
+  "vault-related-notes-basic",
+  "vault-related-notes-read-key",
+];
 
 type Mode = "list" | "graph";
 
@@ -106,7 +95,7 @@ function wireLink(app: App, hoverParent: unknown, el: HTMLElement | SVGElement, 
 
 class RelatedView extends ItemView {
   plugin: RelatedNotesPlugin;
-  last?: { message: string; file?: TFile; result?: Related; stale?: boolean };
+  last?: { message: string; file?: TFile; result?: Related };
   filterText = "";
   unlinkedOnly = false;
   sortOrder: SortOrder = "score";
@@ -152,8 +141,8 @@ class RelatedView extends ItemView {
     this.plugin.refresh();
   }
 
-  render(message: string, file?: TFile, result?: Related, stale = false) {
-    this.last = { message, file, result, stale };
+  render(message: string, file?: TFile, result?: Related) {
+    this.last = { message, file, result };
     const root = this.contentEl;
     root.empty();
     root.addClass("vrn-view");
@@ -182,16 +171,7 @@ class RelatedView extends ItemView {
     const more = actions.createEl("button", { cls: "vrn-menu clickable-icon", attr: { "aria-label": "메뉴" } });
     more.setText("⋯");
     more.addEventListener("click", (event) => this.openMenu(event));
-    if (message) {
-      const status = root.createEl("div", { cls: "vrn-status", text: core.visible(message) });
-      if (stale) {
-        const update = status.createEl("button", {
-          cls: "vrn-inline-action",
-          text: this.plugin.indexRun ? "중지" : "노트 색인 갱신",
-        });
-        update.addEventListener("click", () => void this.plugin.startOrStopIndex());
-      }
-    }
+    if (message) root.createEl("div", { cls: "vrn-status", text: core.visible(message) });
     if (!result || !file) {
       this.bodyEl = undefined;
       this.unlinkedBtn = undefined;
@@ -279,7 +259,7 @@ class RelatedView extends ItemView {
   }
 
   rerender() {
-    if (this.last) this.render(this.last.message, this.last.file, this.last.result, this.last.stale);
+    if (this.last) this.render(this.last.message, this.last.file, this.last.result);
   }
 
   toggleMode() {
@@ -319,12 +299,6 @@ class RelatedView extends ItemView {
         .setTitle("의미 검색…")
         .setIcon("search")
         .onClick(() => plugin.openSearch()),
-    );
-    menu.addItem((i) =>
-      i
-        .setTitle(plugin.indexRun ? "노트 색인 갱신 중지" : "노트 색인 갱신…")
-        .setIcon("database")
-        .onClick(() => plugin.startOrStopIndex()),
     );
     menu.addSeparator();
     menu.addItem((i) =>
@@ -772,13 +746,12 @@ class RelatedView extends ItemView {
   }
 }
 
-// Free-text semantic search through the CLI (it embeds the query with Ollama).
+// Semantic search by a sentence or a word.
 class SearchModal extends Modal {
   plugin: RelatedNotesPlugin;
   status!: HTMLElement;
   results!: HTMLElement;
   ticket?: symbol;
-  private queryRun?: AbortController;
 
   constructor(app: App, plugin: RelatedNotesPlugin) {
     super(app);
@@ -802,59 +775,24 @@ class SearchModal extends Modal {
 
   async search(text: string) {
     if (!text) return;
-    this.queryRun?.abort();
-    const run = (this.queryRun = new AbortController());
     const ticket = (this.ticket = Symbol("query"));
     this.status.empty?.();
     this.status.setText("찾는 중…");
     this.results.empty();
     try {
-      if (this.plugin.usesWiki()) {
-        const { notes, message } = await this.plugin.searchWiki(text);
-        if (ticket !== this.ticket || run.signal.aborted) return;
-        this.status.empty?.();
-        this.status.setText(message);
-        this.renderNotes(notes);
-        return;
-      }
-      const rows = await this.plugin.searchRows(text, run.signal);
-      if (ticket !== this.ticket || run.signal.aborted) return;
-      const exclude = core.patterns(this.plugin.settings.exclude);
-      const allowed = rows.filter((row) => !core.excluded(row.path, exclude));
-      const candidates = allowed.filter((row) => row.source === "current");
-      const freshness = new Map<string, Promise<boolean>>();
-      const verified = await Promise.all(candidates.map(({ path, file_sha256 }) => {
-        const key = JSON.stringify([path, file_sha256]);
-        const prior = freshness.get(key);
-        if (prior) return prior;
-        const check = this.plugin.isCurrent(path, file_sha256);
-        freshness.set(key, check);
-        return check;
-      }));
-      if (ticket !== this.ticket || run.signal.aborted) return;
-      const seen = new Set<string>();
-      const notes = candidates.filter((row, i) => verified[i] && !seen.has(row.path) && seen.add(row.path));
-      const withheld = allowed.length !== candidates.length || verified.includes(false);
+      const { notes, message } = await this.plugin.searchWiki(text);
+      if (ticket !== this.ticket) return;
       this.status.empty?.();
-      this.status.setText(withheld ? "삭제됐거나 색인 뒤 수정된 검색 결과를 숨겼습니다. 설정에서 노트 색인을 갱신하세요." : notes.length ? "" : "결과가 없습니다.");
-      if (withheld && typeof this.status.createEl === "function") {
-        const update = this.status.createEl("button", {
-          cls: "vrn-inline-action",
-          text: this.plugin.indexRun ? "중지" : "노트 색인 갱신",
-        });
-        update.addEventListener("click", () => void this.plugin.startOrStopIndex());
-      }
-      this.renderNotes(notes.map((row) => ({ ...row, score: Number(row.score).toFixed(3) })));
+      this.status.setText(message);
+      this.renderNotes(notes);
     } catch (error) {
-      if (ticket !== this.ticket || run.signal.aborted) return;
+      if (ticket !== this.ticket) return;
       this.status.empty?.();
       this.status.setText(core.visible(`검색하지 못했습니다: ${(error as Error).message}`));
-    } finally {
-      if (this.queryRun === run) this.queryRun = undefined;
     }
   }
 
-  private renderNotes(notes: { path: string; title?: string; heading?: string; text?: string | null; score: string }[]) {
+  private renderNotes(notes: FoundNote[]) {
     const sourcePath = this.app.workspace.getActiveFile?.()?.path || "";
     for (const row of notes.slice(0, 15)) {
       const li = this.results.createEl("li");
@@ -873,8 +811,6 @@ class SearchModal extends Modal {
   }
 
   invalidate() {
-    this.queryRun?.abort();
-    this.queryRun = undefined;
     if (!this.ticket) return;
     this.ticket = undefined;
     this.results.empty();
@@ -883,59 +819,16 @@ class SearchModal extends Modal {
   }
 
   onClose() {
-    this.queryRun?.abort();
-    this.queryRun = undefined;
     this.ticket = undefined;
     this.plugin.searchModals.delete(this);
     this.contentEl.empty();
   }
 }
 
-// Shows what an index update would do. `answer` gets whether to prune, or undefined to do nothing.
-class IndexModal extends Modal {
-  private choice?: boolean;
-  private plan: ReturnType<typeof core.indexSummary>;
-  private answer: (prune?: boolean) => void;
-
-  constructor(app: App, plan: ReturnType<typeof core.indexSummary>, answer: (prune?: boolean) => void) {
-    super(app);
-    this.plan = plan;
-    this.answer = answer;
-  }
-
-  onOpen() {
-    const { changed, deleted } = this.plan;
-    this.setTitle?.("노트 색인 갱신");
-    this.contentEl.createEl("p", { text: `바뀐 노트 ${changed}개, 색인에만 있고 없어진 노트 ${deleted}개` });
-    if (deleted) {
-      this.contentEl.createEl("p", {
-        text: "정리하면 없어졌거나 제외한 노트를 색인에서 지웁니다. 노트 파일은 바뀌지 않습니다. 볼트 동기화가 끝났는지 먼저 확인하세요.",
-      });
-    }
-    const buttons = this.contentEl.createEl("div", { cls: "modal-button-container" });
-    const add = (text: string, cls: string, prune?: boolean) =>
-      buttons.createEl("button", { text, cls }).addEventListener("click", () => {
-        this.choice = prune;
-        this.close();
-      });
-    if (changed) add("갱신만", "mod-cta", false);
-    if (deleted) add("갱신하고 정리", "mod-warning", true);
-    add("취소", "");
-  }
-
-  onClose() {
-    this.contentEl.empty();
-    this.answer(this.choice);
-  }
-}
-
-const ENV_IN_USE = "환경변수 사용 중";
-
 class RelatedSettingTab extends PluginSettingTab {
   plugin: RelatedNotesPlugin;
   private pending = new Map<string, () => unknown>();
   private activeChecks = new Set<AbortController>();
-  private showIndexing = () => {};
 
   constructor(app: App, plugin: RelatedNotesPlugin) {
     super(app, plugin);
@@ -968,34 +861,15 @@ class RelatedSettingTab extends PluginSettingTab {
     super.hide();
   }
 
-  private clickIndex() {
-    return this.plugin.startOrStopIndex();
-  }
-
   display() {
     const { containerEl } = this;
     const plugin = this.plugin;
     containerEl.empty();
     containerEl.createEl("p", {
-      text: "값을 저장하지 않으면 사용자 환경변수를 씁니다. Qdrant 주소, 계정과 키는 Obsidian의 암호화된 비밀 저장소에 둡니다. 입력한 값은 칸을 벗어나거나 설정을 닫을 때 저장합니다.",
+      text: "관련 노트와 의미 검색은 Wiki에서 가져옵니다. Wiki 주소와 토큰은 Obsidian의 암호화된 비밀 저장소에 둡니다. 입력한 값은 칸을 벗어나거나 설정을 닫을 때 저장합니다.",
     });
 
-    type TextKey = Exclude<{ [K in keyof Settings]: Settings[K] extends string ? K : never }[keyof Settings], "source">;
-    const textSetting = (name: string, desc: string, key: TextKey, placeholder: string, env = "") =>
-      new Setting(containerEl)
-        .setName(name)
-        .setDesc(desc)
-        .addText((text) => {
-          text
-            .setPlaceholder(process.env[env] ? ENV_IN_USE : placeholder)
-            .setValue(plugin.settings[key])
-            .onChange((value) => {
-              plugin.settings[key] = value.trim();
-              this.pending.set("settings", () => plugin.saveSettings());
-            });
-          text.inputEl.addEventListener("change", () => this.saveTyped());
-        });
-    const checkSetting = (name: string, desc: string, failed: string, run: (signal: AbortSignal) => Promise<string>) =>
+    const checkSetting = (name: string, desc: string, failed: string, run: () => Promise<string>) =>
       new Setting(containerEl)
         .setName(name)
         .setDesc(desc)
@@ -1005,7 +879,7 @@ class RelatedSettingTab extends PluginSettingTab {
             this.activeChecks.add(controller);
             button.setDisabled(true).setButtonText("확인 중…");
             try {
-              const message = await run(controller.signal);
+              const message = await run();
               if (!controller.signal.aborted) new Notice(message);
             } catch (error) {
               if (!controller.signal.aborted) new Notice(`${failed}: ${(error as Error).message}`);
@@ -1016,30 +890,28 @@ class RelatedSettingTab extends PluginSettingTab {
           }),
         );
     const canEncrypt = plugin.secretsAvailable();
-    const secretSetting = (name: string, desc: string, id: string, env: string) =>
+    const secretSetting = (name: string, desc: string, id: string) =>
       new Setting(containerEl)
         .setName(name)
-        .setDesc(canEncrypt ? desc : `${desc} 이 기기에서는 암호화 저장을 쓸 수 없어 ${env ? "환경변수만 씁니다" : "이 값을 저장할 수 없습니다"}.`)
+        .setDesc(canEncrypt ? desc : `${desc} 이 기기에서는 암호화 저장을 쓸 수 없어 이 값을 저장할 수 없습니다.`)
         .addText((text) => {
           text.inputEl.type = "password";
           text.inputEl.autocomplete = "off";
-          const fromEnv = id === SECRET_URL ? core.qdrantUrl(process.env[env]) : process.env[env];
-          text.setPlaceholder(plugin.getSecret(id) ? "저장됨 (바꾸려면 새 값 입력)" : fromEnv ? ENV_IN_USE : "비어 있음");
+          text.setPlaceholder(plugin.getSecret(id) ? "저장됨 (바꾸려면 새 값 입력)" : "비어 있음");
           text.setDisabled(!canEncrypt);
           // The field never shows a saved value.
           const save = async () => {
             const value = text.inputEl.value.trim();
             if (!value) return;
-            if ((id === SECRET_URL || id === SECRET_WIKI_URL) && !core.qdrantUrl(value)) {
+            if (id === SECRET_WIKI_URL && !core.httpsUrl(value)) {
               text.inputEl.value = "";
-              new Notice(`자격 증명, 쿼리, 프래그먼트가 없는 ${id === SECRET_URL ? "Qdrant" : "Wiki"} HTTPS 주소를 넣으세요.`);
+              new Notice("자격 증명, 쿼리, 프래그먼트가 없는 Wiki HTTPS 주소를 넣으세요.");
               return;
             }
             plugin.setSecret(id, value);
             text.inputEl.value = "";
             text.setPlaceholder("저장됨 (바꾸려면 새 값 입력)");
-            if (id === SECRET_URL) await plugin.saveSettings();
-            else plugin.configChanged();
+            plugin.configChanged();
           };
           text.onChange(() => this.pending.set(id, save));
           text.inputEl.addEventListener("change", () => this.saveTyped());
@@ -1057,64 +929,32 @@ class RelatedSettingTab extends PluginSettingTab {
             }),
         );
 
-    const scoreSetting = (name: string, desc: string, key: "minScore" | "wikiMinScore") =>
-      new Setting(containerEl)
-        .setName(name)
-        .setDesc(`${desc} (${MIN_SCORE}–${MAX_SCORE}, 기본 ${MIN_SCORE}은 제한 없음, 예: 0.75)`)
-        .addText((text) => {
-          text
-            .setPlaceholder(String(MIN_SCORE))
-            .setValue(String(core.normalizeMinScore(plugin.settings[key])))
-            .onChange((value) => {
-              plugin.settings[key] = core.normalizeMinScore(value);
-              this.pending.set("settings", () => plugin.saveSettings());
-            });
-          text.inputEl.addEventListener("change", () => {
-            text.setValue(String(core.normalizeMinScore(plugin.settings[key])));
-            void this.saveTyped();
-          });
-        });
-
+    new Setting(containerEl).setName("Wiki 연결").setHeading();
+    secretSetting("Wiki HTTPS 주소", "예: https://wiki.example.com", SECRET_WIKI_URL);
+    secretSetting("Wiki 토큰", "읽기 권한만 있는 플러그인 전용 토큰.", SECRET_WIKI_TOKEN);
     new Setting(containerEl)
-      .setName("검색 방식")
-      .setDesc("관련 노트와 의미 검색의 결과를 가져올 곳. Wiki는 시험 중인 기능이며, 아래 Wiki 주소와 토큰이 있어야 합니다.")
-      .addDropdown((dropdown) =>
-        dropdown
-          .addOption("qdrant", "기존 방식 (Qdrant)")
-          .addOption("wiki", "Wiki (시험 중)")
-          .setValue(plugin.settings.source)
-          .onChange(async (value) => {
-            plugin.settings.source = value === "wiki" ? "wiki" : "qdrant";
+      .setName("Wiki 프로젝트")
+      .setDesc("노트를 모아 둔 프로젝트의 이름. 토큰으로 읽을 수 있는 프로젝트가 하나뿐이면 비워도 됩니다.")
+      .addText((text) => {
+        text
+          .setPlaceholder("비어 있음")
+          .setValue(plugin.settings.wikiProject)
+          .onChange((value) => {
+            plugin.settings.wikiProject = value.trim();
             this.pending.set("settings", () => plugin.saveSettings());
-            await this.saveTyped();
-          }),
-      );
-
-    new Setting(containerEl).setName("Wiki (시험 중)").setHeading();
-    secretSetting("Wiki HTTPS 주소", "예: https://wiki.example.com", SECRET_WIKI_URL, "");
-    secretSetting("Wiki 토큰", "읽기 권한만 있는 플러그인 전용 토큰.", SECRET_WIKI_TOKEN, "");
-    textSetting("Wiki 프로젝트", "노트를 모아 둔 프로젝트의 이름. 토큰으로 읽을 수 있는 프로젝트가 하나뿐이면 비워도 됩니다.", "wikiProject", "비어 있음");
-    scoreSetting("Wiki 최소 유사도", "Wiki에서 찾은 관련 노트 중 이 점수보다 낮은 것을 숨깁니다. 기존 방식과 모델이 달라 값을 따로 둡니다", "wikiMinScore");
+          });
+        text.inputEl.addEventListener("change", () => this.saveTyped());
+      });
     checkSetting("Wiki 연결 확인", "저장된 값으로 관련 노트와 검색 요청을 한 번씩 보냅니다.", "Wiki 연결 실패", async () => {
-      if (!plugin.usesWiki()) throw new Error("검색 방식을 Wiki로 바꾼 뒤 확인하세요");
       await wiki.check(plugin.wikiCall(), plugin.settings.wikiProject);
       return "Wiki에 연결됨: 관련 노트와 검색 요청이 정상입니다";
     });
 
-    new Setting(containerEl).setName("관련 노트 패널 (읽기 전용)").setHeading();
-    secretSetting("Qdrant HTTPS 주소", "예: https://qdrant.example.com (환경변수 VAULT_SEARCH_QDRANT_URL).", SECRET_URL, "VAULT_SEARCH_QDRANT_URL");
-    textSetting("컬렉션", "색인 CLI와 같은 이름 (환경변수 VAULT_SEARCH_COLLECTION, 기본 vault-notes)", "collection", "vault-notes", "VAULT_SEARCH_COLLECTION");
-    secretSetting("Basic 계정", "Qdrant 서버 앞의 프록시가 요구할 때만 넣는 \"사용자:비밀번호\" (환경변수 VAULT_SEARCH_QDRANT_BASIC_AUTH).", SECRET_BASIC, "VAULT_SEARCH_QDRANT_BASIC_AUTH");
-    secretSetting(
-      "Qdrant 읽기 전용 키",
-      "패널이 쓰는 vault-notes 읽기 전용 키(JWT) (환경변수 VAULT_RELATED_QDRANT_API_KEY).",
-      SECRET_KEY,
-      "VAULT_RELATED_QDRANT_API_KEY",
-    );
+    new Setting(containerEl).setName("관련 노트와 검색").setHeading();
     new Setting(containerEl)
       .setName("제외할 폴더·파일")
       .setDesc(
-        "패널과 의미 검색에서 뺍니다. 한 줄(또는 쉼표)에 하나씩: 폴더나 파일 경로(30_PARA/39_Archives), 어느 폴더에서나 같은 파일 이름(AGENTS.md), 패턴(**/README.md, *-Dashboard.md). 색인에서 뺄 노트는 색인용 환경 파일의 VAULT_SEARCH_EXCLUDE로 정합니다.",
+        "패널과 의미 검색에서 뺍니다. 한 줄(또는 쉼표)에 하나씩: 폴더나 파일 경로(30_PARA/39_Archives), 어느 폴더에서나 같은 파일 이름(AGENTS.md), 패턴(**/README.md, *-Dashboard.md).",
       )
       .addTextArea((text) => {
         // The placeholder must not look like a value: an empty field excludes only the personal bundle.
@@ -1143,7 +983,22 @@ class RelatedSettingTab extends PluginSettingTab {
           void this.saveTyped();
         });
       });
-    scoreSetting("최소 유사도", "이 점수보다 낮은 관련 노트를 숨깁니다", "minScore");
+    new Setting(containerEl)
+      .setName("Wiki 최소 유사도")
+      .setDesc(`이 점수보다 낮은 관련 노트를 숨깁니다 (${MIN_SCORE}–${MAX_SCORE}, 기본 ${MIN_SCORE}은 제한 없음, 예: 0.85)`)
+      .addText((text) => {
+        text
+          .setPlaceholder(String(MIN_SCORE))
+          .setValue(String(core.normalizeMinScore(plugin.settings.wikiMinScore)))
+          .onChange((value) => {
+            plugin.settings.wikiMinScore = core.normalizeMinScore(value);
+            this.pending.set("settings", () => plugin.saveSettings());
+          });
+        text.inputEl.addEventListener("change", () => {
+          text.setValue(String(core.normalizeMinScore(plugin.settings.wikiMinScore)));
+          void this.saveTyped();
+        });
+      });
     new Setting(containerEl)
       .setName("일치한 부분 보이기")
       .setDesc("목록에서 각 노트의 가장 가까운 부분을 한 줄로 보여 줍니다.")
@@ -1154,102 +1009,43 @@ class RelatedSettingTab extends PluginSettingTab {
           await this.saveTyped();
         }),
       );
-    checkSetting("연결 확인", "저장된 값으로 Qdrant에 관련 노트 패널과 같은 읽기와 벡터 검색을 시험합니다.", "연결 실패", async () => {
-      const config = plugin.config();
-      if (!config.url || !config.headers["api-key"]) throw new Error("Qdrant 주소와 읽기 전용 키가 필요합니다");
-      const found = await core.checkSearch(core.client(config, send));
-      if (found === "missing") throw new Error("컬렉션이 아직 없습니다. 이름을 확인하세요");
-      return {
-        ok: "연결됨: 읽기와 벡터 검색이 정상입니다",
-        empty: "연결됨: 컬렉션을 읽었습니다. 색인된 노트가 없어 검색은 시험하지 못했습니다",
-        unusable: "연결됨: 컬렉션을 읽었습니다. 색인이 옛 형식이라 다시 색인해야 합니다",
-      }[found];
-    });
-
-    new Setting(containerEl).setName("의미 검색").setHeading();
-    containerEl.createEl("p", {
-      cls: "setting-item-description",
-      text: "아래 검색 CLI의 query를 Node로 실행하고 위 계정과 읽기 전용 키만 넘깁니다.",
-    });
-    textSetting(
-      "검색 CLI 경로",
-      `볼트 기준 상대 경로나 절대 경로. 비우면 ${DEFAULT_CLI}`,
-      "cliPath",
-      DEFAULT_CLI,
-    );
-    textSetting(
-      "Ollama 주소",
-      "검색어를 임베딩하는 이 PC의 Ollama, 인증 없음. 예: http://127.0.0.1:11434 (환경변수 VAULT_SEARCH_OLLAMA_URL)",
-      "ollamaUrl",
-      "http://127.0.0.1:11434",
-      "VAULT_SEARCH_OLLAMA_URL",
-    );
-    textSetting("Node 실행 파일", "기본 node (PATH에서 찾음). 다르면 전체 경로", "nodePath", "node");
-    checkSetting(
-      "의미 검색 확인",
-      "검색 CLI로 짧은 검색을 한 번 실행해 Node, CLI, Ollama와 Qdrant를 함께 시험합니다.",
-      "의미 검색 실패",
-      async (signal) => `의미 검색 정상: 결과 ${(await plugin.searchRows("연결 확인", signal)).length}개`,
-    );
-
-    new Setting(containerEl).setName("색인").setHeading();
-    textSetting(
-      "색인용 환경 파일",
-      `검색 CLI가 색인할 때 읽는 파일. Qdrant와 Ollama 주소, 쓰기 키가 있어야 합니다. 플러그인은 경로만 넘기고 내용을 읽지 않습니다. 볼트 기준 상대 경로나 절대 경로. 비우면 ${DEFAULT_ENV_FILE}`,
-      "envFile",
-      DEFAULT_ENV_FILE,
-    );
-    const update = new Setting(containerEl).setName("노트 색인 갱신");
-    let button: ButtonComponent;
-    update.addButton((added) => (button = added.onClick(() => this.clickIndex())));
-    this.showIndexing = () => {
-      const running = Boolean(plugin.indexRun);
-      button.setButtonText(running ? "중지" : "갱신");
-      update.setDesc(
-        running
-          ? "색인을 확인하거나 갱신하는 중입니다. 설정을 닫아도 계속합니다."
-          : "바뀐 노트 수를 먼저 확인하고, 갱신할지 물은 뒤 실행합니다. 중지해도 다음에 남은 노트부터 이어집니다.",
-      );
-    };
-    plugin.onIndexStateChange = this.showIndexing;
-    this.showIndexing();
   }
 }
 
 export default class RelatedNotesPlugin extends Plugin {
-  cache = new RevisionCache<Related | null>();
+  cache = new RevisionCache<Related>();
   searchModals = new Set<SearchModal>();
   settings: Settings = { ...DEFAULTS };
   mode: Mode = "list";
   pinnedPath: string | null = null;
   ticket?: symbol;
-  indexRun?: AbortController;
-  queryTimeoutMs = DEFAULT_QUERY_TIMEOUT_MS;
-  onIndexStateChange = () => {};
   private settingTab?: RelatedSettingTab;
-  private pendingLegacyUrl?: string;
   private wikiSince = 0;
   private wikiBusy?: Promise<unknown>;
 
   async onload() {
     this.cache = new RevisionCache();
-    const stored = await this.loadData() as (Partial<Settings> & { url?: string; autoIndex?: unknown; lastIndexAt?: unknown }) | null;
-    const { url: legacyUrl, autoIndex: _autoIndex, lastIndexAt: _lastIndexAt, ...settings } = stored ?? {};
+    const stored = ((await this.loadData()) ?? {}) as Partial<Settings>;
+    // Keys of retired settings, an old address among them, are left out and dropped from the file.
+    const settings = Object.fromEntries(Object.keys(DEFAULTS).filter((key) => key in stored).map((key) => [key, stored[key as keyof Settings]])) as Partial<Settings>;
     this.settings = {
       ...DEFAULTS,
       ...settings,
       limit: core.normalizeLimit(settings.limit),
-      minScore: core.normalizeMinScore(settings.minScore),
       wikiMinScore: core.normalizeMinScore(settings.wikiMinScore),
     };
-    this.pendingLegacyUrl = legacyUrl || undefined;
-    if (this.pendingLegacyUrl) await this.migrateQdrantUrl();
     for (const id of LEGACY_SECRETS) this.setSecret(id, "");
+    if (Object.keys(stored).some((key) => !(key in DEFAULTS))) {
+      try {
+        await this.saveData(this.settings);
+      } catch {
+        // The next save tries again.
+      }
+    }
     const settingTab = (this.settingTab = new RelatedSettingTab(this.app, this));
     this.addSettingTab(settingTab);
     this.registerEvent(this.app.workspace.on("quit", (tasks) => {
       settingTab.abortChecks();
-      this.indexRun?.abort();
       tasks.addPromise(settingTab.saveTyped());
     }));
     try {
@@ -1270,23 +1066,12 @@ export default class RelatedNotesPlugin extends Plugin {
       },
     });
     this.addCommand({ id: "search", name: "의미 검색", callback: () => this.openSearch() });
-    this.addCommand({ id: "index-update", name: "노트 색인 갱신", callback: () => this.startOrStopIndex() });
     this.addCommand({
       id: "copy-links",
       name: "관련 노트 링크 복사",
       callback: () => this.copyLinks(this.view()?.last?.result?.items || []),
     });
     this.registerEvent(this.app.workspace.on("file-open", () => this.refresh()));
-    // Obsidian emits create for existing files during vault startup.
-    let loaded = true;
-    this.register(() => {
-      loaded = false;
-      this.indexRun?.abort();
-    });
-    this.app.workspace.onLayoutReady(() => {
-      if (loaded) this.registerEvent(this.app.vault.on("create", () => this.noteSaved()));
-    });
-    this.registerEvent(this.app.vault.on("modify", () => this.noteSaved()));
     this.registerEvent(this.app.vault.on("delete", (file) => {
       if (this.pinnedPath && file?.path === this.pinnedPath) this.pinnedPath = null;
       this.noteGone(file?.path);
@@ -1299,28 +1084,7 @@ export default class RelatedNotesPlugin extends Plugin {
 
   async saveSettings() {
     this.configChanged();
-    if (this.pendingLegacyUrl) await this.migrateQdrantUrl();
-    else await this.saveData(this.settings);
-  }
-
-  private async migrateQdrantUrl() {
-    try {
-      const url = core.qdrantUrl(this.pendingLegacyUrl);
-      const fromEnv = core.qdrantUrl(process.env.VAULT_SEARCH_QDRANT_URL);
-      let secured = Boolean(url && url === fromEnv);
-      if (!secured) {
-        if (!core.qdrantUrl(this.getSecret(SECRET_URL)) && url) this.setSecret(SECRET_URL, url);
-        secured = Boolean(core.qdrantUrl(this.getSecret(SECRET_URL)));
-      }
-      if (secured) {
-        await this.saveData(this.settings);
-        this.pendingLegacyUrl = undefined;
-        return;
-      }
-    } catch {
-      // If persistence fails, leave the legacy data in place for operator recovery.
-    }
-    new Notice("기존 Qdrant 주소를 옮기지 못해 설정 파일을 변경하지 않았습니다. HTTPS 주소를 SecretStorage에 저장하거나 기존 주소를 환경변수에 설정하세요.");
+    await this.saveData(this.settings);
   }
 
   configChanged() {
@@ -1330,14 +1094,8 @@ export default class RelatedNotesPlugin extends Plugin {
     this.refresh();
   }
 
-  // The Wiki knows a note only after it is pushed, so a save cannot change its answer.
-  private noteSaved() {
-    if (!this.usesWiki()) this.configChanged();
-  }
-
   // Nothing is asked for here either: the note leaves the panel, and the next opening asks again.
   private noteGone(path: string) {
-    if (!this.usesWiki()) return this.configChanged();
     this.cache.clear();
     for (const modal of this.searchModals) modal.invalidate();
     const view = this.view();
@@ -1345,10 +1103,6 @@ export default class RelatedNotesPlugin extends Plugin {
       this.ticket = Symbol("gone");
       view.render(NO_NOTE);
     } else view?.drop(path);
-  }
-
-  async isCurrent(path: string, sha: string): Promise<boolean> {
-    return (await this.fileState(path, sha)) === "current";
   }
 
   async fileState(path: string, sha: string): Promise<FileState> {
@@ -1361,10 +1115,6 @@ export default class RelatedNotesPlugin extends Plugin {
     } catch {
       return "missing";
     }
-  }
-
-  usesWiki() {
-    return this.settings.source === "wiki";
   }
 
   wikiCall() {
@@ -1402,7 +1152,7 @@ export default class RelatedNotesPlugin extends Plugin {
           ...this.wikiFilter(),
           limit: core.normalizeLimit(this.settings.limit),
           minScore: this.settings.wikiMinScore,
-        })))!;
+        })));
       if (ticket === this.ticket) view.render(result.message ?? "", file, result);
     } catch (error) {
       if (ticket === this.ticket) view.render(`Wiki에서 불러오지 못했습니다: ${(error as Error).message}`, file);
@@ -1435,14 +1185,6 @@ export default class RelatedNotesPlugin extends Plugin {
     const storage = extra(this.app).secretStorage!;
     if (value) storage.setSecret(id, value);
     else storage.deleteSecret?.(id);
-  }
-
-  saved(): Saved {
-    return { ...this.settings, url: this.getSecret(SECRET_URL), basic: this.getSecret(SECRET_BASIC), key: this.getSecret(SECRET_KEY) };
-  }
-
-  config() {
-    return core.readConfig(process.env, this.saved());
   }
 
   setMode(mode: Mode) {
@@ -1541,159 +1283,6 @@ export default class RelatedNotesPlugin extends Plugin {
     return false;
   }
 
-  async searchRows(text: string, signal?: AbortSignal) {
-    const rows = await this.runCli("query", text, signal);
-    if (!Array.isArray(rows) || !rows.every(core.isSearchRow)) {
-      throw new Error("검색 CLI 응답 계약이 호환되지 않습니다. CLI와 플러그인 버전을 확인하세요.");
-    }
-    return rows;
-  }
-
-  // Semantic search with the saved values in the child's environment.
-  runCli(command: "query", text: string, signal?: AbortSignal): Promise<unknown> {
-    if (command !== "query") return Promise.reject(new Error("플러그인은 검색 CLI의 query만 실행합니다."));
-    const env = core.cliEnv(process.env, this.saved());
-    return this.spawnCli(
-      env,
-      (script, vault) => {
-        if (!env.VAULT_SEARCH_QDRANT_READ_KEY) throw new Error("검색에 Qdrant 읽기 전용 키가 필요합니다.");
-        if (!env.VAULT_SEARCH_QDRANT_URL) throw new Error("검색에 Qdrant HTTPS 주소가 필요합니다.");
-        return [script, "query", "--json", "--limit", "30", "--vault", vault, "--", text];
-      },
-      { signal, timeoutMs: this.queryTimeoutMs },
-    );
-  }
-
-  private runIndex(options: string[], signal: AbortSignal) {
-    return this.spawnCli(
-      core.indexEnv(process.env),
-      (script, vault) => {
-        const envFile = core.vaultPath(vault, this.settings.envFile, DEFAULT_ENV_FILE);
-        if (!fs.existsSync(envFile)) throw new Error(`${(this.settings.envFile || "").trim() || DEFAULT_ENV_FILE}가 없습니다`);
-        return [`--env-file=${envFile}`, script, "index", `--vault=${vault}`, ...options];
-      },
-      { signal, isIndex: true },
-    );
-  }
-
-  private notifyIndexState() {
-    this.onIndexStateChange();
-    const label = this.indexRun ? "중지" : "노트 색인 갱신";
-    for (const el of this.view()?.contentEl.querySelectorAll(".vrn-inline-action") ?? []) (el as HTMLElement).setText(label);
-    for (const modal of this.searchModals) {
-      for (const el of modal.contentEl.querySelectorAll(".vrn-inline-action")) (el as HTMLElement).setText(label);
-    }
-  }
-
-  async startOrStopIndex(): Promise<void> {
-    if (this.indexRun) {
-      this.indexRun.abort();
-      return;
-    }
-    const run = this.updateIndex();
-    this.notifyIndexState();
-    try {
-      const done = await run;
-      if (done) new Notice(done, 0);
-    } catch (error) {
-      new Notice(`색인 갱신 실패: ${(error as Error).message}`, 0);
-    } finally {
-      this.notifyIndexState();
-    }
-  }
-
-  // Previews, asks, then updates. Returns what to tell the user; "" when they chose nothing.
-  async updateIndex(): Promise<string> {
-    const { signal } = (this.indexRun = new AbortController());
-    let started = false;
-    try {
-      const plan = core.indexSummary(await this.runIndex(["--prune", "--dry-run"], signal));
-      signal.throwIfAborted();
-      // An empty or unsynced vault would offer to remove the whole index.
-      if (!plan.files) throw new Error("볼트에서 색인할 노트를 찾지 못했습니다");
-      if (!plan.changed && !plan.deleted) return `색인이 최신입니다: 노트 ${plan.files}개`;
-      const prune = await new Promise<boolean | undefined>((resolve) => {
-        const modal = new IndexModal(this.app, plan, resolve);
-        signal.addEventListener("abort", () => modal.close(), { once: true });
-        modal.open();
-      });
-      if (prune === undefined || signal.aborted) return "";
-      started = true;
-      const done = core.indexSummary(await this.runIndex(prune ? ["--prune"] : [], signal));
-      return `색인을 갱신했습니다: 갱신 ${done.changed}개${prune ? `, 정리 ${done.deleted}개` : ""}`;
-    } catch (error) {
-      if (signal.aborted) return `색인 갱신을 중지했습니다.${started ? " 다시 누르면 남은 노트부터 이어집니다." : ""}`;
-      throw error;
-    } finally {
-      this.indexRun = undefined;
-      // A stopped or failed run can have changed part of the index.
-      if (started) this.noteSaved();
-    }
-  }
-
-  // Runs the CLI with Node and returns its parsed JSON output.
-  private async spawnCli(
-    env: Env,
-    args: (script: string, vault: string) => string[],
-    options: { signal?: AbortSignal; timeoutMs?: number; isIndex?: boolean } = {},
-  ): Promise<unknown> {
-    const { signal, timeoutMs, isIndex } = options;
-    if (signal?.aborted) throw new Error("CLI 실행을 중단했습니다.");
-    const adapter = this.app.vault.adapter;
-    if (!(adapter instanceof FileSystemAdapter)) throw new Error("데스크톱 볼트가 아닙니다");
-    const vault = adapter.getBasePath();
-    const script = core.cliScript(vault, this.settings.cliPath);
-    const shown = (this.settings.cliPath || "").trim() || DEFAULT_CLI;
-    if (!fs.existsSync(script)) throw new Error(`${shown}가 없습니다`);
-    const argv = args(script, vault);
-    return new Promise((resolve, reject) => {
-      const child = spawn(this.settings.nodePath || "node", argv, { cwd: vault, env, windowsHide: true });
-      let settled = false;
-      let timer: ReturnType<typeof setTimeout> | undefined;
-      const finish = (fn: () => void) => {
-        if (settled) return;
-        settled = true;
-        if (timer) clearTimeout(timer);
-        signal?.removeEventListener("abort", onAbort);
-        fn();
-      };
-      const onAbort = () => {
-        finish(() => reject(new Error("CLI 실행을 중단했습니다.")));
-        child.kill();
-      };
-      signal?.addEventListener("abort", onAbort, { once: true });
-      if (timeoutMs && timeoutMs > 0) {
-        timer = setTimeout(() => {
-          finish(() => reject(new Error("검색 CLI가 제한 시간 안에 끝나지 않았습니다. Ollama와 Qdrant 상태를 확인하세요.")));
-          child.kill();
-        }, timeoutMs);
-        timer.unref?.();
-      }
-      let stdout = "";
-      let stderr = "";
-      child.stdout.on("data", (d) => (stdout += d));
-      child.stderr.on("data", (d) => (stderr += d));
-      child.on("error", (error: NodeJS.ErrnoException) =>
-        finish(() => reject(new Error(`Node를 실행하지 못했습니다: ${error.code || error.message}`))),
-      );
-      child.on("close", (code) => {
-        if (settled) return;
-        if (code !== 0) {
-          // The CLI redacts its own secrets; keep only its first message line.
-          finish(() => reject(new Error(stderr.split(/\r?\n/u).find(Boolean) || `종료 코드 ${code}`)));
-          return;
-        }
-        try {
-          const parsed = core.parseCliJson(stdout);
-          if (stderr.trim()) new Notice(`검색 CLI가 경고를 반환했습니다.${isIndex ? "" : " 결과가 일부 빠졌을 수 있습니다."}`);
-          finish(() => resolve(parsed));
-        } catch {
-          finish(() => reject(new Error("CLI 출력을 읽지 못했습니다")));
-        }
-      });
-    });
-  }
-
   async openView() {
     let leaf = this.app.workspace.getLeavesOfType(VIEW_TYPE)[0];
     if (!leaf) {
@@ -1722,43 +1311,7 @@ export default class RelatedNotesPlugin extends Plugin {
       view.render(NO_NOTE);
       return;
     }
-    if (this.usesWiki()) return this.refreshFromWiki(view, file, ticket);
-    const config = this.config();
-    if (!config.url || !config.headers["api-key"]) {
-      view.render(
-        "설정 › Vault Related Notes에서 Qdrant 주소와 읽기 전용 키를 넣으세요. 사용자 환경변수(VAULT_SEARCH_QDRANT_URL, VAULT_RELATED_QDRANT_API_KEY)도 됩니다.",
-        file,
-      );
-      return;
-    }
-    view.render("찾는 중…", file);
-    try {
-      const result = await this.cache.get(file.path, async () => {
-        const exclude = core.patterns(this.settings.exclude);
-        const limit = core.normalizeLimit(this.settings.limit);
-        const minScore = core.normalizeMinScore(this.settings.minScore);
-        return core.related(core.client(config, send), file.path, limit, exclude, (path, sha) => this.isCurrent(path, sha), minScore);
-      });
-      if (ticket !== this.ticket) return;
-      if (!result) {
-        view.render(
-          "현재 노트와 일치하는 색인이 없습니다. 수정된 노트라면 설정에서 노트 색인을 갱신하세요. 색인 범위 밖이거나 제외한 파일이면 관련 노트를 표시하지 않습니다.",
-          file,
-          undefined,
-          true,
-        );
-      } else {
-        const stale = Boolean(result.withheld);
-        const message = stale
-          ? "삭제됐거나 색인 뒤 수정된 자료를 숨겼습니다. 설정에서 노트 색인을 갱신하세요."
-          : result.items.length ? "" : "관련 노트가 없습니다.";
-        view.render(message, file, result, stale);
-      }
-    } catch (error) {
-      if (ticket !== this.ticket) return;
-      view.render(`불러오지 못했습니다: ${(error as Error).message}`, file);
-      new Notice("관련 노트를 Qdrant에서 불러오지 못했습니다");
-    }
+    await this.refreshFromWiki(view, file, ticket);
   }
 
   onunload() {

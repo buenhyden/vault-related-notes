@@ -8,8 +8,6 @@ import path from "node:path";
 import test from "node:test";
 import {
   core,
-  DEFAULT_CLI,
-  DEFAULT_QUERY_TIMEOUT_MS,
   DEFAULTS,
   LIMIT,
   MAX_LIMIT,
@@ -18,198 +16,11 @@ import {
   MIN_SCORE,
   RevisionCache,
 } from "../../src/core.ts";
-import { BASIC, DEFAULT_ENV as env, fakeSend, KEY, point } from "./helpers.mjs";
 
 const repoRoot = path.resolve(import.meta.dirname, "../..");
-const source = ["src/main.ts", "src/core.ts"]
+const source = ["src/main.ts", "src/core.ts", "src/wiki.ts"]
   .map((file) => readFileSync(path.join(repoRoot, file), "utf8"))
   .join("\n");
-
-test("uses only the read-only key and the Basic credential", () => {
-  const config = core.readConfig(env);
-  assert.equal(config.url, "https://qdrant.example");
-  assert.equal(config.collection, "vault-notes");
-  assert.deepEqual(config.headers, {
-    authorization: `Basic ${Buffer.from(BASIC).toString("base64")}`,
-    "api-key": KEY,
-  });
-});
-
-test("values saved in settings win over environment variables, empty ones fall back", () => {
-  const saved = {
-    url: "https://saved.example/",
-    collection: "notes-b",
-    basic: "saved:pw",
-    key: "saved-key",
-  };
-  const config = core.readConfig(env, saved);
-  assert.equal(config.url, "https://saved.example");
-  assert.equal(config.collection, "notes-b");
-  assert.deepEqual(config.headers, {
-    authorization: `Basic ${Buffer.from("saved:pw").toString("base64")}`,
-    "api-key": "saved-key",
-  });
-  const fallback = core.readConfig(env, { url: "", collection: "", basic: "", key: "" });
-  assert.deepEqual(fallback, core.readConfig(env));
-  assert.deepEqual(core.readConfig({}, {}).headers, {});
-});
-
-test("invalid or non-HTTPS Qdrant addresses do not reach the transport", async () => {
-  for (const url of [
-    "http://qdrant.example",
-    "https://u:p@qdrant.example",
-    "https://qdrant.example/?x=1",
-    "https://qdrant.example/?",
-    "https://qdrant.example/#",
-    "invalid",
-  ]) {
-    const config = core.readConfig(env, { url });
-    assert.equal(config.url, "");
-    assert.equal(core.cliEnv(env, { url }).VAULT_SEARCH_QDRANT_URL, undefined);
-    await assert.rejects(
-      core.client({ ...config, url }, () => assert.fail("request was sent"))("/points/scroll", {}),
-      /HTTPS/u,
-    );
-  }
-});
-
-test("neighbours are limited to the open note's embedding contract", async () => {
-  const calls = [];
-  const own = point("p1", "20_ZK/a.md", 1);
-  own.payload.embed_contract = "c2";
-  const call = core.client(
-    core.readConfig(env),
-    fakeSend([own, point("p2", "20_ZK/b.md", 0.9)], calls),
-  );
-  await core.related(call, "20_ZK/a.md", 10);
-  const query = JSON.parse(calls.find((c) => c.url.endsWith("/points/query")).body);
-  assert.deepEqual(query.filter.must, [{ key: "embed_contract", match: { value: "c2" } }]);
-});
-
-test("a note without a contract is not indexed; a mixed note averages one contract only", async () => {
-  const legacy = point("p1", "20_ZK/a.md", 1);
-  delete legacy.payload.embed_contract;
-  const call = core.client(core.readConfig(env), fakeSend([legacy], []));
-  assert.equal(await core.related(call, "20_ZK/a.md", 10), null);
-  const calls = [];
-  const older = point("p2", "20_ZK/a.md", 1);
-  older.payload.embed_contract = "c0";
-  const mixed = core.client(
-    core.readConfig(env),
-    // The stale chunk comes back first; the contract most chunks carry still wins.
-    fakeSend([older, point("p1", "20_ZK/a.md", 1), point("p3", "20_ZK/a.md", 1)], calls),
-  );
-  await core.related(mixed, "20_ZK/a.md", 10);
-  const query = JSON.parse(calls.find((c) => c.url.endsWith("/points/query")).body);
-  assert.deepEqual(query.query.recommend.positive, ["p1", "p3"]);
-  assert.deepEqual(query.filter.must, [{ key: "embed_contract", match: { value: "c1" } }]);
-});
-
-test("related notes come from the note's own chunks, one row per other note", async () => {
-  const points = [
-    point("a0", "20_ZK/a.md", 1),
-    point("a1", "20_ZK/a.md", 1),
-    point("b0", "20_ZK/b.md", 0.71, "Intro", [0, 1]),
-    point("b1", "20_ZK/b.md", 0.93, "Detail", [1, 0.1]),
-    point("c0", "30_PARA/c.md", 0.8, "", [1, 0]),
-    point("d0", "10_Inbox/d.md", 0.6, "", [0, 1]),
-  ];
-  const calls = [];
-  const call = core.client(core.readConfig(env), fakeSend(points, calls));
-  const { items, edges } = await core.related(call, "20_ZK/a.md", 10);
-  assert.deepEqual(
-    items.map((i) => [i.path, i.score, i.heading]),
-    [
-      ["20_ZK/b.md", 0.93, "Detail"],
-      ["30_PARA/c.md", 0.8, ""],
-      ["10_Inbox/d.md", 0.6, ""],
-    ],
-  );
-  assert.ok(
-    items.every((i) => !("vector" in i) && !("id" in i)),
-    "vectors and point ids are not kept after the edges",
-  );
-  // b's best chunk [1, 0.1] is close to c [1, 0]; d [0, 1] is close to neither.
-  assert.deepEqual(
-    edges.map(([i, j]) => [i, j]),
-    [[0, 1]],
-  );
-  const query = JSON.parse(calls[1].body);
-  assert.equal(query.with_vector, false, "80 chunks come without their vectors");
-  assert.equal(calls.length, 3);
-  assert.ok(calls[2].url.endsWith("/collections/vault-notes/points"));
-  assert.deepEqual(JSON.parse(calls[2].body), {
-    ids: ["b1", "c0", "d0"],
-    with_payload: false,
-    with_vector: true,
-  });
-  assert.deepEqual(query.query.recommend.positive, ["a0", "a1"]);
-  assert.ok(
-    calls.every((c) => c.url.startsWith("https://qdrant.example/collections/vault-notes/")),
-  );
-  assert.ok(calls.every((c) => !JSON.stringify(c).includes("fake-write-key")));
-});
-
-test("a graph line needs two notes, and a point that is gone only loses its line", async () => {
-  const own = point("a0", "20_ZK/a.md", 1);
-  const one = [];
-  const single = core.client(core.readConfig(env), fakeSend([own, point("b0", "20_ZK/b.md", 0.9)], one));
-  assert.equal((await core.related(single, "20_ZK/a.md", 10)).items.length, 1);
-  assert.equal(one.length, 2, "one note has no lines, so no vector is read");
-  const points = [own, point("b0", "20_ZK/b.md", 0.9), point("c0", "20_ZK/c.md", 0.8), point("d0", "20_ZK/d.md", 0.7)];
-  for (const [gone, lines] of [[(r) => r.slice(1), 1], [() => null, 0]]) {
-    const call = core.client(core.readConfig(env), fakeSend(points, []));
-    const result = await core.related(async (route, body) => {
-      const answer = await call(route, body);
-      return route === "/points" ? gone(answer) : answer;
-    }, "20_ZK/a.md", 10);
-    assert.equal(result.items.length, 3);
-    assert.equal(result.edges.length, lines);
-  }
-});
-
-test("a refused vector request fails the lookup", async () => {
-  const points = ["a", "b", "c"].map((name) => point(name, `20_ZK/${name}.md`, 0.9));
-  const send = fakeSend(points, []);
-  const call = core.client(core.readConfig(env), async (request) =>
-    request.url.endsWith("/points") ? { status: 403, headers: {}, json: {} } : send(request));
-  await assert.rejects(core.related(call, "20_ZK/a.md", 10), /HTTP 403/u);
-});
-
-test("an unindexed note returns null without a query", async () => {
-  const calls = [];
-  const call = core.client(core.readConfig(env), fakeSend([], calls));
-  assert.equal(await core.related(call, "10_Inbox/new.md"), null);
-  assert.equal(calls.length, 1);
-});
-
-test("only current source chunks and current existing neighbours are displayed", async () => {
-  const own = point("a", "20_ZK/a.md", 1);
-  own.payload.file_sha256 = "current-a";
-  const current = point("b", "20_ZK/b.md", 0.9);
-  current.payload.file_sha256 = "current-b";
-  const stale = point("c", "20_ZK/c.md", 0.8);
-  stale.payload.file_sha256 = "old";
-  const missing = point("d", "20_ZK/deleted.md", 0.7);
-  missing.payload.file_sha256 = "gone";
-  const read = async (p, sha) =>
-    ({ "20_ZK/a.md": "current-a", "20_ZK/b.md": "current-b", "20_ZK/c.md": "new" }[p] === sha);
-  const calls = [];
-  const call = core.client(core.readConfig(env), fakeSend([own, current, stale, missing], calls));
-  const result = await core.related(call, "20_ZK/a.md", 10, [], read);
-  assert.deepEqual(
-    result.items.map((item) => item.path),
-    ["20_ZK/b.md"],
-  );
-  assert.equal(result.withheld, 2);
-  assert.equal(
-    await core.related(call, "20_ZK/a.md", 10, [], async () => false),
-    null,
-  );
-  const before = calls.length;
-  assert.equal(await core.related(call, "20_ZK/a.md", 10, ["20_ZK"], read), null);
-  assert.equal(calls.length, before, "an excluded source does not query Qdrant");
-});
 
 test("an invalidated pending lookup cannot repopulate the path cache", async () => {
   const cache = new RevisionCache();
@@ -231,28 +42,6 @@ test("an invalidated pending lookup cannot repopulate the path cache", async () 
   assert.equal(await cache.get("a", async () => "changed"), "changed");
 });
 
-test("login pages and HTTP errors fail without echoing credentials", async () => {
-  for (const response of [
-    { status: 200, headers: { "content-type": "text/html" } },
-    { status: 401, headers: {} },
-  ]) {
-    const call = core.client(core.readConfig(env), async () => response);
-    await assert.rejects(call("/points/scroll", {}), (error) => {
-      assert.ok(!error.message.includes(KEY) && !error.message.includes(BASIC));
-      return true;
-    });
-  }
-});
-
-test("edges keep only close pairs, strongest first, up to the cap", () => {
-  const v = [[1, 0], [0.9, 0.1], [0, 1], [0.95, 0.05], null];
-  const edges = core.edges(v, 0.6, 2);
-  assert.equal(edges.length, 2);
-  assert.ok(edges[0][2] >= edges[1][2]);
-  assert.ok(edges.every(([i, j]) => ![i, j].includes(2) && ![i, j].includes(4)));
-  assert.equal(core.cosine([0, 0], [1, 0]), 0);
-});
-
 test("layout puts closer notes nearer the centre and keeps every node in the box", () => {
   const items = [0.9, 0.8, 0.7, 0.5].map((score, i) => ({ path: `20_ZK/${i}.md`, score }));
   const pos = core.layout(items);
@@ -269,32 +58,14 @@ test("layout puts closer notes nearer the centre and keeps every node in the box
   assert.equal(core.rootClass("40_Journal/a.md"), "vrn-other");
 });
 
-test("excluded folders and files drop out; a heading-only best chunk borrows the next excerpt", async () => {
-  const points = [
-    point("a0", "20_ZK/a.md", 1),
-    {
-      ...point("b0", "30_PARA/39_Archives/b.md", 0.95),
-      payload: { path: "30_PARA/39_Archives/b.md", title: "b" },
-    },
-    { ...point("g0", "20_ZK/AGENTS.md", 0.94), payload: { path: "20_ZK/AGENTS.md", title: "g" } },
-    {
-      ...point("c0", "20_ZK/c.md", 0.9),
-      payload: { path: "20_ZK/c.md", title: "c", text: "## 상세 설명" },
-    },
-    {
-      ...point("c1", "20_ZK/c.md", 0.85),
-      payload: { path: "20_ZK/c.md", title: "c", text: "### H\nfirst   line\nsecond" },
-    },
-  ];
-  const call = core.client(core.readConfig(env), fakeSend(points, []));
-  const exclude = core.patterns("30_PARA/39_Archives, ,\nAGENTS.md");
-  assert.deepEqual(exclude, ["30_PARA/39_Archives", "AGENTS.md"]);
-  const { items } = await core.related(call, "20_ZK/a.md", 10, exclude);
-  assert.deepEqual(
-    items.map((i) => [i.path, i.score, i.excerpt]),
-    [["20_ZK/c.md", 0.9, "first line second"]],
-  );
+test("an excerpt drops headings and line breaks and stays short", () => {
+  assert.equal(core.excerpt("### H\nfirst   line\nsecond"), "first line second");
+  assert.equal(core.excerpt("## 상세 설명"), "");
   assert.equal(core.excerpt("x".repeat(300)).length, 160);
+});
+
+test("the plugin starts no process and reads no environment variable", () => {
+  assert.doesNotMatch(source, /child_process|process\.env|node:fs/u);
 });
 
 // isExcluded of the vault's search CLI (blog-data scripts/lib/search/vault-semantic-search.mjs
@@ -342,27 +113,11 @@ test("synthetic exclusion contract matches the pinned blog-data implementation",
   }
 });
 
-test("the personal bundle is excluded whatever the patterns say, as in the CLI", async () => {
+test("the personal bundle is excluded whatever the patterns say, as in the CLI", () => {
   const fixture = JSON.parse(
     readFileSync(path.join(repoRoot, "tests/application/fixtures/exclusion-contract.json"), "utf8"),
   );
   for (const [file, expected] of fixture.without_patterns) assert.equal(core.excluded(file, []), expected, file);
-
-  const personal = "30_PARA/R-Personal-Briefing/a.md";
-  assert.equal(await core.related(async () => assert.fail("no Qdrant request"), personal, 10, []), null);
-  const point = (id, file) => ({ id, score: 1, payload: { path: file, embed_contract: "c1", file_sha256: "s" } });
-  const call = async (route, body) =>
-    route === "/points/query"
-      ? { points: [point(2, personal), point(3, "20_ZK/b.md")] }
-      : { points: body.filter ? [point(1, "20_ZK/a.md")] : [point(2, personal), point(1, "20_ZK/a.md")] };
-  const { items } = await core.related(call, "20_ZK/a.md", 10, []);
-  assert.deepEqual(items.map((i) => i.path), ["20_ZK/b.md"]);
-
-  // Chunks indexed before the rule stay stored until a prune; they must not fail the check.
-  assert.equal(await core.checkSearch(call), "ok");
-  for (const file of [personal, personal.replaceAll("/", "\\")]) {
-    assert.equal(await core.checkSearch(async () => ({ points: [point(2, file)] })), "empty", file);
-  }
 });
 
 test("characters that cannot be seen are shown as their code, and links keep the original text", () => {
@@ -414,7 +169,7 @@ test("force layout settles every note inside the box with a gap between them", (
   assert.deepEqual(core.forceLayout([], []), []);
 });
 
-test("link list, CLI environment and CLI output parsing", () => {
+test("link list", () => {
   assert.equal(
     core.linkList([
       { path: "20_ZK/a.md", title: "A" },
@@ -422,92 +177,6 @@ test("link list, CLI environment and CLI output parsing", () => {
     ]),
     "- [[20_ZK/a|A]]\n- [[30_PARA/b c|B]]",
   );
-  const childEnv = core.cliEnv(
-    { Path: "p", VAULT_SEARCH_QDRANT_URL: "https://env.example", VAULT_SEARCH_EXCLUDE: "" },
-    {
-      url: "",
-      basic: "u:p",
-      ollamaUrl: "https://o",
-      ollamaBasic: "leftover:basic",
-      collection: "",
-    },
-  );
-  assert.equal(childEnv.PATH, "p");
-  assert.equal(childEnv.NODE_USE_SYSTEM_CA, "1");
-  assert.equal(
-    childEnv.VAULT_SEARCH_QDRANT_URL,
-    "https://env.example",
-    "empty saved value keeps the inherited one",
-  );
-  assert.equal(childEnv.VAULT_SEARCH_QDRANT_BASIC_AUTH, "u:p");
-  assert.equal(childEnv.VAULT_SEARCH_OLLAMA_URL, "https://o");
-  assert.equal(
-    childEnv.VAULT_SEARCH_EXCLUDE,
-    "",
-    "explicitly disabling default exclusions is preserved",
-  );
-  assert.ok(!("VAULT_SEARCH_OLLAMA_BASIC_AUTH" in childEnv));
-  assert.deepEqual(core.parseCliJson('{"files":3,"skipped":3}\n'), { files: 3, skipped: 3 });
-  assert.deepEqual(core.parseCliJson("noise\n[1,2]\n"), [1, 2]);
-});
-
-test("no CLI child gets a write key from the plugin", () => {
-  const parent = {
-    PATH: "p",
-    VAULT_SEARCH_QDRANT_API_KEY: "fake-env-write",
-    Vault_Search_Qdrant_Api_Key: "fake-case-write",
-    CUSTOM_QDRANT_ADMIN_TOKEN: "fake-admin",
-    NODE_OPTIONS: "fake-runtime-override",
-  };
-  const storage = { key: "fake-read", writeKey: "fake-store-write" };
-  const cases = [
-    ["storage only", {}, storage],
-    ["environment only", parent, { key: "fake-read" }],
-    ["both", parent, storage],
-  ];
-  for (const [name, parentEnv, saved] of cases) {
-    const child = core.cliEnv(parentEnv, saved);
-    assert.ok(
-      !Object.keys(child).some((key) => key.toUpperCase() === "VAULT_SEARCH_QDRANT_API_KEY"),
-      `${name}: no write key`,
-    );
-    assert.equal(child.CUSTOM_QDRANT_ADMIN_TOKEN, undefined, `${name}: no unrelated admin key`);
-    assert.equal(child.NODE_OPTIONS, undefined, `${name}: no inherited Node startup flags`);
-    assert.equal(child.VAULT_SEARCH_QDRANT_READ_KEY, "fake-read", `${name}: read key kept`);
-    assert.equal(child.NODE_USE_SYSTEM_CA, "1", `${name}: system CA kept`);
-  }
-  // The index child finds every value in the env file that Node loads for it.
-  assert.deepEqual(
-    core.indexEnv({ ...parent, VAULT_RELATED_QDRANT_API_KEY: "fake-read", VAULT_SEARCH_QDRANT_URL: "https://q.example" }),
-    { NODE_USE_SYSTEM_CA: "1", PATH: "p" },
-  );
-  // The retired write key is only deleted, never read for use, and nothing indexes on its own.
-  assert.doesNotMatch(source, /VAULT_SEARCH_QDRANT_API_KEY|maybeAutoIndex|addToggle[^;]*autoIndex/u);
-  assert.match(source, /LEGACY_SECRETS = \[[^\]]*"vault-related-notes-write-key"/u);
-  assert.equal(
-    core.cliEnv({ VAULT_RELATED_QDRANT_API_KEY: "fake-env-read" }, {}).VAULT_SEARCH_QDRANT_READ_KEY,
-    "fake-env-read",
-    "the panel's environment read key reaches the query",
-  );
-});
-
-test("the search CLI path defaults to the vault's script and accepts relative or absolute", () => {
-  assert.equal(DEFAULTS.cliPath, "scripts/ops/vault-semantic-search.mjs");
-  assert.equal(DEFAULTS.envFile, ".env");
-  const vault = path.resolve("vault-root");
-  assert.equal(core.cliScript(vault, ""), path.join(vault, DEFAULT_CLI));
-  assert.equal(core.cliScript(vault, undefined), path.join(vault, DEFAULT_CLI));
-  assert.equal(core.cliScript(vault, "  tools/search.mjs "), path.join(vault, "tools/search.mjs"));
-  const absolute = path.resolve("elsewhere", "search.mjs");
-  assert.equal(core.cliScript(vault, absolute), absolute);
-});
-
-test("the index summary must hold whole counts that fit together", () => {
-  const good = { files: 5, skipped: 3, embedded_chunks: 9, deleted_paths: 1 };
-  assert.deepEqual(core.indexSummary(good), { files: 5, changed: 2, deleted: 1 });
-  for (const bad of [null, [], {}, { ...good, files: "5" }, { ...good, deleted_paths: -1 }, { ...good, skipped: 6 }]) {
-    assert.throws(() => core.indexSummary(bad), /호환되지 않습니다/u);
-  }
 });
 
 test("isVaultMarkdownPath accepts vault-relative markdown paths and rejects unsafe traversal", () => {
@@ -532,62 +201,6 @@ test("isVaultMarkdownPath accepts vault-relative markdown paths and rejects unsa
   }
 });
 
-test("isSearchRow validates current and changed CLI rows and rejects incompatible payloads", () => {
-  const sha = "a".repeat(64);
-  assert.equal(
-    core.isSearchRow({
-      path: "20_ZK/a.md",
-      score: 0.85,
-      title: "A",
-      heading: "Intro",
-      source: "current",
-      file_sha256: sha,
-    }),
-    true,
-  );
-  assert.equal(
-    core.isSearchRow({ path: "20_ZK/b.md", score: 0.5, source: "changed" }),
-    true,
-  );
-  for (const bad of [
-    null,
-    "row",
-    { path: "../escape.md", score: 0.8, source: "changed" },
-    { path: "20_ZK/a.md", score: Number.NaN, source: "changed" },
-    { path: "20_ZK/a.md", score: Number.POSITIVE_INFINITY, source: "changed" },
-    { path: "20_ZK/a.md", score: 0.8, title: 42, source: "changed" },
-    { path: "20_ZK/a.md", score: 0.8, heading: 42, source: "changed" },
-    { path: "20_ZK/a.md", score: 0.8, source: "current" },
-    { path: "20_ZK/a.md", score: 0.8, source: "current", file_sha256: "not-a-sha" },
-    { path: "20_ZK/a.md", score: 0.8, source: "current", file_sha256: "A".repeat(64) },
-    { path: "20_ZK/a.md", score: 0.8, source: "legacy", file_sha256: sha },
-  ]) {
-    assert.equal(core.isSearchRow(bad), false, JSON.stringify(bad));
-  }
-});
-
-test("client returns null on HTTP 404 and related withholds candidates missing file_sha256", async () => {
-  const missingCollection = core.client(core.readConfig(env), async () => ({
-    status: 404,
-    headers: { "content-type": "application/json" },
-  }));
-  assert.equal(await missingCollection("/points/scroll", {}), null);
-
-  const own = point("a", "20_ZK/a.md", 1);
-  own.payload.file_sha256 = "sha-a";
-  const withoutSha = point("b", "20_ZK/b.md", 0.9);
-  const call = core.client(core.readConfig(env), fakeSend([own, withoutSha], []));
-  const result = await core.related(
-    call,
-    "20_ZK/a.md",
-    10,
-    [],
-    async (p, sha) => p === "20_ZK/a.md" && sha === "sha-a",
-  );
-  assert.deepEqual(result.items, []);
-  assert.equal(result.withheld, 1);
-});
-
 test("manifest.json and package.json stay version-synchronized for BRAT releases", () => {
   const manifest = JSON.parse(readFileSync(path.join(repoRoot, "manifest.json"), "utf8"));
   const pkg = JSON.parse(readFileSync(path.join(repoRoot, "package.json"), "utf8"));
@@ -601,56 +214,6 @@ test("manifest.json and package.json stay version-synchronized for BRAT releases
   );
 });
 
-test("a failed request names the server's reason, shortened and without credentials", async () => {
-  const config = core.readConfig(env);
-  const message = async (response) => {
-    try {
-      await core.client(config, async () => response)("/points/query", {});
-    } catch (error) {
-      return error.message;
-    }
-    return assert.fail("no error");
-  };
-  const failed = (error, status = 500) => ({ status, json: { status: { error } } });
-  assert.match(await message(failed("1 of 1 read operations failed:\n  Timeout error: Operation 'Search' timed out after 59.9s")), /HTTP 500: .*제한 시간/u);
-  assert.equal(await message(failed("Not found:\n  Vector", 400)), "Qdrant HTTP 400: Not found: Vector");
-  assert.ok((await message(failed("x".repeat(5000)))).length < 250);
-  const basic = Buffer.from(BASIC).toString("base64");
-  const echoed = await message(failed(`${KEY} Basic ${basic} ${basic} ${BASIC} ${BASIC.split(":")[1]}`));
-  for (const value of [KEY, basic, BASIC, BASIC.split(":")[1]]) assert.ok(!echoed.includes(value), echoed);
-  const gateway = { status: 504, headers: { "content-type": "text/html" }, get json() { throw new SyntaxError("not JSON"); } };
-  assert.equal(await message(gateway), "Qdrant HTTP 504", "a proxy's error page is not a login page");
-  const notJson = { status: 502, get json() { throw new SyntaxError("not JSON"); } };
-  assert.equal(await message(notJson), "Qdrant HTTP 502");
-});
-
-test("the search check sends the panel's own requests for a stored note", async () => {
-  const run = async (check, first, own, found) => {
-    const sent = [];
-    const answers = [first, own, found];
-    const result = check(async (route, body) => {
-      sent.push([route, body]);
-      return answers[sent.length - 1];
-    });
-    return { sent, result: await result };
-  };
-  const chunk = { id: 7, payload: { path: "a.md", embed_contract: "c1", file_sha256: "s" } };
-  const page = { points: [chunk] };
-  assert.equal((await run(core.checkSearch, null)).result, "missing");
-  assert.equal((await run(core.checkSearch, { points: [] })).result, "empty");
-  const checked = await run(core.checkSearch, page, page, { points: [] });
-  assert.equal(checked.result, "ok");
-  const panel = await run((call) => core.related(call, "a.md"), page, { points: [] });
-  assert.deepEqual(checked.sent.slice(1), panel.sent);
-  const old = { points: [{ id: 7, payload: { path: "a.md" } }] };
-  assert.equal((await run(core.checkSearch, old, old)).result, "unusable");
-  const noHash = { points: [{ id: 7, payload: { path: "a.md", embed_contract: "c1" } }] };
-  assert.equal((await run(core.checkSearch, noHash, noHash)).result, "unusable", "the panel hides notes without a hash");
-  await assert.rejects(run(core.checkSearch, page, page, null), /404/u);
-  const found = { points: ["b.md", "c.md"].map((path, id) => ({ id, score: 1, payload: { path, file_sha256: "s" } })) };
-  await assert.rejects(run(core.checkSearch, page, page, found), /404/u, "the vectors of the shown notes are read too");
-});
-
 test("no user-visible text names a private server", () => {
   assert.doesNotMatch(source, /서버 [AB]|home\.arpa/u);
 });
@@ -659,7 +222,6 @@ test("limit normalization clamps valid integers to [1, 50] and falls back to def
   assert.equal(DEFAULTS.limit, LIMIT);
   assert.equal(MIN_LIMIT, 1);
   assert.equal(MAX_LIMIT, 50);
-  assert.equal(DEFAULT_QUERY_TIMEOUT_MS, 30_000);
   assert.equal(core.normalizeLimit(undefined), LIMIT);
   assert.equal(core.normalizeLimit(null), LIMIT);
   assert.equal(core.normalizeLimit(""), LIMIT);
@@ -700,11 +262,10 @@ test("DESIGN.md and styles.css align with hy.design-system console/Operate token
   assert.match(css, /prefers-reduced-motion:\s*reduce/u);
   assert.match(css, /prefers-contrast:\s*more/u);
   assert.match(css, /max\(var\(--font-ui-smaller,\s*12px\),\s*12px\)/u);
-  assert.match(css, /\.vrn-inline-action\b/u);
 });
 
-test("minScore normalization clamps to [0, 1] and related filters below threshold before vector fetch", async () => {
-  assert.equal(DEFAULTS.minScore, 0);
+test("minScore normalization clamps to [0, 1]", () => {
+  assert.equal(DEFAULTS.wikiMinScore, 0);
   assert.equal(MIN_SCORE, 0);
   assert.equal(MAX_SCORE, 1);
   assert.equal(core.normalizeMinScore(undefined), 0);
@@ -718,27 +279,6 @@ test("minScore normalization clamps to [0, 1] and related filters below threshol
   assert.equal(core.normalizeMinScore("0.75"), 0.75);
   assert.equal(core.normalizeMinScore(0.756), 0.76);
   assert.equal(core.normalizeMinScore(1.5), 1);
-
-  const calls = [];
-  const points = [
-    point("a0", "20_ZK/a.md", 1),
-    point("b0", "20_ZK/b.md", 0.9, "", [1, 0]),
-    point("c0", "30_PARA/c.md", 0.7, "", [1, 0]),
-  ];
-  const call = core.client(core.readConfig(env), fakeSend(points, calls));
-  const filtered = await core.related(call, "20_ZK/a.md", 10, [], undefined, 0.8);
-  assert.deepEqual(
-    filtered.items.map((item) => item.path),
-    ["20_ZK/b.md"],
-  );
-  assert.equal(calls.length, 2, "below-threshold neighbours drop before requesting vectors");
-});
-
-test("isSearchRow accepts optional text string or null and rejects non-string text", () => {
-  const sha = "a".repeat(64);
-  assert.equal(core.isSearchRow({ path: "20_ZK/a.md", score: 0.8, source: "current", file_sha256: sha, text: "hello" }), true);
-  assert.equal(core.isSearchRow({ path: "20_ZK/a.md", score: 0.8, source: "changed", text: null }), true);
-  assert.equal(core.isSearchRow({ path: "20_ZK/a.md", score: 0.8, source: "current", file_sha256: sha, text: 42 }), false);
 });
 
 test("wikilink formats path without .md and folderGroup assigns known, custom deterministic, and root groups", () => {

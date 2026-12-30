@@ -54,7 +54,7 @@ main                ← product integration & release branch (PR-only merge)
 
 ## Code Review Guidelines
 
-- **자동화 vs 사람 리뷰 역할 분리**: 포맷팅(`final-index-style`, `ruff-format`, `.editorconfig`), 린트(`oxlint`, `yamllint`, `markdownlint-cli2`, `shellcheck`, `actionlint`, `zizmor`), 타입 검사(`tsc`), 단위/통합 테스트·커버리지(`src/core.ts` 90%, 번들 `main.js`는 `package.json`의 `coverageFloors`)·버전 동기화, 시크릿 스캔(`gitleaks`), Python 보안 검사(`bandit`), 커밋·PR 제목 규격(`cz`)은 로컬 훅과 PR CI가 자동 강제합니다. 리뷰어는 **설계·범위 정합성, 플러그인 보안 불변량(읽기 전용 Qdrant 키·`SecretStorage` 전용·`file_sha256` 검증·허용 외 네트워크 금지), 경계 조건·실패 테스트, 유지보수성**에 집중합니다.
+- **자동화 vs 사람 리뷰 역할 분리**: 포맷팅(`final-index-style`, `ruff-format`, `.editorconfig`), 린트(`oxlint`, `yamllint`, `markdownlint-cli2`, `shellcheck`, `actionlint`, `zizmor`), 타입 검사(`tsc`), 단위/통합 테스트·커버리지(`src/core.ts` 90%, 번들 `main.js`는 `package.json`의 `coverageFloors`)·버전 동기화, 시크릿 스캔(`gitleaks`), Python 보안 검사(`bandit`), 커밋·PR 제목 규격(`cz`)은 로컬 훅과 PR CI가 자동 강제합니다. 리뷰어는 **설계·범위 정합성, 플러그인 보안 불변량(읽기 전용 Wiki 토큰·`SecretStorage` 전용·`content_sha256` 비교·허용 외 네트워크 금지), 경계 조건·실패 테스트, 유지보수성**에 집중합니다.
 - **권장 PR 크기 및 자동 트리아지**: lockfile을 제외한 유효 변경 라인 **400줄 이하(`size/XS`~`size/M`)**를 권장합니다. PR 생성·갱신 시 `.github/workflows/labeler.yml`의 `triage` job이 경로 라벨, 크기 라벨(`size/XS`~`size/XL`), 고위험 표면 라벨(`review/high-risk`)과 Job Summary를 자동 부여합니다. `size/L`/`size/XL` PR은 분할을 검토하거나 단일 유지 사유를 PR 본문에 기재하세요.
 - **위험 등급별 리뷰 기준**([Quality Standards](docs/00.workspace/04.quality/0005-quality-standards.md) §4):
   - `low`: 자동 체크 통과 + 작성자 셀프 디프 확인

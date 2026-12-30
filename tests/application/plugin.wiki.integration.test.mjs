@@ -1,9 +1,9 @@
 /**
- * The built plugin with the Wiki as its source, on a fake DOM and made-up answers. No network.
+ * What the built plugin asks the Wiki and shows, on a fake DOM and made-up answers. No network.
  */
 import assert from "node:assert/strict";
 import test from "node:test";
-import { loadBuiltPlugin, withoutQdrantEnv } from "./plugin-harness.mjs";
+import { loadBuiltPlugin } from "./plugin-harness.mjs";
 
 const NEAR = "20_ZK/b.md";
 const SECRETS = { "vault-related-notes-wiki-url": "https://wiki.example", "vault-related-notes-wiki-token": "made-up-token" };
@@ -14,7 +14,7 @@ const settle = async () => {
 };
 
 // A loaded plugin with its panel open; `answer` makes the JSON for each request.
-async function open(settings = { source: "wiki" }, secrets = SECRETS) {
+async function open(settings = {}, secrets = SECRETS) {
   const h = loadBuiltPlugin();
   const requests = [];
   const saved = [];
@@ -32,39 +32,26 @@ async function open(settings = { source: "wiki" }, secrets = SECRETS) {
   plugin.loadData = async () => settings;
   plugin.saveData = async (value) => saved.push(structuredClone(value));
   await plugin.onload();
-  h.getLayoutReady()();
   const view = h.getViewFactory()({ app: h.app });
   Object.assign(h.app.workspace, { getLeavesOfType: () => [{ view }], getActiveFile: () => state.active });
   const texts = (cls) => view.contentEl.querySelectorAll(`.${cls}`).map((el) => el.textContent);
   return { h, plugin, view, state, requests, saved, texts };
 }
 
-test("without the setting the plugin never asks the Wiki", () =>
-  withoutQdrantEnv(async () => {
-    const { plugin, requests, texts } = await open({});
-    assert.equal(plugin.settings.source, "qdrant");
-    await plugin.refresh();
-    assert.deepEqual(requests, []);
-    assert.match(texts("vrn-status")[0], /Qdrant 주소/u);
-  }));
-
-test("the panel shows the Wiki's notes and starts no CLI", async () => {
+test("the panel shows the Wiki's notes", async () => {
   const { h, plugin, state, requests, texts } = await open();
   state.answer = () => found([row(NEAR, 0.91, "b"), row("20_ZK/gone.md", 0.9)]);
   await plugin.refresh();
   assert.deepEqual([requests.length, requests[0].url, requests[0].body.path], [1, "https://wiki.example/v1/related", h.file.path]);
   assert.deepEqual([texts("vrn-link"), texts("vrn-score")], [["b"], ["0.910"]]);
   assert.match(texts("vrn-status")[0], /없는 노트 1개/u);
-  assert.deepEqual(texts("vrn-inline-action"), [], "the Qdrant index update does not belong to the Wiki");
-  assert.deepEqual(h.spawns, []);
 });
 
 test("only opening, the command and time ask again; a removed note leaves the panel at once", async (t) => {
   const { h, plugin, state, requests, texts } = await open();
   state.answer = () => found([row(NEAR, 0.91, "b"), row("20_ZK/c.md", 0.9, "c")], { links: [{ first: 0, second: 1, similarity: 0.95 }] });
   await plugin.refresh();
-  h.handlers.modify(h.file);
-  h.handlers.create(h.file);
+  assert.deepEqual([h.handlers.modify, h.handlers.create], [undefined, undefined], "a saved note asks for nothing");
   h.workspaceHandlers["file-open"]();
   await settle();
   assert.equal(requests.length, 1);
@@ -116,21 +103,7 @@ test("the panel follows a renamed or deleted note without a request", async () =
   assert.equal(requests.length, 2);
 });
 
-test("an answer that comes after a change of the source or an unload is dropped", async () => {
-  await withoutQdrantEnv(async () => {
-    const { plugin, state, texts } = await open();
-    let reply;
-    state.answer = () => new Promise((resolve) => (reply = resolve));
-    const run = plugin.refresh();
-    await settle();
-    plugin.settings.source = "qdrant";
-    await plugin.saveSettings();
-    await settle();
-    reply(found([row(NEAR, 0.9, "late")]));
-    await run;
-    assert.deepEqual(texts("vrn-link"), []);
-    assert.match(texts("vrn-status")[0], /Qdrant 주소/u);
-  });
+test("an answer that comes after an unload is dropped", async () => {
   const { plugin, state, texts } = await open();
   let reply;
   state.answer = () => new Promise((resolve) => (reply = resolve));
@@ -170,14 +143,14 @@ test("a failure is shown without the token and the next try asks again", async (
   await plugin.refresh();
   assert.deepEqual([requests.length, texts("vrn-link")], [2, ["b"]]);
 
-  const unset = await open({ source: "wiki" }, {});
+  const unset = await open({}, {});
   await unset.plugin.refresh();
   assert.deepEqual(unset.requests, []);
   assert.match(unset.texts("vrn-status")[0], /주소와 토큰/u);
 });
 
 test("the search window uses the Wiki and says how a note was found", async () => {
-  const { h, state, requests } = await open({ source: "wiki", exclude: "AGENTS.md", wikiProject: "vault" });
+  const { h, state, requests } = await open({ exclude: "AGENTS.md", wikiProject: "vault" });
   state.answer = () =>
     found([row("AGENTS.md", 0.9), row(NEAR, 0.61, "b"), row(NEAR, 0.6, "b again"), row("20_ZK/c.md", null, "c")], {
       status: "WEAK_EVIDENCE",
@@ -192,7 +165,6 @@ test("the search window uses the Wiki and says how a note was found", async () =
   const texts = (cls) => modal.contentEl.querySelectorAll(`.${cls}`).map((el) => el.textContent);
   assert.deepEqual([texts("vrn-link"), texts("vrn-score")], [["b", "c"], ["0.610", "단어 일치"]]);
   assert.match(modal.status.textContent, /덜 맞는 결과.*단어로만/u);
-  assert.deepEqual(h.spawns, []);
 
   state.answer = () => ({ status: "NO_EVIDENCE", results: [] });
   await modal.search("없는 말");
@@ -202,25 +174,17 @@ test("the search window uses the Wiki and says how a note was found", async () =
   assert.equal(requests.length, 2);
 });
 
-test("the settings switch the source, keep the token out of the file and check both requests", async () => {
+test("the settings keep the token out of the file and check both requests", async () => {
   const kept = {};
   const { h, plugin, state, requests, saved } = await open({}, kept);
   h.app.secretStorage.setSecret = (id, value) => (kept[id] = value);
   h.getSettingTab().display();
-  Object.assign(kept, SECRETS);
-  await h.field("Wiki 연결 확인").click();
-  assert.deepEqual(requests, [], "nothing is sent while Qdrant is chosen");
-  assert.match(h.notices.at(-1), /검색 방식/u);
-  for (const id of Object.keys(kept)) delete kept[id];
-  await h.field("검색 방식").change("wiki");
-  assert.equal(plugin.settings.source, "wiki");
   await h.field("Wiki HTTPS 주소").type("http://wiki.example");
   assert.match(h.notices.at(-1), /Wiki HTTPS 주소/u);
   await h.field("Wiki HTTPS 주소").type("https://wiki.example");
   await h.field("Wiki 토큰").type("made-up-token");
   await h.field("Wiki 최소 유사도").type("0.85");
   assert.equal(plugin.settings.wikiMinScore, 0.85);
-  assert.equal(plugin.settings.minScore, 0);
   assert.deepEqual(kept, SECRETS);
   assert.ok(!JSON.stringify(saved).includes("made-up-token") && !JSON.stringify(saved).includes("wiki.example"));
 
@@ -234,4 +198,96 @@ test("the settings switch the source, keep the token out of the file and check b
   state.answer = () => ({ status: "UNAVAILABLE" });
   await h.field("Wiki 연결 확인").click();
   assert.match(h.notices.at(-1), /Wiki 연결 실패/u);
+});
+
+test("only the Wiki's commands and settings exist", async () => {
+  const { h } = await open();
+  assert.deepEqual(Object.keys(h.commands).sort(), ["copy-links", "open", "refresh", "ribbon", "search"]);
+  h.getSettingTab().display();
+  assert.deepEqual(h.fieldNames(), [
+    "Wiki 연결", "Wiki HTTPS 주소", "Wiki 토큰", "Wiki 프로젝트", "Wiki 연결 확인",
+    "관련 노트와 검색", "제외할 폴더·파일", "표시할 관련 노트 수", "Wiki 최소 유사도", "일치한 부분 보이기",
+  ]);
+});
+
+test("an old address leaves the settings file on load", async () => {
+  const { saved } = await open({ url: "https://old.example", limit: 7 });
+  assert.equal(saved.length, 1);
+  assert.deepEqual([saved[0].limit, "url" in saved[0]], [7, false]);
+  assert.equal((await open({ limit: 7 })).saved.length, 0, "a current file is not written");
+});
+
+test("the number of notes and the lowest similarity are clamped and reach the panel", async () => {
+  const { h, plugin, state, texts } = await open();
+  state.answer = () => found([row(NEAR, 0.91, "b"), row("20_ZK/c.md", 0.8, "c")]);
+  h.getSettingTab().display();
+  await h.field("표시할 관련 노트 수").type("99");
+  await h.field("Wiki 최소 유사도").type("5");
+  await settle();
+  assert.deepEqual([plugin.settings.limit, plugin.settings.wikiMinScore, texts("vrn-link")], [50, 1, []]);
+  await h.field("Wiki 최소 유사도").type("0.85");
+  await settle();
+  assert.deepEqual(texts("vrn-link"), ["b"]);
+  await h.field("Wiki 최소 유사도").type("0");
+  await h.field("표시할 관련 노트 수").type("1");
+  await settle();
+  assert.deepEqual(texts("vrn-link"), ["b"]);
+});
+
+test("the search window drops an answer that is no longer wanted", async () => {
+  const { h, plugin, state } = await open();
+  const waiting = [];
+  state.answer = (body) => (body.query ? new Promise((resolve) => waiting.push(resolve)) : found([]));
+  h.commands.search();
+  const modal = h.getModal();
+  const shown = () => modal.contentEl.querySelectorAll(".vrn-link").map((el) => el.textContent);
+  const old = modal.search("old");
+  const next = modal.search("new");
+  await settle();
+  waiting[1](found([row(NEAR, 0.9, "new")]));
+  await next;
+  waiting[0](found([row(NEAR, 0.9, "old")]));
+  await old;
+  assert.deepEqual(shown(), ["new"], "a slow older answer");
+
+  h.handlers.rename(new h.File("20_ZK/new.md"), NEAR);
+  assert.deepEqual(shown(), [], "a renamed note");
+
+  const during = modal.search("settings");
+  await settle();
+  plugin.configChanged();
+  waiting[2](found([row(NEAR, 0.9, "late")]));
+  await during;
+  assert.deepEqual(shown(), [], "a changed setting");
+
+  const closing = modal.search("closing");
+  await settle();
+  modal.close();
+  waiting[3](found([row(NEAR, 0.9, "late")]));
+  await closing;
+  assert.deepEqual(shown(), [], "a closed window");
+});
+
+test("a late failure and a late connection check stay silent", async () => {
+  const { h, plugin, view, state } = await open();
+  let fail;
+  state.answer = () => new Promise((_, reject) => (fail = reject));
+  const run = plugin.refresh();
+  await settle();
+  plugin.onunload();
+  const before = view.last.message;
+  fail(new Error("late"));
+  await run;
+  assert.equal(view.last.message, before);
+
+  const tab = h.getSettingTab();
+  tab.display();
+  const button = h.field("Wiki 연결 확인");
+  const check = button.click();
+  await settle();
+  assert.equal(button.disabled, true);
+  tab.hide();
+  fail(new Error("late"));
+  await check;
+  assert.deepEqual([h.notices, button.disabled], [[], false]);
 });

@@ -1,6 +1,6 @@
 ---
 title: "Wiki Search Source"
-version: "1.0.0"
+version: "1.1.0"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "System Architect"
@@ -48,6 +48,7 @@ The Wiki knows a note only after it is pushed and collected, so its answers can 
 
 ##### Chosen Option
 
+- Amended by [ADR-0032](0032-wiki-only-search.md): the setting is gone and the Wiki is the only source. The points below about the API, the token and the requests stay in effect.
 - A setting chooses the source for the panel and the semantic search together. The default stays Qdrant, and the plugin sends nothing to the Wiki until the user changes it.
 - `src/wiki.ts` holds everything about the Wiki. The plugin reads its HTTPS address and a read-only token from SecretStorage only.
 - The plugin sends the open note's path, the search text, the project name and the exclusions. It never sends note text.
@@ -88,6 +89,7 @@ The tests in `tests/application/wiki.unit.test.mjs` and `tests/application/plugi
 | --- | --- | --- |
 | requires | [REQ-0001](../../01.requirements/0001-project-intake.md) | The owning Requirement |
 | requires | [ADR-0029](0029-plugin-build-and-delivery.md) | The decision that this one extends with a second address |
+| cites | [ADR-0032](0032-wiki-only-search.md) | Amends this decision: the Wiki is the only source |
 
 ### 외부 근거
 

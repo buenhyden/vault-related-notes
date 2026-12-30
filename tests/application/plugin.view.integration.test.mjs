@@ -3,11 +3,9 @@
  * Run via `npm run test:integration` (which builds main.js first) or `npm test`.
  */
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import test from "node:test";
 import { core } from "../../src/core.ts";
-import { DEFAULT_ENV as env, fakeSend, point } from "./helpers.mjs";
-import { FakeElement, loadBuiltPlugin, withoutQdrantEnv } from "./plugin-harness.mjs";
+import { FakeElement, loadBuiltPlugin, serveWiki, wikiRow } from "./plugin-harness.mjs";
 
 const NEAR = "20_ZK/b.md";
 const FAR = "10_Inbox/c.md";
@@ -264,13 +262,7 @@ test("copying related links reports success, an empty list and a refused clipboa
 
 test("the search window runs a trimmed query, opens a result and closes", async () => {
   const { h, plugin, opened } = await openPanel();
-  const sha = createHash("sha256").update(h.getBytes()).digest("hex");
-  const row = { path: h.file.path, title: "found", heading: "Part", score: 0.5, source: "current", file_sha256: sha };
-  const queries = [];
-  plugin.runCli = async (command, text) => {
-    queries.push([command, text]);
-    return [row];
-  };
+  const requests = serveWiki(h, () => [{ ...wikiRow(h.file.path, 0.5), title: "found" }]);
   h.commands.search();
   const modal = h.getModal();
   assert.ok(modal.contentEl.classes.has("vrn-search-modal"), "search modal content carries the design-token scope class");
@@ -281,7 +273,7 @@ test("the search window runs a trimmed query, opens a result and closes", async 
   form.fire("submit");
   const links = () => modal.contentEl.querySelectorAll(".vrn-link");
   for (let turn = 0; !links().length && turn < 50; turn++) await new Promise(setImmediate);
-  assert.deepEqual(queries, [["query", "찾을 문장"]], "blank text starts no search");
+  assert.deepEqual(requests.map((r) => r.body.query), ["찾을 문장"], "blank text starts no search");
 
   const [link] = links();
   assert.equal(link.textContent, "found");
@@ -294,25 +286,21 @@ test("the search window runs a trimmed query, opens a result and closes", async 
 test("commands open the panel, refresh it and open the plugin settings", async () => {
   const { h, plugin, view, setLeaves } = await openPanel();
   assert.deepEqual([view.getViewType(), view.getDisplayText(), view.getIcon()], ["vault-related-notes", "관련 노트", "network"]);
-  const own = point("own", h.file.path, 1);
-  const calls = [];
-  plugin.config = () => core.readConfig(env);
-  h.setSendPanel(fakeSend([], calls));
+  const requests = serveWiki(h, () => []);
   await view.onOpen();
   await plugin.refresh();
-  assert.match(view.last.message, /일치하는 색인이 없습니다/u);
-  const asked = calls.length;
+  assert.match(view.last.message, /관련 노트가 없습니다/u);
+  const asked = requests.length;
   await plugin.refresh();
-  assert.equal(calls.length, asked, "a repeated refresh uses the cache");
-  h.setSendPanel(fakeSend([own], calls));
+  assert.equal(requests.length, asked, "a repeated refresh uses the cache");
   for (const [name, run] of [
     ["command", h.commands.refresh],
     ["menu", () => (view.openMenu({}), h.menuItem("새로 고침")())],
   ]) {
-    const count = calls.length;
+    const count = requests.length;
     run();
-    assert.ok(calls.length > count, `the refresh ${name} asks Qdrant again`);
     await plugin.refresh();
+    assert.ok(requests.length > count, `the refresh ${name} asks the Wiki again`);
   }
 
   let state;
@@ -332,16 +320,6 @@ test("commands open the panel, refresh it and open the plugin settings", async (
   assert.deepEqual(settings, ["open", "vault-related-notes"]);
 });
 
-test("the panel takes its connection from the saved values", async () => {
-  const { h, plugin } = await openPanel();
-  await withoutQdrantEnv(async () => {
-    assert.equal(plugin.config().url, "");
-    h.app.secretStorage.getSecret = (id) => (id.endsWith("qdrant-url") ? "https://qdrant.example" : "saved-key");
-    assert.equal(plugin.config().headers["api-key"], "saved-key");
-    assert.equal(plugin.config().url, "https://qdrant.example");
-  });
-});
-
 test("settings edits are stored and applied", async () => {
   const { h, plugin } = await openPanel();
   let saved;
@@ -349,8 +327,8 @@ test("settings edits are stored and applied", async () => {
     saved = { ...settings };
   };
   h.getSettingTab().display();
-  await h.field("검색 CLI 경로").type("  tools/search.mjs ");
-  assert.equal(saved.cliPath, "tools/search.mjs");
+  await h.field("Wiki 프로젝트").type("  vault ");
+  assert.equal(saved.wikiProject, "vault");
   await h.field("제외할 폴더·파일").type("AGENTS.md\n");
   assert.equal(saved.exclude, "AGENTS.md\n");
   await h.field("일치한 부분 보이기").change(false);
@@ -369,7 +347,7 @@ test("typing in a setting saves once, on leaving the field or closing the tab", 
   };
   const tab = h.getSettingTab();
   tab.display();
-  const field = h.field("컬렉션");
+  const field = h.field("Wiki 프로젝트");
   for (const text of ["v", "va", "vault"]) await field.change(text);
   assert.deepEqual([saves, refreshes], [0, 0], "a keystroke neither saves nor refreshes the panel");
   await field.type("vault-notes");
@@ -383,23 +361,20 @@ test("typing in a setting saves once, on leaving the field or closing the tab", 
   assert.equal(plugin.settings.exclude, "private");
 });
 
-test("unloading closes the search window and ignores a late layout", async () => {
+test("unloading closes the search window", async () => {
   const { h, plugin } = await openPanel();
   h.commands.search();
   assert.equal(plugin.searchModals.size, 1);
-  h.unload();
   plugin.onunload();
   assert.equal(plugin.searchModals.size, 0);
-  h.getLayoutReady()();
-  assert.equal(h.handlers.create, undefined);
 });
 
-test("an unreadable note is not current", async () => {
+test("an unreadable note is left out", async () => {
   const { h, plugin } = await openPanel();
   h.app.vault.readBinary = async () => {
     throw new Error("EBUSY");
   };
-  assert.equal(await plugin.isCurrent(h.file.path, "0".repeat(64)), false);
+  assert.equal(await plugin.fileState(h.file.path, "0".repeat(64)), "missing");
 });
 
 test("the fake DOM bubbles until a listener stops it", () => {
@@ -501,10 +476,7 @@ test("the panel, the graph and the search show hidden characters and still open 
 
   const { h, plugin } = await openPanel();
   plugin.settings.showExcerpt = true;
-  const file_sha256 = createHash("sha256").update(h.getBytes()).digest("hex");
-  plugin.runCli = async () => [
-    { path: h.file.path, title: item.title, heading: item.heading, score: 0.9, source: "current", file_sha256, text: item.excerpt },
-  ];
+  serveWiki(h, () => [{ ...wikiRow(h.file.path, 0.9), title: item.title, heading: item.heading, text: item.excerpt }]);
   h.commands.search();
   const modal = h.getModal();
   await modal.search("test");
@@ -512,33 +484,16 @@ test("the panel, the graph and the search show hidden characters and still open 
   assert.deepEqual(texts.filter((text) => hidden.test(text)), []);
   assert.ok(texts.includes("제[U+202E]목") && texts.includes("본[U+200B]문"));
 
-  plugin.runCli = async () => {
+  plugin.searchWiki = async () => {
     throw new Error("20_ZK/b\u200B.md");
   };
   await modal.search("test");
   assert.equal(modal.status.textContent, "검색하지 못했습니다: 20_ZK/b[U+200B].md");
 });
 
-test("SearchModal renders optional excerpts, wires hover preview and drag-to-link, and shows inline index action when withheld", async () => {
+test("SearchModal renders optional excerpts, and wires hover preview and drag-to-link", async () => {
   const { h, plugin, hovered } = await openPanel();
-  const sha = createHash("sha256").update(h.getBytes()).digest("hex");
-  const rows = [
-    {
-      path: h.file.path,
-      title: "found",
-      heading: "Part",
-      score: 0.9,
-      source: "current",
-      file_sha256: sha,
-      text: "## Heading\nMatched excerpt line",
-    },
-    { path: "20_ZK/stale.md", title: "stale", heading: "", score: 0.8, source: "changed", text: null },
-  ];
-  plugin.runCli = async () => rows;
-  let indexTriggered = 0;
-  plugin.startOrStopIndex = async () => {
-    indexTriggered++;
-  };
+  serveWiki(h, () => [{ ...wikiRow(h.file.path, 0.9), title: "found", text: "## Heading\nMatched excerpt line" }]);
 
   h.commands.search();
   const modal = h.getModal();
@@ -553,11 +508,6 @@ test("SearchModal renders optional excerpts, wires hover preview and drag-to-lin
   link.fire("dragstart", { dataTransfer: { setData: (type, data) => (dragged = [type, data]) } });
   assert.deepEqual(dragged, ["text/plain", `[[${h.file.path}]] from ${h.file.path}`]);
 
-  const [inlineBtn] = modal.contentEl.querySelectorAll(".vrn-inline-action");
-  assert.ok(inlineBtn, "stale withheld notice renders inline index update button");
-  inlineBtn.fire("click");
-  assert.equal(indexTriggered, 1);
-
   plugin.settings.showExcerpt = false;
   await modal.search("test");
   assert.equal(modal.contentEl.querySelectorAll(".vrn-excerpt").length, 0);
@@ -566,16 +516,11 @@ test("SearchModal renders optional excerpts, wires hover preview and drag-to-lin
 test("panel pin locks displayed note across file-open, follows rename, clears on delete, and refreshes on unpin", async () => {
   const { h, plugin, find } = await openPanel();
   const second = new h.File("30_PARA/other.md");
-  const hash = createHash("sha256").update(h.getBytes()).digest("hex");
-  const ownA = point("a", h.file.path, 1);
-  const ownB = point("b", second.path, 1);
-  ownA.payload.file_sha256 = ownB.payload.file_sha256 = hash;
   let active = h.file;
   const files = new Map([[h.file.path, h.file], [second.path, second]]);
   h.app.vault.getAbstractFileByPath = (p) => files.get(p) ?? null;
   h.app.workspace.getActiveFile = () => active;
-  plugin.config = () => core.readConfig(env);
-  h.setSendPanel(fakeSend([ownA, ownB], []));
+  serveWiki(h, () => []);
 
   await plugin.refresh();
   assert.equal(find("vrn-title")[0].textContent, "a");
