@@ -5,6 +5,9 @@ Plugin releases are published as GitHub Releases via `.github/workflows/plugin-r
 
 ## [Unreleased]
 
+### Added
+- **display:** The panel, the graph and the search show characters that cannot be seen, such as a zero-width space or a text-direction override, as their code (`[U+200B]`). Opening, copying and inserting a link still use the original text
+
 ## [0.9.2] - 2026-12-30
 
 ### Fixed
