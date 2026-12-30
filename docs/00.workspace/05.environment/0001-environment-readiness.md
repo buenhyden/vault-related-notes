@@ -1,6 +1,6 @@
 ---
 title: "Environment Readiness"
-version: "4.6.1"
+version: "4.6.2"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -97,7 +97,7 @@ The base template provides these reusable assets:
 | Review and publishing | `gh` | Local PR creation, PR inspection, and CI status review | Missing `gh` blocks local GitHub workflow actions only; it does not make the template invalid. |
 | Documentation and lint | `markdownlint-cli2`, `yamllint`, `shellcheck`, `mkdocs` with the theme `mkdocs.yml` declares | Optional local linting or docs-site build/serve | Missing tools downgrade to skip/warn unless the task explicitly requires that check. The site build needs both the command and the configured theme, so `ws setup` reports them separately; the command alone is not the prerequisite. |
 | Security and dependency audit | `bandit`, `pip-audit`, `gitleaks`, `trivy` | Explicit local security validation or active stack manifests | Missing tools may warn locally, but CI must fail closed when an active declared stack requires the scanner. |
-| Derived stack runtime (`Vault Related Notes`) | `node` 26.15.1 (`.node-version`), `npm` (`package-lock.json`), `oxlint` 1.100.0, `typescript` 7.0.2, `esbuild` 0.28.2, `obsidian` 1.16.0 (devDependencies only; zero runtime dependencies) | Building, linting, typechecking, or testing the Obsidian plugin (`src/**`, `tests/application/**`, `.github/scripts/**`) | Missing tools block plugin build/lint/test tasks tied to declared intake and `package.json`. |
+| Derived stack runtime (`Vault Related Notes`) | `node` 26.15.1 (`.node-version`), `npm` (`package-lock.json`), `oxlint` 1.100.0, `typescript` 7.1.2, `esbuild` 0.28.2, `obsidian` 1.16.0 (devDependencies only; zero runtime dependencies) | Building, linting, typechecking, or testing the Obsidian plugin (`src/**`, `tests/application/**`, `.github/scripts/**`) | Missing tools block plugin build/lint/test tasks tied to declared intake and `package.json`. |
 
 `bash scripts/ws.sh setup` is the canonical local report command for these classes. It must remain non-mutating and must not install packages, write dotfiles, create environments, or change repository content.
 
