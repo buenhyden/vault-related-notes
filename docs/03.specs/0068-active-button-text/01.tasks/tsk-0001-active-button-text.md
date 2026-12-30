@@ -1,8 +1,8 @@
 ---
 title: "Active Button Text and 0.9.1"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
-status: "ready"
+status: "in-progress"
 owner: "Frontend Engineer"
 updated: "2026-12-30"
 layer: "specs"
