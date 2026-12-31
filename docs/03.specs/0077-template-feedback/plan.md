@@ -1,6 +1,6 @@
 ---
 title: "Template Feedback"
-version: "0.1.0"
+version: "0.1.1"
 type: "sdlc/plan"
 status: "approved"
 owner: "Platform Engineer"
@@ -25,7 +25,7 @@ The Skill is installed, connected and switched on, and the first report can star
 
 ###### Scope
 
-`.agents/**`, `.claude/**`, `.codex/**`, `.github/workflows/ci-global.yml`, `scripts/validation/**`, `tests/template_contract/runtime/test_skill_package_conformance.py`, `tests/template_contract/runtime/test_skill_catalog_agreement.py`, `tests/template_contract/runtime/test_session_analysis.py`, `tests/README.md`, `.github/repository-surface.md`, `docs/00.workspace/**`, `docs/03.specs/README.md`, `docs/99.templates/registry.json` and this Spec Package.
+`.agents/**`, `.claude/**`, `.codex/**`, `.github/workflows/ci-global.yml`, `scripts/validation/**`, `tests/template_contract/runtime/test_skill_package_conformance.py`, `tests/template_contract/runtime/test_skill_catalog_agreement.py`, `tests/template_contract/runtime/test_session_analysis.py`, `tests/template_contract/documents/test_document_registration.py`, `tests/README.md`, `.github/repository-surface.md`, `docs/00.workspace/**`, `docs/03.specs/README.md`, `docs/99.templates/registry.json` and this Spec Package.
 
 ##### Constraints
 

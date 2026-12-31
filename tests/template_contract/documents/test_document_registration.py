@@ -41,6 +41,14 @@ UNGOVERNED_BY_CONTRACT: dict[str, str] = {
     "DESIGN.md": "scripts/validation/repo_metadata.py",
     ".github/PULL_REQUEST_TEMPLATE.md": "scripts/validation/repo_metadata.py",
     ".github/SECURITY.md": "scripts/validation/repo_metadata.py",
+    # The form and the example of a Skill: `SKILL.md` links them, and
+    # `skill_quality.py` follows its links.
+    ".agents/skills/template-feedback/assets/issue.md": (
+        ".agents/skills/template-feedback/SKILL.md"
+    ),
+    ".agents/skills/template-feedback/examples/issue.md": (
+        ".agents/skills/template-feedback/SKILL.md"
+    ),
 }
 
 

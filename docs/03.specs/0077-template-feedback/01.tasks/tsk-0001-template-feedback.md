@@ -1,6 +1,6 @@
 ---
 title: "Template Feedback"
-version: "0.3.0"
+version: "0.3.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "Platform Engineer"
@@ -59,6 +59,8 @@ Platform Engineer owns the change; the project owner accepts the work.
 2026-12-31, protected surfaces: the change adds a Skill and a session-start notice for Claude and Codex, and edits Stage 00 text that describes them. The project owner's instruction to implement the weekly reports as a Skill that can be switched on and off covers the Skill and its switch; the request for the merge names the notice and the policy text, so that the owner decides on them. The catalog check no longer asks for a row for a Skill that is a draft or in review; the request for the merge names this too.
 
 2026-12-31, delivery authority: the standing Git delegation covers the work branch, commits, push and an open pull request. The merge waits for the project owner's approval.
+
+2026-12-31, first hosted run on `4f088f4`: one contract test failed. The form and the example of the Skill had no named owner among the documents. The test now names `SKILL.md`, which links both. Run: https://github.com/buenhyden/vault-related-notes/actions/runs/52919879887
 
 ##### Blockers and Decisions
 
