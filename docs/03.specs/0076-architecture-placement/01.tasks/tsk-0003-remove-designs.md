@@ -1,8 +1,8 @@
 ---
 title: "Removal of the Implemented Designs"
-version: "0.3.3"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "System Architect"
 updated: "2026-12-31"
 layer: "specs"
@@ -34,6 +34,7 @@ System Architect owns the change; the project owner accepts the work.
 | Change kind | behavior | [Quality Standards](../../../00.workspace/04.quality/0005-quality-standards.md) |
 | Review risk | high | [Quality Standards](../../../00.workspace/04.quality/0005-quality-standards.md) |
 | Plan authority and execution scope | Actual approved parent, authorization and identified input | Parent Plan and authenticated instruction |
+| Final candidate | `59d844bc4d11710dc1d1f657499e7866010a355d` | Hosted CI and independent review |
 
 ###### Lifecycle Authorizations
 
@@ -75,6 +76,13 @@ The deleted text is at commit `714640795ab3d0f9310f7b702bdbcfe35ac473f4` of `mai
 | `docs/02.architecture/02.decisions/0031-wiki-search-source.md` | `82e01e2d55dd3abdfd8f4fad58d8441f62f030ea` | WS-ADR-0001 |
 | `docs/02.architecture/02.decisions/0032-wiki-only-search.md` | `984a70f0cdb2e1eb2a1855bb3ad6e4145f7c78cc` | WS-ADR-0001 |
 
+###### Authority Rebase
+
+| Task | Proof | Rebased | Review |
+| --- | --- | --- | --- |
+| SPEC-0076-TSK-0001 | 7d1554940c46077409b7f1b53f7d056e43c02697 | 59d844bc4d11710dc1d1f657499e7866010a355d | EVD-0012 |
+| SPEC-0076-TSK-0002 | 3ecd0f7630419309de2b11f512c2b3d84c32a9ca | 59d844bc4d11710dc1d1f657499e7866010a355d | EVD-0012 |
+
 ##### Blockers and Decisions
 
 SPEC-0076-TSK-0002 is merged. The project owner approved the deletion of these five documents in the last of the three pull requests on 2026-12-31 and named no hold.
@@ -97,6 +105,8 @@ SPEC-0076-TSK-0002 is merged. The project owner approved the deletion of these f
 
 2026-12-31, second comparison from the beginning, by a reader who did not rely on the first: refused. Three valid statements of `AD-0001` were in no current document: the answer to an HTTP status outside 2xx, what drops the kept answers, and that a link counts in either direction. `README.md` left out that opening the panel asks the Wiki. All four are corrected against the code, with four smaller points: the decision names the owner of the present behavior, the origin of the contract is kept, and `WS-AD-0001` and `WS-AD-0002` name `WS-AD-0003`. Left for their owners, older than this change: `REQ-0001` names the developer console, and `WS-AD-0002` says that all six workflows install with `npm ci`.
 
+2026-12-31, blocker resolved: `59d844b` holds the final Spec and Plan, the corrections of the second comparison and AC-0003. The reader approved AC-0002 in full, AC-0003 and both rows of Authority Rebase in substance, and then the last corrections and this completion. The condition of the project owner is met.
+
 #### Verification Evidence
 
 ##### Results
@@ -109,11 +119,22 @@ SPEC-0076-TSK-0002 is merged. The project owner approved the deletion of these f
 | EVD-0004 | AC-0002 | WU3 | automated | The owners of the requirements agree | Python 3.14, Windows 11 | `python scripts/validation/docs_relations.py` | 0 | PASS | [Resolution Links](#resolution-links) | true | none |
 | EVD-0005 | AC-0002 | WU3 | automated | Every link, with finished packages unchanged | Python 3.14, Windows 11 | `python scripts/validation/documents.py cross-links` | 0 | PASS | [Resolution Links](#resolution-links) | true | none |
 | EVD-0006 | AC-0002 | WU3 | automated | Every governed document | Python 3.14, Windows 11 | `python scripts/validation/documents.py contracts --mode all` | 0 | PASS | [Resolution Links](#resolution-links) | true | none |
+| EVD-0007 | AC-0002 | WU3 | review | The five deleted documents against the current ones and the code, after the corrections of the second comparison | independent read-only code-reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | EVD-0001 |
+| EVD-0008 | AC-0003 | WU3 | automated | RED: the tests of `7146407` on the tree without the five documents | Python 3.14, Windows 11 | `python -m unittest tests.template_contract.documents.test_decision_reachability` | 1 | FAIL | [Resolution Links](#resolution-links) | true | none |
+| EVD-0009 | AC-0003 | WU3 | automated | GREEN: the present tests on the tree without the five documents | Python 3.14, Windows 11 | `python -m unittest tests.template_contract.documents.test_decision_reachability` | 0 | PASS | [Resolution Links](#resolution-links) | true | EVD-0008 |
+| EVD-0010 | AC-0003 | WU3 | automated | Every link, with finished packages unchanged | Python 3.14, Windows 11 | `python scripts/validation/documents.py cross-links` | 0 | PASS | [Resolution Links](#resolution-links) | true | none |
+| EVD-0011 | AC-0003 | WU3 | automated | Parallel contract test suite on PR #88 candidate `59d844b` | GitHub-hosted Ubuntu, Python 3.14.11 | `python3 scripts/qa/contract-shards.py --jobs 4 --part parallel` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52923940536 | true | none |
+| EVD-0012 | AC-0003 | WU3 | review | The deletion, the owners, the differences of the Spec and the Plan since SPEC-0076-TSK-0001 and SPEC-0076-TSK-0002, and both Authority Rebase rows, at 59d844b | independent read-only code-reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
+| EVD-0013 | AC-0002 | WU3 | review | Final review of the last corrections and of this completion | independent read-only code-reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
+| EVD-0014 | AC-0003 | WU3 | review | Final review of the last corrections and of this completion | independent read-only code-reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
+| EVD-0015 | AC-0003 | WU3 | automated | Serial contract test suite on PR #88 candidate `59d844b` | GitHub-hosted Ubuntu, Python 3.14.11 | `python3 scripts/qa/contract-shards.py --jobs 4 --part serial` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52923940536 | true | none |
 
 ##### Resolution Links
 
 - EVD-0003 resolves EVD-0002.
 - EVD-0001 stands for the independent comparison; its result gets a new row when it is finished.
+- EVD-0007 resolves EVD-0001, final independent review EVD-0013.
+- EVD-0009 resolves EVD-0008, final independent review EVD-0014.
 
 #### Acceptance Decision
 
@@ -121,11 +142,11 @@ SPEC-0076-TSK-0002 is merged. The project owner approved the deletion of these f
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0003 | undecided | pending | none | Await independent review and hosted CI | none | System Architect | none |
+| AC-0003 | accept | accepted | EVD-0009; EVD-0010; EVD-0011; EVD-0012; EVD-0014; EVD-0015 | EVD-0009 resolves EVD-0008 (final independent review EVD-0014) and EVD-0007 resolves EVD-0001 (final independent review EVD-0013); accepted under the project owner's instruction (2026-12-31) | project owner | System Architect | none |
 
 ##### Remaining Conditions
 
-The blocker under Blockers and Decisions is open. The work itself is reviewed.
+No condition blocks completion. The two rows under Authority Rebase and AC-0003 resolve the blocker. The commit that completes this Task needs its own hosted run before the merge.
 
 #### Handoff
 
@@ -135,8 +156,8 @@ The two documents are on `main` since SPEC-0076-TSK-0002; this Task adds the own
 
 | Promotion ID | Durable contract | Promoted to | Where | Target Commit | Consumer Updated | Verification Result | Accepted By | Residual |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| SPEC-0076-PLAN-0001-PRM-0001 | The structure, invariants, failure behavior and accepted risks of the plugin, and the owners of its requirements | `docs/00.workspace/02.architecture/01.descriptions/0003-plugin-structure.md` | Context (Adoption Boundaries), Structure, Runtime and Verification | c19abb341151f79a20a3001e5af8543e0e52d22e | yes | PASS | project owner | none |
-| SPEC-0076-PLAN-0001-PRM-0002 | The Wiki is the only search source | `docs/00.workspace/02.architecture/02.decisions/0001-wiki-only-search.md` | Decision | 714640795ab3d0f9310f7b702bdbcfe35ac473f4 | yes | PASS | project owner | none |
+| SPEC-0076-PLAN-0001-PRM-0001 | The structure, invariants, failure behavior and accepted risks of the plugin, and the owners of its requirements | `docs/00.workspace/02.architecture/01.descriptions/0003-plugin-structure.md` | Context (Adoption Boundaries), Structure, Runtime and Verification | 59d844bc4d11710dc1d1f657499e7866010a355d | yes | PASS | project owner | none |
+| SPEC-0076-PLAN-0001-PRM-0002 | The Wiki is the only search source | `docs/00.workspace/02.architecture/02.decisions/0001-wiki-only-search.md` | Decision | 59d844bc4d11710dc1d1f657499e7866010a355d | yes | PASS | project owner | none |
 
 ##### Next Owner
 
