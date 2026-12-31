@@ -13,6 +13,7 @@ const SIZE_IGNORED_FILES = new Set(["package-lock.json"]);
 
 const HIGH_RISK_EXACT = new Set([
   "src/core.ts",
+  "src/wiki.ts",
   "src/main.ts",
   "manifest.json",
   "package.json",
@@ -32,6 +33,8 @@ const HIGH_RISK_EXACT = new Set([
 
 const HIGH_RISK_PREFIXES = [
   ".agents/governance/",
+  ".agents/roles/",
+  ".agents/skills/",
   ".agents/rules/",
   ".agents/agents/",
   ".agents/config/",
@@ -39,6 +42,7 @@ const HIGH_RISK_PREFIXES = [
   ".codex/",
   "docs/00.workspace/03.process/",
   "docs/00.workspace/04.quality/",
+  "docs/99.templates/",
   ".github/workflows/",
   ".github/checks/",
   ".github/scripts/",
