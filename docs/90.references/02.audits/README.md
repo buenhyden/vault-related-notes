@@ -1,10 +1,10 @@
 ---
 title: "Audits Index"
-version: "1.0.5"
+version: "1.0.6"
 type: "common/readme"
 status: "active"
 owner: "Technical Writer"
-updated: "2026-12-23"
+updated: "2027-01-01"
 scope: {"subject": "Vault Related Notes reference evidence", "layer": "reference"}
 ---
 # Audits Index
@@ -45,7 +45,7 @@ Audit 패키지가 없으면 Documents 표에는 빈 상태 행 하나만 남습
 
 | Path | Purpose |
 | --- | --- |
-| None | 직접 하위 문서가 없습니다. |
+| [0003-workspace-governance-audit-and-hardening](./0003-workspace-governance-audit-and-hardening/) | 워크스페이스 거버넌스 전수 감사 및 파생 저장소 경화 |
 
 ##### Owners
 
