@@ -6,10 +6,10 @@
 
 ### Allowed Scope
 
-Stage 02 holds the Architecture Description (`01.descriptions/`, currently `AD-0001`) and the
-Architecture Decision Records (`02.decisions/`, currently `ADR-0029` to `ADR-0032`). Agents record structure, quality
-attributes and each architecturally significant decision that Stage 01
-requirements need. The owning role is named under Instruction Precedence.
+Stage 02 holds only designs that are not implemented yet: architecture
+descriptions (`01.descriptions/`) and decision records (`02.decisions/`). The
+structure that exists now belongs to
+[Workspace Architecture](../00.workspace/02.architecture/README.md). The owning role is named under Instruction Precedence.
 
 #### Non-goals
 
@@ -30,19 +30,18 @@ Requirement wording returns to the Product Manager; this stage cites it.
 
 ### Intake
 
-- A new instruction surface, document family or stage needs an accepted ADR
-  before its Spec runs.
+- Documentation Protocol R28 names the decisions that need a record, and its
+  section 2 names the place of the record.
 - A new ADR that starts as `accepted` carries `initial_authorization` and a
   `Lifecycle Authorizations` row in its owning Task.
-- The Requirement Disposition table is the single writer of each requirement's
-  Architecture owners; `doc-readiness` checks the Requirement's derived copy.
+- The Adoption Boundaries of the current product description are the single
+  writer of each requirement's architecture owners; `doc-readiness` checks the Requirement's derived copy.
 
 ### Execution
 
-One current decision per architectural concern; a new decision amends or
-supersedes an earlier one through `superseded_by` rather than rewriting it,
-and the superseded body moves to
-`docs/98.archive/01.superseded/02.architecture/02.decisions/`.
+One decision per architectural concern. Before the Spec Package that implements
+a design completes, move its lasting meaning as section 2 of the Documentation
+Protocol states, and delete the design. Git history keeps the former text.
 
 ## Boundaries
 

@@ -1,6 +1,6 @@
 ---
 title: "Scripts & Utilities"
-version: "3.4.15"
+version: "3.4.16"
 type: "common/readme"
 status: "active"
 owner: "Platform Engineer"
@@ -304,7 +304,7 @@ bash scripts/ws.sh format
 | active-ws     | `validation/readiness.py`              | Basis: ws consumer and documented direct governance use. 모듈들이 제공하는 준비도 검사를 세 개의 명시적 명령 뒤에 조합하고, DESIGN.md 초기화를 소유합니다. |
 | active-ws     | `validation/docs_scan.py`              | Basis: ws consumer. 준비도 검사가 기반으로 삼는 저장소 스캔 기본 요소를 공유합니다. |
 | active-ws     | `validation/docs_inventory.py`         | Basis: ws consumer. README 색인, Documents 표, 템플릿 인벤토리를 검증합니다. |
-| active-ws     | `validation/docs_a02b.py`              | Basis: ws consumer. 공통 계약 2.0.0의 A02B 절을 읽어 폴더별 `artifact_id` 접두사, Stage 98 아카이브 필드 4종, 지속 문서의 Stage 02·98 실존 파일 참조 금지를 읽기 전용으로 검사하고, 내용이 없거나 front matter·본문 제목을 되풀이하는 선택 H3를 거절합니다. |
+| active-ws     | `validation/docs_a02b.py`              | Basis: ws consumer. 공통 계약의 A02B 절을 읽어 폴더별 `artifact_id` 접두사, `WS-` 번호와 파일 번호의 일치, Stage 98 아카이브 필드 4종, 지속 문서의 Stage 02·98 실존 파일 참조 금지를 읽기 전용으로 검사하고, 내용이 없거나 front matter·본문 제목을 되풀이하는 선택 H3를 거절합니다. |
 | active-ws     | `validation/docs_ownership.py`         | Basis: ws consumer. `WORKSPACE-GOVERNANCE-OWNERSHIP/1.0.1` 소유권 계약과 상대경로·루트 경계·중복 `rule_id`·활성 대상 실존 여부를 읽기 전용으로 검증합니다. |
 | active-ws     | `validation/docs_topology.py`          | Basis: ws consumer. docs 디렉터리, 스테이지, 패키지 토폴로지를 검증합니다. |
 | active-ws     | `validation/docs_links.py`             | Basis: ws consumer. 문서 링크 대상, 경로 레이블, import 경로를 검증합니다. |
@@ -317,7 +317,7 @@ bash scripts/ws.sh format
 | active-ws     | `validation/spec_evidence.py`          | Basis: ws consumer. Stage 03 패키지 완전성, 추적성, 현재 Task 분류와 완료 증거를 검증합니다. |
 | active-ws     | `validation/transitions.py`            | Basis: ws consumer. 변경된 거버넌스 문서에서 선언되지 않은 상태 이동을 보고하는 `lifecycle-transitions` 구성원을 소유합니다. 명시된 릴리스 소스 입력은 정확한 생성 결과가 증명된 경우에만 릴리스 변환을 허용하며, 입력이 없으면 일반 비교를 유지합니다. |
 | active-direct | `docs/update-doc-readme-index.sh`        | Basis: documented direct governance use. 문서 인벤토리가 바뀐 뒤 docs 상대 경로 README 색인을 갱신하는 direct command(직접 명령)입니다. |
-| active-direct | `docs/derive-requirement-owners.py`      | Basis: documented direct governance use. Architecture Description의 Requirement Disposition에서 Requirement의 Verification Links 담당 열을 다시 생성하는 direct command(직접 명령)입니다. |
+| active-direct | `docs/derive-requirement-owners.py`      | Basis: documented direct governance use. 현재 구조 설명의 Adoption Boundaries(또는 Stage 02 설명의 Requirement Disposition)에서 Requirement의 Verification Links 담당 열을 다시 생성하는 direct command(직접 명령)입니다. |
 | active-direct | `docs/project-template-definitions.py`   | Basis: documented direct governance use. 모든 Registry 프로파일을 TemplateDefinition 스키마로 투영해 검사하고 계약 판본별 비교 digest를 출력하는 direct command(직접 명령)입니다. |
 | active-direct | `docs/derive-adoption-view.py`           | Basis: documented direct governance use. Registry 채택 원장에서 Stage 99 README의 채택 표를 다시 생성하는 direct command(직접 명령)입니다. |
 | active-ws     | `validation/documents.py`                      | Basis: ws consumer; documented direct governance use. `contracts`와 `cross-links` 명령을 통해 등록된 문서 구조, 아이덴티티, 링크 해석을 소유합니다. `contracts`는 레지스트리, 등록된 템플릿 애셋, 또는 선택된 거버넌스 경로를 검증합니다. `cross-links`는 엄격한 UTF-8 퍼센트 디코딩과 저장소 경계 확인으로 활성 문서와 네이티브 루트/프로바이더 서페이스의 저장소 내부 Markdown 링크를 검증합니다. 격리된 Actions checkout에서도 같은 저장소 경계로 실행하며 네트워크 대상이나 저장소 외부 파일은 읽지 않습니다. |
@@ -405,7 +405,7 @@ release 프로파일은 준비된 스켈레톤 위에서 현행 표면 리프들
 | `python3 scripts/qa/contract-shards.py [--jobs <n>] [--part parallel\|serial]` | `regression` 프로필과 같은 계약 테스트 집합을 병렬로 빠르게 사전 점검합니다. 묶음별 결과·최종 상태·가져오기 실패·합계를 보고합니다. 이 파생 저장소에서는 CI의 `contract-tests` 작업이 이 명령으로 최종 판정하고, 템플릿 모드에서는 프로필의 leaf가 판정합니다. |
 | `python3 scripts/validation/readiness.py tdd-coverage [--fail-on-missing] [--tasks-dir PATH]` | Stage 03의 현재 Task를 변경 종류와 상태별로 요약합니다. `--fail-on-missing`은 잘못된 분류, 현재 승인된 Spec·Plan이 없는 완료, 필수 증거 누락을 거부합니다. 유효한 초안은 대기로 표시합니다. 완료된 동작(behavior) Task에는 RED·GREEN·REFACTOR, 문서·기계적 변경 Task에는 자동 검사 PASS를 요구합니다. |
 | `bash scripts/docs/update-doc-readme-index.sh <docs-relative-dir>` | 선택된 docs-상대 경로 README에서 Registry가 지정한 `Documents` 색인 표만 결정적으로 교체합니다. 다른 모든 바이트, 등록된 소유권/상태 행, 두 번째 실행이 무동작(no-op)이 되는 성질을 보존합니다. 숨김 및 복구 아티팩트는 제외됩니다. |
-| `python3 scripts/docs/derive-requirement-owners.py` | Architecture Description의 Requirement Disposition 표에서 Requirement의 Verification Links 담당 열만 다시 쓰고, 남은 어긋남을 보고합니다. 다른 열과 행은 바꾸지 않습니다. |
+| `python3 scripts/docs/derive-requirement-owners.py` | 현재 구조 설명의 Adoption Boundaries 표(또는 Stage 02 설명의 Requirement Disposition 표)에서 Requirement의 Verification Links 담당 열만 다시 쓰고, 남은 어긋남을 보고합니다. 다른 열과 행은 바꾸지 않습니다. |
 | `python3 scripts/docs/project-template-definitions.py` | 모든 Registry 프로파일을 TemplateDefinition 스키마로 투영해 검사하고, 다른 저장소와 비교할 계약 판본별 의미 투영 digest와 채택된 공통 문서 계약의 정규화 digest를 출력합니다. Python `jsonschema==4.26.0`이 필요합니다. |
 | `python3 scripts/docs/derive-adoption-view.py` | Registry의 `contract_adoptions`에서 Stage 99 README의 채택 표만 다시 쓰고, 남은 어긋남을 보고합니다. |
 | `python3 scripts/harness/render-provider-projections.py --check` | 쓰기 없이 공통 역할 의도와 양쪽 provider 매니페스트로 렌더링된 모든 Claude와 Codex 역할·Skill 어댑터 바이트를 비교합니다. `--write`는 승인된 유지 보수 변경에서만 사용하고, 생성된 전체 diff를 검토합니다. `--derive-intake`는 `release-prep`이 복사한 미리보기 안에서만 사용합니다. |

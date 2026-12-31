@@ -168,6 +168,15 @@ _TASKS = re.compile(r"^(docs/03\.specs/\d{4}-[a-z0-9-]+/)tasks/")
 MOVED_FILES[f"{WORKSPACE_POLICY_ROOT}01.project/vocabulary.md"] = (
     ".agents/knowledge/glossary.md"
 )
+# Implemented designs whose meaning moved out of Stage 02 (Documentation Protocol
+# section 2). A finished Spec Package keeps the number it was written with, and its
+# Promotion receipts keep the path.
+# `former_paths` leaves these out: the current document is new, not the old file.
+MOVED_DESIGNS: dict[str, str] = {}
+_DESIGN = re.compile(
+    r"docs/(00\.workspace/)?02\.architecture/"
+    r"(?:01\.(descriptions)|02\.decisions)/(\d{4})-[^/]+\.md"
+)
 APPROVAL_AUTHORITY = RELOCATED[".agents/governance/approval-boundaries.md"]
 
 
@@ -190,12 +199,30 @@ def current_path(path: str, root: Path | None = None) -> str:
         return RELOCATED[base] + sep + anchor
     if base in MOVED_FILES:
         return MOVED_FILES[base] + sep + anchor
+    if base in MOVED_DESIGNS:
+        return MOVED_DESIGNS[base] + sep + anchor
     base = _TASKS.sub(r"\g<1>01.tasks/", base)
     for old, new in RENUMBERED_FOLDERS:
         if base.startswith(old):
             base = new + base[len(old) :]
             break
     return base + sep + anchor
+
+
+def design_id(path: str) -> str:
+    """The `artifact_id` that an architecture document's path stands for."""
+
+    match = _DESIGN.fullmatch(path)
+    if match is None:
+        raise ValueError(f"{path} is no architecture document")
+    workspace, description, number = match.groups()
+    return f"{'WS-' if workspace else ''}{'AD' if description else 'ADR'}-{number}"
+
+
+def moved_design_ids() -> dict[str, str]:
+    """Map each moved design's former number to its current owner's number."""
+
+    return {design_id(old): design_id(new) for old, new in MOVED_DESIGNS.items()}
 
 
 def former_paths(path: str) -> list[str]:

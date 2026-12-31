@@ -89,4 +89,4 @@ scope: {"subject": "{{SCOPE_SUBJECT}}", "layer": "product"}
 
 ##### Verification Links
 
-<!-- 작성 규칙: One row per Architecture Description Requirement Disposition row: the derived architecture owners and the implementation evidence, such as Task receipts. Do not write live Spec consumers here; `python3 scripts/docs/derive-requirement-owners.py` derives the owners column, and `python3 scripts/validation/docs_relations.py --consumers` derives each requirement's live Spec consumers. If nothing applies, state why and what would change that; never write a bare N/A. -->
+<!-- 작성 규칙: One row per Adoption Boundaries row of the current description (or Requirement Disposition row of a Stage 02 description that still has it): the derived architecture owners and the implementation evidence, such as Task receipts. Do not write live Spec consumers here; `python3 scripts/docs/derive-requirement-owners.py` derives the owners column, and `python3 scripts/validation/docs_relations.py --consumers` derives each requirement's live Spec consumers. If nothing applies, state why and what would change that; never write a bare N/A. -->

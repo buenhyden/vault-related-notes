@@ -1,10 +1,10 @@
 ---
 title: "Workspace Maintenance"
-version: "2.3.6"
+version: "2.3.7"
 type: "governance/workspace-maintenance"
 status: "active"
 owner: "Ops Manager"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-MNT-0001"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -22,8 +22,9 @@ analysis. In the Template maintenance workspace these support template
 development. A derived workspace uses its own declared toolset and adopted
 runtime bindings. The [workspace control-plane view](../02.architecture/01.descriptions/0001-workspace-control-plane.md)
 and [Plugin Development and Delivery Workspace](../02.architecture/01.descriptions/0002-plugin-dev-and-delivery-workspace.md)
-own the structural relationships; the [product architecture hub](../../02.architecture/README.md)
-routes to delivered interfaces and decisions available in that workspace.
+own the structural relationships; the [workspace architecture hub](../02.architecture/README.md) also routes to the
+delivered structure and decisions, and the [design hub](../../02.architecture/README.md)
+to designs that are not implemented yet.
 On Windows hosts, `ws env` supports `doctor`, `install`, `update`, and `remove`
 (Linux-only `run`, `selftest`, `cleanup`, and systemd user timers do not apply),
 and session capture is unavailable where POSIX `O_NOFOLLOW` flags are absent.
@@ -241,8 +242,8 @@ changes implemented behavior.
   [analysis](../../../scripts/harness/session-analysis.py) and
   [analysis support](../../../scripts/lib/session_analysis_support.py): actual
   operational consumers.
-- [Product Architecture hub](../../02.architecture/README.md): available
-  architecture and ownership decisions.
+- [Design hub](../../02.architecture/README.md): designs that are not
+  implemented yet.
 - [Spec Packages hub](../../03.specs/README.md): navigation to the affected
   workspace's actual execution, checks and acceptance records.
 - [Registry hub](../../99.templates/README.md): current document-form owner.

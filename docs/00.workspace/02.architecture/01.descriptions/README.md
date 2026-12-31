@@ -1,10 +1,10 @@
 ---
 title: "Workspace Architecture Descriptions"
-version: "1.1.1"
+version: "1.2.0"
 type: "common/readme"
 status: "active"
 owner: "System Architect"
-updated: "2026-12-30"
+updated: "2026-12-31"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Workspace Architecture Descriptions
@@ -30,7 +30,7 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 ##### Excluded Responsibilities
 
-제품의 배포 인터페이스, 공통 용어 정의와 운영 규칙은 각 정본을 따릅니다.
+아직 구현하지 않은 설계, 공통 용어 정의와 운영 규칙은 각 정본을 따릅니다.
 
 #### Current Contents
 
@@ -57,20 +57,19 @@ System Architect가 이 컬렉션의 설명을 소유합니다.
 ###### Upstream and Downstream
 
 - [Workspace Architecture](../README.md)
-- [Product Architecture](../../../02.architecture/README.md)
+- [구현하지 않은 설계](../../../02.architecture/README.md)
 
 ###### Policy and Templates
 
-문서 양식은 [문서 양식 허브](../../../99.templates/README.md)에서,
-제품의 구조와 소유권 결정은 [제품 아키텍처 허브](../../../02.architecture/README.md)에서
-찾습니다. 제품 문서를 이 workspace의 runtime 정책으로 사용하지 않습니다.
+문서 양식은 [문서 양식 허브](../../../99.templates/README.md)에서 찾습니다.
 
 ##### Checks
 
 ###### Create and Review
 
-경로 기반 workspace architecture profile을 사용하며 제품 Requirement
-Disposition 표나 별도 AD 번호를 만들지 않습니다.
+workspace architecture 양식을 사용하고 `WS-AD-####`를 파일 번호와 같게 씁니다.
+제품마다 기준선 설명 하나를 두고, 그 설명의 Adoption Boundaries가 요구사항별
+소유 문서를 번호로 적습니다.
 
 ###### Transition and Exit
 

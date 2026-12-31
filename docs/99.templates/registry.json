@@ -9771,7 +9771,7 @@
         "target_profile": "sdlc:architecture-description",
         "bidirectional": true
       },
-      "retention_mode": "move-frozen-body",
+      "retention_mode": "git-history-only",
       "prose_language": "en-first",
       "section_rules": {
         "ordered": true,
@@ -10159,7 +10159,7 @@
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"
         ],
-        "applicability": "Every current Architecture Description in docs/02.architecture/01.descriptions and its Stage 98 dispositions.",
+        "applicability": "Every current Architecture Description in docs/02.architecture/01.descriptions.",
         "headings": [],
         "extensions": [],
         "conditions": [],
@@ -10349,7 +10349,7 @@
         "reject_authoring_comments": true
       },
       "exception_class": "none",
-      "retention_mode": "move-frozen-body",
+      "retention_mode": "git-history-only",
       "prose_language": "en-first",
       "section_rules": {
         "ordered": true,
@@ -10665,7 +10665,7 @@
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"
         ],
-        "applicability": "Every current Architecture Decision Record in docs/02.architecture/02.decisions and its Stage 98 dispositions.",
+        "applicability": "Every current Architecture Decision Record in docs/02.architecture/02.decisions.",
         "headings": [],
         "extensions": [],
         "conditions": [],
@@ -21678,14 +21678,18 @@
       "profile": "workspace-architecture",
       "lifecycle_class": "authority",
       "stable_identity": {
-        "kind": "path",
-        "keys": [],
-        "path_number_source": "none",
-        "prefixes": {}
+        "kind": "artifact",
+        "keys": [
+          "artifact_id"
+        ],
+        "path_number_source": "filename",
+        "prefixes": {},
+        "identity_forms": {
+          "artifact_id": "WS-AD-{filename_number}"
+        }
       },
       "targets": [
-        "docs/00.workspace/02.architecture/01.descriptions/0001-workspace-control-plane.md",
-        "docs/00.workspace/02.architecture/01.descriptions/0002-plugin-dev-and-delivery-workspace.md"
+        "docs/00.workspace/02.architecture/01.descriptions/[0-9][0-9][0-9][0-9]-*.md"
       ],
       "required_keys": [
         "title",
@@ -21693,10 +21697,10 @@
         "type",
         "status",
         "owner",
-        "updated"
+        "updated",
+        "artifact_id"
       ],
       "optional_keys": [
-        "artifact_id",
         "initial_authorization",
         "scope"
       ],
@@ -21755,6 +21759,7 @@
       },
       "placeholders": {
         "tokens": [
+          "{{ARTIFACT_ID}}",
           "{{OWNER}}",
           "{{SCOPE_SUBJECT}}",
           "{{TITLE}}",
@@ -21770,10 +21775,11 @@
         "template_id": "TPL-GOVERNANCE-WORKSPACE-ARCHITECTURE",
         "role": "Workspace Architecture",
         "contract_version": "0.1.0",
-        "purpose": "Provide the single registered workspace architecture owner without another policy or product allocation source.",
-        "responsibility": "Owns this bounded workspace view; canonical operating rules remain with their existing policy owners.",
+        "purpose": "Describe one part of the structure that exists now: the product baseline or the work environment.",
+        "responsibility": "Owns this bounded view of the implemented structure; operating rules remain with their existing policy owners.",
         "non_goals": [
-          "Product requirement allocation",
+          "Designs that are not implemented yet",
+          "Copied requirement text; requirements are answered by number",
           "Duplicated common policy",
           "Task execution or acceptance state"
         ],
@@ -21784,7 +21790,7 @@
         "vocabulary_refs": [
           ".agents/knowledge/glossary.md"
         ],
-        "applicability": "The single registered workspace architecture owner path.",
+        "applicability": "Every current architecture description in docs/00.workspace/02.architecture/01.descriptions: one baseline for each product, and the descriptions of the work environment.",
         "headings": [
           {
             "section_id": "workspace-architecture-context",
@@ -22133,6 +22139,499 @@
       "authorized_initial_statuses": [
         "active"
       ]
+    },
+    {
+      "id": "governance:workspace-decision",
+      "type": "governance",
+      "profile": "workspace-decision",
+      "lifecycle_class": "authority",
+      "stable_identity": {
+        "kind": "artifact",
+        "keys": [
+          "artifact_id"
+        ],
+        "path_number_source": "filename",
+        "prefixes": {},
+        "identity_forms": {
+          "artifact_id": "WS-ADR-{filename_number}"
+        }
+      },
+      "targets": [
+        "docs/00.workspace/02.architecture/02.decisions/[0-9][0-9][0-9][0-9]-*.md"
+      ],
+      "required_keys": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated",
+        "artifact_id"
+      ],
+      "optional_keys": [
+        "initial_authorization",
+        "scope"
+      ],
+      "forbidden_keys": [
+        "layer",
+        "parent_ids"
+      ],
+      "scalar_formats": {
+        "version": "semver",
+        "updated": "quoted-date",
+        "initial_authorization": "stable-task-id"
+      },
+      "allowed_statuses": [
+        "draft",
+        "in-review",
+        "active",
+        "deprecated",
+        "superseded",
+        "retired"
+      ],
+      "transitions": {
+        "draft": [
+          "in-review"
+        ],
+        "in-review": [
+          "draft",
+          "active"
+        ],
+        "active": [
+          "in-review",
+          "deprecated",
+          "superseded",
+          "retired"
+        ],
+        "deprecated": [
+          "superseded",
+          "retired"
+        ],
+        "superseded": [],
+        "retired": []
+      },
+      "required_sections": [
+        "Context",
+        "Options",
+        "Decision",
+        "Consequences"
+      ],
+      "optional_sections": [],
+      "forbidden_sections": [],
+      "template": "docs/99.templates/02.templates/00.workspace/workspace-decision.template.md",
+      "readme": {
+        "documents_table": false,
+        "index": false,
+        "related_section": "Related Documents"
+      },
+      "placeholders": {
+        "tokens": [
+          "{{ARTIFACT_ID}}",
+          "{{OWNER}}",
+          "{{SCOPE_SUBJECT}}",
+          "{{TITLE}}",
+          "{{UPDATED}}"
+        ],
+        "reject_authoring_comments": true
+      },
+      "exception_class": "none",
+      "retention_mode": "retain-in-place",
+      "prose_language": "en-first",
+      "initial_status": "draft",
+      "template_definition": {
+        "template_id": "TPL-GOVERNANCE-WORKSPACE-DECISION",
+        "role": "Decision",
+        "contract_version": "4.0.0",
+        "purpose": "Record one implemented structural decision that still limits later changes.",
+        "responsibility": "Owns the decision, its authority and effect, the alternatives weighed and the follow-up responsibility.",
+        "non_goals": [
+          "Decisions about designs that are not implemented yet",
+          "Task status"
+        ],
+        "policy_refs": [
+          "docs/00.workspace/03.process/0002-documentation-protocol.md",
+          "docs/00.workspace/03.process/0007-sdlc.md"
+        ],
+        "vocabulary_refs": [
+          ".agents/knowledge/glossary.md"
+        ],
+        "applicability": "Every current decision record in docs/00.workspace/02.architecture/02.decisions.",
+        "headings": [],
+        "extensions": [],
+        "conditions": [],
+        "tables": [
+          {
+            "section_id": "decision.options",
+            "name": "decision.options",
+            "columns": [
+              "Option",
+              "Benefit",
+              "Cost and Risk",
+              "Reason"
+            ],
+            "column_definitions": [
+              {
+                "key": "Option",
+                "meaning": "대안",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Benefit",
+                "meaning": "장점",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Cost and Risk",
+                "meaning": "비용과 위험",
+                "data_type": "string",
+                "required": true
+              },
+              {
+                "key": "Reason",
+                "meaning": "선택·배제 근거",
+                "data_type": "string",
+                "required": true
+              }
+            ],
+            "minimum_rows": 1,
+            "row_identity": "Option"
+          }
+        ],
+        "relationships": [
+          "authority",
+          "constraint",
+          "promotion",
+          "supersession",
+          "change_impact"
+        ],
+        "consumer_paths": [
+          "docs/99.templates/02.templates/00.workspace/workspace-decision.template.md",
+          "scripts/validation/docs_links.py",
+          "scripts/lib/document_validation.py",
+          "scripts/lib/registry_form_parsing.py",
+          "scripts/lib/template_assets.py",
+          "scripts/lib/registry_role_graphs.py",
+          "tests/template_contract/documents/test_form_contract.py"
+        ],
+        "validation": {
+          "positive": [
+            "A current document and the form parse and pass every H2 and H3 rule."
+          ],
+          "negative": [
+            "A missing, reordered, duplicated, misplaced, unregistered or empty H3, or a heading only inside a code fence, is rejected."
+          ],
+          "regression": [
+            "`tests/template_contract/documents/test_form_contract.py` passes after any Registry, form or template change"
+          ]
+        },
+        "migration": {
+          "meaning_map": "The form is new: no former heading maps into it.",
+          "retained_history": "Earlier revisions and former bodies stay in Git history; completed records keep their original bytes.",
+          "rollback": "Revert the adopting change."
+        }
+      },
+      "authorized_initial_statuses": [
+        "active"
+      ],
+      "section_rules": {
+        "ordered": true,
+        "substantive": true
+      },
+      "form_contract": {
+        "contract_id": "workspace-document-role-design",
+        "h1": "{{document_title}}",
+        "contract_version": "4.0.0",
+        "role_id": "decision",
+        "extension_policy": "미등록 H2/H3를 임의 생성하지 않는다. 실제 고유 의미는 조건·위치·이름·소유자·시험을 공통 확장 정의에 등록하며 다른 역할의 양식을 강제하지 않는다.",
+        "sections": [
+          {
+            "section_id": "decision.context",
+            "level": 2,
+            "parent_id": null,
+            "title": "Context",
+            "order": 1,
+            "requiredness": "required",
+            "condition": "always",
+            "content": "결정할 문제와 실제 제약",
+            "required_content": [
+              "결정할 문제와 실제 제약에 필요한 사실·근거·판정 조건을 해당 절에 적는다."
+            ],
+            "prohibited_content": [
+              "다른 문서의 실행상태·승인을 복제하거나 미관측 동작을 완료로 서술하지 않음",
+              "accepted를 구현·인수 완료로 치환하지 않는다.",
+              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
+            ],
+            "empty_policy": "explain_none_or_not_applicable",
+            "validation_ids": [
+              "FORM-STRUCTURE",
+              "FORM-CONTENT-REVIEW"
+            ],
+            "children": [
+              {
+                "section_id": "decision.context.1",
+                "level": 3,
+                "parent_id": "decision.context",
+                "title": "Problem and Drivers",
+                "order": 1,
+                "requiredness": "required",
+                "condition": "always",
+                "content": "결정할 문제와 실제 제약 중 Problem and Drivers에 해당하는 사실·규칙만 기록",
+                "required_content": [
+                  "결정할 문제와 실제 제약 중 Problem and Drivers에 해당하는 사실·규칙만 기록에 필요한 사실·근거·판정 조건을 해당 절에 적는다."
+                ],
+                "prohibited_content": [
+                  "accepted를 구현·인수 완료로 치환하지 않는다.",
+                  "코드 펜스·인용·주석의 동명 제목으로 실제 섹션을 대체하지 않는다."
+                ],
+                "empty_policy": "explain_none_or_not_applicable",
+                "validation_ids": [
+                  "FORM-STRUCTURE",
+                  "FORM-CONTENT-REVIEW"
+                ],
+                "children": []
+              },
+              {
+                "section_id": "decision.context.2",
+                "level": 3,
+                "parent_id": "decision.context",
+                "title": "Decision Scope",
+                "order": 2,
+                "requiredness": "required",
+                "condition": "always",
+                "content": "결정할 문제와 실제 제약 중 Decision Scope에 해당하는 사실·규칙만 기록",
+                "required_content": [
+                  "결정할 문제와 실제 제약 중 Decision Scope에 해당하는 사실·규칙만 기록에 필요한 사실·근거·판정 조건을 해당 절에 적는다."
+                ],
+                "prohibited_content": [
+                  "accepted를 구현·인수 완료로 치환하지 않는다.",
+                  "코드 펜스·인용·주석의 동명 제목으로 실제 섹션을 대체하지 않는다."
+                ],
+                "empty_policy": "explain_none_or_not_applicable",
+                "validation_ids": [
+                  "FORM-STRUCTURE",
+                  "FORM-CONTENT-REVIEW"
+                ],
+                "children": []
+              }
+            ]
+          },
+          {
+            "section_id": "decision.options",
+            "level": 2,
+            "parent_id": null,
+            "title": "Options",
+            "order": 2,
+            "requiredness": "required",
+            "condition": "always",
+            "content": "실현 가능한 선택·비용·위험",
+            "required_content": [
+              "실현 가능한 선택·비용·위험에 필요한 사실·근거·판정 조건을 해당 절에 적는다."
+            ],
+            "prohibited_content": [
+              "다른 문서의 실행상태·승인을 복제하거나 미관측 동작을 완료로 서술하지 않음",
+              "accepted를 구현·인수 완료로 치환하지 않는다.",
+              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
+            ],
+            "empty_policy": "explain_none_or_not_applicable",
+            "validation_ids": [
+              "FORM-STRUCTURE",
+              "FORM-CONTENT-REVIEW"
+            ],
+            "children": [
+              {
+                "section_id": "decision.options.1",
+                "level": 3,
+                "parent_id": "decision.options",
+                "title": "Considered Options",
+                "order": 1,
+                "requiredness": "required",
+                "condition": "always",
+                "content": "실현 가능한 선택·비용·위험 중 Considered Options에 해당하는 사실·규칙만 기록",
+                "required_content": [
+                  "실현 가능한 선택·비용·위험 중 Considered Options에 해당하는 사실·규칙만 기록에 필요한 사실·근거·판정 조건을 해당 절에 적는다."
+                ],
+                "prohibited_content": [
+                  "accepted를 구현·인수 완료로 치환하지 않는다.",
+                  "코드 펜스·인용·주석의 동명 제목으로 실제 섹션을 대체하지 않는다."
+                ],
+                "empty_policy": "explain_none_or_not_applicable",
+                "validation_ids": [
+                  "FORM-STRUCTURE",
+                  "FORM-CONTENT-REVIEW"
+                ],
+                "children": []
+              },
+              {
+                "section_id": "decision.options.2",
+                "level": 3,
+                "parent_id": "decision.options",
+                "title": "Trade-offs",
+                "order": 2,
+                "requiredness": "required",
+                "condition": "always",
+                "content": "실현 가능한 선택·비용·위험 중 Trade-offs에 해당하는 사실·규칙만 기록",
+                "required_content": [
+                  "실현 가능한 선택·비용·위험 중 Trade-offs에 해당하는 사실·규칙만 기록에 필요한 사실·근거·판정 조건을 해당 절에 적는다."
+                ],
+                "prohibited_content": [
+                  "accepted를 구현·인수 완료로 치환하지 않는다.",
+                  "코드 펜스·인용·주석의 동명 제목으로 실제 섹션을 대체하지 않는다."
+                ],
+                "empty_policy": "explain_none_or_not_applicable",
+                "validation_ids": [
+                  "FORM-STRUCTURE",
+                  "FORM-CONTENT-REVIEW"
+                ],
+                "children": []
+              }
+            ]
+          },
+          {
+            "section_id": "decision.decision",
+            "level": 2,
+            "parent_id": null,
+            "title": "Decision",
+            "order": 3,
+            "requiredness": "required",
+            "condition": "always",
+            "content": "선택과 근거·효력 범위",
+            "required_content": [
+              "선택과 근거·효력 범위에 필요한 사실·근거·판정 조건을 해당 절에 적는다."
+            ],
+            "prohibited_content": [
+              "다른 문서의 실행상태·승인을 복제하거나 미관측 동작을 완료로 서술하지 않음",
+              "accepted를 구현·인수 완료로 치환하지 않는다.",
+              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
+            ],
+            "empty_policy": "explain_none_or_not_applicable",
+            "validation_ids": [
+              "FORM-STRUCTURE",
+              "FORM-CONTENT-REVIEW"
+            ],
+            "children": [
+              {
+                "section_id": "decision.decision.1",
+                "level": 3,
+                "parent_id": "decision.decision",
+                "title": "Chosen Option",
+                "order": 1,
+                "requiredness": "required",
+                "condition": "always",
+                "content": "선택과 근거·효력 범위 중 Chosen Option에 해당하는 사실·규칙만 기록",
+                "required_content": [
+                  "선택과 근거·효력 범위 중 Chosen Option에 해당하는 사실·규칙만 기록에 필요한 사실·근거·판정 조건을 해당 절에 적는다."
+                ],
+                "prohibited_content": [
+                  "accepted를 구현·인수 완료로 치환하지 않는다.",
+                  "코드 펜스·인용·주석의 동명 제목으로 실제 섹션을 대체하지 않는다."
+                ],
+                "empty_policy": "explain_none_or_not_applicable",
+                "validation_ids": [
+                  "FORM-STRUCTURE",
+                  "FORM-CONTENT-REVIEW"
+                ],
+                "children": []
+              },
+              {
+                "section_id": "decision.decision.2",
+                "level": 3,
+                "parent_id": "decision.decision",
+                "title": "Authority and Effect",
+                "order": 2,
+                "requiredness": "required",
+                "condition": "always",
+                "content": "선택과 근거·효력 범위 중 Authority and Effect에 해당하는 사실·규칙만 기록",
+                "required_content": [
+                  "선택과 근거·효력 범위 중 Authority and Effect에 해당하는 사실·규칙만 기록에 필요한 사실·근거·판정 조건을 해당 절에 적는다."
+                ],
+                "prohibited_content": [
+                  "accepted를 구현·인수 완료로 치환하지 않는다.",
+                  "코드 펜스·인용·주석의 동명 제목으로 실제 섹션을 대체하지 않는다."
+                ],
+                "empty_policy": "explain_none_or_not_applicable",
+                "validation_ids": [
+                  "FORM-STRUCTURE",
+                  "FORM-CONTENT-REVIEW"
+                ],
+                "children": []
+              }
+            ]
+          },
+          {
+            "section_id": "decision.consequences",
+            "level": 2,
+            "parent_id": null,
+            "title": "Consequences",
+            "order": 4,
+            "requiredness": "required",
+            "condition": "always",
+            "content": "소비자·실패·재검토 조건",
+            "required_content": [
+              "소비자·실패·재검토 조건에 필요한 사실·근거·판정 조건을 해당 절에 적는다."
+            ],
+            "prohibited_content": [
+              "다른 문서의 실행상태·승인을 복제하거나 미관측 동작을 완료로 서술하지 않음",
+              "accepted를 구현·인수 완료로 치환하지 않는다.",
+              "제목만 두거나 설명 없는 TODO·TBD·N/A·양식 안내 주석만으로 충족 처리하지 않는다."
+            ],
+            "empty_policy": "explain_none_or_not_applicable",
+            "validation_ids": [
+              "FORM-STRUCTURE",
+              "FORM-CONTENT-REVIEW"
+            ],
+            "children": [
+              {
+                "section_id": "decision.consequences.1",
+                "level": 3,
+                "parent_id": "decision.consequences",
+                "title": "Impacts",
+                "order": 1,
+                "requiredness": "required",
+                "condition": "always",
+                "content": "소비자·실패·재검토 조건 중 Impacts에 해당하는 사실·규칙만 기록",
+                "required_content": [
+                  "소비자·실패·재검토 조건 중 Impacts에 해당하는 사실·규칙만 기록에 필요한 사실·근거·판정 조건을 해당 절에 적는다."
+                ],
+                "prohibited_content": [
+                  "accepted를 구현·인수 완료로 치환하지 않는다.",
+                  "코드 펜스·인용·주석의 동명 제목으로 실제 섹션을 대체하지 않는다."
+                ],
+                "empty_policy": "explain_none_or_not_applicable",
+                "validation_ids": [
+                  "FORM-STRUCTURE",
+                  "FORM-CONTENT-REVIEW"
+                ],
+                "children": []
+              },
+              {
+                "section_id": "decision.consequences.2",
+                "level": 3,
+                "parent_id": "decision.consequences",
+                "title": "Follow-up",
+                "order": 2,
+                "requiredness": "required",
+                "condition": "always",
+                "content": "소비자·실패·재검토 조건 중 Follow-up에 해당하는 사실·규칙만 기록",
+                "required_content": [
+                  "소비자·실패·재검토 조건 중 Follow-up에 해당하는 사실·규칙만 기록에 필요한 사실·근거·판정 조건을 해당 절에 적는다."
+                ],
+                "prohibited_content": [
+                  "accepted를 구현·인수 완료로 치환하지 않는다.",
+                  "코드 펜스·인용·주석의 동명 제목으로 실제 섹션을 대체하지 않는다."
+                ],
+                "empty_policy": "explain_none_or_not_applicable",
+                "validation_ids": [
+                  "FORM-STRUCTURE",
+                  "FORM-CONTENT-REVIEW"
+                ],
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "governance:workspace-maintenance",
@@ -23269,6 +23768,7 @@
         "sdlc:requirement",
         "sdlc:architecture-description",
         "sdlc:architecture-decision",
+        "governance:workspace-decision",
         "governance:rule",
         "governance:control",
         "governance:contract",
@@ -23295,8 +23795,8 @@
         "sdlc:task"
       ],
       "exceptions": [
-        "retention-move-frozen-body: sdlc:requirement, sdlc:architecture-description, sdlc:architecture-decision and the operation:guide, policy, runbook, incident and postmortem profiles keep retention_mode move-frozen-body instead of the common git-history-only end state. Condition: a non-current Requirement, Architecture or Operations body a reader still resolves by path. Owner: Docs Governance. Verification: scripts/validation/docs_ledger.py requires this exception and the section 5 sentence while any profile uses move-frozen-body, and section 5's disposition receipt governs each move. Review: when Stage 98 holds no body for these profiles, the common contract changes, or the Q-07 final cutover runs, which retires this exception, the Stage 98 bodies and the Archive catalog under its own decision. Removal: one change moves the eight profiles to git-history-only and drops this exception and the section 5 sentence in the same change.",
-        "WORKSPACE-DOCUMENT-CORE 2.0.0 owns the new physical outer; the unchanged 4.0.0 section IDs, conditional tables and role payload remain the inner semantic contract. Native output grammar is extracted before provider consumption. Current user P04 adoption under ADR-0030 authorizes this bounded presentation mapping; frozen records retain their editions until their assigned transition."
+        "retention-move-frozen-body: sdlc:requirement and the operation:guide, policy, runbook, incident and postmortem profiles keep retention_mode move-frozen-body instead of the common git-history-only end state. Condition: a non-current Requirement or Operations body a reader still resolves by path. Owner: Docs Governance. Verification: scripts/validation/docs_ledger.py requires this exception and the section 5 sentence while any profile uses move-frozen-body, and section 5's disposition receipt governs each move. Review: when Stage 98 holds no body for these profiles, the common contract changes, or the Q-07 final cutover runs, which retires this exception, the Stage 98 bodies and the Archive catalog under its own decision. Removal: one change moves the six profiles to git-history-only and drops this exception and the section 5 sentence in the same change.",
+        "WORKSPACE-DOCUMENT-CORE 2.1.0 owns the new physical outer; the unchanged 4.0.0 section IDs, conditional tables and role payload remain the inner semantic contract. Native output grammar is extracted before provider consumption. Current user P04 adoption under ADR-0030 authorizes this bounded presentation mapping; frozen records retain their editions until their assigned transition."
       ],
       "effective_from": "2026-11-17",
       "migration": "SPEC-0109 phases: WU1 snapshot, check and Operations roles; WU3 Requirement, Architecture and Decision; WU4 Stage 00 policies; WU5 READMEs; WU6 AGENTS routers; WU7 Skills and references; WU8 and WU9 Spec, Plan and Task in a new SDLC generation. A role not yet migrated keeps its prior edition.",
@@ -23312,14 +23812,14 @@
     },
     {
       "contract_id": "WORKSPACE-DOCUMENT-CORE",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "single_authoring_owner": "Docs Governance",
       "approved_by": "User",
-      "approved_at": "2026-12-23",
+      "approved_at": "2026-12-31",
       "state": "adopted",
-      "source_revision": "docs/99.templates/01.contracts/common-document-contract.json: the common 2.0.0 meaning, which requires only the Body and Rules H3 and retires the ten second-form templates, and the A02B architecture/archive contract; its state field is the common design state, local adoption is this record.",
-      "content_digest": "sha256:e9250731f0cbf78d8bfcd5332785ed2b78cb0bbdd95e7153a8b9da32b2ebe499",
-      "approval_ref": "Current user instruction (2026-12-23) to merge repeated Korean and English headings, remove redundant sections and align the templates with the documents that use them; it adopts 2.0.0 over the prior 1.2.0 common contract.",
+      "source_revision": "docs/99.templates/01.contracts/common-document-contract.json: the common 2.1.0 meaning, which is 2.0.0 with the `WS-ADR-` prefix for docs/00.workspace/02.architecture/02.decisions, and the A02B architecture/archive contract; its state field is the common design state, local adoption is this record.",
+      "content_digest": "sha256:351c4febc3dbc518bc822eb51763330c62521c36c08fe4872aa01a94e8cef29a",
+      "approval_ref": "Current user instruction (2026-12-31) to keep only designs that are not implemented yet in docs/02.architecture and the current structure in docs/00.workspace/02.architecture; it adopts 2.1.0 over the prior 2.0.0 common contract.",
       "scope": [
         "docs/99.templates/01.contracts/common-document-contract.json",
         "docs/99.templates/01.contracts/common-document-bindings.json",
@@ -23330,8 +23830,8 @@
         "Declared old Spec Package and frozen event/evidence records remain under their original meaning through P05/P17; these records are not newly accepted or relabelled active.",
         "Provider-native outputs and non-Markdown assets retain native grammar; their definitions use the common meaning contract."
       ],
-      "effective_from": "2026-12-23",
-      "migration": "Current non-native documents and Markdown definitions use the common outer; existing role payload, conditions and native producers/readers migrate together. 2.0.0 refuses a section that only restates metadata or repeats a payload heading; completed Spec records keep the form they had.",
+      "effective_from": "2026-12-31",
+      "migration": "Current non-native documents and Markdown definitions use the common outer; existing role payload, conditions and native producers/readers migrate together. 2.1.0 accepts every 2.0.0 document. Since 2.0.0, the contract refuses a section that only restates metadata or repeats a payload heading; completed Spec records keep the form they had.",
       "rollback": "Recover through an ordinary revert commit/PR that restores the affected contract, profile bindings and consumers together; preserve frozen evidence and issued identifiers.",
       "local_adapter": "common-document-bindings.json and common_document.py give each actual profile/target one kind, scope, lifecycle mapping and native payload boundary.",
       "extensions": [
@@ -23365,7 +23865,6 @@
     ],
     "excluded_roots": [
       ".agents",
-      "docs/00.workspace",
       "docs/99.templates"
     ],
     "uniqueness_scope": "component-owner",
@@ -23373,7 +23872,7 @@
     "issued_high_water": {
       "REQ": 1,
       "AD": 1,
-      "SPEC": 75,
+      "SPEC": 76,
       "ADR": 32,
       "GDE": 3
     },

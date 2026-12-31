@@ -1,6 +1,6 @@
 ---
 title: "Documentation Protocol"
-version: "20.3.1"
+version: "21.0.1"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -74,8 +74,8 @@ follow section 5.
 | R25 | A completed package | It grants no permission to resume and no current policy authority; once its durable contracts are promoted to their current owners, it leaves Stage 03 for Git history under the `git-history-only` retention mode, with its native contracts, and does not move to Stage 98 (section 2). | none | none |
 | R26 | Common governance documents | They are not project stage documents and use only the metadata required by their registered governance profiles (section 2). | none | none |
 | R27 | Method vocabularies | They refine an owning artifact and do not create parallel families: PRD, SRS, and Interface Requirement are views of one Requirement Package; Architecture Descriptions apply [arc42](https://docs.arc42.org/section-9/) proportionally and use C4 as a diagram-selection checklist; ADRs own one architecturally significant decision; Stage 03 applies the Spec Kit sequence conceptually while retaining separate Task records; Guides declare a primary Diátaxis reader intent, and Stage 90 Reference remains a provenance-bearing evidence family; Incidents and Postmortems apply factual, blameless SRE practices (section 2). | none | none |
-| R28 | A decision that changes a component boundary or interface ownership, the direction of a dependency between components, a technology or external dependency at a boundary, or an accepted quality trade-off, or adds an instruction surface, document family or stage | It needs its own ADR; a change that refines a view without altering any of these amends the Architecture Description only (section 2). | none | none |
-| R29 | An accepted decision | Current Stage 01 or Stage 02 authority names it, beyond its own body and the stage index that lists it; an amendment and the decision that authorized it are recorded in both places rather than in either one alone (section 2). | none | none |
+| R28 | A decision that changes a component boundary or interface ownership, the direction of a dependency between components, a technology or external dependency at a boundary, or an accepted quality trade-off, or adds an instruction surface, document family or stage | It is recorded as a decision: an ADR in Stage 02 while the design is open, and in the place that the decision order of section 2 names once it is implemented; a change that refines a view without altering any of these amends the architecture description only (section 2). | none | none |
+| R29 | An accepted decision | Current Stage 01, Stage 02 or workspace architecture authority names it, beyond its own body and the stage index that lists it; an amendment and the decision that authorized it are recorded in both places rather than in either one alone (section 2). | none | none |
 | R30 | A specific release event | The repository uses `external-release-evidence` mode: the current Stage 05 release procedure owns the repeatable steps, and the owning Spec/Task, reviewed pull request, CI run, changelog when applicable, Git tag, and hosted release evidence own the event (section 2). | none | The listed release evidence (section 2). |
 | R31 | Removing a completed Spec Package | Completion and removal are separate actions; after explicit removal approval, delete the completed package from Stage 03 and repair the Stage 03 index and current links in the same change; before that approval, keep it for review in Stage 03 and do not automatically remove or reopen it (section 3). | none | none |
 | R32 | Spec Package completion | Every durable contract the package implemented is already stated by current Stage 00 governance, Requirement, Architecture, or Operations authority, and the Plan declares each statement and the document carrying it; a package that promoted nothing declares that in one explicit statement (section 3). | none | The Plan's declarations (section 3). |
@@ -129,6 +129,7 @@ follow section 5.
 | R80 | A governed path the working tree changes against `HEAD` | A changed status moves only along an edge its profile declares; a new document starts at a status no declared edge reaches; a relocated document keeps the lifecycle of its previous path; a path that cannot be paired with exactly one previous path, or resolved to one profile, is reported rather than passed; an edit to a native-format path is not a lifecycle movement (Verification). | `scripts/validation/transitions.py` (Verification) | none |
 | R81 | A narrower profile rule or a Stage 98 Tombstone | A registered profile may define a narrower language, lifecycle, or evidence rule for its artifact family; Stage 98 Tombstones remain exceptional, are reviewed against their Registry profile, and do not create general Archive, redirect, or active-stage link behavior (Exceptions). | manual review | none |
 | R82 | A document shows a diagram, or a change alters what one shows | The Mermaid source in the `DIAGRAM:START` comment is the only source; the change that alters the described flow updates the comment and re-exports the SVG in the same commit, within nine nodes (Authoring and language). | `scripts/validation/documents.py contracts` for the block form; `cross-links` for the SVG, its labels, the node limit and a flowchart's arrow count; manual review that the source matches the code | none |
+| R83 | A design in `docs/02.architecture/` is implemented or withdrawn | Before the implementing Spec Package completes, its lasting meaning moves to `docs/00.workspace/` as section 2 states and the design leaves the tree; `docs/02.architecture/` keeps only what is not implemented (section 2). | manual review; `scripts/validation/docs_relations.py`, only for the owners of requirements | The Promotion Map of the Plan and the Task record of the move (section 2). |
 
 The rule text below is canonical; this table is its index.
 
@@ -186,7 +187,8 @@ the floor, starting at `floor + 1`; each new owner document and the matching
 Registry increase form one atomic logical change. Lower unused numbers and
 gaps are never reusable. Unproved increases, gaps and decreases fail validation.
 Plan, Task, evidence-member and other component IDs compose their owner and do
-not advance this map.
+not advance this map. A `WS-` number follows its file number and has no entry in
+the map; review checks that no issued one is used again.
 
 A numbering generation in Stage 99 `identity_controls.numbering_generations`
 renumbers its owner prefixes exactly once from 0001. Its migration table maps
@@ -229,9 +231,9 @@ this ledger.
 
 | Stage | Authority |
 | --- | --- |
-| 00 | Workspace policy shared by people and agents in `docs/00.workspace/` (layer W), and the agent surface in `.agents/`: agent governance, roles, providers, Skills, owner navigation, admitted reviewed facts without another owner, and delegation contracts (layers A and I) |
+| 00 | Workspace policy shared by people and agents and the structure that exists now, of the product and of the work environment, in `docs/00.workspace/` (layer W), and the agent surface in `.agents/`: agent governance, roles, providers, Skills, owner navigation, admitted reviewed facts without another owner, and delegation contracts (layers A and I) |
 | 01 | Current stakeholder requirements and acceptance outcomes |
-| 02 | Current architecture descriptions and decisions |
+| 02 | Architecture descriptions and decisions for designs that are not implemented yet |
 | 03 | Approved execution intent and evidence in a Spec Package |
 | 05 | Current operational policies, runbooks, guides, incidents, and postmortems |
 | 90 | Reviewed Audit, Research, and Data evidence with a current consumer |
@@ -413,7 +415,7 @@ governance profiles.
 Method vocabularies refine an owning artifact; they do not create parallel
 families. PRD, SRS, and Interface Requirement are views of one Requirement
 Package. Architecture Descriptions apply arc42 proportionally and use C4 as a
-diagram-selection checklist. ADRs own one architecturally significant decision.
+diagram-selection checklist. A decision record owns one architecturally significant decision.
 Stage 03 applies the Spec Kit sequence conceptually while retaining separate
 Task records. Guides declare a primary [Diátaxis](https://diataxis.fr/) reader intent; Stage 90
 Reference remains a provenance-bearing evidence family, not that reader mode.
@@ -422,15 +424,65 @@ Approval, execution and completion follow the locally adopted contract, not an
 inference that an external framework or a document count has accepted the work.
 Incidents and Postmortems apply factual, blameless SRE practices.
 
-A decision is architecturally significant and needs its own ADR when it
+A decision is architecturally significant and is recorded as a decision when it
 changes a component boundary or interface ownership, the direction of a
 dependency between components, a technology or external dependency at a
 boundary, or an accepted quality trade-off, or when it adds an instruction
-surface, document family or stage. A change that refines a view without
-altering any of these amends the Architecture Description only.
+surface, document family or stage. While the design is open, the record is an
+ADR in Stage 02. Once it is implemented, the decision order below names the
+place. A change that refines a view without altering any of these amends the
+architecture description only.
 
-An accepted decision is reachable authority. Current Stage 01 or Stage 02
-authority names it, beyond its own body and the stage index that lists it. A
+`docs/02.architecture/` holds only designs that are not implemented yet.
+`docs/00.workspace/02.architecture/` holds only the structure that exists now:
+one baseline description for each product, and the descriptions of the work
+environment in files of their own. The code and the settings decide whether a
+design is implemented, not the status of its document.
+
+A design moves before the Spec Package that implements it completes. When only
+a part is implemented, that part moves, and the design keeps the rest and says
+which part of the baseline it changes. A withdrawn design does not move; the
+baseline names it only as a rejected choice, when it is likely to come up again.
+
+| Meaning in the design | Where it goes |
+| --- | --- |
+| Components, boundaries, dependencies and main flows | The baseline description |
+| Invariants, trust boundaries, behavior when an outside service fails or refuses, the store that is the source of record, accepted risks, and code that removes traces of an earlier design | The baseline description |
+| Quality goals | The Requirement; how the structure meets them goes to the baseline description |
+| Rules that people or many files follow | The policy that owns the control, with the reason and the rejected choices |
+| Behavior, interfaces and formats promised to the outside | The Requirement or the contract file of the product |
+| Procedures, checks and setting values | Stage 05 or the settings file that applies them |
+| Requirements that the structure answers | Adoption Boundaries of the baseline description, by number |
+| Review history, work records and replaced text | Nowhere; Git history keeps them |
+
+A decision goes to the first place that fits. The policy that owns the control
+states the reason and the rejected choices. Otherwise the baseline description
+gives it one line: the choice, the reason, the rejected choice, and when to look
+again. A decision that is hard to reverse, binds several components, protects a
+trust boundary or has parts that depend on each other gets a decision record
+(`WS-ADR-####`) in the decisions folder of `docs/00.workspace/02.architecture/`
+instead of the line.
+
+A sentence moves only when it matches the implementation, limits a later change
+or prevents a wrong one, and is not stated by a current document already. A
+rejected choice needs only the last two. The Plan lists the move and the deletion
+in its Promotion Map. The new text is written for its new place under a new
+number; an issued number is never used again. Someone who did not write it
+compares both texts. Current documents, code, tests and settings then point to
+the new document, a finished Spec Package changes only its links, and the design
+is deleted. `scripts/lib/policy_paths.py` maps the former path and number, so
+that finished records stay readable. The Task records the former path and commit,
+the new documents, and what did not move and why. The approval of the Plan that
+lists a deletion covers that deletion, and the design is on `main` before it is
+deleted.
+
+The workspace decision record exists as a form because a decision of the current
+structure had no place once its design left. Keeping implemented decisions in
+Stage 02 was rejected: open designs and the current structure would share one
+folder, and a reader could not tell them apart.
+
+An accepted decision is reachable authority. Current Stage 01, Stage 02
+or workspace architecture authority names it, beyond its own body and the stage index that lists it. A
 decision no current document reaches is indistinguishable from one that was never
 adopted, whatever its own status declares, so an amendment and the decision that
 authorized it are recorded in both places rather than in either one alone.
@@ -457,7 +509,8 @@ an unwritten declaration and an empty one stay distinguishable.
 Promotion does not choose a stage; the kind of contract does. The receiving
 stage is the one that already owns that kind of rule under section 2, so a reusable
 agent-governance rule is stated in Stage 00, a stakeholder need in Stage 01, and
-a structural decision in Stage 02, and a stable operating procedure in Stage 05.
+an implemented structure or decision in Stage 00 `02.architecture`, and a stable
+operating procedure in Stage 05.
 A Registry-realized contract is stated by the
 Stage 00, 01, or 02 rule that delegates it to Stage 99, never by a restatement
 of the mechanic, which section 1 forbids. Stage 00 is an authority a package may
@@ -689,7 +742,8 @@ comment directly above its image. The SVG beside it is generated output.
   own folder. The document contract check accepts only this form and reports any
   other HTML comment.
 - A diagram and its SVG live in the stage that owns what they show: the
-  workspace in `docs/00.workspace/`, the product in `docs/02.architecture/`. An
+  current structure in `docs/00.workspace/`, an open design in
+  `docs/02.architecture/`. An
   `assets/` folder holds only SVG files.
 - A diagram has at most nine nodes; split a larger one.
 - The source never contains two hyphens followed by `>`, which would close the
@@ -711,14 +765,15 @@ comment directly above its image. The SVG beside it is generated output.
 
 The active stages carry current authority, not narrative history. A governed
 document that is no longer current leaves its stage. A `move-frozen-body`
-profile (Stages 01, 02 and 05) moves it to the Stage 98 disposition that
-matches what happened; a `git-history-only` profile (Stages 03 and 90) removes
+profile (Stages 01 and 05) moves it to the Stage 98 disposition that
+matches what happened; a `git-history-only` profile (Stages 02, 03 and 90) removes
 it from the tree; a `retain-in-place` profile (Stages 00) and Stage 99
 documents are edited in place. Disposition requires its own
-authorization and is atomic with inbound-link reconciliation and any required
+authorization, which for an implemented Stage 02 design is the approval of the
+Plan that lists its deletion (section 2), and is atomic with inbound-link reconciliation and any required
 replacement or current-owner record.
 
-The `move-frozen-body` mode of Stages 01, 02 and 05 is a conditional extension
+The `move-frozen-body` mode of Stages 01 and 05 is a conditional extension
 of the common end state, in which a non-current body leaves through Git
 history. It is recorded as an exception on the role core adoption
 record with its condition, owner, verification, review and removal criteria,
@@ -1027,6 +1082,7 @@ policy's current revision. An amendment updates its affected consumers under the
 - [SDLC](0007-sdlc.md)
 - [Approval Boundaries](../04.quality/0001-approval-boundaries.md)
 - [Template Document Lifecycle](0008-template-document-lifecycle.md)
-- [Project Architecture](../../02.architecture/README.md)
+- [Current structure](../02.architecture/README.md)
+- [Designs not implemented yet](../../02.architecture/README.md)
 - [Memory and Context](../../../.agents/governance/memory-and-context.md)
 - [Stage 99 Templates](../../99.templates/README.md)

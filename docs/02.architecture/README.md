@@ -1,10 +1,10 @@
 ---
 title: "Architecture Hub"
-version: "4.0.17"
+version: "5.0.0"
 type: "common/readme"
 status: "active"
 owner: "System Architect"
-updated: "2026-12-30"
+updated: "2026-12-31"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Architecture Hub
@@ -17,17 +17,17 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 ##### Purpose
 
-Stage 02는 배포되는 Vault Related Notes의 제공 기능·공개 인터페이스·구조와 지속적인 제품 결정을 소유합니다. 구조적 경계와 그 결과를 평가하는 아키텍트, Spec 작성자, runtime maintainer, 리뷰어와 agent가 대상입니다.
+Stage 02는 아직 구현하지 않은 설계와 그 결정만 소유합니다. 구현된 구조와 결정은 [현재 구조](../00.workspace/02.architecture/README.md)로 옮기고, 이 폴더에서 지웁니다. 구조적 경계와 그 결과를 평가하는 아키텍트, Spec 작성자, runtime maintainer, 리뷰어와 agent가 대상입니다.
 
 ###### Inputs and Outputs
 
-현재 승인된 [Requirements](../01.requirements/README.md)를 근거로 삼습니다. 구조적이거나 지속적인 선택일 때 Stage 02를 변경하며, [Spec Package](../03.specs/README.md)를 통해 경계가 정해진 작업을 실행합니다.
+현재 승인된 [Requirements](../01.requirements/README.md)를 근거로 삼습니다. 구조적인 선택이 필요할 때 여기에 설계를 쓰며, [Spec Package](../03.specs/README.md)를 통해 경계가 정해진 작업을 실행합니다.
 
 ##### Excluded Responsibilities
 
-현재 작업환경의 설치·운영 binding은 [Workspace Architecture](../00.workspace/02.architecture/README.md)가, 유지 절차는 [Workspace Maintenance](../00.workspace/06.maintenance/README.md)가 소유합니다. 같은 하네스가 제품과 작업 도구로 사용돼도 각 설명은 자기 대상을 유지합니다.
+구현된 제품의 구조와 작업환경의 구조는 [Workspace Architecture](../00.workspace/02.architecture/README.md)가, 유지 절차는 [Workspace Maintenance](../00.workspace/06.maintenance/README.md)가 소유합니다.
 
-superseded된 ADR 본문은 active decision log에 남지 않으며, 그 이동은 Usage의 Checks에 있는 Transition and Exit가 기록합니다.
+아래 문서들은 이 구분을 정하기 전에 쓴 것이며 이미 구현되어 있습니다. [SPEC-0076](../03.specs/0076-architecture-placement/spec.md)이 내용을 옮기고 지웁니다.
 
 #### Current Contents
 
@@ -39,7 +39,7 @@ superseded된 ADR 본문은 active decision log에 남지 않으며, 그 이동�
 
 | Path | Purpose |
 | --- | --- |
-| [01.descriptions](./01.descriptions/) | 현재 제품 아키텍처 설명서 (`AD-0001`: Vault Related Notes v0.9.2)와 플러그인 수명주기·데이터 처리 흐름 다이어그램(`assets/`) |
+| [01.descriptions](./01.descriptions/) | 옮길 제품 아키텍처 설명서 (`AD-0001`)와 플러그인 수명주기·데이터 처리 흐름 다이어그램(`assets/`) |
 | [02.decisions](./02.decisions/) | 02.decisions |
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
@@ -50,7 +50,7 @@ superseded된 ADR 본문은 active decision log에 남지 않으며, 그 이동�
 
 ###### Classification
 
-`01.descriptions/`는 현재 제품 아키텍처 설명서(`AD-0001`)와 requirement disposition을 소유하고, `02.decisions/`는 지속적인 아키텍처 결정(`ADR-0029`, `ADR-0030`, `ADR-0031`, `ADR-0032`)을 소유합니다. `AGENTS.md`는 이 폴더에서 작업하는 agent에게 소유 role, 절차, 양식과 검증을 안내합니다.
+`01.descriptions/`는 설계의 구조 설명을, `02.decisions/`는 설계의 결정을 소유합니다. `AGENTS.md`는 이 폴더에서 작업하는 agent에게 소유 role, 절차, 양식과 검증을 안내합니다.
 
 #### Usage
 
@@ -68,8 +68,6 @@ superseded된 ADR 본문은 active decision log에 남지 않으며, 그 이동�
 
 개별 구조 설명과 결정은 위 Documents 표의 해당 컬렉션에서 찾습니다. 작성 절차와 양식은 다음 정본을 따릅니다.
 
-공용 메모리 같은 현재 결정과 대체된 결정의 관계는 위 Documents 표의 결정 컬렉션에서 찾고, Architecture Description의 Requirement Disposition이 현재 요구사항별 owner를 연결합니다.
-
 - [문서 작성 절차](../00.workspace/03.process/0002-documentation-protocol.md)
 - [문서 양식 안내](../99.templates/README.md)
 
@@ -81,4 +79,4 @@ superseded된 ADR 본문은 active decision log에 남지 않으며, 그 이동�
 
 ###### Transition and Exit
 
-superseded된 ADR 본문은 `superseded_by`로 후속 decision을 가리키고 [Stage 98](../98.archive/README.md)의 `01.superseded/` 디렉터리로 이동하므로 active decision log에 남지 않습니다.
+설계를 구현한 Spec Package를 완료하기 전에, 아직 유효한 내용을 [문서 작성 절차](../00.workspace/03.process/0002-documentation-protocol.md) 2절의 표에 따라 옮기고 설계를 지웁니다. 철회한 설계도 지웁니다. 지운 문서는 Git 이력에 남습니다.

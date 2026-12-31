@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import re
 import unittest
+from fnmatch import fnmatchcase
 from pathlib import Path, PurePosixPath
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
@@ -38,6 +39,7 @@ NON_POLICY_PROFILES = frozenset(
     {
         "governance:readme-runtime-governance",
         "governance:workspace-architecture",
+        "governance:workspace-decision",
         "governance:workspace-glossary",
         "governance:workspace-maintenance",
     }
@@ -131,11 +133,15 @@ class ResponsibilityLayerTests(unittest.TestCase):
 
     def test_every_workspace_document_is_registered(self) -> None:
         claimed = {target for profile in self.profiles for target in profile["targets"]}
-        documents = {
+        unclaimed = [
             path.relative_to(ROOT).as_posix()
             for path in (ROOT / WORKSPACE_ROOT).rglob("*.md")
-        }
-        self.assertEqual(sorted(documents - claimed), [])
+            if not any(
+                fnmatchcase(path.relative_to(ROOT).as_posix(), target)
+                for target in claimed
+            )
+        ]
+        self.assertEqual(sorted(unclaimed), [])
 
     def test_a_workspace_document_that_is_not_a_policy_needs_no_layer(self) -> None:
         rows = [("0007-sdlc.md", "W")]

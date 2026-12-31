@@ -2,10 +2,11 @@
 """Enforce the A02B architecture, outer-section and archive contract.
 
 The rules live in `a02b_architecture_archive_contract` and the heading rules
-of the adopted WORKSPACE-DOCUMENT-CORE 2.0.0 common contract; this module reads
+of the adopted WORKSPACE-DOCUMENT-CORE common contract; this module reads
 them and never restates them. It runs four read-only checks:
 
-1. folder path and `artifact_id` prefix agree;
+1. folder path and `artifact_id` prefix agree, and in `docs/00.workspace/` the number
+   is the one of the file name;
 2. a Stage 98 payload carries the four archive fields;
 3. persistent documents do not cite an existing Stage 02 or Stage 98 payload;
 4. an optional outer section says something new: it is not empty, not only a
@@ -200,7 +201,13 @@ def prefix_findings(rel: str, fields: dict, section: dict) -> list[str]:
         return []
     identity = str(identity)
     if re.fullmatch(re.escape(prefix) + r"[0-9]{4}", identity):
-        return []
+        number = PurePosixPath(rel).name[:4]
+        if not prefix.startswith("WS-") or identity == prefix + number:
+            return []
+        return [
+            f"{rel}: A02B_PREFIX `artifact_id` `{identity}` does not match the file "
+            f"number `{number}`"
+        ]
     return [
         (
             f"{rel}: A02B_PREFIX `artifact_id` `{identity}` does not match the folder "

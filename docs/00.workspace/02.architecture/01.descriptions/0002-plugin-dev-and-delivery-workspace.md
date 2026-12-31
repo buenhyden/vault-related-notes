@@ -1,6 +1,6 @@
 ---
 title: "Plugin Development and Delivery Workspace"
-version: "1.1.7"
+version: "1.1.8"
 type: "governance/workspace-architecture"
 status: "active"
 owner: "System Architect"
@@ -26,9 +26,8 @@ delivery branch, current plugin release `0.9.2`). It complements
 [Workspace Control Plane](0001-workspace-control-plane.md) (`WS-AD-0001`), which owns the
 governance, agent/provider, and shared-memory control plane.
 
-Product runtime architecture, component contracts, and architectural decisions for the
-delivered Obsidian desktop plugin belong exclusively to the Stage 02
-[product architecture hub](../../../02.architecture/README.md).
+The runtime structure of the delivered Obsidian plugin is not part of this view;
+[Workspace Architecture](../README.md) lists its description.
 
 ##### Audience and Boundary
 
@@ -44,7 +43,7 @@ publication. This document does not redefine Stage 00 policies, Stage 99 forms, 
 
 | Binding | Actual source or location | Owning concern |
 | --- | --- | --- |
-| Plugin source, styles, design tokens, and manifest | `src/core.ts`, `src/wiki.ts`, `src/main.ts`, `styles.css`, `DESIGN.md`, `manifest.json`, `esbuild.config.mjs`, `tsconfig.json` | Frontend Engineer; product design and ADR boundaries live in Stage 02 |
+| Plugin source, styles, design tokens, and manifest | `src/core.ts`, `src/wiki.ts`, `src/main.ts`, `styles.css`, `DESIGN.md`, `manifest.json`, `esbuild.config.mjs`, `tsconfig.json` | Frontend Engineer; designs that are not implemented yet live in Stage 02 |
 | Dependency lock and runtime pins | `package.json`, `package-lock.json`, `.node-version` (`26.15.1`), `.python-version` (`3.14.11`), `scripts/setup/validation-env.lock` | Frontend Engineer (Node devDependencies: `typescript 7.1.2`, `esbuild 0.28.2`, `oxlint 1.100.0`, `oxfmt 0.85.0`, `obsidian 1.16.0`, `@types/node 26.6.12`; zero runtime `dependencies`); Platform Engineer (validation lock) |
 | Plugin unit and integration tests | `tests/application/` (`core.unit.test.mjs`, `plugin.integration.test.mjs`, `plugin.view.integration.test.mjs`, `wiki.unit.test.mjs`, `plugin.wiki.integration.test.mjs`, `plugin-harness.mjs`, `fixtures/exclusion-contract.json`) | Frontend Engineer; `tests/application/README.md` and `tests/application/triage-pr-review.unit.test.mjs` are owned by QA Inspector |
 | Repository contract tests | `tests/template_contract/**` executed via `scripts/qa/contract-shards.py` | QA Inspector |
@@ -58,7 +57,7 @@ The development loop separates fast zero-build static/unit feedback from single-
 bundle-and-coverage verification:
 
 1. **Authoring & Static Checks**: `npm run lint` (`oxfmt --check .`, then `oxlint --deny-warnings src tests/application esbuild.config.mjs .github/scripts`), `npm run typecheck` (`tsc --noEmit`), and `npm run test:unit` (Node 26 native TypeScript stripping against `src/core.ts` and `.github/scripts/triage-pr-review.mjs`).
-2. **Bundling & Integration Coverage**: `npm run build:bundle` (`node esbuild.config.mjs production`) compiles `src/main.ts` + `src/core.ts` into `main.js` (keeping `obsidian`, `electron`, and `node:*` external). `npm run test:coverage` builds once, executes all `tests/application/` suites under `node --test --experimental-test-coverage`, and writes `coverage/lcov.info`. `npm run check` runs `lint` + `typecheck` + `test:coverage` in one non-redundant pass, and `.github/checks/check-coverage.sh` enforces `>= 90%` line coverage on `src/core.ts` and `coverageFloors["main.js"] = 90`.
+2. **Bundling & Integration Coverage**: `npm run build:bundle` (`node esbuild.config.mjs production`) compiles `src/main.ts`, `src/core.ts` and `src/wiki.ts` into `main.js` (keeping `obsidian`, `electron`, and `node:*` external). `npm run test:coverage` builds once, executes all `tests/application/` suites under `node --test --experimental-test-coverage`, and writes `coverage/lcov.info`. `npm run check` runs `lint` + `typecheck` + `test:coverage` in one non-redundant pass, and `.github/checks/check-coverage.sh` enforces `>= 90%` line coverage on `src/core.ts` and `coverageFloors["main.js"] = 90`.
 3. **PR Triage & Quality Gates**: opening or updating a PR against `main` triggers path-based checks in `ci-global.yml`, security checks in `ci-security.yml`, Conventional Commit PR title validation in `pr-lint.yml`, and trusted-base size/high-risk labeling in `labeler.yml` via `.github/scripts/triage-pr-review.mjs`.
 4. **Release Publication**: after bumping `manifest.json`, `package.json`, `package-lock.json`, `README.md`, and `CHANGELOG.md` on `main`, pushing a matching numeric Git tag (e.g. `0.9.2`, no `v` prefix) triggers `.github/workflows/plugin-release.yml`, which verifies `main` ancestry, version parity, `lint-format`, `oxfmt --check`, `oxlint`, `tsc`, and `npm test` in a clean checkout before uploading `main.js`, `manifest.json`, and `styles.css` to a Draft Release, verifying uploaded byte counts, and publishing for BRAT.
 
@@ -133,6 +132,6 @@ verification.
 - [Quality Standards](../../04.quality/0005-quality-standards.md)
 - [Design System Policy](../../04.quality/0003-design-system.md)
 - [Environment Readiness](../../05.environment/0001-environment-readiness.md)
-- [Product architecture hub](../../../02.architecture/README.md)
+- [Designs not implemented yet](../../../02.architecture/README.md)
 - [Operations hub](../../../05.operations/README.md)
 - [Document forms hub](../../../99.templates/README.md)

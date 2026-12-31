@@ -1,6 +1,6 @@
 {
   "contract_id": "WORKSPACE-DOCUMENT-CORE",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "state": "designed-for-local-adoption",
   "authority": "이번 사용자 요구와 D04 목표 설계. 기존 저장소 계약의 자동 승계가 아님.",
   "required_metadata_meanings": ["title", "version", "kind", "owner", "lifecycle", "scope"],
@@ -505,6 +505,7 @@
     "folder_prefix_rules": {
       "docs/00.workspace/01.project/": "WS-PRJ-",
       "docs/00.workspace/02.architecture/01.descriptions/": "WS-AD-",
+      "docs/00.workspace/02.architecture/02.decisions/": "WS-ADR-",
       "docs/00.workspace/03.process/": "WS-PRC-",
       "docs/00.workspace/04.quality/": "WS-QUA-",
       "docs/00.workspace/05.environment/": "WS-ENV-",

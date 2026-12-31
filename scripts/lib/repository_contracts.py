@@ -24,6 +24,7 @@ except ImportError:  # pragma: no cover - direct scripts/lib import mode
 _ARTIFACT_ID_PATTERN = re.compile(
     r"^(?:"
     r"(?:AD|ADR|AUD|DATA|GDE|MIG|POL|REQ|RES|RUN|SPEC)-[0-9]{4}"
+    r"|WS-ADR?-[0-9]{4}"
     r"|SPEC-[0-9]{4}-(?:TSK|PLAN)-[0-9]{4}"
     r"|(?:AUD|RES|DATA)-[0-9]{4}-m[0-9]{4}"
     r"|inc-[0-9]{4}-[0-9]{4}(?:-PM)?"
@@ -248,7 +249,7 @@ def validate_repository_contracts(
                     "ARTIFACT_ID_FORBIDDEN",
                     actual=declaration.value,
                     expected="no artifact_id on excluded control-plane roots",
-                    message="Stage 00 and Stage 99 documents cannot declare lifecycle artifact IDs.",
+                    message="Agent and Stage 99 documents cannot declare lifecycle artifact IDs.",
                 )
             elif _ARTIFACT_ID_PATTERN.fullmatch(declaration.value) is None:
                 add(

@@ -13,7 +13,7 @@ try:
     from .document_identity import declared_requirement_ids
     from .form_generations import generation7_view
     from .plan_promotion import receipt_findings
-    from .policy_paths import WORKSPACE_POLICY_ROOT, current_path
+    from .policy_paths import WORKSPACE_POLICY_ROOT, current_path, moved_design_ids
     from .task_generation7 import effective_task_v7, promotion_rows_v7
 except ImportError:  # direct scripts/lib import mode
     import git_lineage
@@ -22,7 +22,7 @@ except ImportError:  # direct scripts/lib import mode
     from document_identity import declared_requirement_ids
     from form_generations import generation7_view
     from plan_promotion import receipt_findings
-    from policy_paths import WORKSPACE_POLICY_ROOT, current_path
+    from policy_paths import WORKSPACE_POLICY_ROOT, current_path, moved_design_ids
     from task_generation7 import effective_task_v7, promotion_rows_v7
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
@@ -32,11 +32,17 @@ SOURCE_TREES = ()
 _TASK_ID = re.compile(r'^artifact_id:\s*"?(SPEC-\d{4}-TSK-\d{4})"?\s*$', re.MULTILINE)
 _PARENT = re.compile(r"^parent_ids:\s*(\[[^\n]*\])\s*$", re.MULTILINE)
 _STATUS = re.compile(r'^status:\s*"?([a-z-]+)"?\s*$', re.MULTILINE)
-_AUTHORITY = re.compile(r"\b(?:REQ-\d{4}-(?:FR|IF|NFR)-\d{4}|ADR-\d{4}|AD-\d{4})\b")
+_AUTHORITY = re.compile(r"\b(?:REQ-\d{4}-(?:FR|IF|NFR)-\d{4}|(?:WS-)?ADR?-\d{4})\b")
 _DECLARED = re.compile(
     r"^\s*[-*]\s+\*\*(REQ-\d{4}-(?:FR|IF|NFR)-\d{4})\b", re.MULTILINE
 )
 _ARTIFACT = re.compile(r'^artifact_id:\s*"?([^"\s]+)"?\s*$', re.MULTILINE)
+# Requirements, open designs and the current structure declare the cited numbers.
+AUTHORITY_STAGES = (
+    "docs/01.requirements",
+    "docs/02.architecture",
+    "docs/00.workspace/02.architecture",
+)
 _TARGET_STAGES = (
     ".agents/",
     WORKSPACE_POLICY_ROOT,
@@ -113,6 +119,7 @@ def _receipt(
         return findings + [f"{owner}: Promotion declaration has no row"]
     if any(row[0].casefold() == "none" for row in rows) and len(rows) != 1:
         findings.append(f"{owner}: Promotion states none beside promoted contracts")
+    moved = moved_design_ids()
     declared = set()
     for source in stage12_sources.values():
         declared.update(declared_requirement_ids(source))
@@ -157,7 +164,8 @@ def _receipt(
                 if root is not None
                 else identifier
             )
-            if current not in declared:
+            # An old revision still declares the design under its former number.
+            if current not in declared and moved.get(current) not in declared:
                 findings.append(
                     f"{owner}: Promotion authority {identifier} is undeclared"
                 )
@@ -174,7 +182,7 @@ def promotion_findings(root: Path, package: Path) -> list[str]:
             return [f"{task}: Promotion Task must be a regular file"]
         tasks[task.relative_to(root).as_posix()] = task.read_text(encoding="utf-8")
     stage12: dict[str, str] = {}
-    for stage in ("docs/01.requirements", "docs/02.architecture"):
+    for stage in AUTHORITY_STAGES:
         for path in (root / stage).rglob("*.md"):
             if path.is_file() and not path.is_symlink():
                 stage12[path.relative_to(root).as_posix()] = path.read_text(
@@ -209,7 +217,7 @@ def revision_promotion_valid(root: Path, revision: str, plan_path: str) -> bool:
     if any(source is None for source in tasks.values()):
         return False
     stage12: dict[str, str] = {}
-    for stage in ("docs/01.requirements", "docs/02.architecture"):
+    for stage in AUTHORITY_STAGES:
         names = revision_regular_members(root, revision, stage)
         if names is None:
             return False

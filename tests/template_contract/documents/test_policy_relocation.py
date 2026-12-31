@@ -12,6 +12,7 @@ import re
 import subprocess
 import sys
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -67,6 +68,31 @@ class PolicyRelocationTests(unittest.TestCase):
             policy_paths.current_policy_path(".agents/governance/sdlc.md#contract"),
             "docs/00.workspace/03.process/0007-sdlc.md#contract",
         )
+
+    def test_every_moved_design_is_gone_and_its_meaning_has_a_current_owner(
+        self,
+    ) -> None:
+        for old, new in policy_paths.MOVED_DESIGNS.items():
+            with self.subTest(old=old):
+                self.assertFalse((ROOT / old).exists(), old)
+                self.assertTrue((ROOT / new).is_file(), new)
+
+    def test_a_finished_record_follows_a_moved_design(self) -> None:
+        old = "docs/02.architecture/02.decisions/0029-build.md"
+        new = "docs/00.workspace/02.architecture/01.descriptions/0003-plugin.md"
+        task = "docs/03.specs/0001-x/01.tasks/tsk-0001-x.md"
+        with mock.patch.dict(policy_paths.MOVED_DESIGNS, {old: new}):
+            self.assertEqual(f"{new}#a", policy_paths.current_path(f"{old}#a"))
+            self.assertEqual(
+                {"ADR-0029": "WS-AD-0003"}, policy_paths.moved_design_ids()
+            )
+            self.assertEqual([], policy_paths.former_paths(new))
+            self.assertEqual(
+                str(ROOT / new),
+                policy_paths.relocated_link_target(ROOT, task, str(ROOT / old)),
+            )
+        with self.assertRaises(ValueError):
+            policy_paths.design_id("docs/README.md")
 
     def test_an_unmoved_path_is_unchanged(self) -> None:
         for path in (".agents/governance/bootstrap.md", "docs/README.md", "x.md#a"):

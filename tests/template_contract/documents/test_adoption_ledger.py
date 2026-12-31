@@ -255,7 +255,7 @@ class AdoptionLedgerTests(unittest.TestCase):
 
     def test_a_section_5_only_change_fails(self) -> None:
         for name, (old, new) in {
-            "stages": ("profile (Stages 01, 02 and 05)", "profile (Stage 05 only)"),
+            "stages": ("profile (Stages 01 and 05)", "profile (Stage 05 only)"),
             "extension": (docs_ledger.EXTENSION_SENTENCE, "A sentence"),
             "readme": (docs_ledger.README_RETENTION_SENTENCE, "A sentence"),
         }.items():

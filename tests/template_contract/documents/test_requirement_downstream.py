@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -170,6 +171,10 @@ class RequirementDownstreamTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = self.copy(directory)
             (root / AD).unlink()
+            req = root / REQ
+            text = req.read_text(encoding="utf-8")
+            unowned = re.sub(r"\bADR?-\d{4}\b", "none", text)
+            req.write_text(unowned, encoding="utf-8", newline="\n")
             self.assertEqual([], docs_relations.downstream_findings(root))
 
     @template_only("the template requirement and architecture description pair")

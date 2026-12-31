@@ -1,10 +1,10 @@
 ---
 title: "Template Document Lifecycle and Ownership"
-version: "11.2.7"
+version: "11.3.0"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-PRC-0008"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -59,7 +59,7 @@ document's lifecycle states and transitions, and the
 | R10 | Runtime caches, diagnostics, previews, auth material, personal notes, and provider memory | They are never document authority [Requirements] | none | none |
 | R11 | Derived-project bootstrap | It creates only the smallest current seed required by intake; template-maintenance Stage 90 bodies are omitted from the release projection and are not copied into a derived project [Requirements] | strict distribution checks | none |
 | R12 | Completed Stage 03 packages | They stay only for a reason a Task records and leave only by explicitly authorized removal to Git history [Verification] | none | the Task-recorded reason |
-| R13 | Common Stage 98 archive contract and post-`P17` baseline | `docs/98.archive/` retains only officially `deprecated` persistent documents needed for audit or security provenance (requiring `lifecycle: "deprecated"`, `archived_at`, `archive_reason`, and `superseded_by`); a superseded or withdrawn registered Architecture Description or ADR is such a document and moves as Documentation Protocol section 5 states; unregistered Stage 02 working drafts, `docs/03.specs/`, and one-off `.workspace/**` outputs whose durable facts are promoted are retired directly rather than archived; archived files are read-only and persistent documents under `docs/00.workspace/`, `docs/05.operations/`, and `.agents/` must never cite existing `docs/02.architecture/` or `docs/98.archive/` payload files as normative authority; in this derived repository, `docs/98.archive/` is already at the `docs/98.archive/README.md`-only baseline [Requirements] | document contract and reference-boundary validation | `docs/98.archive/README.md` baseline |
+| R13 | Common Stage 98 archive contract and post-`P17` baseline | `docs/98.archive/` retains only officially `deprecated` persistent documents needed for audit or security provenance (requiring `lifecycle: "deprecated"`, `archived_at`, `archive_reason`, and `superseded_by`); a Stage 02 design, whether implemented, superseded or withdrawn, leaves through Git history as Documentation Protocol sections 2 and 5 state; `docs/03.specs/`, and one-off `.workspace/**` outputs whose durable facts are promoted are retired directly rather than archived; archived files are read-only and persistent documents under `docs/00.workspace/`, `docs/05.operations/`, and `.agents/` must never cite existing `docs/02.architecture/` or `docs/98.archive/` payload files as normative authority; in this derived repository, `docs/98.archive/` is already at the `docs/98.archive/README.md`-only baseline [Requirements] | document contract and reference-boundary validation | `docs/98.archive/README.md` baseline |
 | R14 | Stage 90 reference initialization contract | Under the post-`P17` initialized baseline, `docs/90.references/` retains only `docs/90.references/README.md`, `docs/90.references/01.research/README.md`, `docs/90.references/02.audits/README.md`, and `docs/90.references/03.data/README.md` (with their standing folder routers) in this derived repository; any operational facts are promoted to `docs/00.workspace/` or `docs/05.operations/` rather than kept as unowned Stage 90 bodies [Requirements] | strict distribution and readiness checks | initialized Stage 90 skeleton |
 | R15 | A standing Incident or Postmortem | It may remain when law, audit, or operations policy defines a current retention need; the owning Operations policy must name that need; no exception creates a redirect or SHA-based recovery contract [Exceptions] | none | the owning Operations policy naming the need |
 | R16 | Acceptance-record-only update or merge | Updating or merging an acceptance record alone never automatically spawns a new acceptance obligation, product full check, or repeated independent review unless the accepted target's behavior, scope, verdict, or evidence changed [Requirements] | selective gate and lifecycle validation | existing acceptance scope and exclusions preserved |
@@ -105,9 +105,9 @@ The rule text below is canonical; this table is its index.
 10. Under the `A02B` common archive contract, `docs/98.archive/` stores only
     officially `deprecated` persistent documents that require audit or security
     retention (`lifecycle: "deprecated"`, `archived_at`, `archive_reason`, and
-    `superseded_by`). A superseded or withdrawn registered Architecture
-    Description or ADR is such a document and moves as Documentation Protocol
-    section 5 states. Unregistered Stage 02 working drafts,
+    `superseded_by`). A Stage 02 design, whether implemented, superseded or
+    withdrawn, leaves through Git history as Documentation Protocol sections 2
+    and 5 state. Stage 02 working drafts,
     `docs/03.specs/` packages, and one-off `.workspace/**`
     outputs whose durable knowledge has been promoted to persistent owners are
     never archived as ROT data and are retired directly to Git history. Archived bodies are
@@ -186,5 +186,6 @@ This policy records no separate migration or adoption step.
 
 - [SDLC](0007-sdlc.md)
 - [Documentation Protocol](0002-documentation-protocol.md)
-- [Project Architecture](../../02.architecture/README.md)
+- [Current structure](../02.architecture/README.md)
+- [Designs not implemented yet](../../02.architecture/README.md)
 - [Document Registry](../../99.templates/README.md)

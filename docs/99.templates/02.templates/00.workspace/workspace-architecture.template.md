@@ -5,6 +5,7 @@ type: "governance/workspace-architecture"
 status: "draft"
 owner: "{{OWNER}}"
 updated: "{{UPDATED}}"
+artifact_id: "{{ARTIFACT_ID}}"
 scope: {"subject": "{{SCOPE_SUBJECT}}", "layer": "workspace"}
 ---
 # {{TITLE}}
@@ -13,7 +14,7 @@ scope: {"subject": "{{SCOPE_SUBJECT}}", "layer": "workspace"}
 
 ### 본문과 규칙
 
-<!-- 작성 규칙: Owns this bounded workspace view; canonical operating rules remain with their existing policy owners. 다른 문서의 승인·인수 책임을 복제하지 않습니다. -->
+<!-- 작성 규칙: Owns this bounded view of the implemented structure; operating rules remain with their existing policy owners. 다른 문서의 승인·인수 책임을 복제하지 않습니다. -->
 
 <!-- 작성 규칙: 설명 대상과 경계; 구조와 인터페이스; 실행·배포 관점; 품질 속성과 관련 결정의 의미를 아래 역할 payload에서만 작성합니다. 적용되지 않는 payload는 조건과 이유에 따라 제외합니다. -->
 

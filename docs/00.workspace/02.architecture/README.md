@@ -1,10 +1,10 @@
 ---
 title: "Workspace Architecture"
-version: "1.1.0"
+version: "2.0.0"
 type: "common/readme"
 status: "active"
 owner: "System Architect"
-updated: "2026-12-30"
+updated: "2026-12-31"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Workspace Architecture
@@ -17,23 +17,21 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 ##### Purpose
 
-현재 `Vault Related Notes` 파생 워크스페이스(`workspace_mode: "derived"`)의 거버넌스·검증·에이전트·메모리 제어 평면(`WS-AD-0001`)과 플러그인 개발·QA·CI/CD·BRAT 릴리스 워크스페이스 바인딩(`WS-AD-0002`)을 설명합니다.
-배포되는 `Vault Related Notes` Obsidian 플러그인의 제품 기능·인터페이스·아키텍처 결정은 [제품 아키텍처 허브](../../02.architecture/README.md)가 소유합니다.
+현재 `Vault Related Notes` 파생 워크스페이스(`workspace_mode: "derived"`)의 거버넌스·검증·에이전트·메모리 제어 평면(`WS-AD-0001`)과 플러그인 개발·QA·CI/CD·BRAT 릴리스 워크스페이스 바인딩(`WS-AD-0002`)을 설명합니다. 구현된 제품의 구조와 결정도 이곳이 소유하며, 작업환경의 설명과는 다른 파일에 적습니다.
+아직 구현하지 않은 설계는 [설계 허브](../../02.architecture/README.md)에 둡니다.
 
 ###### Audience
 
-현재 작업환경의 구조와 운영 담당자를 찾는 유지 관리자, 아키텍트, QA와 에이전트.
+제품과 작업환경의 현재 구조를 찾는 유지 관리자, 아키텍트, QA와 에이전트.
 
 ###### Inputs and Outputs
 
-현행 정책과 도구 소비자를 근거로 작업환경 binding view를 제공합니다. 실제 실행
+코드와 설정에 있는 구조만 적습니다. 실제 실행
 결과와 인수는 해당 Task에 남기며 이 색인이 대신 기록하지 않습니다.
 
 ##### Excluded Responsibilities
 
-공통 용어 정의, 정책 본문, 제품 Requirement Disposition과 실행 일지는 각 정본이
-소유합니다. 작업환경 결정 문서의 양식은 아직 없으므로, 필요해지면 Registry에 먼저
-등록합니다.
+공통 용어 정의, 정책 본문, 요구사항의 글과 실행 일지는 각 정본이 소유합니다.
 
 #### Current Contents
 
@@ -45,7 +43,7 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 | Path | Purpose |
 | --- | --- |
-| [01.descriptions](./01.descriptions/) | 현재 작업환경의 구조와 소유 관계 설명 |
+| [01.descriptions](./01.descriptions/) | 현재 구조와 소유 관계 설명 |
 
 ##### Owners
 
@@ -59,21 +57,24 @@ System Architect가 현재 구조 설명을 소유합니다. 유지 절차는
 ###### Upstream and Downstream
 
 - [Workspace Governance](../README.md)
-- [Product Architecture](../../02.architecture/README.md)
+- [구현하지 않은 설계](../../02.architecture/README.md)
 - [Workspace Maintenance](../06.maintenance/README.md)
 
 ###### Policy and Templates
 
-제품의 소유권 결정은 [제품 아키텍처 허브](../../02.architecture/README.md)에서,
-문서 양식은 [문서 양식 허브](../../99.templates/README.md)에서 찾습니다. 이 링크는
-정본을 찾기 위한 탐색 경로이며 제품 결정을 runtime 정책으로 승격하지 않습니다.
+무엇을 어디로 옮기는지는 [문서 작성 절차](../03.process/0002-documentation-protocol.md)
+2절이, 문서 양식은 [문서 양식 허브](../../99.templates/README.md)가 정합니다.
 
 ##### Checks
 
 ###### Create and Review
 
-등록된 경로 기반 workspace architecture 양식으로 실제 구조만 작성합니다. 제품
-인터페이스나 정책 정의를 복제하지 않고 해당 소유자를 연결합니다.
+설명은 `governance:workspace-architecture`(`WS-AD-####`), 결정은
+`governance:workspace-decision`(`WS-ADR-####`) 양식으로 쓰고, 번호는 파일 번호와
+같게 합니다. 결정은 `02.decisions/`에 두며, 이 폴더는 첫 결정과 함께 만듭니다.
+제품의 기준선 설명은 `###### Adoption Boundaries` 아래에 요구사항 번호, 소유 문서와
+맡은 구성 요소의 세 칸 표를 둡니다. 요구사항의 소유 검사가 이 표를 읽습니다.
+정책 정의를 복제하지 않고 해당 소유자를 연결합니다.
 
 ###### Transition and Exit
 

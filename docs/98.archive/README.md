@@ -1,10 +1,10 @@
 ---
 title: "Central Archive Index"
-version: "10.0.5"
+version: "10.0.6"
 type: "archive/catalog"
 status: "active"
 owner: "Docs Governance"
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "archive"
 scope: {"subject": "Vault Related Notes reference evidence", "layer": "reference"}
 ---
@@ -23,8 +23,8 @@ scope: {"subject": "Vault Related Notes reference evidence", "layer": "reference
 #### Overview
 
 Stage 98은 활성 stage가 더 이상 다루지 않는 문서를 보관합니다. 더 이상 현재가
-아닌 Stage 01, 02, 05 문서는 일어난 일에 맞는 디렉터리로 옮겨집니다. Stage
-03 Spec Package와 Stage 90 reference는 Stage 98로 옮기지 않고 트리에서 제거하며
+아닌 Stage 01, 05 문서는 일어난 일에 맞는 디렉터리로 옮겨집니다. Stage 02 설계,
+Stage 03 Spec Package와 Stage 90 reference는 Stage 98로 옮기지 않고 트리에서 제거하며
 Git 이력이 보관합니다. 각 디렉터리는 그것을 처음 사용하는 변경이 만듭니다.
 
 보관 본문은 당시의 증거이며 현재 실행을 승인하지 않습니다. 현재 규칙은 현재

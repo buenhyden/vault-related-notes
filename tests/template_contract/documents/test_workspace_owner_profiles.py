@@ -16,8 +16,14 @@ OWNERS = {
     ".agents/knowledge/glossary.md": "governance:knowledge",
     "docs/00.workspace/01.project/0002-glossary.md": "governance:workspace-glossary",
     "docs/00.workspace/02.architecture/01.descriptions/0001-workspace-control-plane.md": "governance:workspace-architecture",
+    "docs/00.workspace/02.architecture/02.decisions/0001-synthetic.md": "governance:workspace-decision",
     "docs/00.workspace/06.maintenance/0001-workspace-maintenance.md": "governance:workspace-maintenance",
 }
+
+OPTIONS = (
+    "\n\n| Option | Benefit | Cost and Risk | Reason |\n| --- | --- | --- | --- |"
+    "\n| One | Small | None | Fits |"
+)
 
 
 class WorkspaceOwnerProfileTests(unittest.TestCase):
@@ -40,7 +46,10 @@ class WorkspaceOwnerProfileTests(unittest.TestCase):
                 self.assertEqual([], diagnostics)
                 self.assertIsNotNone(profile)
                 self.assertEqual(expected, profile.id)
-                self.assertEqual("path", profile.stable_identity.kind)
+                self.assertEqual(
+                    "artifact" if "02.architecture" in path else "path",
+                    profile.stable_identity.kind,
+                )
 
     def test_active_owner_adoption_requires_registered_task_authorization(self) -> None:
         for path, expected in OWNERS.items():
@@ -74,7 +83,9 @@ class WorkspaceOwnerProfileTests(unittest.TestCase):
                 )
                 self.assertEqual([], diagnostics)
                 self.assertIsNotNone(profile)
-                self.assertNotIn("artifact_id", profile.required_keys)
+                architecture = profile.profile != "workspace-maintenance"
+                self.assertEqual(architecture, "artifact_id" in profile.required_keys)
+                prefix = "WS-ADR" if "02.decisions" in path else "WS-AD"
                 self.assertNotIn("Requirement Disposition", profile.required_sections)
                 sections = [
                     (section.level, section.title) for section in profile.form_sections
@@ -93,6 +104,7 @@ class WorkspaceOwnerProfileTests(unittest.TestCase):
                         'status: "active"',
                         f'owner: "{owner}"',
                         'updated: "2026-11-20"',
+                        *([f'artifact_id: "{prefix}-0001"'] if architecture else []),
                         "---",
                         "# Synthetic workspace view",
                         *[
@@ -100,6 +112,7 @@ class WorkspaceOwnerProfileTests(unittest.TestCase):
                             + " "
                             + title
                             + "\n\nActual model content and its bounded owner."
+                            + (OPTIONS if title == "Considered Options" else "")
                             for level, title in sections
                         ],
                     ]

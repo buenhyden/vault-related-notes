@@ -40,6 +40,7 @@ DECLARED_G7_PROFILES = frozenset(
         "governance:project-map",
         "governance:prompt",
         "governance:workspace-architecture",
+        "governance:workspace-decision",
         "governance:workspace-glossary",
         "governance:workspace-maintenance",
     }
