@@ -1,8 +1,8 @@
 ---
 title: "Architecture Placement Rules"
-version: "0.1.0"
+version: "0.2.0"
 type: "sdlc/task"
-status: "draft"
+status: "ready"
 owner: "System Architect"
 updated: "2026-12-31"
 layer: "specs"
