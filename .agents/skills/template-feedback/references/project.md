@@ -1,8 +1,8 @@
 ---
 title: "Template Feedback of This Project"
-version: "0.2.0"
+version: "1.0.0"
 type: "governance/skill-reference"
-status: "in-review"
+status: "active"
 owner: "Ops Manager"
 updated: "2026-12-31"
 scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
