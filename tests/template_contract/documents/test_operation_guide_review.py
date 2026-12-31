@@ -7,7 +7,7 @@ import unittest
 
 from scripts.lib.document_contracts import load_registry
 from scripts.lib.document_validation import validate_document
-from tests.template_contract.support.template_scope import template_only  # noqa: E402
+from tests.template_contract.support.template_scope import template_only
 
 ROOT = Path(__file__).resolve().parents[3]
 GUIDE = ROOT / "docs/05.operations/01.guides/0001-workspace-onboarding.md"

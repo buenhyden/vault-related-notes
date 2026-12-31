@@ -11,7 +11,7 @@ _sys.path.insert(0, str(_Path(__file__).resolve().parents[3]))
 import unittest
 from unittest.mock import patch
 
-from tests.template_contract.support.governance_support import *  # noqa: F401,F403
+from tests.template_contract.support.governance_support import *
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()

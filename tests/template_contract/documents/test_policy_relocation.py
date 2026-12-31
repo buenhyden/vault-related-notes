@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts/lib"))
 
-import policy_paths  # noqa: E402
+import policy_paths
 
 # Records written before ADR-0037 or the Q07 cutover keep the former paths;
 # everything else is current and must name the new location.

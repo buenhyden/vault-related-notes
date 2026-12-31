@@ -20,16 +20,11 @@ try:
     )
     from .task_effective import (
         approved_cancelled_scope,
-        effective_package,
         effective_task,
-        parent_summary,
     )
     from .spec_plan_authority import (
         package_execution_view,
-        select_contract_generation,
-        ContractSelectionError,
     )
-    from .frontmatter_parsing import parse_frontmatter
     from .task_generation7_rows import section_h3
 except ImportError:  # pragma: no cover - direct scripts/lib import mode
     from document_contract_types import Diagnostic, DocumentRegistry
@@ -45,16 +40,11 @@ except ImportError:  # pragma: no cover - direct scripts/lib import mode
     )
     from task_effective import (
         approved_cancelled_scope,
-        effective_package,
         effective_task,
-        parent_summary,
     )
     from spec_plan_authority import (
         package_execution_view,
-        select_contract_generation,
-        ContractSelectionError,
     )
-    from frontmatter_parsing import parse_frontmatter
     from task_generation7_rows import section_h3
 
 

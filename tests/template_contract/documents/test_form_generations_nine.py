@@ -10,8 +10,8 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts/lib"))
 
-import form_generation_nine as nine  # noqa: E402
-import form_generations  # noqa: E402
+import form_generation_nine as nine
+import form_generations
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()

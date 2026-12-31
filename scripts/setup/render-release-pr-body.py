@@ -9,7 +9,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts/lib"))
-from release_pr_body import PullRequestContext, render_pull_request_body  # noqa: E402
+from release_pr_body import PullRequestContext, render_pull_request_body
 
 
 def main(argv: list[str] | None = None) -> int:

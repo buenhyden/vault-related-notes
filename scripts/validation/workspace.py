@@ -9,13 +9,13 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts/validation"))
 
-from workspace_constants import ROOT  # noqa: E402
-from workspace_distribution import _template_distribution  # noqa: E402
-from workspace_examples import main as examples_main  # noqa: E402
-from workspace_inventory import main as inventory_main  # noqa: E402
-from workspace_paths import _paths_main  # noqa: E402
-from workspace_portability import main as portability_main  # noqa: E402
-from workspace_version_drift import main as version_drift_main  # noqa: E402
+from workspace_constants import ROOT
+from workspace_distribution import _template_distribution
+from workspace_examples import main as examples_main
+from workspace_inventory import main as inventory_main
+from workspace_paths import _paths_main
+from workspace_portability import main as portability_main
+from workspace_version_drift import main as version_drift_main
 
 
 def cli(argv: list[str] | None = None) -> int:

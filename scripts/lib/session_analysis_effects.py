@@ -81,7 +81,7 @@ def _task(root: Path, ref: object) -> tuple[str, str]:
         from task_evidence import effective_task  # only this report needs it
 
         task = effective_task(source, root=root, path=path)
-    except Exception as error:  # noqa: BLE001 - report-only: one bad Task never aborts the rest
+    except Exception as error:  # report-only: one bad Task never aborts the rest
         return "unavailable", f"the Task is unreadable: {type(error).__name__}"
     if task.state != "completed" or not task.complete:
         return task.state, "the Task is not completed"

@@ -16,8 +16,8 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts/validation"))
-import final_index_style  # noqa: E402
-import validation_impact  # noqa: E402
+import final_index_style
+import validation_impact
 
 
 class FinalIndexStyleTests(unittest.TestCase):

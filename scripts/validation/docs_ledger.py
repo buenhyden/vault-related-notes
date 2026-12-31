@@ -170,7 +170,7 @@ def _ledger_findings(root: Path) -> list[str]:
     prose = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", outside.lower())
     prose = prose.replace("`", "")
     for record in data.get("contract_adoptions", []):
-        contract, version = str(record.get("contract_id")), str(record.get("version"))
+        contract = str(record.get("contract_id"))
         # Any edition token right beside the contract's name is a copy, current
         # or not; an equal number elsewhere names another object (a schema, a
         # tool) and code spans name fields and paths, not editions.

@@ -12,7 +12,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-from tests.template_contract.support.profile_support import *  # noqa: F401,F403
+from tests.template_contract.support.profile_support import *
 
 MEMBER = "python-format-check"
 

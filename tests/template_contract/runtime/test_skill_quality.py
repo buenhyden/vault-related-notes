@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 import tempfile
 
-from tests.template_contract.support.runtime_support import *  # noqa: F401,F403
+from tests.template_contract.support.runtime_support import *
 from tests.template_contract.support.runtime_support import SKILL_QUALITY
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).

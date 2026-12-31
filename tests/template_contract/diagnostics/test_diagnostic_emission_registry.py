@@ -13,7 +13,7 @@ import dataclasses
 import json
 import unittest
 
-from tests.template_contract.support.diagnostic_emission_support import (  # noqa: F401
+from tests.template_contract.support.diagnostic_emission_support import (
     governed_spec_document,
     ROOT,
     Case,

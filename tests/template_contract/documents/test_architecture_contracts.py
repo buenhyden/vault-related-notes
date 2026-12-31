@@ -15,13 +15,13 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.lib import document_lifecycle  # noqa: E402
-from scripts.lib.document_contracts import (  # noqa: E402
+from scripts.lib import document_lifecycle
+from scripts.lib.document_contracts import (
     load_registry,
     parse_frontmatter,
 )
-from scripts.lib.document_identity import resolve_document_identity  # noqa: E402
-from tests.template_contract.support.template_scope import first_document, template_only  # noqa: E402
+from scripts.lib.document_identity import resolve_document_identity
+from tests.template_contract.support.template_scope import first_document, template_only
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()

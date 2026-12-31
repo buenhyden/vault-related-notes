@@ -1,6 +1,6 @@
 ---
 title: "Git Workflow Governance"
-version: "8.5.2"
+version: "8.5.3"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -251,7 +251,7 @@ canonical profile registry owns exact leaf membership.
 | Local ordinary Markdown authoring | Common read-only diff hygiene plus profile/shape, document relationships, links and lifecycle checks; no implementation regressions solely because prose changed |
 | Commit | Always-run changed-impact check with `python3 scripts/validation/cli.py --profile changed --base HEAD --stage commit`; final-index lint/format is read-only on staged bytes/configuration, staged-hook-owned `yaml-lint`/`tracked-markdown-lint`/`shell-lint` leaves are not duplicated inside `validate-docs-schema`, commits of JS, TS, CSS or JSON run fast `plugin-lint` (`oxfmt --check`, `oxlint`) plus `final-index-style`, and changes require explicit writer then restaging. The leaves that evaluate every Spec Package (`doc-readiness`, `lifecycle-corpus`) do not run here; except for a change limited to application files, the author and Pull request stages run `lifecycle-corpus`, and also `doc-readiness` unless the change is limited to ordinary documents |
 | Commit message | Existing Commitizen hook using `.cz.toml` (with `.gitmessage` available via `git config --local commit.template .gitmessage`), then the separate exact generated-exception guard on the actual message file |
-| Push | Protected-branch guard (`main`/`dev` direct push refusal), `bandit` on Python changes, and `plugin-pre-push` (`npm run typecheck && npm run test:unit`) on plugin JS/TS, `.github/scripts/`, or manifest changes; no unconditional heavy bundle or coverage suite on push |
+| Push | Protected-branch guard (`main`/`dev` direct push refusal) and `plugin-pre-push` (`npm run typecheck && npm run test:unit`) on plugin JS/TS, `.github/scripts/`, or manifest changes; no unconditional heavy bundle or coverage suite on push |
 | Pull request (`main`, or `dev`/`main` in template mode) | Changed-impact verification in an isolated ephemeral job, including selected read-only format/lint checks and repository-confined document links; in this derived plugin workspace (`workspace_mode == "derived"`), PRs target `main` only and run the single-producer plugin static/coverage checks, full `contract-tests`, and PR `security-audit` defined in [CI/CD Workflow](0001-ci-cd-workflow.md) (R5, R8, R18), plus the semantic review its Review risk requires and human integration authorization |
 | Integrated `main` push (or `dev` in template mode) | Operational metadata and authorized release/tag operations only; no repetition of authoring or PR QA |
 | Final handoff | Integrator reviews applicable final-input evidence and the review its Review risk requires, retains valid unchanged-input leaf results, and refreshes affected checks; unresolved impact selects the complete applicable `full` scope through `bash scripts/ws.sh validate` |

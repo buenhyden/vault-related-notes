@@ -17,19 +17,19 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.validation import documents, spec_evidence, workspace_constants  # noqa: E402
-from scripts.lib import (  # noqa: E402
+from scripts.validation import documents, spec_evidence, workspace_constants
+from scripts.lib import (
     document_contracts,
     document_identity as document_identity_module,
 )
 
-from scripts.lib.document_contracts import (  # noqa: E402
+from scripts.lib.document_contracts import (
     _validate_document,
     load_registry,
     parse_frontmatter,
 )
 
-from scripts.lib.document_identity import resolve_document_identity  # noqa: E402
+from scripts.lib.document_identity import resolve_document_identity
 
 REGISTRY_PATH = ROOT / "docs/99.templates/registry.json"
 

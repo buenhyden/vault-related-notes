@@ -1,6 +1,6 @@
 ---
 title: "Vault Related Notes"
-version: "3.9.1"
+version: "3.9.2"
 type: "common/readme"
 status: "active"
 owner: "Project Maintainers"
@@ -130,7 +130,7 @@ npm run check            # 단일 원샷 풀 검증 (lint + typecheck + test:cov
 | `tests/` | 플러그인 단위·통합 시험(`tests/application/`)과 워크스페이스·워크플로우 계약 시험(`tests/template_contract/`) |
 | `manifest.json`, `styles.css` | Obsidian 플러그인 manifest(`0.9.2`)와 패널 스타일시트(릴리스 자산; `main.js`는 빌드 산출물로 gitignore) |
 | `package.json`, `package-lock.json`, `tsconfig.json`, `.oxfmtrc.json`, `esbuild.config.mjs`, `.node-version`, `.python-version` | Node 26 npm 스크립트, 의존성 잠금(`esbuild`, `typescript`, `oxlint`, `oxfmt`, `obsidian`), 번들·타입·모양 설정, Node·Python 버전 고정 |
-| `.pre-commit-config.yaml`, `.cz.toml`, `.yamllint`, `.markdownlint-cli2.yaml`, `.ruff.toml`, `.shellcheckrc`, `.gitleaks.toml`, `bandit.yaml` | 로컬·CI 린트, 포맷, 시크릿 스캔, 커밋 컨벤션 설정 |
+| `.pre-commit-config.yaml`, `.cz.toml`, `.yamllint`, `.markdownlint-cli2.yaml`, `.ruff.toml`, `ty.toml`, `.shellcheckrc`, `.gitleaks.toml` | 로컬·CI 린트, 포맷, 시크릿 스캔, 커밋 컨벤션 설정 |
 | `.github/` | 활성 GitHub Actions 워크플로우 6종(`ci-global`, `ci-security`, `pr-lint`, `plugin-release`, `labeler`, `stale`), PR 트리아지 헬퍼(`scripts/triage-pr-review.mjs`), `CODEOWNERS`, `labeler.yml`, PR/Issue 양식, `repository-surface.md` |
 | `scripts/` | `ws.sh` 통합 진입점과 `validation/`, `qa/`, `setup/`, `docs/`, `harness/`, `lib/` 자동화 스크립트 |
 | `AGENTS.md`, `CLAUDE.md`, 폴더별 `AGENTS.md` | 모든 AI provider용 루트 라우터 및 폴더별 역할 라우트 |

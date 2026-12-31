@@ -329,7 +329,7 @@ class ToolchainInstallBoundaryTests(unittest.TestCase):
             self.assertEqual(f"{expected.parent}\n", github_path.read_text())
             recorded = calls.read_text()
             self.assertNotIn("sudo ", recorded)
-            self.assertIn(f"install -m 0755", recorded)
+            self.assertIn("install -m 0755", recorded)
             self.assertIn(str(expected), recorded)
             self.assertIn("shellcheck-v0.11.0.linux.x86_64.tar.xz", recorded)
             later = subprocess.run(

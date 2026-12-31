@@ -685,7 +685,7 @@ class AnalysisTests(unittest.TestCase):
                 columns = [r[1] for r in db.execute("PRAGMA table_info(candidate)")]
                 copied = ", ".join("?" if c == "candidate_id" else c for c in columns)
                 db.execute(
-                    f"INSERT INTO candidate SELECT {copied} FROM candidate"  # nosec B608
+                    f"INSERT INTO candidate SELECT {copied} FROM candidate"
                     " WHERE candidate_id=?",
                     (retrying, closed),
                 )

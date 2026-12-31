@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.lib.project_template_identity import load_identity  # noqa: E402
+from scripts.lib.project_template_identity import load_identity
 
 
 def template_only(needs: str, *, root: Path = ROOT) -> Callable:

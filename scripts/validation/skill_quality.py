@@ -25,7 +25,7 @@ from runtime_scan import (
     markdown_fence_opener,
     strip_nonsemantic_markdown,
 )
-from skill_markdown_tables import TABLE_DELIMITER_ROW, markdown_table_header_columns
+from skill_markdown_tables import markdown_table_header_columns
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()

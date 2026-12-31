@@ -17,11 +17,11 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts/validation"))
-import validation_impact as impact  # noqa: E402
+import validation_impact as impact
 
 sys.path.insert(0, str(ROOT / "scripts/lib"))
-import stack_discovery  # noqa: E402
-from task_proof import _origin_github_repository  # noqa: E402
+import stack_discovery
+from task_proof import _origin_github_repository
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ("scripts/lib", "scripts/validation")

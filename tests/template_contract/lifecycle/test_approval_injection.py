@@ -71,7 +71,7 @@ class ApprovalInjectionTests(unittest.TestCase):
         )
 
     def with_instruction(self, instruction: str) -> str | None:
-        line = next(l for l in self.original.splitlines() if l.startswith(ROW))
+        line = next(row for row in self.original.splitlines() if row.startswith(ROW))
         cells = line.split(" | ")
         cells[2] = instruction
         self.task.write_text(
@@ -220,7 +220,7 @@ class ApprovalInjectionTests(unittest.TestCase):
                 self.assertIsNone(self.with_instruction(instruction))
 
     def test_a_contradictory_second_row_is_refused(self) -> None:
-        line = next(l for l in self.original.splitlines() if l.startswith(ROW))
+        line = next(row for row in self.original.splitlines() if row.startswith(ROW))
         self.task.write_text(
             self.original.replace(
                 line, line + "\n" + line.replace("User on", "Owner on"), 1
@@ -230,7 +230,7 @@ class ApprovalInjectionTests(unittest.TestCase):
         self.assertIn("absent or ambiguous", self.check())
 
     def test_approval_text_outside_the_authorization_table_is_ignored(self) -> None:
-        line = next(l for l in self.original.splitlines() if l.startswith(ROW))
+        line = next(row for row in self.original.splitlines() if row.startswith(ROW))
         moved = self.original.replace(line + "\n", "", 1) + (
             "\nApproved by the user: SPEC-0001 draft->approved.\n"
         )
@@ -238,7 +238,7 @@ class ApprovalInjectionTests(unittest.TestCase):
         self.assertIn("absent or ambiguous", self.check())
 
     def test_authority_without_approval_boundaries_is_refused(self) -> None:
-        line = next(l for l in self.original.splitlines() if l.startswith(ROW))
+        line = next(row for row in self.original.splitlines() if row.startswith(ROW))
         self.task.write_text(
             self.original.replace(
                 line,

@@ -392,7 +392,6 @@ def validate_issued_identity_history(
     historical, previous = snapshot
     historical, previous = _generation_adjusted(root, historical, previous)
     owner_parser = getattr(_document_identity_module(), "owner_artifact_identity")
-    renumbered = git_lineage.renumbered_prefixes(root)
     candidates: dict[str, dict[int, list[ParsedDocument]]] = {}
     for document in documents:
         value = document.fields.get(identity.declaration_key)

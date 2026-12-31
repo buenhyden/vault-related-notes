@@ -1,6 +1,6 @@
 ---
 title: "Formatting and Linting Ownership"
-version: "3.2.0"
+version: "3.2.1"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -215,7 +215,8 @@ This policy records no separate approver or review step for that exclusion.
 
 Run `python3 scripts/validation/delivery.py workflows` and
 `bash scripts/ws.sh validate`. Check each formatter against its declared scope:
-read-only Ruff checks the Python files its hook claims, read-only Oxfmt checks
+read-only Ruff checks the shape, lint and security of Python (`.ruff.toml`), ty
+checks its names, imports and calls (`ty.toml`), read-only Oxfmt checks
 the TypeScript, JavaScript, CSS and JSON files `.oxfmtrc.json` leaves in
 scope, and explicit
 manual formatting writes only requested inputs. Confirm that claimed

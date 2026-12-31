@@ -116,7 +116,7 @@ def aggregate(cdb: sqlite3.Connection, prompt_kind: str, session_status) -> list
     found: list[dict] = []
     prompts: dict[str, list[tuple[str, str]]] = {}
     for event_id, where, text in cdb.execute(
-        "SELECT e.event_id, e.provider || ':' || e.session_id, e.text FROM event e"  # nosec B608
+        "SELECT e.event_id, e.provider || ':' || e.session_id, e.text FROM event e"  # noqa: S608
         f" {LIVE} AND e.kind=? AND e.text IS NOT NULL ORDER BY e.observed_at, e.event_id",
         (prompt_kind,),
     ):
@@ -146,7 +146,7 @@ def aggregate(cdb: sqlite3.Connection, prompt_kind: str, session_status) -> list
     failed = [
         r[0]
         for r in cdb.execute(
-            f"SELECT e.event_id FROM event e {LIVE} AND e.kind='StopFailure'"  # nosec B608
+            f"SELECT e.event_id FROM event e {LIVE} AND e.kind='StopFailure'"  # noqa: S608
             " ORDER BY e.observed_at"
         )
     ]
@@ -221,7 +221,7 @@ def build_input(
         rows = [
             (o, {"event_id": e, "provider": p, "session": s, "kind": k, "text": t[:EVENT_TEXT_LIMIT]})
             for o, e, p, s, k, t in cdb.execute(
-                "SELECT e.line_offset, e.event_id, e.provider, e.session_id, e.kind, e.text"  # nosec B608
+                "SELECT e.line_offset, e.event_id, e.provider, e.session_id, e.kind, e.text"  # noqa: S608
                 f" FROM event e {LIVE} AND e.batch=? AND e.text IS NOT NULL"
                 " AND e.line_offset > ? ORDER BY e.line_offset, e.event_id",
                 (batch, sent.get(batch, -1)),
@@ -269,7 +269,7 @@ def withdrawn_ids(cdb: sqlite3.Connection) -> set[str]:
 def purge_withdrawn(db: sqlite3.Connection, cdb: sqlite3.Connection) -> None:
     """Remove pending candidates citing a withdrawn session; blank decided ones.
 
-    Like every SQL string marked `nosec B608` in the analysis, the interpolated
+    Like every SQL string marked `noqa: S608` in the analysis, the interpolated
     parts are constant column names, constant fragments or `?` placeholders.
     """
     gone = withdrawn_ids(cdb)
@@ -282,7 +282,7 @@ def purge_withdrawn(db: sqlite3.Connection, cdb: sqlite3.Connection) -> None:
             db.execute("DELETE FROM candidate WHERE candidate_id=?", (candidate_id,))
         else:
             blank = ", ".join(f"{f}='[withdrawn]'" for f in CANDIDATE_FIELDS)
-            query = f"UPDATE candidate SET {blank} WHERE candidate_id=?"  # nosec B608
+            query = f"UPDATE candidate SET {blank} WHERE candidate_id=?"  # noqa: S608
             db.execute(query, (candidate_id,))
 
 

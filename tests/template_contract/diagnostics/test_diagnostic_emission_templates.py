@@ -12,7 +12,7 @@ import unittest
 
 from scripts.lib.common_document import native_payload
 
-from tests.template_contract.support.diagnostic_emission_support import (  # noqa: F401
+from tests.template_contract.support.diagnostic_emission_support import (
     governed_spec_document,
     Case,
     DiagnosticEmissionTestCase,
@@ -21,7 +21,7 @@ from tests.template_contract.support.diagnostic_emission_support import (  # noq
     ROOT,
     edit_role_document,
 )
-from tests.template_contract.support.template_scope import first_document  # noqa: E402
+from tests.template_contract.support.template_scope import first_document
 
 SPEC = governed_spec_document()
 SPEC_TEMPLATE = "docs/99.templates/02.templates/03.specs/spec.template.md"

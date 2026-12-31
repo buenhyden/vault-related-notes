@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT / "scripts/validation") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts/validation"))
 
-import docs_ledger  # noqa: E402
+import docs_ledger
 
 _SPEC = importlib.util.spec_from_file_location(
     "derive_adoption_view", ROOT / "scripts/docs/derive-adoption-view.py"

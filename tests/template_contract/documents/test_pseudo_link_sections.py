@@ -13,7 +13,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts/validation"))
 
-import docs_links  # noqa: E402
+import docs_links
 
 
 class PseudoLinkSectionTests(unittest.TestCase):

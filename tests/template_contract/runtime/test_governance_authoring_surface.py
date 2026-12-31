@@ -13,8 +13,8 @@ from pathlib import Path
 import tempfile
 from unittest import mock
 
-from tests.template_contract.support import governance_support  # noqa: E402
-from tests.template_contract.support.governance_support import *  # noqa: F401,F403
+from tests.template_contract.support import governance_support
+from tests.template_contract.support.governance_support import *
 from tests.template_contract.support.governance_support import current_authority_files
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).

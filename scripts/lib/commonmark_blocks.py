@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import re
 
 try:
     from .commonmark_state import (

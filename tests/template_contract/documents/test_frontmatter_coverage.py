@@ -14,9 +14,9 @@ import re
 import subprocess
 import unittest
 
-from tests.template_contract.support.document_contract_support import *  # noqa: F401,F403
+from tests.template_contract.support.document_contract_support import *
 
-from scripts.validation import documents  # noqa: E402
+from scripts.validation import documents
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ("scripts", "tests")

@@ -15,7 +15,7 @@ from pathlib import Path
 import unittest
 from unittest import mock
 
-from tests.template_contract.support.governance_support import *  # noqa: F401,F403
+from tests.template_contract.support.governance_support import *
 from tests.template_contract.support.governance_support import ROOT, docs_inventory
 from tests.template_contract.support.template_scope import template_only
 from scripts.validation import docs_links

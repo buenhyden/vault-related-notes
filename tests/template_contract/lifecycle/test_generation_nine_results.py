@@ -9,8 +9,8 @@ from pathlib import Path
 
 from tests.template_contract.support import generation_nine_fixture as f
 
-import task_evidence  # noqa: E402
-import task_generation9  # noqa: E402
+import task_evidence
+import task_generation9
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()

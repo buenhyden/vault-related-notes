@@ -12,7 +12,7 @@ import unittest
 
 import yaml
 
-from tests.template_contract.support.profile_support import *  # noqa: F401,F403
+from tests.template_contract.support.profile_support import *
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()

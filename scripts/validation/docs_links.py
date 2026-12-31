@@ -15,10 +15,10 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from markdown_links import markdown_link_destinations  # noqa: E402
-from policy_paths import current_path  # noqa: E402
-from workspace_constants import WORKSPACE_PREFIX  # noqa: E402
-from docs_scan import (  # noqa: E402
+from markdown_links import markdown_link_destinations
+from policy_paths import current_path
+from workspace_constants import WORKSPACE_PREFIX
+from docs_scan import (
     ROOT,
     git_ignored_paths,
     iter_text_files,

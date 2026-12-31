@@ -93,9 +93,9 @@ echo "[ Optional local lint tools ]"
 check_tool "markdownlint-cli2" "optional" "Markdown linting"
 check_tool "yamllint" "optional" "YAML linting"
 check_tool "shellcheck" "optional" "shell script linting"
+check_tool "ruff" "optional" "Python lint, format and security checks"
 
 echo "[ Optional security and stack tools ]"
-check_tool "bandit" "optional" "Python security checks"
 check_tool "pip-audit" "optional" "Python dependency audit"
 check_tool "gitleaks" "optional" "focused secret scan"
 
@@ -106,7 +106,6 @@ check_tool "npm" "optional" "derived JavaScript/TypeScript dependency tasks"
 check_tool "npx" "optional" "derived JavaScript/TypeScript tool execution"
 check_tool "pip" "optional" "derived Python dependency tasks"
 check_tool "uv" "optional" "derived Python dependency and environment tasks"
-check_tool "ruff" "optional" "derived Python lint/format tasks"
 
 echo "[ Stack roots ]"
 if stack_discovery_has_active_stack_roots "$REPO_ROOT"; then

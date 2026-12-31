@@ -22,8 +22,8 @@ from tests.template_contract.profiles.test_changed_profile_selection import SPEC
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts/validation"))
-from validation_impact import select_impact  # noqa: E402
-import plan_contract  # noqa: E402
+from validation_impact import select_impact
+import plan_contract
 
 CHECK = ROOT / "scripts/validation/plan_contract.py"
 

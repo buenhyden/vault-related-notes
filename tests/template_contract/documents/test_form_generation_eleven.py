@@ -14,13 +14,13 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.lib import form_generation_eleven as eleven  # noqa: E402
-from scripts.lib import form_generations as F  # noqa: E402
-from scripts.lib.document_contracts import load_registry  # noqa: E402
-from scripts.lib.document_validation import validate_document  # noqa: E402
-from scripts.lib.form_generation_nine import generation_of_body  # noqa: E402
-from scripts.lib.form_generations import _leaves, generation7_view  # noqa: E402
-from scripts.lib.task_generation7_rows import (  # noqa: E402
+from scripts.lib import form_generation_eleven as eleven
+from scripts.lib import form_generations as F
+from scripts.lib.document_contracts import load_registry
+from scripts.lib.document_validation import validate_document
+from scripts.lib.form_generation_nine import generation_of_body
+from scripts.lib.form_generations import _leaves, generation7_view
+from scripts.lib.task_generation7_rows import (
     PLAN_COLUMNS,
     spec_criteria_rows_v7,
 )

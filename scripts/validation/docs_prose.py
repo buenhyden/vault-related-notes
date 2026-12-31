@@ -11,18 +11,18 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from form_generations import READABLE_GENERATIONS  # noqa: E402
-from docs_scan import (  # noqa: E402
+from form_generations import READABLE_GENERATIONS
+from docs_scan import (
     DOCUMENT_CONTRACT_REGISTRY,
     ROOT,
     split_markdown_row,
     vendored_readmes,
 )
-from document_contracts import (  # noqa: E402
+from document_contracts import (
     _posix_glob_match,
     load_registry,
 )
-from readme_index import (  # noqa: E402
+from readme_index import (
     document_table_span,
     readme_index_shape,
 )

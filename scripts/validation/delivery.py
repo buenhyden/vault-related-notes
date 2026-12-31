@@ -11,10 +11,10 @@ from typing import Any
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import delivery_scan  # noqa: E402
-import repo_metadata  # noqa: E402
-import workflow_roles  # noqa: E402
-import workflow_shape  # noqa: E402
+import delivery_scan
+import repo_metadata
+import workflow_roles
+import workflow_shape
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()

@@ -13,14 +13,14 @@ from pathlib import Path
 import sys
 import unittest
 
-from tests.template_contract.support.document_contract_support import *  # noqa: F401,F403
+from tests.template_contract.support.document_contract_support import *
 
-from scripts.lib import document_lifecycle as lifecycle  # noqa: E402
+from scripts.lib import document_lifecycle as lifecycle
 
 if str(ROOT / "scripts/validation") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts/validation"))
 
-from scripts.validation import documents  # noqa: E402
+from scripts.validation import documents
 
 
 class LifecycleCorpusReaderTests(unittest.TestCase):

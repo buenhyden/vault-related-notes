@@ -10,8 +10,8 @@ import sys
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
-from delivery_scan import WORKFLOW_DIR, executable_shell_lines, iter_runs  # noqa: E402
-import workflow_shape  # noqa: E402
+from delivery_scan import WORKFLOW_DIR, executable_shell_lines, iter_runs
+import workflow_shape
 
 
 def workflow_on(data: dict[str, Any]) -> Any:
@@ -544,19 +544,18 @@ def validate_ci_skip_substitutes(
             "python3 -m pip install --disable-pip-version-check --quiet pre-commit==4.7.0",
             "scope=(--all-files)",
             'if [[ -n "$BASE_SHA" ]] && git diff --quiet "$BASE_SHA...HEAD" -- \\',
-            ".pre-commit-config.yaml .github/zizmor.yml .github/actionlint.yaml bandit.yaml; then",
+            ".pre-commit-config.yaml .github/zizmor.yml .github/actionlint.yaml .ruff.toml; then",
             'scope=(--from-ref "$BASE_SHA" --to-ref HEAD)',
             "fi",
             'pre-commit run zizmor "${scope[@]}"',
             'pre-commit run actionlint "${scope[@]}"',
-            'if [[ -n "$BASE_SHA" ]]; then',
-            'pre-commit run bandit --hook-stage pre-push "${scope[@]}"',
-            "fi",
+            'pre-commit run ruff-check "${scope[@]}"',
+            'pre-commit run ty "${scope[@]}"',
         ]
     ):
         fail(
             security_path,
-            "PR workflow and Python scan must run gitleaks, zizmor, actionlint and bandit and propagate failure",
+            "PR workflow and Python scan must run gitleaks, zizmor, actionlint, ruff and ty and propagate failure",
         )
     for step in static_scans:
         reachable_run(

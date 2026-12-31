@@ -11,12 +11,12 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from delivery_scan import (  # noqa: E402
+from delivery_scan import (
     SCRIPT_REF_RE,
     iter_runs,
     repository_path,
 )
-from project_template_identity import load_identity  # noqa: E402
+from project_template_identity import load_identity
 
 FULL_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 
@@ -316,7 +316,7 @@ def validate_workflow(path: Path) -> list[str]:
     try:
         source_text = repository_path(path).read_text(encoding="utf-8")
         data = yaml.safe_load(source_text)
-    except Exception as exc:  # noqa: BLE001 - report parser detail
+    except Exception as exc:  # report parser detail
         return [f"{path}: YAML parse failed: {exc}"]
 
     if not isinstance(data, dict):

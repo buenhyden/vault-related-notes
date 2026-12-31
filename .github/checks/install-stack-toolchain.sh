@@ -28,17 +28,6 @@ if [[ -n "$python_manifests" && "$PURPOSE" == validation ]]; then
   python3 -m pip install pip-audit==2.10.1
 fi
 
-# Bandit reads source, not dependencies, so it follows the same rule the
-# security wrapper uses to pick roots: a manifest, or this repository's own
-# Python under `scripts/`. Gating the install on a manifest alone left the
-# wrapper demanding a tool CI had not installed.
-if [[ "$PURPOSE" == security ]]; then
-  if [[ -n "$python_manifests" ]] || find "$REPO_ROOT/scripts" -type f \
-    -name '*.py' -print -quit 2>/dev/null | grep -q .; then
-    python3 -m pip install bandit==1.9.4
-  fi
-fi
-
 package_manifests="$(stack_discovery_find_package_manifests "$REPO_ROOT")"
 while IFS= read -r manifest; do
   [[ -n "$manifest" ]] || continue

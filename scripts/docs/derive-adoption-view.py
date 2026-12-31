@@ -13,7 +13,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "validation"))
-import docs_ledger  # noqa: E402
+import docs_ledger
 
 
 def derive(root: Path = docs_ledger.ROOT) -> None:

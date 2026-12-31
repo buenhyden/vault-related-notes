@@ -24,7 +24,7 @@ from tests.template_contract.lifecycle.test_generation_nine_package import (
 )
 from tests.template_contract.support import generation_nine_package as package
 from tests.template_contract.support.workspace_support import copy_workspace
-from tests.template_contract.support.template_scope import template_only  # noqa: E402
+from tests.template_contract.support.template_scope import template_only
 
 SOURCE_TREES = ()
 

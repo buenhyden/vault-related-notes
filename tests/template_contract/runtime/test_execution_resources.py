@@ -10,10 +10,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import threading
 import time
 import unittest
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest import mock
 

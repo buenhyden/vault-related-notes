@@ -12,7 +12,7 @@ for path in (ROOT / "scripts/validation", ROOT / "scripts/lib"):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-import docs_links  # noqa: E402
+import docs_links
 
 RUNBOOK = """# Runbook
 

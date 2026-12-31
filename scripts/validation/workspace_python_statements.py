@@ -9,13 +9,13 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts/validation"))
 
-from workspace_python_calls import (  # noqa: E402
+from workspace_python_calls import (
     PythonLoopControl,
     try_has_current_loop_control,
     update_python_path_bindings,
     validate_python_expression_calls,
 )
-from workspace_python_values import (  # noqa: E402
+from workspace_python_values import (
     PythonPathValue,
     merge_python_environments,
     python_assignment_element_values,

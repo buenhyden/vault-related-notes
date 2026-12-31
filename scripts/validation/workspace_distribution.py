@@ -12,9 +12,9 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts/validation"))
 
-from workspace_constants import ROOT  # noqa: E402
-from workspace_examples import main as examples_main  # noqa: E402
-from runtime_scan import validate_common_authority  # noqa: E402
+from workspace_constants import ROOT
+from workspace_examples import main as examples_main
+from runtime_scan import validate_common_authority
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = (

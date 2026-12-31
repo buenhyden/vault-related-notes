@@ -11,8 +11,8 @@ _sys.path.insert(0, str(_Path(__file__).resolve().parents[3]))
 
 import unittest
 
-from tests.template_contract.support.workspace_support import *  # noqa: F401,F403
-from tests.template_contract.support.workspace_support import WorkspacePathTestCase  # noqa: F401
+from tests.template_contract.support.workspace_support import *
+from tests.template_contract.support.workspace_support import WorkspacePathTestCase
 
 # Python 3.14 refuses a direct binding inside an annotation. The validator reads the
 # tree without compiling it, so these cases still test the validator.

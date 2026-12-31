@@ -69,6 +69,8 @@ protected actions and the approval each needs.
 
 - `bash scripts/ws.sh validate --profile fast`
 - `ruff format --check scripts`
+- `ruff check scripts`
+- `pre-commit run ty --all-files`
 - `python3 scripts/validation/workspace.py script-inventory`
 - `python3 scripts/validation/runtime.py contracts`
 - `python3 scripts/qa/contract-shards.py` (whole contract suite; Linux or WSL)

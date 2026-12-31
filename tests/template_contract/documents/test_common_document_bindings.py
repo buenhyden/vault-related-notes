@@ -10,7 +10,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts/lib"))
-from markdown_links import visible_markdown  # noqa: E402
+from markdown_links import visible_markdown
 
 SOURCE_TREES = ("scripts/lib", "scripts/docs")
 

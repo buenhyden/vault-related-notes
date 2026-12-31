@@ -1056,7 +1056,7 @@ class RegistryRejectionBranchTests(unittest.TestCase):
                 rejection = seed()
                 self.assertIsInstance(rejection, Rejection, branch)
                 self.assertEqual(field, rejection.field)
-                expected = eval(  # noqa: S307 - the module's own source expression
+                expected = eval(  # the module's own source expression
                     compile(branch.expected, "<branch>", "eval"),
                     {
                         **vars(self.branches[branch]),

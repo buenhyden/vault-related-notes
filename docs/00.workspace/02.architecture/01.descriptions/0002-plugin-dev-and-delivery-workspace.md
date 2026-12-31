@@ -1,6 +1,6 @@
 ---
 title: "Plugin Development and Delivery Workspace"
-version: "1.1.6"
+version: "1.1.7"
 type: "governance/workspace-architecture"
 status: "active"
 owner: "System Architect"
@@ -89,9 +89,9 @@ flowchart LR
 | Stage | Trigger / Command | Checks Executed | Failure Boundary |
 | --- | --- | --- | --- |
 | Local development | `npm run dev` / `npm run check` | Watch build or single-pass `oxfmt --check`, `oxlint`, `tsc --noEmit`, `esbuild`, `node:test`, LCOV coverage | Blocks local readiness until 0 lint warnings, 0 type errors, 100% passing tests, and `>= 90%` floors |
-| Commit hook (`pre-commit`, `commit-msg`) | `git commit` | `plugin-lint` (`oxfmt --check`, `oxlint`), `markdownlint-cli2`, `check-json`, `gitleaks`, `validate-docs-schema` (`--stage commit`), Commitizen & merge/revert exception check | Blocks commit; `doc-readiness` and full `lifecycle-corpus` defer to PR |
-| Push hook (`pre-push`) | `git push` | `protected-branch-push.py` (refuses direct push to `main`), `bandit` (Python), `plugin-pre-push` (`typecheck` + `test:unit`) | Blocks push before touching remote refs |
-| PR CI (`main`) | Pull request to `main` | `ci-global.yml` (`pre-commit` incl. `lint`/`typecheck`, `test-coverage` when app/`.github/scripts/` touched, 2-shard `contract-tests`, `ci-result`), `ci-security.yml` (`gitleaks`, `zizmor`, `actionlint`, `bandit`), `pr-lint.yml`, `labeler.yml` | Blocks merge until all required checks pass |
+| Commit hook (`pre-commit`, `commit-msg`) | `git commit` | `plugin-lint` (`oxfmt --check`, `oxlint`), `ruff-check` and `ty` (Python), `markdownlint-cli2`, `check-json`, `gitleaks`, `validate-docs-schema` (`--stage commit`), Commitizen & merge/revert exception check | Blocks commit; `doc-readiness` and full `lifecycle-corpus` defer to PR |
+| Push hook (`pre-push`) | `git push` | `protected-branch-push.py` (refuses direct push to `main`), `plugin-pre-push` (`typecheck` + `test:unit`) | Blocks push before touching remote refs |
+| PR CI (`main`) | Pull request to `main` | `ci-global.yml` (`pre-commit` incl. `lint`/`typecheck`, `test-coverage` when app/`.github/scripts/` touched, 2-shard `contract-tests`, `ci-result`), `ci-security.yml` (`gitleaks`, `zizmor`, `actionlint`, `ruff-check`, `ty`), `pr-lint.yml`, `labeler.yml` | Blocks merge until all required checks pass |
 | Release tag (`[0-9]+.[0-9]+.[0-9]+`) | `git push origin <semver>` | `plugin-release.yml` clean-room verification, Draft Release asset upload, byte verification, publish | Aborts publication on ancestry, version, check, or asset mismatch |
 
 ##### Memory and Session Binding

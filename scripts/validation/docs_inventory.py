@@ -14,12 +14,12 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from document_contracts import (  # noqa: E402
+from document_contracts import (
     _posix_glob_match,
     load_registry,
     resolve_profile,
 )
-from docs_scan import (  # noqa: E402
+from docs_scan import (
     readme_owner_issues,
     DOCUMENT_CONTRACT_REGISTRY,
     ROOT,
@@ -31,8 +31,8 @@ from readme_index import (
     direct_members,
     document_table_span,
     readme_index_shape,
-)  # noqa: E402
-from workspace_constants import WORKSPACE_PREFIX  # noqa: E402
+)
+from workspace_constants import WORKSPACE_PREFIX
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()

@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 import re
-from xml.etree import ElementTree  # nosec B405 - compare() refuses a DTD first
+from xml.etree import ElementTree  # noqa: S405 - compare() refuses a DTD first
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()
@@ -77,7 +77,7 @@ def compare(source: str, svg: str) -> list[str]:
     if "<!DOCTYPE" in svg:
         return [*found, "SVG declares a DOCTYPE"]
     try:
-        elements = list(ElementTree.fromstring(svg).iter())  # nosec B314 - no DTD
+        elements = list(ElementTree.fromstring(svg).iter())  # noqa: S314 - no DTD
     except ElementTree.ParseError:
         return [*found, "SVG is not well-formed"]
     drawn = {

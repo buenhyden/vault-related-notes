@@ -11,20 +11,20 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import docs_inventory  # noqa: E402
-import docs_a02b  # noqa: E402
-import docs_ownership  # noqa: E402
-import docs_links  # noqa: E402
-import docs_ledger  # noqa: E402
-import evaluation_records  # noqa: E402
-import docs_relations  # noqa: E402
-import docs_vocabulary  # noqa: E402
-import docs_prose  # noqa: E402
-import docs_topology  # noqa: E402
-import spec_evidence  # noqa: E402
-from docs_scan import ROOT  # noqa: E402
-from project_template_identity import load_identity  # noqa: E402
-from semver_rules import valid_document_version  # noqa: E402
+import docs_inventory
+import docs_a02b
+import docs_ownership
+import docs_links
+import docs_ledger
+import evaluation_records
+import docs_relations
+import docs_vocabulary
+import docs_prose
+import docs_topology
+import spec_evidence
+from docs_scan import ROOT
+from project_template_identity import load_identity
+from semver_rules import valid_document_version
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()

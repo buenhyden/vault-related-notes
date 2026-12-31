@@ -7,10 +7,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import runtime_boundaries  # noqa: E402
-import runtime_contracts  # noqa: E402
-import root_router_contracts  # noqa: E402
-import skill_quality  # noqa: E402
+import runtime_boundaries
+import runtime_contracts
+import root_router_contracts
+import skill_quality
 
 COMMANDS = {
     "contracts": runtime_contracts.validate_runtime_contracts,

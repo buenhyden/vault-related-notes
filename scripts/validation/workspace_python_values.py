@@ -10,12 +10,12 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts/validation"))
 
-from workspace_constants import (  # noqa: E402
+from workspace_constants import (
     GENERIC_BOUNDARIES,
     PYTHON_OUTPUT_CONTRACTS,
     WORKSPACE_PREFIX,
 )
-from workspace_shell_tokens import (  # noqa: E402
+from workspace_shell_tokens import (
     extract_workspace_tokens,
     registered_token,
     token_matches_allowed_prefix,
@@ -336,23 +336,21 @@ def references_workspace_value(
         def __init__(self) -> None:
             self.found = False
 
-        def visit_Name(self, child: ast.Name) -> None:  # noqa: N802
+        def visit_Name(self, child: ast.Name) -> None:
             if (
                 child.id in environment
                 and python_value_token(environment[child.id]) is not None
             ):
                 self.found = True
 
-        def visit_Lambda(self, child: ast.Lambda) -> None:  # noqa: N802
+        def visit_Lambda(self, child: ast.Lambda) -> None:
             for default in [
                 *child.args.defaults,
                 *[value for value in child.args.kw_defaults if value is not None],
             ]:
                 self.visit(default)
 
-        def visit_GeneratorExp(  # noqa: N802
-            self, child: ast.GeneratorExp
-        ) -> None:
+        def visit_GeneratorExp(self, child: ast.GeneratorExp) -> None:
             if child.generators:
                 self.visit(child.generators[0].iter)
 
@@ -496,32 +494,30 @@ class ScopeLocalNameCollector(ast.NodeVisitor):
     def __init__(self) -> None:
         self.names: set[str] = set()
 
-    def visit_Name(self, node: ast.Name) -> None:  # noqa: N802
+    def visit_Name(self, node: ast.Name) -> None:
         if isinstance(node.ctx, (ast.Store, ast.Del)):
             self.names.add(node.id)
 
-    def visit_FunctionDef(self, node: ast.FunctionDef) -> None:  # noqa: N802
+    def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
         self.names.add(node.name)
 
-    def visit_AsyncFunctionDef(  # noqa: N802
-        self, node: ast.AsyncFunctionDef
-    ) -> None:
+    def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> None:
         self.names.add(node.name)
 
-    def visit_ClassDef(self, node: ast.ClassDef) -> None:  # noqa: N802
+    def visit_ClassDef(self, node: ast.ClassDef) -> None:
         self.names.add(node.name)
 
-    def visit_Import(self, node: ast.Import) -> None:  # noqa: N802
+    def visit_Import(self, node: ast.Import) -> None:
         self.names.update(
             alias.asname or alias.name.split(".", 1)[0] for alias in node.names
         )
 
-    def visit_ImportFrom(self, node: ast.ImportFrom) -> None:  # noqa: N802
+    def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
         self.names.update(
             alias.asname or alias.name for alias in node.names if alias.name != "*"
         )
 
-    def visit_Lambda(self, node: ast.Lambda) -> None:  # noqa: N802
+    def visit_Lambda(self, node: ast.Lambda) -> None:
         return
 
     def _visit_comprehension(
@@ -538,16 +534,16 @@ class ScopeLocalNameCollector(ast.NodeVisitor):
         else:
             self.visit(node.elt)
 
-    def visit_ListComp(self, node: ast.ListComp) -> None:  # noqa: N802
+    def visit_ListComp(self, node: ast.ListComp) -> None:
         self._visit_comprehension(node)
 
-    def visit_SetComp(self, node: ast.SetComp) -> None:  # noqa: N802
+    def visit_SetComp(self, node: ast.SetComp) -> None:
         self._visit_comprehension(node)
 
-    def visit_DictComp(self, node: ast.DictComp) -> None:  # noqa: N802
+    def visit_DictComp(self, node: ast.DictComp) -> None:
         self._visit_comprehension(node)
 
-    def visit_GeneratorExp(self, node: ast.GeneratorExp) -> None:  # noqa: N802
+    def visit_GeneratorExp(self, node: ast.GeneratorExp) -> None:
         self._visit_comprehension(node)
 
 
@@ -557,29 +553,29 @@ class DeclaredScopeWriteCollector(ast.NodeVisitor):
         self.written_names: set[str] = set()
         self.has_wildcard_import = False
 
-    def visit_Global(self, node: ast.Global) -> None:  # noqa: N802
+    def visit_Global(self, node: ast.Global) -> None:
         self.declared_names.update(node.names)
 
-    def visit_Nonlocal(self, node: ast.Nonlocal) -> None:  # noqa: N802
+    def visit_Nonlocal(self, node: ast.Nonlocal) -> None:
         self.declared_names.update(node.names)
 
-    def visit_Name(self, node: ast.Name) -> None:  # noqa: N802
+    def visit_Name(self, node: ast.Name) -> None:
         if isinstance(node.ctx, (ast.Store, ast.Del)):
             self.written_names.add(node.id)
 
-    def visit_Import(self, node: ast.Import) -> None:  # noqa: N802
+    def visit_Import(self, node: ast.Import) -> None:
         self.written_names.update(
             alias.asname or alias.name.split(".", 1)[0] for alias in node.names
         )
 
-    def visit_ImportFrom(self, node: ast.ImportFrom) -> None:  # noqa: N802
+    def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
         if any(alias.name == "*" for alias in node.names):
             self.has_wildcard_import = True
         self.written_names.update(
             alias.asname or alias.name for alias in node.names if alias.name != "*"
         )
 
-    def visit_ExceptHandler(self, node: ast.ExceptHandler) -> None:  # noqa: N802
+    def visit_ExceptHandler(self, node: ast.ExceptHandler) -> None:
         if node.type is not None:
             self.visit(node.type)
         if node.name is not None:
@@ -587,7 +583,7 @@ class DeclaredScopeWriteCollector(ast.NodeVisitor):
         for statement in node.body:
             self.visit(statement)
 
-    def visit_Match(self, node: ast.Match) -> None:  # noqa: N802
+    def visit_Match(self, node: ast.Match) -> None:
         self.visit(node.subject)
         for case in node.cases:
             self.written_names.update(python_match_pattern_names(case.pattern))
@@ -596,13 +592,11 @@ class DeclaredScopeWriteCollector(ast.NodeVisitor):
             for statement in case.body:
                 self.visit(statement)
 
-    def visit_FunctionDef(self, node: ast.FunctionDef) -> None:  # noqa: N802
+    def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
         self.written_names.add(node.name)
         self._visit_function_definition_expressions(node)
 
-    def visit_AsyncFunctionDef(  # noqa: N802
-        self, node: ast.AsyncFunctionDef
-    ) -> None:
+    def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> None:
         self.written_names.add(node.name)
         self._visit_function_definition_expressions(node)
 
@@ -634,7 +628,7 @@ class DeclaredScopeWriteCollector(ast.NodeVisitor):
         for expression in expressions:
             self.visit(expression)
 
-    def visit_ClassDef(self, node: ast.ClassDef) -> None:  # noqa: N802
+    def visit_ClassDef(self, node: ast.ClassDef) -> None:
         self.written_names.add(node.name)
         expressions = [
             *node.decorator_list,
@@ -645,7 +639,7 @@ class DeclaredScopeWriteCollector(ast.NodeVisitor):
         for expression in expressions:
             self.visit(expression)
 
-    def visit_Lambda(self, node: ast.Lambda) -> None:  # noqa: N802
+    def visit_Lambda(self, node: ast.Lambda) -> None:
         for default in [
             *node.args.defaults,
             *[value for value in node.args.kw_defaults if value is not None],
@@ -666,16 +660,16 @@ class DeclaredScopeWriteCollector(ast.NodeVisitor):
         else:
             self.visit(node.elt)
 
-    def visit_ListComp(self, node: ast.ListComp) -> None:  # noqa: N802
+    def visit_ListComp(self, node: ast.ListComp) -> None:
         self._visit_comprehension(node)
 
-    def visit_SetComp(self, node: ast.SetComp) -> None:  # noqa: N802
+    def visit_SetComp(self, node: ast.SetComp) -> None:
         self._visit_comprehension(node)
 
-    def visit_DictComp(self, node: ast.DictComp) -> None:  # noqa: N802
+    def visit_DictComp(self, node: ast.DictComp) -> None:
         self._visit_comprehension(node)
 
-    def visit_GeneratorExp(self, node: ast.GeneratorExp) -> None:  # noqa: N802
+    def visit_GeneratorExp(self, node: ast.GeneratorExp) -> None:
         self._visit_comprehension(node)
 
 

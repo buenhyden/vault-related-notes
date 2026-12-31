@@ -17,17 +17,17 @@ import re
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
-from commonmark_blocks import _parse_commonmark_blocks  # noqa: E402
-from commonmark_projection import _without_raw_html_code  # noqa: E402
-from commonmark_state import RAW_SEMANTIC_HTML_OPEN_RE  # noqa: E402
-from form_generation_eleven import generation10_view  # noqa: E402
-from document_content import _FORM_HEADING, _table_cells, _table_shapes  # noqa: E402
-from document_projection import _markdown_projection  # noqa: E402
-from frontmatter_parsing import parse_frontmatter  # noqa: E402
-from document_identity import declared_requirement_ids  # noqa: E402
-from markdown_links import local_markdown_link_paths  # noqa: E402
-from document_scope import current_scope, read_text  # noqa: E402
-from common_relations import semantic_relations  # noqa: E402
+from commonmark_blocks import _parse_commonmark_blocks
+from commonmark_projection import _without_raw_html_code
+from commonmark_state import RAW_SEMANTIC_HTML_OPEN_RE
+from form_generation_eleven import generation10_view
+from document_content import _FORM_HEADING, _table_cells, _table_shapes
+from document_projection import _markdown_projection
+from frontmatter_parsing import parse_frontmatter
+from document_identity import declared_requirement_ids
+from markdown_links import local_markdown_link_paths
+from document_scope import current_scope, read_text
+from common_relations import semantic_relations
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()

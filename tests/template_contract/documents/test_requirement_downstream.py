@@ -13,9 +13,9 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT / "scripts/validation") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts/validation"))
 
-import docs_relations  # noqa: E402
-import importlib.util  # noqa: E402
-from tests.template_contract.support.template_scope import template_only  # noqa: E402
+import docs_relations
+import importlib.util
+from tests.template_contract.support.template_scope import template_only
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()
@@ -311,7 +311,9 @@ class RequirementDownstreamTests(unittest.TestCase):
                 lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
                 path.write_text(
                     "".join(
-                        l for l in lines if not l.startswith("| REQ-0001-IF-0004 |")
+                        row
+                        for row in lines
+                        if not row.startswith("| REQ-0001-IF-0004 |")
                     ),
                     encoding="utf-8",
                 )

@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# SOURCE_TREES: scripts tests
+# SOURCE_TREES:
 # validate-security.sh
 # Local static analysis for Vault Related Notes.
-# Gitleaks owns secret scanning, at commit and in the hosted security workflow.
+# Gitleaks owns secret scanning and Ruff owns Python, at commit and in the hosted
+# security workflow.
 # Fails on enforced security findings. Optional tool skips are reported as warnings/N/A.
 
 set -uo pipefail
@@ -19,9 +20,8 @@ REPO_ROOT="$(git -C "$SCRIPT_DIR" rev-parse --show-toplevel 2>/dev/null || (cd "
 # shellcheck source=../lib/stack-discovery.sh
 source "$REPO_ROOT/scripts/lib/stack-discovery.sh"
 FAILURES=0
-BANDIT_RESULTS="$(mktemp)"
 JS_LINT_RESULTS="$(mktemp)"
-trap 'rm -f "$BANDIT_RESULTS" "$JS_LINT_RESULTS"' EXIT
+trap 'rm -f "$JS_LINT_RESULTS"' EXIT
 
 relpath() {
   local path="$1"
@@ -54,65 +54,8 @@ else
   echo "  ⚠️ .gitleaks.toml missing; GitHub Gitleaks action will use defaults."
 fi
 
-# 2. SAST (Python/Bandit)
-echo "[ Check 2 ] SAST: Python (Bandit)..."
-PYTHON_SAST_ROOTS=()
-while IFS= read -r manifest; do
-  [[ -n "$manifest" ]] || continue
-  manifest_dir="$(dirname "$manifest")"
-  if find "$manifest_dir" \
-    -path "$manifest_dir/.venv" -prune -o \
-    -path "$manifest_dir/venv" -prune -o \
-    -type f -name "*.py" -print -quit | grep -q .; then
-    PYTHON_SAST_ROOTS+=("$manifest_dir")
-  fi
-done < <(
-  {
-    stack_discovery_find_repo_files_named "$REPO_ROOT" "pyproject.toml"
-    stack_discovery_find_repo_files_named "$REPO_ROOT" "requirements.txt"
-  } | sort -u
-)
-
-# The template's own Python declares no manifest: it is repository tooling
-# under `scripts/`, not an application stack. Selecting roots by manifest alone
-# therefore skipped this check on the very tree that carries the Python, and it
-# reported that as "not required". A derived project keeps using its manifests.
-if [ "${#PYTHON_SAST_ROOTS[@]}" -eq 0 ] && [ -d "$REPO_ROOT/scripts" ]; then
-  if find "$REPO_ROOT/scripts" -type f -name '*.py' -print -quit | grep -q .; then
-    PYTHON_SAST_ROOTS+=("$REPO_ROOT/scripts")
-  fi
-fi
-
-BANDIT_CONFIG_ARGS=()
-if [ -f "$REPO_ROOT/bandit.yaml" ]; then
-  # One policy for both entry points; the pre-push hook reads the same file.
-  BANDIT_CONFIG_ARGS=(-c "$REPO_ROOT/bandit.yaml")
-fi
-
-if [ "${#PYTHON_SAST_ROOTS[@]}" -eq 0 ]; then
-  echo "  ✅ Python SAST: not required; no Python source found."
-elif ! command -v bandit >/dev/null 2>&1; then
-  if [ "${CI:-false}" = "true" ]; then
-    echo "  ❌ FAIL: Bandit is required in CI when active Python source exists."
-    FAILURES=$((FAILURES + 1))
-  else
-    echo "  ⚠️ WARNING: Bandit not installed, skipping local Python SAST."
-  fi
-else
-  for python_root in "${PYTHON_SAST_ROOTS[@]}"; do
-    if ! bandit "${BANDIT_CONFIG_ARGS[@]}" -r "$python_root" -ll -ii \
-      > "$BANDIT_RESULTS" 2>&1; then
-      echo "  ❌ FAIL: Bandit found security issues in '$(relpath "$python_root")/'."
-      sed -n '1,120p' "$BANDIT_RESULTS"
-      FAILURES=$((FAILURES + 1))
-    else
-      echo "  ✅ Bandit: OK for $(relpath "$python_root")"
-    fi
-  done
-fi
-
-# 3. SAST (JavaScript)
-echo "[ Check 3 ] SAST: JavaScript..."
+# 2. SAST (JavaScript)
+echo "[ Check 2 ] SAST: JavaScript..."
 if [[ "$SKIP_JS_LINT" == true ]]; then
   echo "  JS SAST delegated to this candidate's application verifier."
 else

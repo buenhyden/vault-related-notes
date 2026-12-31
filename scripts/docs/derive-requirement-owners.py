@@ -12,7 +12,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "validation"))
-import docs_relations  # noqa: E402
+import docs_relations
 
 
 def derive(root: Path = docs_relations.ROOT) -> None:

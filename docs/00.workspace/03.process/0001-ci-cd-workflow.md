@@ -1,6 +1,6 @@
 ---
 title: "CI/CD Workflow Governance"
-version: "5.5.4"
+version: "5.5.5"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -60,7 +60,7 @@ applies.
 | R15 | Third-party actions and checkout credentials | Actions are pinned to full immutable commit SHAs; checkout credentials use `persist-credentials: false` except in the narrowly approved generated-branch step that needs them (section 3). | `delivery.py workflows` (Verification) | none |
 | R16 | Cloud authentication and credentials | Prefer OIDC; do not place credentials in workflow files, fixtures, logs, or generated artifacts (section 3). | Gitleaks at commit and in `ci-security.yml` | none |
 | R17 | Each consuming job | Prepares the runtime, tools and dependencies its selected validation and security producers require; installs in another job do not establish availability; runtime required-tool and version failures remain blocking; actual security scanners and their failure propagation remain required; the CI stack installer verifies its CI trust boundary before mutation and refuses ordinary local execution (section 3). | CI stack installer; runtime required-tool checks | none |
-| R18 | Observations within a stage | One job owns each observation within its assigned stage; avoid repeating application lint, tests or measured coverage in a second job with identical purpose and inputs (in this plugin workspace, `pre-commit` runs static `oxfmt --check`, `oxlint` and `tsc --noEmit` via `verify-application` when plugin, provider JSON, `.github/checks/`, or `.github/scripts/` paths change, while `test-coverage` is the sole CI producer running `build:bundle`, the active application unit and integration test suite, LCOV generation and the coverage check (90%, with a separate floor for each file in `coverageFloors` of `package.json`), both installing via `npm ci --ignore-scripts`); distinct scanner versions, trust boundaries and input scopes are not automatically equivalent; scheduled/manual security prepares its own dependencies and scanners (`validate-security.sh`, `security.py dependency-audit`, and CodeQL `actions, javascript-typescript, python`), and an application check from a different event cannot silently discharge that obligation; the PR `security-audit` job runs Gitleaks and the pinned `zizmor`, `actionlint` and `bandit` hooks on changed files (section 3). | `delivery.py workflows` for the PR security scan; otherwise manual review | none |
+| R18 | Observations within a stage | One job owns each observation within its assigned stage; avoid repeating application lint, tests or measured coverage in a second job with identical purpose and inputs (in this plugin workspace, `pre-commit` runs static `oxfmt --check`, `oxlint` and `tsc --noEmit` via `verify-application` when plugin, provider JSON, `.github/checks/`, or `.github/scripts/` paths change, while `test-coverage` is the sole CI producer running `build:bundle`, the active application unit and integration test suite, LCOV generation and the coverage check (90%, with a separate floor for each file in `coverageFloors` of `package.json`), both installing via `npm ci --ignore-scripts`); distinct scanner versions, trust boundaries and input scopes are not automatically equivalent; scheduled/manual security prepares its own dependencies and scanners (`validate-security.sh`, `security.py dependency-audit`, and CodeQL `actions, javascript-typescript, python`), and an application check from a different event cannot silently discharge that obligation; the PR `security-audit` job runs Gitleaks and the pinned `zizmor`, `actionlint` and `ruff-check` hooks on changed files and `ty` on all Python files (section 3). | `delivery.py workflows` for the PR security scan; otherwise manual review | none |
 | R19 | A skipped hook | Names a replacement whose event, branch, path, prerequisite, job and step execution conditions preserve execution and failure propagation for the adopted validation inputs; hook existence or matching branches alone is insufficient (section 3). | production delivery validation; contract tests verify its detection | none |
 | R20 | `pull_request_target`, deployment writes, generated branches, and other elevated trust boundaries | Require explicit architecture and approval review (section 3). | manual review | none |
 | R21 | A `workflow_run` diagnostic | Consumes allowlisted run metadata only; does not check out or execute the completed run's head or download its artifacts; this repository has no such workflow, because GitHub Actions already shows a failed run (section 3). | manual review | none |
@@ -224,8 +224,8 @@ rewrite or extra commit-range grammar producer is introduced.
   `actions, javascript-typescript, python`); an application check from a different event
   cannot silently discharge that obligation. On a pull request the
   `security-audit` job scans for secrets and runs the `zizmor`, `actionlint` and
-  `bandit` hooks of `.pre-commit-config.yaml` on the changed files, or on all
-  files when a scanner's configuration changed, because a bot or web edit runs no
+  `ruff-check` hooks of `.pre-commit-config.yaml` on the changed files, or on all
+  files when a scanner's configuration changed, and `ty` on all Python files, because a bot or web edit runs no
   local hook.
 - A skipped hook names a replacement whose event, branch, path, prerequisite,
   job and step execution conditions preserve execution and failure propagation

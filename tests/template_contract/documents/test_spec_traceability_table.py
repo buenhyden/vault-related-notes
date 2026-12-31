@@ -11,7 +11,7 @@ for path in (ROOT / "scripts/validation", ROOT / "scripts/lib"):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-import spec_evidence  # noqa: E402
+import spec_evidence
 
 SPEC = """## Acceptance Criteria
 

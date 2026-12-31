@@ -21,8 +21,8 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts/lib"))
 
-import common_document  # noqa: E402
-from registry_role_graphs import CONTRACT_SOURCES  # noqa: E402
+import common_document
+from registry_role_graphs import CONTRACT_SOURCES
 
 
 def canonical_json(value: object) -> bytes:

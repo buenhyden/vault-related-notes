@@ -1,6 +1,6 @@
 ---
 title: "Environment Readiness"
-version: "4.6.4"
+version: "4.6.5"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -96,7 +96,7 @@ The base template provides these reusable assets:
 | Workspace validation toolset | The tools and Python modules pinned in `scripts/setup/validation-env.lock`, at the repository's own pins | `bash scripts/ws.sh env run` and `selftest`, which see no host tool outside `/usr` except the `bin` and `lib` of the toolset's Python | A missing or stale toolset blocks only `ws env run`; `ws env install --apply` provides it under R16. |
 | Review and publishing | `gh` | Local PR creation, PR inspection, and CI status review | Missing `gh` blocks local GitHub workflow actions only; it does not make the template invalid. |
 | Documentation and lint | `markdownlint-cli2`, `yamllint`, `shellcheck` | Optional local linting | Missing tools downgrade to skip/warn unless the task explicitly requires that check. |
-| Security and dependency audit | `bandit`, `pip-audit`, `gitleaks` | Explicit local security validation or active stack manifests | Missing tools may warn locally, but CI must fail closed when an active declared stack requires the scanner. |
+| Security and dependency audit | `ruff`, `pip-audit`, `gitleaks` | Explicit local security validation or active stack manifests | Missing tools may warn locally, but CI must fail closed when an active declared stack requires the scanner. |
 | Derived stack runtime (`Vault Related Notes`) | `node` 26.15.1 (`.node-version`), `npm` (`package-lock.json`), `oxlint` 1.100.0, `oxfmt` 0.85.0, `typescript` 7.1.2, `esbuild` 0.28.2, `obsidian` 1.16.0 (devDependencies only; zero runtime dependencies) | Building, linting, typechecking, or testing the Obsidian plugin (`src/**`, `tests/application/**`, `.github/scripts/**`) | Missing tools block plugin build/lint/test tasks tied to declared intake and `package.json`. |
 
 `bash scripts/ws.sh setup` is the canonical local report command for these classes. It must remain non-mutating and must not install packages, write dotfiles, create environments, or change repository content.
@@ -111,7 +111,7 @@ do not require that module through profile selection.
 The release profile retains reusable validation leaves on a prepared skeleton
 and omits the maintenance contract-test corpus. Active Python audit consumers
 install pip-audit in their own job. The separate security wrapper's consumers
-install Bandit and declared JS dependencies when their manifests apply. Local
+install declared JS dependencies when their manifests apply. pre-commit installs Ruff and ty at their pinned versions. Local
 setup remains report-only; the CI stack installer requires `CI=true`.
 
 ###### Local Tool Location Evidence

@@ -16,7 +16,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts/validation"))
-import documents  # noqa: E402
+import documents
 
 
 class CrossLinkSourceConfinementTests(unittest.TestCase):

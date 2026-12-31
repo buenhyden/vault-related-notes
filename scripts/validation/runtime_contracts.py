@@ -14,8 +14,8 @@ from types import ModuleType
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import runtime_scan  # noqa: E402
-from runtime_scan import (  # noqa: E402
+import runtime_scan
+from runtime_scan import (
     display_path,
     strip_nonsemantic_markdown,
 )
@@ -26,13 +26,13 @@ CLAUDE_PERMISSION_KEYS = frozenset(
     {"allow", "ask", "deny", "disableBypassPermissionsMode"}
 )
 
-from claude_permissions import (  # noqa: E402,F401
+from claude_permissions import (
     CLAUDE_ALLOW_BASELINE,
     CLAUDE_ASK_BASELINE,
     CLAUDE_DELIVERY_DENY,
     CLAUDE_DENY_BASELINE,
 )
-from hook_contracts import (  # noqa: E402,F401
+from hook_contracts import (  # noqa: F401
     CLAUDE_CAPTURE_COMMAND,
     CLAUDE_CAPTURE_EVENTS,
     CLAUDE_EDIT_CHECK_COMMAND,

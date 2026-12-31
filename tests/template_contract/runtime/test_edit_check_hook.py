@@ -78,6 +78,16 @@ class EditCheckTests(unittest.TestCase):
         with mock.patch.object(edit_check.shutil, "which", return_value="node"):
             self.assertEqual(1, len(edit_check.commands(["scratch.ts"], self.root)))
 
+    def test_a_python_file_gets_the_two_read_only_ruff_checks(self) -> None:
+        with mock.patch.object(edit_check.shutil, "which", return_value="ruff"):
+            lint, shape = edit_check.commands(["a.py", "notes.md"], self.root)
+        self.assertEqual(["ruff", "check", "--force-exclude", "./a.py"], lint)
+        self.assertEqual(
+            ["ruff", "format", "--check", "--force-exclude", "./a.py"], shape
+        )
+        with mock.patch.object(edit_check.shutil, "which", return_value=None):
+            self.assertEqual([], edit_check.commands(["a.py"], self.root))
+
     def test_a_utf8_payload_is_read_under_another_locale(self) -> None:
         """A Korean edit must reach the check when the locale is not UTF-8."""
         copy = self.root / "scripts/harness/edit-check.py"
@@ -105,7 +115,9 @@ class EditCheckTests(unittest.TestCase):
         self.assertEqual(2, result.returncode, result.stderr)
 
     def test_a_finding_exits_two_and_a_clean_file_or_bad_input_exits_zero(self) -> None:
-        for body, expected in (("sys.exit(1)", 2), ("sys.exit(0)", 0)):
+        # Exit 2 is a Ruff that could not run, not a finding.
+        cases = (("sys.exit(1)", 2), ("sys.exit(0)", 0), ("sys.exit(2)", 0))
+        for body, expected in cases:
             command = [sys.executable, "-c", f"import sys; print('finding'); {body}"]
             with (
                 self.subTest(expected=expected),
