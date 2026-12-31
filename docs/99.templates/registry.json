@@ -21678,10 +21678,15 @@
       "profile": "workspace-architecture",
       "lifecycle_class": "authority",
       "stable_identity": {
-        "kind": "path",
-        "keys": [],
-        "path_number_source": "none",
-        "prefixes": {}
+        "kind": "artifact",
+        "keys": [
+          "artifact_id"
+        ],
+        "path_number_source": "filename",
+        "prefixes": {},
+        "identity_forms": {
+          "artifact_id": "WS-AD-{filename_number}"
+        }
       },
       "targets": [
         "docs/00.workspace/02.architecture/01.descriptions/[0-9][0-9][0-9][0-9]-*.md"
@@ -22141,10 +22146,15 @@
       "profile": "workspace-decision",
       "lifecycle_class": "authority",
       "stable_identity": {
-        "kind": "path",
-        "keys": [],
-        "path_number_source": "none",
-        "prefixes": {}
+        "kind": "artifact",
+        "keys": [
+          "artifact_id"
+        ],
+        "path_number_source": "filename",
+        "prefixes": {},
+        "identity_forms": {
+          "artifact_id": "WS-ADR-{filename_number}"
+        }
       },
       "targets": [
         "docs/00.workspace/02.architecture/02.decisions/[0-9][0-9][0-9][0-9]-*.md"
@@ -23855,7 +23865,6 @@
     ],
     "excluded_roots": [
       ".agents",
-      "docs/00.workspace",
       "docs/99.templates"
     ],
     "uniqueness_scope": "component-owner",

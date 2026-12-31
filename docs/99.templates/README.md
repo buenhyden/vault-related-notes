@@ -1,6 +1,6 @@
 ---
 title: "Template Catalog"
-version: "7.2.0"
+version: "7.2.1"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
@@ -231,6 +231,8 @@ workspace 전체 sequence가 아니라 그 소유자 안에서 고유하고 의�
 | `sdlc:requirement` | `REQ-####` |
 | `sdlc:architecture-description` | `AD-####` |
 | `sdlc:architecture-decision` | `ADR-####` |
+| `governance:workspace-architecture` | `WS-AD-{filename_number}` |
+| `governance:workspace-decision` | `WS-ADR-{filename_number}` |
 | `sdlc:spec` | `SPEC-####` |
 | `sdlc:plan` | `SPEC-{directory_number}-PLAN-0001` |
 | `sdlc:task` | `SPEC-{directory_number}-TSK-{filename_number}` |

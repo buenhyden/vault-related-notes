@@ -364,7 +364,7 @@ STABLE_DATE_PATH_EXCEPTIONS = (
     "docs/98.archive/03.resolved/05.operations/04.incidents",
 )
 STABLE_COMPONENT_KEYS = ("spec_id",)
-STABLE_EXCLUDED_ROOTS = (".agents", "docs/00.workspace", "docs/99.templates")
+STABLE_EXCLUDED_ROOTS = (".agents", "docs/99.templates")
 LIFECYCLE_CONTROL_FIELDS = {"authority", "profiles"}
 AUTHORITY_CONTROL_FIELDS = {
     "decision_profiles",

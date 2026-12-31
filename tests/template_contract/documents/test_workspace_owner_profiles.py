@@ -46,7 +46,10 @@ class WorkspaceOwnerProfileTests(unittest.TestCase):
                 self.assertEqual([], diagnostics)
                 self.assertIsNotNone(profile)
                 self.assertEqual(expected, profile.id)
-                self.assertEqual("path", profile.stable_identity.kind)
+                self.assertEqual(
+                    "artifact" if "02.architecture" in path else "path",
+                    profile.stable_identity.kind,
+                )
 
     def test_active_owner_adoption_requires_registered_task_authorization(self) -> None:
         for path, expected in OWNERS.items():
