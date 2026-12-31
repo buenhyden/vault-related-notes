@@ -480,20 +480,29 @@ class NativeProviderBoundaryTests(unittest.TestCase):
         permissions = settings["permissions"]
         for rule in ("Read(.env)", "Read(~/.ssh/**)", "Edit(.env)"):
             self.assertIn(rule, permissions["deny"])
-        for rule in ("Bash(git push:*)", "Bash(gh pr merge:*)", "Bash(git tag:*)"):
+        for rule in ("Bash(git push:*)", "Bash(gh pr merge:*)"):
             self.assertIn(rule, permissions["allow"])
-        for rule in ("Bash(git reset --hard:*)", "Bash(gh repo edit:*)"):
+        for rule in (
+            "Bash(git reset --hard:*)",
+            "Bash(gh repo edit:*)",
+            "Bash(git tag:*)",
+            "Bash(gh release:*)",
+        ):
             self.assertIn(rule, permissions["ask"])
         for rule in (
             "Bash(gh pr merge --admin:*)",
             "Bash(gh pr merge * --admin*)",
             "Bash(git push *:main)",
-            "Bash(git push *:refs/heads/dev)",
+            "Bash(git push *:refs/heads/main)",
         ):
             self.assertIn(rule, permissions["deny"])
-        # The user's 2026-11-15 instruction: only forced merge and a direct
-        # main/dev push are refused; other delivery forms are not denied.
-        for rule in ("Bash(git push --force:*)", "Bash(gh release delete:*)"):
+        # Derived main-only policy: only forced merge and direct main pushes are
+        # refused; release tagging and GitHub release commands prompt via ask.
+        for rule in (
+            "Bash(git push --force:*)",
+            "Bash(gh release delete:*)",
+            "Bash(git push *:dev)",
+        ):
             self.assertNotIn(rule, permissions["deny"])
         self.assertEqual("disable", permissions["disableBypassPermissionsMode"])
 
@@ -507,13 +516,14 @@ class NativeProviderBoundaryTests(unittest.TestCase):
         mutations = {
             "secret-deny": lambda p: p["deny"].remove("Read(.env)"),
             "protected-ask": lambda p: p["ask"].remove("Bash(git clean:*)"),
+            "release-tag-ask": lambda p: p["ask"].remove("Bash(git tag:*)"),
             "ask-to-allow": move("Bash(git reset --hard:*)", "ask", "allow"),
+            "tag-to-allow": move("Bash(git tag:*)", "ask", "allow"),
             "extra-allow": lambda p: p["allow"].append("Bash(git remote:*)"),
             "forced-merge-deny": lambda p: p["deny"].remove(
                 "Bash(gh pr merge * --admin*)"
             ),
             "main-push-deny": lambda p: p["deny"].remove("Bash(git push *:main)"),
-            "dev-push-deny": lambda p: p["deny"].remove("Bash(git push *:dev)"),
             "delivery-to-ask": move("Bash(gh pr merge:*)", "allow", "ask"),
             "qualified-main-ref-deny": lambda p: p["deny"].remove(
                 "Bash(git push * refs/heads/main*)"

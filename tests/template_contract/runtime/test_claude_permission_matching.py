@@ -74,11 +74,11 @@ DENIED = (
     "gh pr merge --admin 12",
     "gh pr merge 12 --squash --admin",
     "git push origin HEAD:main",
-    "git push origin x:refs/heads/dev",
+    "git push origin x:refs/heads/main",
     "git push origin refs/heads/main",
 )
-# The user's 2026-11-15 instruction limits the rules to forced merge and a
-# direct main/dev push; everything else on the user's list runs.
+# Derived main-only policy (REQ-0001 R9 narrowing): forced merges and direct
+# main pushes are denied; `git tag` and `gh release` require explicit approval.
 ALLOWED = (
     "git push -u origin docs/spec-0097-w04-generation-nine",
     "git push origin feature/dev",
@@ -87,8 +87,6 @@ ALLOWED = (
     "git push origin v1.2.3",
     "git push --force origin feature-x",
     "git push origin --delete feature-x",
-    # The guard, not a text rule, refuses a bare main/dev word (L2).
-    "git push -u origin feat && gh pr create --base dev",
     "git push origin refs/tags/v1:refs/tags/v1",
     f'{GC} -m "explain the -n flag"',
     f"{GC} --no-verify -m x",
@@ -96,9 +94,6 @@ ALLOWED = (
     "gh pr merge 12 --auto",
     "gh pr view 12",
     "gh pr review 12 --approve",
-    "git tag v1.2.3",
-    "gh release create v1.2.3",
-    "gh release delete v1",
     "gh workflow disable ci.yml",
     "gh run rerun 5",
 )
@@ -107,6 +102,9 @@ ASKED = (
     "git reset --hard HEAD~1",
     "git clean -fd",
     "gh repo edit --visibility public",
+    "git tag 0.9.3",
+    "gh release create 0.9.3",
+    "gh release delete 0.9.3",
 )
 
 

@@ -1,9 +1,9 @@
 """Claude project permission baselines that runtime_contracts.py enforces exactly.
 
-The allow set realizes the user's Git delivery delegation of 2026-11-14
-(Approval Boundaries); the deny set keeps out the two actions the user
-excluded, a forced merge and a direct push to `main` or `dev`. The user's
-2026-11-15 instruction limits the Git rules to exactly those requests.
+In this main-only derived repository, the allow set follows the R9 allow-list
+narrowing recorded in REQ-0001: template-only `versioned-release.py` is removed,
+release publication commands (`git tag`, `gh release`) require explicit approval
+(`ask`), and the deny set blocks forced merges and direct pushes to `main`.
 """
 
 from __future__ import annotations
@@ -39,31 +39,34 @@ def _bash(*commands: str, suffix: str = ":*") -> tuple[str, ...]:  # + rtk form
     return tuple(f"Bash({p}{c}{suffix})" for c in commands for p in ("", "rtk "))
 
 
-# The user's list: commit, push, PR create, view and checks, review (approve),
-# merge, tag, release and workflows, run without a prompt.
+# Derived-project Git delivery allow-list (REQ-0001 R9 narrowing):
+# template release scripts are removed; `git tag` and `gh release` moved to ask.
 CLAUDE_ALLOW_BASELINE = _bash(
     *("git commit", "git push", "gh pr create", "gh pr view", "gh pr checks"),
     *("gh pr list", "gh pr status", "gh pr diff", "gh pr review", "gh pr merge"),
-    *("git tag", "gh release", "gh workflow", "gh run"),
-    "python3 scripts/setup/versioned-release.py",
+    *("gh workflow", "gh run"),
 )
-# The prompts that existed before the delegation stay as they were.
+# Destructive local/repo actions plus release publication (`git tag`, `gh release`).
 CLAUDE_ASK_BASELINE = _bash(
-    "git remote", "git reset --hard", "git clean", "gh repo edit"
+    "git remote",
+    "git reset --hard",
+    "git clean",
+    "gh repo edit",
+    "git tag",
+    "gh release",
 )
-# The two exclusions. Text rules match a prefix or a wildcard pattern only, so
-# the PreToolUse guard and the native pre-push hook carry the enforcement.
+# Protected exclusions for this main-only derived repository. Text rules match a
+# prefix or a wildcard pattern only, so the PreToolUse guard and native pre-push
+# hook carry the enforcement.
 CLAUDE_DELIVERY_DENY = _bash("gh pr merge --admin") + _bash(
     "gh pr merge * --admin*",
     *(
         f"git push {form}{branch}{tail}"
-        for branch in ("main", "dev")
-        # No bare-word form: `git push * dev` would also match
-        # `git push -u origin x && gh pr create --base dev`.
+        for branch in ("main",)
         for form in ("*:", "*:refs/heads/")
         for tail in ("", " *")
     ),
-    *("git push * refs/heads/main*", "git push * refs/heads/dev*"),
+    "git push * refs/heads/main*",
     suffix="",
 )
 # Claude's PowerShell tool has rules of its own in the same shape.

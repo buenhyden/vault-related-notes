@@ -386,25 +386,8 @@ class CiBoundaryTests(unittest.TestCase):
     ) -> None:
         job = workflow("ci-global.yml")["jobs"]["ci-result"]
         self.assertIn("always()", job["if"])
-        self.assertEqual(
-            {"pre-commit", "contract-tests", "test-coverage"}, set(job["needs"])
-        )
+        self.assertEqual({"pre-commit", "test-coverage"}, set(job["needs"]))
         step = job["steps"][0]
-        for contract in ("failure", "cancelled", "skipped", ""):
-            with self.subTest(contract=contract):
-                result = subprocess.run(
-                    [BASH, "-c", step["run"]],
-                    capture_output=True,
-                    check=False,
-                    env={
-                        "PR_RESULT": "success",
-                        "CONTRACT_RESULT": contract,
-                        "APPLICATION_REQUIRED": "false",
-                        "COVERAGE_RESULT": "skipped",
-                        "GITHUB_STEP_SUMMARY": "/dev/null",
-                    },
-                )
-                self.assertNotEqual(0, result.returncode)
         for prerequisite in ("success", "failure", "cancelled", "skipped", ""):
             for required in ("true", "false", "False", ""):
                 for coverage in ("success", "failure", "cancelled", "skipped", ""):
@@ -418,7 +401,6 @@ class CiBoundaryTests(unittest.TestCase):
                             check=False,
                             env={
                                 "PR_RESULT": prerequisite,
-                                "CONTRACT_RESULT": "success",
                                 "APPLICATION_REQUIRED": required,
                                 "COVERAGE_RESULT": coverage,
                                 "GITHUB_STEP_SUMMARY": "/dev/null",
@@ -435,7 +417,11 @@ class CiBoundaryTests(unittest.TestCase):
     def test_failed_plan_cannot_lose_its_always_run_aggregate(self) -> None:
         workflows = {
             Path(".github/workflows") / name: workflow(name)
-            for name in ("ci-global.yml", "ci-security.yml")
+            for name in (
+                "ci-global.yml",
+                "ci-template-contracts.yml",
+                "ci-security.yml",
+            )
         }
         for corruption in (
             "absent",
@@ -454,11 +440,11 @@ class CiBoundaryTests(unittest.TestCase):
             elif corruption == "conditional":
                 aggregate["if"] = "${{ success() }}"
             elif corruption == "missing-need":
-                aggregate["needs"] = ["pre-commit", "test-coverage"]
+                aggregate["needs"] = ["pre-commit"]
             elif corruption == "step-ignored":
                 aggregate["steps"][0]["continue-on-error"] = True
             elif corruption == "result-fixed":
-                aggregate["steps"][0]["env"]["CONTRACT_RESULT"] = "success"
+                aggregate["steps"][0]["env"]["COVERAGE_RESULT"] = "success"
             elif corruption == "shell-replaced":
                 aggregate["steps"][0]["shell"] = "bash {0} || true"
             else:
@@ -468,7 +454,7 @@ class CiBoundaryTests(unittest.TestCase):
                 self.assertTrue(any("aggregate" in error for error in errors), errors)
 
     def test_the_contract_job_cannot_hide_a_failing_suite(self) -> None:
-        path = Path(".github/workflows/ci-global.yml")
+        path = Path(".github/workflows/ci-template-contracts.yml")
         for corruption in (
             "job-ignored",
             "step-ignored",
@@ -478,7 +464,7 @@ class CiBoundaryTests(unittest.TestCase):
             "part-fixed",
             "shell-replaced",
         ):
-            changed = {path: workflow("ci-global.yml")}
+            changed = {path: workflow("ci-template-contracts.yml")}
             job = changed[path]["jobs"]["contract-tests"]
             step = next(
                 s for s in job["steps"] if "contract-shards" in s.get("run", "")

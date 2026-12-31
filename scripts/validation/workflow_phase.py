@@ -46,6 +46,7 @@ def validate_ci_skip_substitutes(
     """
     errors: list[str] = []
     ci_path = WORKFLOW_DIR / "ci-global.yml"
+    contracts_path = WORKFLOW_DIR / "ci-template-contracts.yml"
     security_path = WORKFLOW_DIR / "ci-security.yml"
 
     def fail(path: Path, detail: str) -> None:
@@ -292,13 +293,12 @@ def validate_ci_skip_substitutes(
         not isinstance(aggregate, dict)
         or aggregate.get("if") != "${{ always() }}"
         or not isinstance(aggregate.get("needs"), list)
-        or sorted(aggregate["needs"])
-        != ["contract-tests", "pre-commit", "test-coverage"]
+        or sorted(aggregate["needs"]) != ["pre-commit", "test-coverage"]
         or aggregate.get("continue-on-error") not in (None, False, "false")
     ):
         fail(
             ci_path,
-            "selected-result aggregate must always account for validation, contract tests and coverage",
+            "selected-result aggregate must always account for validation and coverage",
         )
     elif [
         step.get("env")
@@ -308,7 +308,6 @@ def validate_ci_skip_substitutes(
     ] != [
         {
             "PR_RESULT": "${{ needs.pre-commit.result }}",
-            "CONTRACT_RESULT": "${{ needs.contract-tests.result }}",
             "APPLICATION_REQUIRED": "${{ needs.pre-commit.outputs.application_required }}",
             "COVERAGE_RESULT": "${{ needs.test-coverage.result }}",
         }
@@ -318,7 +317,34 @@ def validate_ci_skip_substitutes(
         reachable_run(
             ci_path, ci, aggregate, aggregate["steps"][0], "selected-result aggregate"
         )
-    contract = ci_jobs.get("contract-tests") if isinstance(ci_jobs, dict) else None
+    contracts_wf = workflow_data.get(contracts_path, {})
+    contracts_events = workflow_on(contracts_wf)
+    contracts_pr = (
+        contracts_events.get("pull_request")
+        if isinstance(contracts_events, dict)
+        else None
+    )
+    if (
+        not isinstance(contracts_events, dict)
+        or not {"pull_request", "workflow_dispatch"} <= set(contracts_events)
+        or not isinstance(contracts_pr, dict)
+        or workflow_shape.normalize_branches(contracts_pr.get("branches"))
+        != workflow_shape.required_branches(root)
+        or not isinstance(contracts_pr.get("paths"), list)
+        or not contracts_pr["paths"]
+    ):
+        fail(
+            contracts_path,
+            "contract-tests workflow must cover required PR branches with explicit paths and workflow_dispatch",
+        )
+    contracts_jobs = (
+        contracts_wf.get("jobs", {}) if isinstance(contracts_wf, dict) else {}
+    )
+    contract = (
+        contracts_jobs.get("contract-tests")
+        if isinstance(contracts_jobs, dict)
+        else None
+    )
     contract = contract if isinstance(contract, dict) else {}
     contract_steps = [s for s in contract.get("steps") or [] if isinstance(s, dict)]
     if (
@@ -335,12 +361,14 @@ def validate_ci_skip_substitutes(
         != [True]
     ):
         fail(
-            ci_path,
+            contracts_path,
             "contract-tests must run the whole contract suite and propagate its failure",
         )
     for step in contract_steps:
         if "contract-shards.py" in str(step.get("run", "")):
-            reachable_run(ci_path, ci, contract, step, "contract-tests suite")
+            reachable_run(
+                contracts_path, contracts_wf, contract, step, "contract-tests suite"
+            )
     coverage_candidate = (
         ci_jobs.get("test-coverage") if isinstance(ci_jobs, dict) else None
     )

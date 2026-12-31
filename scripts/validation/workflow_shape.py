@@ -78,6 +78,7 @@ PR_CONCURRENCY_GROUP = (
 REQUIRED_PR_ACTIVITY_TYPES = {
     "ci-global.yml": ("opened", "synchronize", "reopened"),
     "ci-security.yml": ("opened", "synchronize", "reopened"),
+    "ci-template-contracts.yml": ("opened", "synchronize", "reopened"),
     "labeler.yml": ("opened", "synchronize", "reopened"),
     "pr-lint.yml": ("opened", "edited", "synchronize", "reopened"),
 }
