@@ -3,9 +3,9 @@ name: "obsidian-plugin-build-and-release"
 description: "Build, verify version alignment, and prepare tagged GitHub Releases for the Vault Related Notes Obsidian desktop plugin installed through BRAT. Use when bundling main.js, bumping manifest.json and package.json versions, or checking release readiness before tagging on main."
 metadata:
   title: "Obsidian Plugin Build and Release"
-  version: "0.1.0"
+  version: "0.2.0"
   type: "governance/skill"
-  status: "draft"
+  status: "in-review"
   owner: "Frontend Engineer"
   updated: "2026-12-31"
 ---

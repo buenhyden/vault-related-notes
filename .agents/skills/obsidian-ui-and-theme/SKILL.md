@@ -3,9 +3,9 @@ name: "obsidian-ui-and-theme"
 description: "Design and implement Obsidian sidebar, graph, modal, and settings UI for Vault Related Notes while keeping host theme compatibility, DESIGN.md console fallback tokens, WCAG 2.2 AA contrast, and keyboard accessibility. Use when changing styles.css, RelatedView, SearchModal, or settings DOM in src/main.ts."
 metadata:
   title: "Obsidian UI and Theme"
-  version: "0.1.0"
+  version: "0.2.0"
   type: "governance/skill"
-  status: "draft"
+  status: "in-review"
   owner: "Frontend Engineer"
   updated: "2026-12-31"
 ---

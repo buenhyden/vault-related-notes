@@ -1,8 +1,8 @@
 ---
 title: "Obsidian Plugin Release Checklist"
-version: "0.1.0"
+version: "0.2.0"
 type: "governance/skill-reference"
-status: "draft"
+status: "in-review"
 owner: "Frontend Engineer"
 updated: "2026-12-31"
 scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
