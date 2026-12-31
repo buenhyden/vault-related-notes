@@ -243,10 +243,9 @@ def governed_skill_catalog_findings(
         for name in sorted(rows)
         if names.count(name) > 1
     ]
-    indexed: set[str] = set()
+    indexed = {path.parent.name for path in skill_paths}
     for path in skill_paths:
-        name = path.parent.name
-        indexed.add(name)
+        name, status = path.parent.name, None
         try:
             text = path.read_text(encoding="utf-8")
         except OSError, UnicodeError:
@@ -259,11 +258,11 @@ def governed_skill_catalog_findings(
         )
         if parsed is None or diagnostics or "status" not in parsed.fields:
             findings.append(f"{display_path(path)} — native Skill metadata is invalid")
-        elif name in rows and parsed.fields["status"].value != "active":
+        elif (status := parsed.fields["status"].value) != "active" and name in rows:
             findings.append(
-                f"{display_path(path)} — catalog offers a Skill whose status is {parsed.fields['status'].value!r}"
+                f"{display_path(path)} — catalog offers a Skill whose status is {status!r}"
             )
-        if name not in rows:
+        if name not in rows and status not in ("draft", "in-review"):
             findings.append(
                 f"{display_path(catalog_path)} — '{name}' has no catalog row; a Skill the catalog does not offer cannot be reached from it"
             )
@@ -275,7 +274,7 @@ def governed_skill_catalog_findings(
 
 
 # Skill resources form a bounded graph rooted at the native entry.
-BUNDLED_DIRECTORIES = ("scripts", "references", "assets")
+BUNDLED_DIRECTORIES = ("scripts", "references", "assets", "examples")
 RESOURCE_TOKEN = re.compile(r"(?<![\w/])(?:\./)?(?:scripts|references|assets)/[\w./-]+")
 SHELL_SOURCE = re.compile(r"^\s*(?:source|\.)\s+(['\"]?)([^\s'\"]+)\1", re.MULTILINE)
 TEXT_RESOURCES = (".md", ".py", ".sh", ".yaml", ".yml", ".json", ".txt", ".toml")

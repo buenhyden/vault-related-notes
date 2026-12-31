@@ -78,6 +78,11 @@ CODEX_ANALYSIS_NOTICE = (
     'python3 "$(git rev-parse --show-toplevel 2>/dev/null || pwd)'
     '/scripts/harness/session-analysis.py" notice 2>/dev/null || true'
 )
+CODEX_FEEDBACK_NOTICE = (
+    'python3 -IB "$(git rev-parse --show-toplevel 2>/dev/null || pwd)'
+    '/.agents/skills/template-feedback/scripts/template-feedback.py" notice'
+    " 2>/dev/null || true"
+)
 CODEX_CAPTURE_EVENTS = {
     "SessionStart": {},
     "UserPromptSubmit": {},
@@ -109,12 +114,14 @@ for _event in CODEX_CAPTURE_EVENTS:
     CODEX_HOOKS["hooks"].setdefault(_event, []).append(
         {"matcher": "*", "hooks": [CODEX_CAPTURE_HOOK | CODEX_CAPTURE_EVENTS[_event]]}
     )
-for _event, _command in {
-    "SessionStart": CODEX_ANALYSIS_NOTICE,
-    "UserPromptSubmit": CODEX_CAPTURE_HOOK["command"].replace(
-        CAPTURE_SCRIPT, NATIVE_BRIEF_SCRIPT
+for _event, _command in (
+    ("SessionStart", CODEX_ANALYSIS_NOTICE),
+    ("SessionStart", CODEX_FEEDBACK_NOTICE),
+    (
+        "UserPromptSubmit",
+        CODEX_CAPTURE_HOOK["command"].replace(CAPTURE_SCRIPT, NATIVE_BRIEF_SCRIPT),
     ),
-}.items():
+):
     CODEX_HOOKS["hooks"][_event].append(
         {"matcher": "*", "hooks": [CODEX_CAPTURE_HOOK | {"command": _command}]}
     )

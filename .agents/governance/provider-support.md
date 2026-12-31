@@ -1,6 +1,6 @@
 ---
 title: "Provider Support Matrix"
-version: "8.7.1"
+version: "8.7.2"
 type: "governance/provider"
 status: "active"
 owner: "Governance Architect"
@@ -44,7 +44,7 @@ configuration remains outside this surface and must be preserved.
 | Folder instruction | a folder `CLAUDE.md` imports the folder `AGENTS.md`; the root rule to read the closest one also applies | native hierarchy down to the working directory; the advisory `PreToolUse` hook delivers the routers below it | folder routers; links only to owners |
 | Role adapter | generated native `.claude/agents/*.md`; static contract checked | generated native `.codex/agents/*.toml`; static contract checked | common role/class manifest, native sources, canonical roles and model policy |
 | Role permission | `tools` allowlist on every role; `code-reviewer` has Read, Grep and Glob | inherits the parent session sandbox and approvals; role files declare no session permissions | canonical `Allowed Changes`, projected through native sources |
-| Hooks | adopted advisory SessionStart, Git delivery guard, session capture and separate native request intake on UserPromptSubmit, and the edit check on PostToolUse; folder routers arrive through folder `CLAUDE.md` imports | adopted folder router, session capture, SessionStart analysis notice and separate native request intake on UserPromptSubmit, and the edit check on PostToolUse in `.codex/hooks.json`; project and exact hook trust still apply | native events route to the common [handoff procedure](../prompts/agent-handoff.md#native-request-intake); context delivery is not user display or authorization |
+| Hooks | adopted advisory SessionStart, Git delivery guard, session capture and separate native request intake on UserPromptSubmit, and the edit check on PostToolUse; folder routers arrive through folder `CLAUDE.md` imports | adopted folder router, session capture, SessionStart analysis and template-feedback notices and separate native request intake on UserPromptSubmit, and the edit check on PostToolUse in `.codex/hooks.json`; project and exact hook trust still apply | native events route to the common [handoff procedure](../prompts/agent-handoff.md#native-request-intake); context delivery is not user display or authorization |
 | Skills | generated `.claude/skills/*/SKILL.md` routes; explicit invocation requested | common `.agents/skills/*/SKILL.md`; implicit invocation disabled in generated metadata | common body and provenance under `.agents/skills/`; native loading and enforcement require separate evidence |
 | Provider context | transient and non-authoritative | transient and non-authoritative | no provider context ownership |
 | Common validation | `bash scripts/ws.sh validate` | `bash scripts/ws.sh validate` | `scripts/validation/**` |
@@ -74,7 +74,7 @@ evidence named in Gaps and Fallbacks.
 | Codex | `.codex/config.toml` | project config, loaded only in a trusted project | adopted with `[memories]` off only |
 | Codex | `.codex/agents/*.toml` | one subagent per file; `name`, `description`, `developer_instructions` required | generated role adapters |
 | Codex | `.codex/rules/*.rules` | experimental Starlark command rules; most restrictive decision wins | not adopted |
-| Codex | `.codex/hooks.json` or `[hooks]` | hooks need review and trust; all matching hooks load | `.codex/hooks.json` adopted with the folder-router `PreToolUse` and `PostCompact`, the `PreToolUse` question budget `scripts/harness/runtime-guard.py question` on `request_user_input` and `request_user_input_async`, the `PostToolUse` edit check `scripts/harness/edit-check.py` on `apply_patch`, `scripts/harness/session-capture.py` on `SessionStart`, `UserPromptSubmit`, `Stop`, `SubagentStop`, `PreCompact`, `PostCompact` and `SessionEnd`, the `SessionStart` analysis notice, plus separate `native-request-brief.py hook --provider codex` on `UserPromptSubmit`; `[hooks]` in config not adopted |
+| Codex | `.codex/hooks.json` or `[hooks]` | hooks need review and trust; all matching hooks load | `.codex/hooks.json` adopted with the folder-router `PreToolUse` and `PostCompact`, the `PreToolUse` question budget `scripts/harness/runtime-guard.py question` on `request_user_input` and `request_user_input_async`, the `PostToolUse` edit check `scripts/harness/edit-check.py` on `apply_patch`, `scripts/harness/session-capture.py` on `SessionStart`, `UserPromptSubmit`, `Stop`, `SubagentStop`, `PreCompact`, `PostCompact` and `SessionEnd`, the `SessionStart` analysis notice and template-feedback notice (`.agents/skills/template-feedback/scripts/template-feedback.py notice`), plus separate `native-request-brief.py hook --provider codex` on `UserPromptSubmit`; `[hooks]` in config not adopted |
 | Codex | `hooks/*.py` | not documented as a hook location | not adopted |
 | Codex | `.agents/skills/*/SKILL.md` | Skills read from `.agents/skills` up to the repository root | adopted as the common Skill source |
 | Codex | `agents/openai.yaml` in a Skill | display and `allow_implicit_invocation` metadata | generated; implicit invocation off |
@@ -303,6 +303,11 @@ no multiple-provider review is added to ordinary changes or CI events.
   `scripts/harness/session-analysis.py` under Requirements item 12; its one
   model path is headless Claude Code with no tools, and both providers' session
   start only reads its one-line notice.
+- Both providers' session start also runs the `notice` of the Skill
+  `template-feedback`. It prints one line when a week has passed without a
+  report to the template and the user has the reports switched on, or, when no
+  valid decision is recorded, one line that asks for it. It sends nothing,
+  writes nothing and never stops a session.
 - Unsupported or unobserved behavior remains a named gap with owner and resume
   condition. A script approximation is not native parity. Enabling an
   executable integration requires approval and a rollback route; return

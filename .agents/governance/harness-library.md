@@ -1,10 +1,10 @@
 ---
 title: "Harness Governance"
-version: "6.1.6"
+version: "6.1.7"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-23"
+updated: "2026-12-31"
 scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Harness Governance
@@ -170,8 +170,9 @@ Codex discovers the common packages; Claude uses generated ordinary-file
 entrypoints. Discovery, explicit invocation and enforcement require distinct
 runtime evidence. This policy grants no plugin installation or native change.
 
-A Skill owns only resources unique to its procedure: scripts for execution,
-references reached by a step and assets filled by its output. A second consumer
+A Skill owns only resources unique to its procedure: scripts for execution
+with their tests, references reached by a step, assets filled by its output
+and examples of that output. A second consumer
 moves a shared resource to its existing common owner. Every bundled file is
 reachable from SKILL.md or a linked resource index; transitive links suffice.
 Empty bundle directories are defects, not placeholders. Forms and bundled

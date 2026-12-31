@@ -251,6 +251,10 @@ jobs:
           PART: ${{ matrix.part }}
         run: python3 scripts/qa/contract-shards.py --jobs 4 --part "$PART"
 
+      - name: Run the tests of the template-feedback Skill
+        if: ${{ matrix.part == 'serial' }}
+        run: python3 -B .agents/skills/template-feedback/scripts/test_template_feedback.py
+
   ci-result:
     name: CI Result / selected checks
     runs-on: ubuntu-latest

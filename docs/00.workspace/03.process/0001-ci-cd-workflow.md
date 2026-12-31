@@ -1,6 +1,6 @@
 ---
 title: "CI/CD Workflow Governance"
-version: "5.5.5"
+version: "5.5.6"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -153,7 +153,8 @@ rewrite or extra commit-range grammar producer is introduced.
   it also runs the whole contract suite: the `contract-tests` job of
   `ci-global.yml` runs `scripts/qa/contract-shards.py` on two runners, one for
   the modules that run in parallel and one for those that must run alone, and a
-  failure of either fails `CI Result / selected checks`. The suite needs Linux, and the `regression`
+  failure of either fails `CI Result / selected checks`. The serial runner also
+  runs the tests of the Skill `template-feedback`. The suite needs Linux, and the `regression`
   profile stays a template-mode route. Integrated `main` push jobs (and `dev`
   push jobs in template mode) perform operational metadata or authorized release work;
   they do not repeat PR or application QA. This is declared stage ownership,

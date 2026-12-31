@@ -1,10 +1,10 @@
 ---
 title: "Governed Skills Catalog"
-version: "3.0.4"
+version: "3.0.5"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-23"
+updated: "2026-12-31"
 scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Governed Skills Catalog
@@ -59,6 +59,7 @@ Skill은 SDLC Gate가 아닙니다.
 | [rule-conformance-audit](./rule-conformance-audit/) | 선언한 규칙을 적용 대상 문서·이력과 대조해 측정 |
 | [skill-package-conformance](./skill-package-conformance/) | 리소스 완결성과 준비된 package의 정확한 보존 확인 |
 | [spec-driven-sdlc](./spec-driven-sdlc/) | 하나의 Spec Package를 작성·실행·검증·종결 |
+| [template-feedback](./template-feedback/) | 템플릿에서 고친 점을 매주 템플릿 저장소의 이슈로 등록 |
 
 ##### Owners
 
@@ -90,4 +91,4 @@ Skill은 SDLC Gate가 아닙니다.
 
 ###### Transition and Exit
 
-이 카탈로그 자체에는 상태 전이가 없습니다. Skill의 추가·활성화·교체는 [Approval Boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md)의 승인을 거치며, 구성원이 바뀌면 Documents 표를 갱신합니다.
+이 카탈로그 자체에는 상태 전이가 없습니다. Skill의 추가·활성화·교체는 [Approval Boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md)의 승인을 거치며, 구성원이 바뀌면 Documents 표를 갱신합니다. `draft`나 `in-review` 상태의 Skill은 표에 올리지 않고, `active`가 될 때 행을 추가합니다.

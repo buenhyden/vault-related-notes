@@ -1,6 +1,6 @@
 ---
 title: "Spec Packages"
-version: "8.0.45"
+version: "8.0.46"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
@@ -76,6 +76,7 @@ Stage 03은 현재 Spec Package를 담습니다. 각 package는 `spec.md`, `plan
 | [0074-oxfmt-and-edit-check](./0074-oxfmt-and-edit-check/) | Oxfmt and Edit Check |
 | [0075-python-checks](./0075-python-checks/) | Python Checks |
 | [0076-architecture-placement](./0076-architecture-placement/) | Architecture Placement |
+| [0077-template-feedback](./0077-template-feedback/) | Template Feedback |
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
 
