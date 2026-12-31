@@ -1,6 +1,6 @@
 ---
 title: "Plugin Development and Delivery Workspace"
-version: "1.1.9"
+version: "1.1.10"
 type: "governance/workspace-architecture"
 status: "active"
 owner: "System Architect"
@@ -34,8 +34,8 @@ The runtime structure of the delivered Obsidian plugin is not part of this view;
 Plugin engineers, QA inspectors, release maintainers, and AI agents use this view to
 understand how source changes in `src/**`, `styles.css`, `DESIGN.md`, `tests/application/**`,
 and `.github/**` flow from local editing through hooks, PR CI, and tagged GitHub Release
-publication. This document does not redefine Stage 00 policies, Stage 99 forms, or Stage
-02 product contracts, and records no live run logs or Task acceptance.
+publication. This document does not redefine Stage 00 policies, Stage 99 forms, or the structure
+of the plugin in [WS-AD-0003](0003-plugin-structure.md), and records no live run logs or Task acceptance.
 
 #### Structure
 
@@ -57,7 +57,7 @@ The development loop separates fast zero-build static/unit feedback from single-
 bundle-and-coverage verification:
 
 1. **Authoring & Static Checks**: `npm run lint` (`oxfmt --check .`, then `oxlint --deny-warnings src tests/application esbuild.config.mjs .github/scripts`), `npm run typecheck` (`tsc --noEmit`), and `npm run test:unit` (Node 26 native TypeScript stripping against `src/core.ts` and `.github/scripts/triage-pr-review.mjs`).
-2. **Bundling & Integration Coverage**: `npm run build:bundle` (`node esbuild.config.mjs production`) compiles `src/main.ts`, `src/core.ts` and `src/wiki.ts` into `main.js` (keeping `obsidian`, `electron`, and `node:*` external). `npm run test:coverage` builds once, executes all `tests/application/` suites under `node --test --experimental-test-coverage`, and writes `coverage/lcov.info`. `npm run check` runs `lint` + `typecheck` + `test:coverage` in one non-redundant pass, and `.github/checks/check-coverage.sh` enforces `>= 90%` line coverage on `src/core.ts` and `coverageFloors["main.js"] = 90`.
+2. **Bundling & Integration Coverage**: `npm run build:bundle` (`node esbuild.config.mjs production`) compiles `src/main.ts`, `src/core.ts` and `src/wiki.ts` into `main.js` (the modules that stay outside the bundle are in [WS-AD-0003](0003-plugin-structure.md)). `npm run test:coverage` builds once, executes all `tests/application/` suites under `node --test --experimental-test-coverage`, and writes `coverage/lcov.info`. `npm run check` runs `lint` + `typecheck` + `test:coverage` in one non-redundant pass, and `.github/checks/check-coverage.sh` enforces `>= 90%` line coverage on `src/core.ts` and `coverageFloors["main.js"] = 90`.
 3. **PR Triage & Quality Gates**: opening or updating a PR against `main` triggers path-based checks in `ci-global.yml`, security checks in `ci-security.yml`, Conventional Commit PR title validation in `pr-lint.yml`, and trusted-base size/high-risk labeling in `labeler.yml` via `.github/scripts/triage-pr-review.mjs`.
 4. **Release Publication**: after bumping `manifest.json`, `package.json`, `package-lock.json`, `README.md`, and `CHANGELOG.md` on `main`, pushing a matching numeric Git tag (e.g. `0.9.2`, no `v` prefix) triggers `.github/workflows/plugin-release.yml`, which verifies `main` ancestry, version parity, `lint-format`, `oxfmt --check`, `oxlint`, `tsc`, and `npm test` in a clean checkout before uploading `main.js`, `manifest.json`, and `styles.css` to a Draft Release, comparing the uploaded files byte for byte (a mismatch would reach BRAT users), and publishing for BRAT.
 

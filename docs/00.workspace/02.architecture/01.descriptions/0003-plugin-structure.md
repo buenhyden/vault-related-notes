@@ -1,6 +1,6 @@
 ---
 title: "Plugin Structure"
-version: "1.0.1"
+version: "1.0.2"
 type: "governance/workspace-architecture"
 status: "active"
 owner: "System Architect"
@@ -67,7 +67,7 @@ The Frontend Engineer owns all four parts.
 
 | Data | Source of record | In the plugin |
 | --- | --- | --- |
-| Notes and links | The vault and Obsidian's link index | Read only; the plugin adds a link through the editor when the user asks |
+| Notes and links | The vault and Obsidian's link index | Read only; the plugin adds a link through the editor when the user asks. Two notes count as linked when either one links to the other |
 | Vectors and collected text | The Wiki | Answers in memory, reused for five minutes at most |
 | Wiki address and token | Obsidian `SecretStorage` | Read for each request |
 | Settings | `data.json` | The known keys only; no secret |
@@ -108,7 +108,7 @@ On start the plugin keeps the known settings, removes the others from `data.json
 
 ###### Related Notes
 
-1. Opening the panel (also when Obsidian restores it at the start), opening a note, unpinning, the refresh command or a saved setting starts a lookup, for the pinned note if there is one. Changing, renaming or deleting a note sends nothing.
+1. Opening the panel (also when Obsidian restores it at the start), opening a note, unpinning, the refresh command or a saved setting starts a lookup, for the pinned note if there is one. Changing, renaming or deleting a note sends nothing. A renamed or deleted note leaves the panel. That, the refresh command, a saved setting and an age of five minutes drop the kept answers.
 2. One lookup runs at a time. Of the notes opened meanwhile, only the last one is asked for.
 3. The plugin leaves out notes below the lowest similarity of the settings and notes that this vault lacks. The lowest similarity belongs to the Wiki's model: the value of the earlier Qdrant setting is not taken over, because another model gives other values.
 4. It compares the SHA-256 of each local file with the collected version and says when a note changed since.
@@ -172,7 +172,8 @@ flowchart LR
 | --- | --- |
 | No address or token | Sends nothing and says what is missing |
 | No answer in 30 seconds | Reports it; Obsidian's request cannot be stopped, so a late answer is dropped |
-| Another major version of the contract, or an unknown status | Refuses the answer and names an update of the plugin |
+| Another major version of the contract, or an unknown `status` value in the answer | Refuses the answer and names an update of the plugin |
+| Any HTTP status outside 2xx, unless the next row names the cause | Refuses the answer with a fixed message: a wrong token, no right to the project, too many requests, a failure of the server, or the number of the HTTP status |
 | No contract header | Refuses the answer; for the status 403 or 404 and for a login page it names the likely cause |
 | The open note is not collected or not ready | Says so in the panel |
 | An answer comes for a note or search that is no longer wanted | Does not show it |

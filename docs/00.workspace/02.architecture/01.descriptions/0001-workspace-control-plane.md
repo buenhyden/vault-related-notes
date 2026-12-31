@@ -1,6 +1,6 @@
 ---
 title: "Workspace Control Plane"
-version: "1.1.4"
+version: "1.1.5"
 type: "governance/workspace-architecture"
 status: "active"
 owner: "System Architect"
@@ -49,7 +49,7 @@ measurements, or Task progress.
 | Binding | Actual source or location | Owning concern |
 | --- | --- | --- |
 | Human and agent workspace policy | Project, process, quality, and environment owners under Stage 00 (`docs/00.workspace/**`) | Governance Architect for its named W-layer policies; Security Engineer owns Data Handling; [SDLC](../../03.process/0007-sdlc.md) Responsibility Layers names each owner and layer |
-| Current workspace architecture | This control-plane view (`WS-AD-0001`) and [WS-AD-0002](0002-plugin-dev-and-delivery-workspace.md) under `docs/00.workspace/02.architecture/01.descriptions/` | System Architect; product requirements stay in Stage 01 |
+| Current workspace architecture | This control-plane view (`WS-AD-0001`), [WS-AD-0002](0002-plugin-dev-and-delivery-workspace.md) and [WS-AD-0003](0003-plugin-structure.md) under `docs/00.workspace/02.architecture/01.descriptions/` | System Architect; product requirements stay in Stage 01 |
 | Current workspace maintenance | `docs/00.workspace/06.maintenance/0001-workspace-maintenance.md` | Ops Manager; the linked policy owner retains each operating rule |
 | Common agent execution, enforcement, and machine contracts | `.agents/governance/`, `.agents/config/` (`interaction-policy.json`, `shared-memory-contract.json`, `workspace-runtime-profile.json`; `template-feedback.json` is a record, not a contract), `.agents/roles/`, `.agents/skills/`, and reusable prompt contracts | Canonical A/I owners; provider surfaces route here rather than copying meaning |
 | Native provider metadata | Independent Claude (`.claude/**`), Codex (`.codex/**`), and Antigravity (`.agents/hooks.json`, `.agents/rules/antigravity-workspace.md`, `.agents/agents/code-reviewer.md`) adapters | Provider Support and native source owners; configured output is not runtime observation |

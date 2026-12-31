@@ -1,6 +1,6 @@
 ---
 title: "Architecture Placement"
-version: "0.1.2"
+version: "0.1.3"
 type: "sdlc/plan"
 status: "approved"
 owner: "System Architect"
@@ -25,11 +25,11 @@ The current structure and the open designs have one folder each, and the five im
 
 ###### Scope
 
-`docs/00.workspace/**`, `docs/01.requirements/**`, `docs/02.architecture/**`, `docs/05.operations/**`, `docs/99.templates/**`, `docs/README.md`, the links in `docs/03.specs/**`, `.agents/**`, `scripts/**`, `tests/**`, `README.md`, `CONTRIBUTING.md`, `DESIGN.md` and this Spec Package.
+`docs/00.workspace/**`, `docs/01.requirements/**`, `docs/02.architecture/**`, `docs/05.operations/**`, `docs/99.templates/**`, `docs/README.md`, the links in open packages of `docs/03.specs/**`, `.agents/**`, `scripts/**`, `tests/**`, `README.md`, `CONTRIBUTING.md`, `DESIGN.md` and this Spec Package.
 
 ##### Constraints
 
-- Each work unit is one pull request with its own Task, an independent review and hosted CI, and they merge in order.
+- Each work unit is one pull request with its own Task, an independent review and hosted CI, and they merge in order. WU3 takes a further pull request, which completes its Task.
 - The code and the settings decide whether a statement is implemented.
 - The text and the links of finished Spec Packages do not change; `scripts/lib/policy_paths.py` maps the former paths.
 - Each of the five documents is on `main` with a note that names its current document before it is deleted.
@@ -60,7 +60,7 @@ SPEC-0075 is merged.
 | --- | --- | --- | --- | --- | --- | --- |
 | WU1 | The rules, the decision form, the checks and their tests | none | System Architect | the paths under Scope, without the five documents | AC-0001 | SPEC-0076-PLAN-0001-CHK-0001 |
 | WU2 | The baseline description, the decision record, a note in each of the five documents, and one folder and one section rule for diagrams | WU1 | System Architect | `docs/00.workspace/02.architecture/**`, `docs/01.requirements/**`, `docs/02.architecture/**`, `docs/00.workspace/03.process/0002-documentation-protocol.md`, `docs/99.templates/registry.json`, `CONTRIBUTING.md`, `scripts/lib/diagram_blocks.py`, `scripts/validation/docs_topology.py` and the tests of the two scripts | AC-0002 | SPEC-0076-PLAN-0001-CHK-0002 |
-| WU3 | The links to the new documents and the deletion of the five documents | WU2 | System Architect | the paths under Scope | AC-0002 | SPEC-0076-PLAN-0001-CHK-0002 |
+| WU3 | The links to the new documents and the deletion of the five documents | WU2 | System Architect | the paths under Scope | AC-0002; AC-0003 | SPEC-0076-PLAN-0001-CHK-0002 |
 
 ##### Work Units
 
@@ -93,7 +93,7 @@ The affected contract tests, `documents.py contracts`, `documents.py cross-links
 
 ##### Evidence Plan
 
-Record each actual result in the Task of its work unit. SPEC-0076-TSK-0003 holds the record of the move and the acceptance of AC-0002.
+Record each actual result in the Task of its work unit. SPEC-0076-TSK-0003 holds the record of the move and the acceptance of AC-0003. SPEC-0076-TSK-0002 holds the only decision row for AC-0002 and accepted the part of WU2; the deletion, the links and the statements that WU3 moved are the content of AC-0003.
 
 #### Promotion Map
 
