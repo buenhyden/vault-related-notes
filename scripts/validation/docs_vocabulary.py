@@ -23,8 +23,8 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
-import docs_relations  # noqa: E402
-from semver_rules import valid_document_version  # noqa: E402
+import docs_relations
+from semver_rules import valid_document_version
 
 ROOT = Path(__file__).resolve().parents[2]
 GLOSSARY = ".agents/knowledge/glossary.md"

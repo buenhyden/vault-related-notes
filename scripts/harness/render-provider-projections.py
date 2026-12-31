@@ -20,7 +20,7 @@ SOURCE_TREES = ("scripts/lib",)
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts/lib"))
-from common_document import native_payload  # noqa: E402
+from common_document import native_payload
 
 COMMON_MANIFEST = Path(".agents/roles/role-projections.json")
 COMMON_SCHEMA = (

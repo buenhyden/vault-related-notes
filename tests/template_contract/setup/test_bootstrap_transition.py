@@ -12,13 +12,13 @@ import datetime
 import re
 import unittest
 
-from tests.template_contract.support.workspace_support import *  # noqa: F401,F403
+from tests.template_contract.support.workspace_support import *
 from tests.template_contract.support.workspace_support import (  # noqa: F401
     WorkspacePathTestCase,
     _build_workspace,
     _fixture_inventory,
 )
-from tests.template_contract.support.template_scope import template_only  # noqa: E402
+from tests.template_contract.support.template_scope import template_only
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ("scripts/setup/lib",)

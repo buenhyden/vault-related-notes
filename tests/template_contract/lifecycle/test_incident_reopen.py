@@ -9,7 +9,7 @@ from pathlib import Path
 
 from scripts.lib.document_contracts import load_registry_structure, validate_document
 from scripts.lib.lifecycle_transitions import _evaluate_movement
-from tests.template_contract.support.template_scope import template_only  # noqa: E402
+from tests.template_contract.support.template_scope import template_only
 
 ROOT = Path(__file__).resolve().parents[3]
 PATH = "docs/05.operations/04.incidents/2026/inc-2026-0001-outage/incident.md"

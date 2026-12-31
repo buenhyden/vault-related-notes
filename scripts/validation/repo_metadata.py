@@ -12,14 +12,14 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from delivery_scan import (  # noqa: E402
+from delivery_scan import (
     GITHUB_DIR,
     METADATA_WORKFLOW_DIR,
     ROOT,
 )
-from readme_index import nested_section_span, section_span  # noqa: E402
-from form_generations import READABLE_GENERATIONS  # noqa: E402
-from project_template_identity import load_identity  # noqa: E402
+from readme_index import nested_section_span, section_span
+from form_generations import READABLE_GENERATIONS
+from project_template_identity import load_identity
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()

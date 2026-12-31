@@ -15,7 +15,7 @@ from scripts.lib.document_contracts import load_registry
 from scripts.lib.lifecycle_events import range_findings
 from scripts.lib.lifecycle_transitions import changed_transition_diagnostics
 from scripts.validation.transitions import validate_transitions
-from tests.template_contract.support.template_scope import template_only  # noqa: E402
+from tests.template_contract.support.template_scope import template_only
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()

@@ -28,8 +28,8 @@ for import_root in (
     if str(import_root) not in sys.path:
         sys.path.insert(0, str(import_root))
 
-from root_router_contracts import _links  # noqa: E402
-import runtime as runtime_owner  # noqa: E402
+from root_router_contracts import _links
+import runtime as runtime_owner
 
 runtime_contracts = runtime_owner.runtime_contracts
 
@@ -39,8 +39,8 @@ REGISTRY_PATH = ROOT / "docs/99.templates/registry.json"
 
 PROVIDER_README_PATH = Path(".agents/governance/README.md")
 
-from scripts.lib import document_contracts as contracts  # noqa: E402
-from scripts.validation import docs_inventory  # noqa: E402
+from scripts.lib import document_contracts as contracts
+from scripts.validation import docs_inventory
 
 CURRENT_AUTHORITY_ROOTS = (
     ROOT / "README.md",

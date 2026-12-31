@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT / "scripts/validation") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts/validation"))
 
-import docs_vocabulary  # noqa: E402
+import docs_vocabulary
 
 HEADER = (
     "| Term ID | Term | Korean | Definition | Not to Confuse | Policy Owner | Contract Version |\n"

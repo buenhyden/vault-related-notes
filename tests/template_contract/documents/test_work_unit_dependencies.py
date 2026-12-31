@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts/validation"))
 sys.path.insert(0, str(ROOT / "scripts/lib"))
 
-from spec_evidence_rows import work_unit_dependency_findings  # noqa: E402
+from spec_evidence_rows import work_unit_dependency_findings
 
 PLAN = Path("plan.md")
 

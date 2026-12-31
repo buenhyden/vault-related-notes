@@ -12,7 +12,7 @@ import re
 from dataclasses import replace
 import unittest
 
-from tests.template_contract.support.template_scope import first_document  # noqa: E402
+from tests.template_contract.support.template_scope import first_document
 from tests.template_contract.support.diagnostic_emission_support import (  # noqa: F401
     DIAGNOSTIC_PLAN_PATH,
     DIAGNOSTIC_TASK_PATH,

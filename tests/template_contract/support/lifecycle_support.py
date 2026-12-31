@@ -14,8 +14,8 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.lib import document_contracts as contracts  # noqa: E402
-from scripts.lib import document_lifecycle as lifecycle  # noqa: E402
+from scripts.lib import document_contracts as contracts
+from scripts.lib import document_lifecycle as lifecycle
 
 REGISTRY_PATH = ROOT / "docs/99.templates/registry.json"
 

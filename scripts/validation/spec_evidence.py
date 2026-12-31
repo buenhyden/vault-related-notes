@@ -12,32 +12,32 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import docs_relations  # noqa: E402
-from document_identity import check_identity as check_identity  # noqa: E402
-from document_contracts import (  # noqa: E402
+import docs_relations
+from document_identity import check_identity as check_identity
+from document_contracts import (
     _profile_path_binding,
     load_registry,
     parse_frontmatter,
     resolve_profile,
 )
-from docs_scan import (  # noqa: E402
+from docs_scan import (
     DOCUMENT_CONTRACT_REGISTRY,
     ROOT,
 )
-from lifecycle_types import ACCEPTANCE_ID  # noqa: E402
-from document_identity import declared_requirement_ids, scoped_acceptance_findings  # noqa: E402
-from document_projection import _markdown_section, _normalized_task_cell  # noqa: E402
-from spec_plan_authority import select_contract_generation  # noqa: E402
-from form_generations import generation7_view  # noqa: E402
-from task_forecast import forecast_findings  # noqa: E402
-from task_effective import effective_task, effective_package  # noqa: E402
-from document_path_binding import (  # noqa: E402
+from lifecycle_types import ACCEPTANCE_ID
+from document_identity import declared_requirement_ids, scoped_acceptance_findings
+from document_projection import _markdown_section, _normalized_task_cell
+from spec_plan_authority import select_contract_generation
+from form_generations import generation7_view
+from task_forecast import forecast_findings
+from task_effective import effective_task, effective_package
+from document_path_binding import (
     _package_structure,
     bound_work_unit_task,
     current_completion_candidate,
     current_execution_spec,
 )
-from spec_evidence_rows import (  # noqa: E402
+from spec_evidence_rows import (
     meaningful_task_cell,
     meaningful_evidence_cell,
     _successful_completion_result,

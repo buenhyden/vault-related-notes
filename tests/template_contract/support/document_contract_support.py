@@ -40,9 +40,9 @@ DUPLICATE_JSON_FIXTURE = (
     / "tests/template_contract/fixtures/document-contracts/registry-duplicate-json-key.invalid.json"
 )
 
-from scripts.lib import document_contracts as contracts  # noqa: E402
+from scripts.lib import document_contracts as contracts
 
-from scripts.validation import documents  # noqa: E402
+from scripts.validation import documents
 
 
 def registered_target_cases(

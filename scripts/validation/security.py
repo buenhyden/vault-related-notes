@@ -4,23 +4,20 @@
 from __future__ import annotations
 
 import argparse
-import json
 import os
-from pathlib import Path, PurePosixPath
-import re
+from pathlib import Path
 import shutil
 import stat
 import subprocess
 import sys
-import tempfile
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Mapping
 
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts/lib"))
 
-from diagnostic_secrets import redact_repository_path  # noqa: E402
-from stack_discovery import active_paths  # noqa: E402
+from diagnostic_secrets import redact_repository_path
+from stack_discovery import active_paths
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = (

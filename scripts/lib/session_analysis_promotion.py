@@ -10,7 +10,6 @@ import sqlite3
 import stat
 import subprocess
 import sys
-import time
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
@@ -560,7 +559,7 @@ def decide(
     except memory.StoreError as error:
         raise AnalysisError("ANALYSIS_SOURCE", str(error)) from error
     try:
-        with memory.promotion_guard(cwd, str(ref)):  # noqa: SIM117 - lock order
+        with memory.promotion_guard(cwd, str(ref)):  # lock order
             with capture.exclusive(directory, lock_name):
                 db.execute("BEGIN IMMEDIATE")
                 try:
@@ -620,7 +619,7 @@ def decide(
         raise AnalysisError("ANALYSIS_PROMOTION", str(error)) from error
     result_revision = _apply_memory(cwd, request)
     try:
-        with memory.promotion_guard(cwd, str(ref)):  # noqa: SIM117 - lock order
+        with memory.promotion_guard(cwd, str(ref)):  # lock order
             with capture.exclusive(directory, lock_name):
                 db.execute("BEGIN IMMEDIATE")
                 changed = db.execute(

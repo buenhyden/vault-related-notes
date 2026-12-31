@@ -1,6 +1,6 @@
 ---
 title: "Provider Support Matrix"
-version: "8.7.0"
+version: "8.7.1"
 type: "governance/provider"
 status: "active"
 owner: "Governance Architect"
@@ -152,10 +152,10 @@ no multiple-provider review is added to ordinary changes or CI events.
   route. Apart from these, the guards above and the session hooks below
   (the event table under Native File Support is the one list), the project adopts
   no other hook in either provider and adds no duplicate hook store.
-- The edit check runs Oxfmt and Oxlint read-only on the files one edit touched
-  and returns a finding to the model with exit code 2. The edit stays, and the
-  hook writes no file. A missing tool, unreadable input or a timeout passes in
-  silence, because the commit hook and CI run the same checks. Antigravity
+- The edit check runs Oxfmt and Oxlint, and Ruff on Python, read-only on the
+  files one edit touched and returns a finding to the model with exit code 2. The edit stays, and the
+  hook writes no file. A missing tool, a Ruff that cannot run, unreadable
+  input or a timeout passes in silence, because the commit hook and CI run the same checks. Antigravity
   gets no edit check: its `PostToolUse` can only replace a tool result.
 - Codex's adopted Skill source is `.agents/skills/`; the Claude Skill routes
   are generated from it. Explicit-only invocation is the repository policy.

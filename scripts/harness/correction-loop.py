@@ -20,7 +20,6 @@ import hashlib
 import json
 import os
 import re
-import stat
 import subprocess
 import sys
 import tempfile
@@ -420,7 +419,7 @@ def observe(args: argparse.Namespace) -> int:
     if state["guards"] and guard_digest(state["guards"]) != state["guard_digest"]:
         return _publish_observation(args.loop, claim, None, "guarded-path-changed")
     try:
-        completed = subprocess.run(  # nosec B602 - operator-supplied check command
+        completed = subprocess.run(  # noqa: S602 - operator-supplied check command
             args.check,
             shell=True,
             cwd=ROOT,

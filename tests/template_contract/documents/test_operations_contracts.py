@@ -18,16 +18,16 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.lib import document_lifecycle  # noqa: E402
-from scripts.lib.common_document import profile_binding, role_view, wrap_document  # noqa: E402
-from scripts.lib.document_contracts import (  # noqa: E402
+from scripts.lib import document_lifecycle
+from scripts.lib.common_document import profile_binding, role_view, wrap_document
+from scripts.lib.document_contracts import (
     load_registry,
     load_registry_structure,
     resolve_profile,
     validate_document,
 )
-from scripts.lib.document_identity import resolve_document_identity  # noqa: E402
-from tests.template_contract.support.template_scope import template_only  # noqa: E402
+from scripts.lib.document_identity import resolve_document_identity
+from tests.template_contract.support.template_scope import template_only
 
 
 REGISTRY_PATH = ROOT / "docs/99.templates/registry.json"

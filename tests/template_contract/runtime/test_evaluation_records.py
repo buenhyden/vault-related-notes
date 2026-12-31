@@ -14,8 +14,8 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT / "scripts/validation") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts/validation"))
 
-import evaluation_records  # noqa: E402
-from tests.template_contract.support.template_scope import template_only  # noqa: E402
+import evaluation_records
+from tests.template_contract.support.template_scope import template_only
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()

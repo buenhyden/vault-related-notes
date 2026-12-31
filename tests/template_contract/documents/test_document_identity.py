@@ -10,9 +10,9 @@ _sys.path.insert(0, str(_Path(__file__).resolve().parents[3]))
 
 import unittest
 
-from tests.template_contract.support.document_identity_support import *  # noqa: F401,F403
-from tests.template_contract.support.document_identity_support import _validate_document  # noqa: F401
-from tests.template_contract.support.template_scope import first_document, template_only  # noqa: E402
+from tests.template_contract.support.document_identity_support import *
+from tests.template_contract.support.document_identity_support import _validate_document
+from tests.template_contract.support.template_scope import first_document, template_only
 
 
 class DocumentIdentityTests(DocumentIdentityTestsBase):

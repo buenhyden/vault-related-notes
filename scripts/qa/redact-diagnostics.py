@@ -10,7 +10,7 @@ import sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
-from diagnostic_secrets import GITHUB_TOKEN_RE, redact_credential_assignments  # noqa: E402
+from diagnostic_secrets import GITHUB_TOKEN_RE, redact_credential_assignments
 
 
 PATTERNS = (

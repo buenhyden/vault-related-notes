@@ -10,7 +10,7 @@ from collections.abc import Sequence
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
-from project_template_identity import (  # noqa: E402
+from project_template_identity import (
     load_identity,
     transition_identity,
     validate_project_name,

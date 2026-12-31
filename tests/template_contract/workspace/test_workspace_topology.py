@@ -10,9 +10,9 @@ _sys.path.insert(0, str(_Path(__file__).resolve().parents[3]))
 
 import unittest
 
-from tests.template_contract.support.workspace_support import *  # noqa: F401,F403
-import workspace_constants  # noqa: E402
-import workspace_paths as path_references  # noqa: E402
+from tests.template_contract.support.workspace_support import *
+import workspace_constants
+import workspace_paths as path_references
 from tests.template_contract.support.workspace_support import (  # noqa: F401
     WorkspacePathTestCase,
     _build_workspace,

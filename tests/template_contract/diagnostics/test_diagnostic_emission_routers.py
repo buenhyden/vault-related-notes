@@ -18,7 +18,7 @@ from tests.template_contract.support.router_form_mutations import (
     postflight_link_in_intake,
 )
 
-from tests.template_contract.support.diagnostic_emission_support import (  # noqa: F401
+from tests.template_contract.support.diagnostic_emission_support import (
     ROOT,
     Case,
     DiagnosticEmissionTestCase,

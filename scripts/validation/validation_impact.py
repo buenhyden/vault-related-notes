@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import fnmatch
 import os
 import re
 import stat
@@ -15,8 +14,8 @@ from pathlib import Path
 import profiles
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
-from document_path_binding import _posix_glob_match  # noqa: E402
-from index_snapshot import (  # noqa: E402
+from document_path_binding import _posix_glob_match
+from index_snapshot import (
     ImpactError,
     _clone_index,
     _git,
@@ -24,14 +23,14 @@ from index_snapshot import (  # noqa: E402
     index_tree,
     _refs,
 )
-from git_lineage import unborn_head  # noqa: E402
-from pending_merge_parent import merge_marker  # noqa: E402
-from registry_parsing import load_registry_structure  # noqa: E402
-from stack_discovery import (  # noqa: E402
+from git_lineage import unborn_head
+from pending_merge_parent import merge_marker
+from registry_parsing import load_registry_structure
+from stack_discovery import (
     active_stack_manifests,
 )
-from task_proof import _origin_github_repository  # noqa: E402
-from test_impact import affected_test_modules  # noqa: E402
+from task_proof import _origin_github_repository
+from test_impact import affected_test_modules
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = (

@@ -22,7 +22,7 @@ import re
 import sys
 import unittest
 from pathlib import Path
-from tests.template_contract.support.template_scope import template_only  # noqa: E402
+from tests.template_contract.support.template_scope import template_only
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()
@@ -143,7 +143,7 @@ class CommonRootEnumerationTests(unittest.TestCase):
     def test_the_vocabulary_covers_every_required_package(self) -> None:
         """The mapping must track the structural check, not drift beside it."""
 
-        from scripts.validation.runtime_scan import validate_common_authority  # noqa: F401
+        from scripts.validation.runtime_scan import validate_common_authority
         import inspect
 
         source = inspect.getsource(validate_common_authority)

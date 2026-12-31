@@ -13,7 +13,7 @@ import subprocess
 import tempfile
 import unittest
 
-from tests.template_contract.support.lifecycle_support import *  # noqa: F401,F403
+from tests.template_contract.support.lifecycle_support import *
 from tests.template_contract.support.current_registry import current_registry
 
 

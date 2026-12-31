@@ -14,10 +14,10 @@ import sys
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SCRIPT_ROOT / "scripts/lib"))
 
-from frontmatter_parsing import parse_frontmatter  # noqa: E402
-from spec_plan_authority import package_execution_view  # noqa: E402
-from task_effective import effective_task  # noqa: E402
-from task_proof import _git_read, _origin_github_repository  # noqa: E402
+from frontmatter_parsing import parse_frontmatter
+from spec_plan_authority import package_execution_view
+from task_effective import effective_task
+from task_proof import _git_read, _origin_github_repository
 
 
 class ProjectionError(ValueError):

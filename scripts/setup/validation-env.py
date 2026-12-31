@@ -678,7 +678,7 @@ def _run_payload(args: list[str]) -> None:
         clone.parent, venv, json.loads(raw_argv), directory / "gitconfig"
     )
     # Structured internal argv uses no shell; exec preserves the owned payload PID.
-    os.execvpe(command[0], command, os.environ)  # nosec B606
+    os.execvpe(command[0], command, os.environ)  # noqa: S606
 
 
 def _sandboxed(

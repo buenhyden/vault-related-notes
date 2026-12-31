@@ -136,7 +136,7 @@ def install(db: sqlite3.Connection) -> None:
 def migrate_requests(db: sqlite3.Connection, error_type) -> None:
     for table in ("revision", "conflict"):
         rows = db.execute(
-            f"SELECT envelope, idempotency_key"
+            "SELECT envelope, idempotency_key"  # noqa: S608
             + (",expected_revision,current_revision" if table == "conflict" else "")
             + f" FROM {table} WHERE idempotency_key IS NOT NULL"
         ).fetchall()

@@ -228,7 +228,7 @@ def sandbox_command(
     command += root_binds()
     command += ["--proc", "/proc", "--dev", "/dev"]
     # "/tmp" names the sandbox's own fresh tmpfs, never the host's temporary directory.
-    for target, size in (("/tmp", TMP_SIZE), ("/home", HOME_SIZE)):  # nosec B108
+    for target, size in (("/tmp", TMP_SIZE), ("/home", HOME_SIZE)):  # noqa: S108
         command += (["--size", size] if sized else []) + ["--tmpfs", target]
     command += ["--dir", SANDBOX_HOME, "--bind", str(work), WORK]
     if gitconfig is not None:
@@ -247,7 +247,7 @@ def sandbox_command(
         ("PATH", path),
         ("HOME", SANDBOX_HOME),
         ("LANG", "C.UTF-8"),
-        ("TMPDIR", "/tmp"),  # nosec B108
+        ("TMPDIR", "/tmp"),  # noqa: S108
     ):
         command += ["--setenv", name, value]
     # The root itself is a tmpfs bubblewrap creates; make it read-only once every

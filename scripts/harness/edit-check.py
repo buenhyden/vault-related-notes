@@ -10,10 +10,12 @@ input or a missing tool exits 0, because the commit hook runs the same checks.
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -61,6 +63,13 @@ def commands(files: list[str], root: Path = ROOT) -> list[list[str]]:
         ]
         if node and chosen and program.is_file():
             checks.append([node, str(program), *flags, *chosen])
+    # The hook's own Python may be in an environment that is not on PATH.
+    paths = [str(Path(sys.executable).parent), os.environ.get("PATH", "")]
+    ruff = shutil.which("ruff", path=os.pathsep.join(paths))
+    chosen = [f"./{name}" for name in files if name.endswith(".py")]
+    if ruff and chosen:
+        for flags in (["check"], ["format", "--check"]):
+            checks.append([ruff, *flags, "--force-exclude", *chosen])
     return checks
 
 
@@ -71,6 +80,8 @@ def main() -> int:
     except ValueError:
         return 0
     failed = False
+    # The providers stop the hook after 15 seconds.
+    deadline = time.monotonic() + 12
     for command in commands(edited_files(payload)):
         try:
             result = subprocess.run(
@@ -80,16 +91,23 @@ def main() -> int:
                 text=True,
                 encoding="utf-8",
                 errors="replace",
-                timeout=6,
+                timeout=max(0.1, min(6, deadline - time.monotonic())),
                 check=False,
             )
         except OSError, subprocess.TimeoutExpired:
             continue
-        if result.returncode:
+        # Ruff exits 2 when it cannot run, such as for settings it does not know.
+        if result.returncode == 1 or (
+            result.returncode and "node_modules" in command[1]
+        ):
             failed = True
             print((result.stdout + result.stderr).strip()[:4000], file=sys.stderr)
     if failed:
-        print("Fix shape with `npm run format`; fix lint in the file.", file=sys.stderr)
+        print(
+            "Fix shape with `npm run format` or `ruff format <file>`; "
+            "fix lint in the file.",
+            file=sys.stderr,
+        )
     return 2 if failed else 0
 
 

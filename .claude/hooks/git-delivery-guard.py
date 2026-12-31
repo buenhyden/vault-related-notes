@@ -646,7 +646,7 @@ def main():
             found = ("ask", str(e))
         except ValueError:
             found = ("ask", "the command cannot be parsed") if risky else None
-        except Exception as e:  # noqa: BLE001 - fail safe on a guard defect
+        except Exception as e:  # fail safe on a guard defect
             found = ("ask", f"guard error {e!r}") if risky else None
 
     # A daemon thread, not SIGALRM: Windows has no signal.alarm.

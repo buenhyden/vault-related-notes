@@ -14,7 +14,7 @@ _sys.path.insert(0, str(_Path(__file__).resolve().parents[3]))
 
 import unittest
 
-from tests.template_contract.support.runtime_support import *  # noqa: F401,F403
+from tests.template_contract.support.runtime_support import *
 from tests.template_contract.support.workspace_support import copy_workspace
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).

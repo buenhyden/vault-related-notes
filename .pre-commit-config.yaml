@@ -85,18 +85,31 @@ repos:
       - id: check-dependabot
         files: '^\.github/dependabot\.yml$'
 
-  # --- 2b. 코드 스타일 (Ruff) ---
+  # --- 2b. Python (Ruff, ty) ---
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.17.8
     hooks:
       # The formatter owns the shape of this workspace's Python tooling; its
-      # settings are in `.ruff.toml`. `ruff-check` stays dormant below: adopting
-      # a lint rule set is a separate change with its own corpus to answer for.
+      # settings are in `.ruff.toml`. The commit check runs it on staged files.
       - id: ruff-format
         stages: [manual]
         exclude: '^docs/98\.archive/(01\.superseded|02\.retired|03\.resolved)/'
-      # - id: ruff-check
-      #   args: [--fix]
+      # Lint and security rules; the same file selects them.
+      - id: ruff-check
+        exclude: '^docs/98\.archive/(01\.superseded|02\.retired|03\.resolved)/'
+
+  - repo: local
+    hooks:
+      # `ty.toml` names the folders and rules. A change or deletion in one file
+      # can break another, so ty always reads all of them; it takes a second.
+      # Keep PyYAML and jsonschema as in `scripts/setup/validation-env.in`.
+      - id: ty
+        name: Python Names and Calls (ty)
+        entry: ty check
+        language: python
+        additional_dependencies: [ty==1.5.0, PyYAML==6.0.5, jsonschema==4.26.0]
+        pass_filenames: false
+        always_run: true
 
   # --- 4. 보안 감사 (Security) ---
   - repo: local
@@ -107,17 +120,6 @@ repos:
         language: system
         pass_filenames: false
         always_run: true
-        stages: [pre-push]
-
-  - repo: https://github.com/PyCQA/bandit
-    rev: 1.9.4
-    hooks:
-      - id: bandit
-        # Bandit skips a file that its own Python cannot parse and still passes.
-        language_version: python3.14
-        args: ['-c', 'bandit.yaml']
-        additional_dependencies: ['bandit[toml]']
-        files: '\.py$'
         stages: [pre-push]
 
   - repo: https://github.com/gitleaks/gitleaks

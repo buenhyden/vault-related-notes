@@ -11,11 +11,11 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts/lib"))
 
-from diagnostic_secrets import (  # noqa: E402
+from diagnostic_secrets import (
     GITHUB_TOKEN_RE,
     contains_unredacted_credential,
 )
-from stack_discovery import active_paths, active_stack_manifests, active_stack_roots  # noqa: E402
+from stack_discovery import active_paths, active_stack_manifests, active_stack_roots
 
 WORKSPACE_PREFIX = ".workspace"
 REGISTERED_SUPPORT = {

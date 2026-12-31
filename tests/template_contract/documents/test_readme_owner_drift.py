@@ -12,7 +12,7 @@ for path in (ROOT, ROOT / "scripts/validation", ROOT / "scripts/lib"):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from scripts.validation.docs_scan import readme_owner_issues  # noqa: E402
+from scripts.validation.docs_scan import readme_owner_issues
 
 README = """# Stage
 

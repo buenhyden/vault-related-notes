@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import json
 import shutil
-import subprocess  # nosec B404: fixed git invocation, no shell, no user input
+import subprocess  # fixed git invocation, no shell, no user input
 from collections import defaultdict
 from pathlib import Path
 
@@ -62,7 +62,7 @@ def git_ls_files() -> list[Path]:
         check=True,
         text=True,
         capture_output=True,
-    )  # nosec B603: command arguments are static and shell=False by default
+    )  # command arguments are static and shell=False by default
     files: list[Path] = []
     for line in result.stdout.splitlines():
         if not line or line.startswith(EXCLUDED_PREFIXES):

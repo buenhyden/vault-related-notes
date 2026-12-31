@@ -14,7 +14,7 @@ except ImportError:  # pragma: no cover - direct scripts/lib import mode
     from form_generation_nine import generation8_view
     from form_generations import generation7_view
 try:
-    from .task_resolution import historical_regular_blob  # noqa: F401
+    from .task_resolution import historical_regular_blob
 except ImportError:  # pragma: no cover - direct scripts/lib import mode
     from task_resolution import historical_regular_blob  # noqa: F401
 
@@ -66,7 +66,10 @@ def _rows(
             lines = []
     if lines:
         runs.append(lines)
-    cells = lambda line: [cell.strip() for cell in line.strip().strip("|").split("|")]
+
+    def cells(line: str) -> list[str]:
+        return [cell.strip() for cell in line.strip().strip("|").split("|")]
+
     matching = [run for run in runs if run and tuple(cells(run[0])) == columns]
     if len(matching) != 1 or (not allow_other_tables and len(runs) != 1):
         return [], False

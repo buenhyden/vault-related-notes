@@ -14,7 +14,7 @@ from unittest.mock import patch
 
 from scripts.lib.common_document import profile_binding
 
-from tests.template_contract.support.document_contract_support import *  # noqa: F401,F403
+from tests.template_contract.support.document_contract_support import *
 from tests.template_contract.documents.test_form_contract import current_document
 
 

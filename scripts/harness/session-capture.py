@@ -332,7 +332,7 @@ def hook(provider: str, data: bytes, cwd: Path) -> None:
         raise
     if record["event"] == "SessionStart":
         # Reconcile earlier sessions outside the hook's time budget.
-        subprocess.Popen(  # nosec B603: fixed interpreter and script path
+        subprocess.Popen(  # fixed interpreter and script path
             [sys.executable, str(Path(__file__).resolve()), "collect", "--quiet"],
             cwd=str(cwd),
             stdin=subprocess.DEVNULL,
@@ -574,7 +574,7 @@ def expire(db: sqlite3.Connection, moment: datetime) -> dict:
     db.execute("BEGIN IMMEDIATE")
     try:
         bodies = db.execute(
-            f"UPDATE event SET text=NULL, detail={marker}"  # nosec B608
+            f"UPDATE event SET text=NULL, detail={marker}"  # noqa: S608
             " WHERE text IS NOT NULL AND observed_at < ?",
             (content_cut,),
         ).rowcount
@@ -589,7 +589,7 @@ def expire(db: sqlite3.Connection, moment: datetime) -> dict:
                 if total <= BODY_QUOTA:
                     break
                 db.execute(
-                    f"UPDATE event SET text=NULL, detail={marker} WHERE event_id=?",  # nosec B608
+                    f"UPDATE event SET text=NULL, detail={marker} WHERE event_id=?",  # noqa: S608
                     (event_id,),
                 )
                 total -= size
@@ -597,7 +597,7 @@ def expire(db: sqlite3.Connection, moment: datetime) -> dict:
         sql = "DELETE FROM event WHERE observed_at < ?"
         events = db.execute(sql, (metadata_cut,)).rowcount
         for sql in ("fragment WHERE observed_at", "batch WHERE collected_at"):
-            db.execute(f"DELETE FROM {sql} < ?", (metadata_cut,))  # nosec B608
+            db.execute(f"DELETE FROM {sql} < ?", (metadata_cut,))  # noqa: S608
         db.execute(
             "DELETE FROM session WHERE withdrawn_at IS NULL AND last_seen < ?"
             " AND NOT EXISTS (SELECT 1 FROM event e WHERE e.provider=session.provider"
@@ -773,7 +773,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "hook":
         try:
             hook(args.provider, sys.stdin.buffer.read(MAX_INPUT + 1), cwd)
-        except Exception as error:  # noqa: BLE001 - a hook must never fail its session
+        except Exception as error:  # a hook must never fail its session
             code = getattr(error, "code", "CAPTURE_FAILED")
             print(f"session capture degraded: {code}: {error}", file=sys.stderr)
         return 0

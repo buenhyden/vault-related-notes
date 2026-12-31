@@ -12,10 +12,10 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.lib.document_contracts import load_registry  # noqa: E402
-from scripts.lib.document_validation import validate_document  # noqa: E402
-from scripts.lib.registry_profile_parsing import Rejection, profile_from_data  # noqa: E402
-from tests.template_contract.support.template_scope import template_only  # noqa: E402
+from scripts.lib.document_contracts import load_registry
+from scripts.lib.document_validation import validate_document
+from scripts.lib.registry_profile_parsing import Rejection, profile_from_data
+from tests.template_contract.support.template_scope import template_only
 
 REGISTRY_PATH = ROOT / "docs/99.templates/registry.json"
 

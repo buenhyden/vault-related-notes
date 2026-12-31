@@ -15,11 +15,11 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts/validation"))
-import affected_tests  # noqa: E402
-import validation_impact as impact  # noqa: E402
+import affected_tests
+import validation_impact as impact
 
 sys.path.insert(0, str(ROOT / "scripts/lib"))
-import test_impact  # noqa: E402
+import test_impact
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()

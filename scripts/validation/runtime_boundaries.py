@@ -9,8 +9,8 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import runtime_scan  # noqa: E402
-from runtime_scan import (  # noqa: E402
+import runtime_scan
+from runtime_scan import (
     RETIRED_GOVERNANCE_ROOT,
     RETIRED_ROOTS,
     filesystem_entry_exists,

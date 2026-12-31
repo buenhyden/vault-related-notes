@@ -26,7 +26,7 @@ ROOT = Path(
 ).resolve()
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from project_template_identity import load_identity  # noqa: E402
+from project_template_identity import load_identity
 
 # A Windows `.cmd` shim runs through cmd.exe, whose command line stops at 8191.
 MARKDOWNLINT_ARG_BUDGET = 32 * 1024 if os.name != "nt" else 7 * 1024
@@ -1024,11 +1024,11 @@ def run_selected_members(
 ) -> int:
     """Run unique flat leaves and retain aggregate full/release semantics."""
 
-    # nosec B108 - this names the base directory handed to child
+    # This names the base directory handed to child
     # processes through TMPDIR, not a temp file path. Each child still
     # creates its own securely named entry underneath it through
     # `tempfile`, so no predictable path is opened here.
-    posix_temp_root = Path("/tmp")  # nosec B108
+    posix_temp_root = Path("/tmp")  # noqa: S108
     normalize_temp = os.name == "posix" and posix_temp_root.is_dir()
     previous_temp = os.environ.get("TMPDIR")
     if normalize_temp:

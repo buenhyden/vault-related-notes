@@ -133,7 +133,9 @@ def _approval_input_changed(root: Path, path: Path, text: str) -> bool:
         )
         return not (prior_valid and now_valid and prior == now)
     heading = "Acceptance Criteria" if path.name != "plan.md" else "Work Units"
-    normalize = lambda body: without_acceptance_labels(
-        _section(_visible_markdown(body), heading) or ""
-    ).strip()
+
+    def normalize(body: str) -> str:
+        section = _section(_visible_markdown(body), heading) or ""
+        return without_acceptance_labels(section).strip()
+
     return normalize(old.body) != normalize(current.body)

@@ -37,11 +37,11 @@ from scripts.lib import form_generations
 from scripts.lib.document_lifecycle import (
     LifecycleDocument,
     validate_lifecycle_snapshot,
-)  # noqa: E402
-from scripts.lib.lifecycle_transitions import (  # noqa: E402
+)
+from scripts.lib.lifecycle_transitions import (
     changed_transition_diagnostics,
 )
-from scripts.validation import documents  # noqa: E402
+from scripts.validation import documents
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()

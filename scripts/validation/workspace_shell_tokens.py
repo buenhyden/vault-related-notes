@@ -13,8 +13,7 @@ import tokenize
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts/validation"))
 
-from workspace_constants import (  # noqa: E402
-    GENERIC_BOUNDARIES,
+from workspace_constants import (
     OWNERLESS_WORKSPACE_TOKENS,
     PATH_LITERAL_QUOTES,
     REGISTERED_DIAGNOSTICS,

@@ -26,7 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts/lib"))
 
-from diagnostic_secrets import (  # noqa: E402
+from diagnostic_secrets import (
     QUOTED_CREDENTIAL_RE,
     UNQUOTED_CREDENTIAL_RE,
     contains_unredacted_credential,

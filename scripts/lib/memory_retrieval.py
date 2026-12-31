@@ -512,7 +512,7 @@ def query(
             # Hangul-only queries filter the stored text in memory-id order.
             # KOREAN_FILTER is a fixed constant and every value is bound.
             else db.execute(
-                "SELECT r.envelope FROM search_document d JOIN memory m"  # nosec B608
+                "SELECT r.envelope FROM search_document d JOIN memory m"  # noqa: S608
                 " ON m.memory_id=d.memory_id AND m.revision=d.revision"
                 " JOIN revision r ON r.memory_id=m.memory_id AND r.revision=m.revision"
                 # d.memory_id equals m.memory_id; bounding and ordering on the

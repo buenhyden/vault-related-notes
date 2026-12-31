@@ -18,21 +18,21 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.lib import form_generations  # noqa: E402
-from scripts.lib.document_contracts import (  # noqa: E402
+from scripts.lib import form_generations
+from scripts.lib.document_contracts import (
     load_registry,
     parse_frontmatter,
     validate_document,
     validate_template_asset,
 )
-from scripts.lib.document_lifecycle import validate_lifecycle_snapshot  # noqa: E402
-from scripts.lib.spec_plan_authority import package_execution_view  # noqa: E402
-from scripts.validation import docs_inventory  # noqa: E402
-from scripts.validation import spec_evidence  # noqa: E402
-from scripts.validation.documents import lifecycle_snapshot  # noqa: E402
+from scripts.lib.document_lifecycle import validate_lifecycle_snapshot
+from scripts.lib.spec_plan_authority import package_execution_view
+from scripts.validation import docs_inventory
+from scripts.validation import spec_evidence
+from scripts.validation.documents import lifecycle_snapshot
 from tests.template_contract.support.current_registry import current_registry
 from tests.template_contract.support.workspace_support import copy_workspace
-from tests.template_contract.support.template_scope import first_document  # noqa: E402
+from tests.template_contract.support.template_scope import first_document
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()

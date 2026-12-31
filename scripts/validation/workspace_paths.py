@@ -16,18 +16,17 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts/validation"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 
-from document_content import _section_map  # noqa: E402
-from docs_scan import split_markdown_row  # noqa: E402
-from strict_json import load_strict_json_bytes  # noqa: E402
-from confined_open import open_beneath  # noqa: E402
-from frontmatter_parsing import parse_frontmatter  # noqa: E402
-from semver_rules import valid_document_version  # noqa: E402
+from document_content import _section_map
+from docs_scan import split_markdown_row
+from strict_json import load_strict_json_bytes
+from confined_open import open_beneath
+from frontmatter_parsing import parse_frontmatter
+from semver_rules import valid_document_version
 
-from workspace_constants import (  # noqa: E402
+from workspace_constants import (
     BARE_ACCESS_KEY_RE,
     COMPLETE_LITERAL_SUFFIXES,
     DIAGNOSTIC_NAME_RE,
-    GENERIC_BOUNDARIES,
     OWNERLESS_WORKSPACE_TOKENS,
     GITHUB_TOKEN_RE,
     PATH_ALLOWED_PREFIXES,
@@ -49,8 +48,8 @@ from workspace_constants import (  # noqa: E402
     WORKSPACE_PREFIX,
     contains_unredacted_credential,
 )
-from workspace_python_statements import analyze_python_statements  # noqa: E402
-from workspace_python_values import (  # noqa: E402
+from workspace_python_statements import analyze_python_statements
+from workspace_python_values import (
     PythonPathValue,
     PythonWorkspaceOccurrence,
     evaluate_python_path,
@@ -58,7 +57,7 @@ from workspace_python_values import (  # noqa: E402
     top_level_assignment_values,
     validate_declared_python_scope_writes,
 )
-from workspace_shell_tokens import (  # noqa: E402
+from workspace_shell_tokens import (
     WorkspaceTokenOccurrence,
     display_workspace_path,
     effective_marker_text,

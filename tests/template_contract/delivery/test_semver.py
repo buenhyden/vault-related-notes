@@ -11,8 +11,8 @@ from types import SimpleNamespace
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts/lib"))
 
-import semver_rules as semver  # noqa: E402
-from lifecycle_events import unchanged_version_reason  # noqa: E402
+import semver_rules as semver
+from lifecycle_events import unchanged_version_reason
 
 
 def release_owner():

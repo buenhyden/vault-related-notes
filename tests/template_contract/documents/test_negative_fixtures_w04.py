@@ -12,8 +12,8 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts/validation"))
 sys.path.insert(0, str(ROOT / "scripts/lib"))
 
-import docs_relations  # noqa: E402
-import spec_evidence  # noqa: E402
+import docs_relations
+import spec_evidence
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()

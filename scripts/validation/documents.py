@@ -9,14 +9,13 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import stat
-import subprocess
 import sys
 
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SCRIPT_ROOT / "scripts/lib"))
 
-from document_contracts import (  # noqa: E402
+from document_contracts import (
     Diagnostic,
     DocumentRegistry,
     _posix_glob_match,
@@ -26,7 +25,7 @@ from document_contracts import (  # noqa: E402
     validate_issued_identity_history,
     validate_template_asset,
 )
-import document_lifecycle  # noqa: E402
+import document_lifecycle
 from document_scope import (
     current_scope,
     is_link_source,
@@ -35,27 +34,27 @@ from document_scope import (
     registry_for_scope,
     _tracked_paths,
     parse_registered_frontmatter as _parse_registered_frontmatter,
-)  # noqa: E402
-from lifecycle_types import LifecycleDocument, TaskCancellationObservation  # noqa: E402
-from diagram_blocks import report_diagrams  # noqa: E402
-from markdown_links import local_markdown_link_paths, local_markdown_link_occurrences  # noqa: E402
-from policy_paths import relocated_link_target  # noqa: E402
-from markdown_links import anchor_present as _anchor_present  # noqa: E402
-from registry_loading import resolve_profile  # noqa: E402
-from document_validation import read_diagnostic as _read_diagnostic  # noqa: E402
-from document_invocation import validated_document_and_parse  # noqa: E402
-from task_effective import effective_task  # noqa: E402
-from task_status_sync import run_sync_status  # noqa: E402
-from spec_plan_authority import (  # noqa: E402
+)
+from lifecycle_types import LifecycleDocument, TaskCancellationObservation
+from diagram_blocks import report_diagrams
+from markdown_links import local_markdown_link_paths, local_markdown_link_occurrences
+from policy_paths import relocated_link_target
+from markdown_links import anchor_present as _anchor_present
+from registry_loading import resolve_profile
+from document_validation import read_diagnostic as _read_diagnostic
+from document_invocation import validated_document_and_parse
+from task_effective import effective_task
+from task_status_sync import run_sync_status
+from spec_plan_authority import (
     select_contract_generation,
     ContractSelectionError,
 )
-from execution_cli import run_execution  # noqa: E402
+from execution_cli import run_execution
 from document_projection import (
     lifecycle_text as _lifecycle_text,
     lifecycle_relation as _lifecycle_relation,
     lifecycle_date as _lifecycle_date,
-)  # noqa: E402
+)
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()

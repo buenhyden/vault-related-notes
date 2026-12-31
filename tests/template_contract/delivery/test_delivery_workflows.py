@@ -16,8 +16,8 @@ from contextlib import redirect_stdout
 from io import StringIO
 from unittest.mock import patch
 
-from tests.template_contract.support.template_scope import template_only  # noqa: E402
-from tests.template_contract.support.workspace_support import *  # noqa: F401,F403
+from tests.template_contract.support.template_scope import template_only
+from tests.template_contract.support.workspace_support import *
 from tests.template_contract.support.workspace_support import (  # noqa: F401
     WorkspacePathTestCase,
     _build_workspace,

@@ -10,14 +10,14 @@ _sys.path.insert(0, str(_Path(__file__).resolve().parents[3]))
 
 import unittest
 
-from tests.template_contract.support.workspace_support import *  # noqa: F401,F403
+from tests.template_contract.support.workspace_support import *
 from tests.template_contract.support.workspace_support import (  # noqa: F401
     WorkspacePathTestCase,
     _build_workspace,
     _fixture_inventory,
 )
 
-import workspace_constants  # noqa: E402
+import workspace_constants
 
 
 class ShellTokenTests(WorkspacePathTestCase):

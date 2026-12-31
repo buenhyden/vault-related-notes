@@ -8,9 +8,9 @@ from pathlib import Path
 
 from tests.template_contract.support import generation_nine_fixture as f
 
-import task_generation7  # noqa: E402
-import task_generation9  # noqa: E402
-from task_evidence import EffectiveTask  # noqa: E402
+import task_generation7
+import task_generation9
+from task_evidence import EffectiveTask
 
 SHA = "a" * 40
 SPEC = """---

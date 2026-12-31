@@ -14,13 +14,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 
-from document_scope import registry_for_scope  # noqa: E402
-from lifecycle_events import range_findings  # noqa: E402
-from lifecycle_transitions import (  # noqa: E402
+from document_scope import registry_for_scope
+from lifecycle_events import range_findings
+from lifecycle_transitions import (
     changed_transition_diagnostics,
     has_comparable_history,
 )
-from release_projection import prove_release_projection  # noqa: E402
+from release_projection import prove_release_projection
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_REGISTRY = "docs/99.templates/registry.json"

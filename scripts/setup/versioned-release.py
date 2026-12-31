@@ -24,13 +24,13 @@ from functools import cmp_to_key
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
-from commit_contract import (  # noqa: E402
+from commit_contract import (
     classify_generated,
     is_breaking,
     load_contract,
     parse_conventional,
 )
-from semver_rules import compare_semver, parse_semver  # noqa: E402
+from semver_rules import compare_semver, parse_semver
 
 OID = re.compile(r"[0-9a-f]{40}\Z")
 HEADER = "# Changelog\n\n"
@@ -478,7 +478,8 @@ def upload_asset(
     ):
         raise ReleaseError("release upload endpoint path is invalid")
     url = base + "?name=" + urllib.parse.quote(name)
-    request = urllib.request.Request(
+    # `base` was checked above, so the scheme is HTTPS.
+    request = urllib.request.Request(  # noqa: S310
         url,
         data=content,
         method="POST",

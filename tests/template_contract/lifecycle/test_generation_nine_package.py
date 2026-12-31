@@ -20,7 +20,7 @@ from unittest.mock import patch
 from scripts.lib.form_generations import CURRENT_GENERATION
 from tests.template_contract.support import generation_nine_package as package
 from tests.template_contract.support.workspace_support import copy_workspace
-from tests.template_contract.support.template_scope import template_only  # noqa: E402
+from tests.template_contract.support.template_scope import template_only
 
 SPEC = "docs/03.specs/0990-synthetic-generation-nine/spec.md"
 TASK = "docs/03.specs/0990-synthetic-generation-nine/01.tasks/tsk-0001-synthetic.md"

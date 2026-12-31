@@ -12,7 +12,7 @@ import json
 import re
 import unittest
 
-from tests.template_contract.support.document_contract_support import *  # noqa: F401,F403
+from tests.template_contract.support.document_contract_support import *
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = (

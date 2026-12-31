@@ -201,7 +201,7 @@ class _JobMonitor:
                         self._record(value.value)
                 elif ctypes.get_last_error() != 258:
                     raise ctypes.WinError(ctypes.get_last_error())
-        except Exception as exc:  # noqa: BLE001 - report monitor failures to caller
+        except Exception as exc:  # report monitor failures to caller
             with self.lock:
                 self.error = exc
 

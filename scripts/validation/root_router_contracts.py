@@ -13,9 +13,9 @@ from pathlib import Path, PurePosixPath
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from commonmark_blocks import _parse_commonmark_blocks  # noqa: E402
-from commonmark_inline import _inline_context_index, _normalize_link  # noqa: E402
-from commonmark_projection import (  # noqa: E402
+from commonmark_blocks import _parse_commonmark_blocks
+from commonmark_inline import _inline_context_index, _normalize_link
+from commonmark_projection import (
     _atx_heading,
     _body_without_frontmatter,
     _first_h1,
@@ -25,11 +25,11 @@ from commonmark_projection import (  # noqa: E402
     _without_inline_code,
     _without_raw_html_code,
 )
-from commonmark_references import _commonmark_lines  # noqa: E402
-from document_content import _section_map, form_subsection_findings  # noqa: E402
-from markdown_links import section_destinations  # noqa: E402
-from registry_parsing import load_registry_structure  # noqa: E402
-from document_scope import _tracked_paths  # noqa: E402
+from commonmark_references import _commonmark_lines
+from document_content import _section_map, form_subsection_findings
+from markdown_links import section_destinations
+from registry_parsing import load_registry_structure
+from document_scope import _tracked_paths
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -41,7 +41,7 @@ class RouterDiagnostic:
     message: str
 
 
-from root_router_specs import ROUTER_SPECS  # noqa: E402
+from root_router_specs import ROUTER_SPECS
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()

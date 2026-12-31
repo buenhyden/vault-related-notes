@@ -26,7 +26,7 @@ VALIDATION = ROOT / "scripts/validation"
 if str(VALIDATION) not in sys.path:
     sys.path.insert(0, str(VALIDATION))
 
-import profiles  # noqa: E402
+import profiles
 
 
 def main(argv: list[str]) -> int:

@@ -14,30 +14,30 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.lib.common_document import (  # noqa: E402
+from scripts.lib.common_document import (
     is_enveloped,
     profile_binding,
     wrap_document,
 )
-from scripts.lib.document_content import (  # noqa: E402
+from scripts.lib.document_content import (
     form_subsection_findings,
     form_table_findings,
 )
-from scripts.lib.document_contracts import (  # noqa: E402
+from scripts.lib.document_contracts import (
     load_registry,
     validate_template_asset,
 )
-from scripts.lib.document_validation import validate_document  # noqa: E402
-from scripts.lib.registry_profile_parsing import (  # noqa: E402
+from scripts.lib.document_validation import validate_document
+from scripts.lib.registry_profile_parsing import (
     Rejection,
     profile_from_data,
 )
-from scripts.lib.registry_role_graphs import validate_form_adoptions  # noqa: E402
-from tests.template_contract.documents.test_operations_contracts import (  # noqa: E402
+from scripts.lib.registry_role_graphs import validate_form_adoptions
+from tests.template_contract.documents.test_operations_contracts import (
     INCIDENT_DIRECTORY,
     postmortem_text,
 )
-from tests.template_contract.support.template_scope import template_only  # noqa: E402
+from tests.template_contract.support.template_scope import template_only
 
 REGISTRY_PATH = ROOT / "docs/99.templates/registry.json"
 PATH = f"{INCIDENT_DIRECTORY}/postmortem.md"

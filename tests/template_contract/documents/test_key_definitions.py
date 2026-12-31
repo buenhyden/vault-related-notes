@@ -14,8 +14,8 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.lib.document_contracts import load_registry  # noqa: E402
-from scripts.lib.registry_role_graphs import validate_key_definitions  # noqa: E402
+from scripts.lib.document_contracts import load_registry
+from scripts.lib.registry_role_graphs import validate_key_definitions
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 # The Registry names the consumer files it reads.

@@ -19,9 +19,9 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts/validation"))
 sys.path.insert(0, str(ROOT / "scripts/lib"))
 
-import profiles  # noqa: E402
-import readiness  # noqa: E402
-import spec_evidence  # noqa: E402
+import profiles
+import readiness
+import spec_evidence
 
 
 def git(cwd: Path, *args: str) -> str:

@@ -11,12 +11,12 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.lib.form_generation_eleven import generation10_forms  # noqa: E402
-from scripts.lib import form_generations as F  # noqa: E402
-from scripts.lib.document_contracts import load_registry  # noqa: E402
-from scripts.lib.document_validation import validate_document  # noqa: E402
-from scripts.lib.registry_parsing import _parse_registry_text  # noqa: E402
-from scripts.lib.task_generation7 import (  # noqa: E402
+from scripts.lib.form_generation_eleven import generation10_forms
+from scripts.lib import form_generations as F
+from scripts.lib.document_contracts import load_registry
+from scripts.lib.document_validation import validate_document
+from scripts.lib.registry_parsing import _parse_registry_text
+from scripts.lib.task_generation7 import (
     effective_task_v7,
     input_changed_since_proof_v7,
 )
@@ -125,7 +125,7 @@ class FormGenerationTests(unittest.TestCase):
         ]
         self.assertIn("DOC_TABLE_COLUMNS", codes)
 
-    def form_codes(self, text: str) -> list[str]:  # noqa: D102
+    def form_codes(self, text: str) -> list[str]:
         return [
             code
             for code in self.codes(text)

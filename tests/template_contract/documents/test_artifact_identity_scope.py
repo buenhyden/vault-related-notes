@@ -15,7 +15,7 @@ import subprocess
 import tempfile
 import unittest
 
-from tests.template_contract.support.document_identity_support import *  # noqa: F401,F403
+from tests.template_contract.support.document_identity_support import *
 from scripts.lib import identity_history, repository_contracts
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
@@ -989,7 +989,6 @@ class PackageOwnerBindingTests(unittest.TestCase):
 
         expected = self._package_owner_targets(self.registry)
         self.assertIn("DATA", expected)
-        from scripts.lib import repository_contracts
 
         declared = repository_contracts._PACKAGE_OWNER_PATHS
         self.assertEqual(sorted(expected), sorted(declared))
@@ -1004,8 +1003,6 @@ class PackageOwnerBindingTests(unittest.TestCase):
 
     def test_a_package_owner_binds_only_inside_its_own_directory(self) -> None:
         from pathlib import PurePosixPath
-
-        from scripts.lib import repository_contracts
 
         matches = repository_contracts._artifact_owner_path_matches
         derived = self._package_owner_targets(self.registry)
@@ -1034,8 +1031,6 @@ class PackageOwnerBindingTests(unittest.TestCase):
 
     def test_a_flat_family_still_binds_through_its_filename(self) -> None:
         from pathlib import PurePosixPath
-
-        from scripts.lib import repository_contracts
 
         matches = repository_contracts._artifact_owner_path_matches
         self.assertTrue(

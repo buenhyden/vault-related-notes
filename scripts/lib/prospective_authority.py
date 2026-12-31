@@ -84,9 +84,11 @@ def authority_changed_since_task(
         if authority.name == "plan.md"
         else ("Scope", "Contracts", "Acceptance Criteria")
     )
-    normalize = lambda body, heading: re.sub(
-        r"\bAC-[0-9]+:\s*", "", _section(_visible_markdown(body), heading) or ""
-    ).strip()
+
+    def normalize(body: str, heading: str) -> str:
+        section = _section(_visible_markdown(body), heading) or ""
+        return re.sub(r"\bAC-[0-9]+:\s*", "", section).strip()
+
     changed_units = False
     if authority.name == "plan.md":
         try:

@@ -28,7 +28,7 @@ VALIDATION = ROOT / "scripts/validation"
 if str(VALIDATION) not in sys.path:
     sys.path.insert(0, str(VALIDATION))
 
-import skill_quality  # noqa: E402
+import skill_quality
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()

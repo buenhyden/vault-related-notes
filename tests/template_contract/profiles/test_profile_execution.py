@@ -17,7 +17,7 @@ import tempfile
 import threading
 import time
 
-from tests.template_contract.support.profile_support import *  # noqa: F401,F403
+from tests.template_contract.support.profile_support import *
 
 
 class ProfileExecutionTests(unittest.TestCase):

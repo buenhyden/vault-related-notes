@@ -11,9 +11,9 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.lib import registry_role_graphs  # noqa: E402
-from scripts.lib.document_contracts import load_registry  # noqa: E402
-from scripts.lib.document_validation import validate_document  # noqa: E402
+from scripts.lib import registry_role_graphs
+from scripts.lib.document_contracts import load_registry
+from scripts.lib.document_validation import validate_document
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()

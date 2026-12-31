@@ -63,7 +63,7 @@ def pool_path() -> Path:
             "systemd execution resource management is available only on Linux",
             "RESOURCE_RUNTIME",
         )
-    return Path("/tmp") / f"project-template-env-{os.getuid()}" / "admission"  # nosec B108
+    return Path("/tmp") / f"project-template-env-{os.getuid()}" / "admission"  # noqa: S108
 
 
 def binding(cwd: Path) -> dict:
@@ -701,6 +701,6 @@ if __name__ == "__main__":
         if allowed:
             payload = json.loads(sys.argv[3])
             # Structured internal argv uses no shell; exec preserves the bound PID.
-            os.execvpe(payload[0], payload, os.environ)  # nosec B606
+            os.execvpe(payload[0], payload, os.environ)  # noqa: S606
         sys.exit(126)
     sys.exit(_supervise(json.loads(sys.argv[2])))

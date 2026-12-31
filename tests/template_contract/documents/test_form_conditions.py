@@ -13,13 +13,13 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from dataclasses import replace  # noqa: E402
+from dataclasses import replace
 
-from scripts.lib.document_contracts import load_registry  # noqa: E402
-from tests.template_contract.documents.test_form_contract import current_document  # noqa: E402
-from scripts.lib.document_validation import validate_document  # noqa: E402
-from scripts.lib.registry_profile_parsing import Rejection, profile_from_data  # noqa: E402
-from tests.template_contract.support.template_scope import first_document  # noqa: E402
+from scripts.lib.document_contracts import load_registry
+from tests.template_contract.documents.test_form_contract import current_document
+from scripts.lib.document_validation import validate_document
+from scripts.lib.registry_profile_parsing import Rejection, profile_from_data
+from tests.template_contract.support.template_scope import first_document
 
 REGISTRY = ROOT / "docs/99.templates/registry.json"
 ADR = first_document("docs/02.architecture/02.decisions")

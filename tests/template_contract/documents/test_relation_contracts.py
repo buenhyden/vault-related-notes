@@ -13,13 +13,13 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.lib.document_contracts import load_registry  # noqa: E402
-from scripts.lib.registry_role_graphs import (  # noqa: E402
+from scripts.lib.document_contracts import load_registry
+from scripts.lib.registry_role_graphs import (
     validate_no_release_role,
     validate_relation_contracts,
 )
-from scripts.validation import docs_relations  # noqa: E402
-from scripts.validation.docs_relations import superseded_reference_findings  # noqa: E402
+from scripts.validation import docs_relations
+from scripts.validation.docs_relations import superseded_reference_findings
 
 REGISTRY_PATH = ROOT / "docs/99.templates/registry.json"
 KINDS = [

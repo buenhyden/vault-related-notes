@@ -6,7 +6,7 @@ import unittest
 
 from tests.template_contract.support import generation_nine_fixture as f
 
-import task_evidence  # noqa: E402
+import task_evidence
 
 SHA = "a" * 40
 REVIEW = "Independent read-only review by code-reviewer of EVD-0001 and EVD-0002"

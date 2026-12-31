@@ -7,7 +7,6 @@ import json
 import os
 import sqlite3
 import stat
-import time
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -15,7 +14,7 @@ from pathlib import Path
 SOURCE_TREES = ()
 
 try:
-    from .memory_retrieval import (  # noqa: E402,F401
+    from .memory_retrieval import (
         BASELINE_ID,
         HANGUL,
         INDEX_SCHEMA,
@@ -47,7 +46,7 @@ try:
         validate_scope,
     )
 except ImportError:  # direct scripts/lib import mode
-    from memory_retrieval import (  # noqa: E402,F401
+    from memory_retrieval import (  # noqa: F401
         BASELINE_ID,
         HANGUL,
         INDEX_SCHEMA,

@@ -18,7 +18,7 @@ from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
-from tests.template_contract.support.governance_support import *  # noqa: F401,F403
+from tests.template_contract.support.governance_support import *
 from tests.template_contract.support.governance_support import ROOT
 from scripts.validation import docs_prose
 from scripts.lib import document_contracts
@@ -59,7 +59,7 @@ def data_headers() -> frozenset[str]:
     return TEMPLATE_DATA_HEADERS | core
 
 
-def load():  # noqa: ANN201
+def load():
     registry, diagnostics = document_contracts.load_registry(
         ROOT / "docs/99.templates/registry.json", repo_root=ROOT
     )

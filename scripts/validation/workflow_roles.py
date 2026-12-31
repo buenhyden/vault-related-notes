@@ -11,16 +11,15 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from delivery_scan import (  # noqa: E402
+from delivery_scan import (
     WORKFLOW_DIR,
     executable_shell_lines,
     iter_runs,
     repository_path,
 )
 
-import profiles  # noqa: E402
-from workflow_phase import validate_ci_skip_substitutes  # noqa: E402
-import workflow_shape  # noqa: E402
+import profiles
+from workflow_phase import validate_ci_skip_substitutes  # noqa: F401 - used by delivery.py
 
 VERSIONED_RELEASE_HELPER = "scripts/setup/versioned-release.py"
 RELEASE_PR_HELPER = "scripts/setup/render-release-pr-body.py"

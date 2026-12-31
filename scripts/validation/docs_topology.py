@@ -11,13 +11,13 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from document_contracts import (  # noqa: E402
+from document_contracts import (
     _posix_glob_match,
     load_registry,
     resolve_profile,
 )
-from diagram_blocks import DIAGRAM_ROOTS  # noqa: E402
-from docs_scan import (  # noqa: E402
+from diagram_blocks import DIAGRAM_ROOTS
+from docs_scan import (
     DOCUMENT_CONTRACT_REGISTRY,
     ROOT,
     frontmatter_fields,

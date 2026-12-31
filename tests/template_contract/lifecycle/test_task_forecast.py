@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts/lib"))
 
-import task_forecast  # noqa: E402
+import task_forecast
 
 TASK = "docs/03.specs/0001-x/01.tasks/tsk-0001-x.md"
 FORECAST_HEADER = (

@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts/validation"))
 
-from tests.template_contract.support.router_form_mutations import (  # noqa: E402
+from tests.template_contract.support.router_form_mutations import (
     MISPLACED,
     MUTATIONS,
     drop_form_contract,
@@ -25,7 +25,7 @@ from tests.template_contract.support.router_form_mutations import (  # noqa: E40
     rogue_before_scope,
 )
 
-from root_router_contracts import ROUTER_SPECS, validate_root_router_contracts  # noqa: E402
+from root_router_contracts import ROUTER_SPECS, validate_root_router_contracts
 
 
 class RootRouterContractTests(unittest.TestCase):

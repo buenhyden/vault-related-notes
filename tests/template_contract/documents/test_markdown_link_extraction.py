@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT / "scripts/lib") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts/lib"))
 
-from markdown_links import local_markdown_link_occurrences  # noqa: E402
+from markdown_links import local_markdown_link_occurrences
 
 
 class MarkdownLinkExtractionTests(unittest.TestCase):

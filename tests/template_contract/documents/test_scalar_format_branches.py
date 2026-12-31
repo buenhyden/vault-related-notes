@@ -11,14 +11,14 @@ _sys.path.insert(0, str(_Path(__file__).resolve().parents[3]))
 import ast
 import unittest
 
-from tests.template_contract.support.document_contract_support import *  # noqa: F401,F403
+from tests.template_contract.support.document_contract_support import *
 
-from scripts.lib.document_contract_types import SCALAR_FORMATS  # noqa: E402
+from scripts.lib.document_contract_types import SCALAR_FORMATS
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()
 
-DISPATCH_SOURCE = ROOT / "scripts/lib/document_validation.py"  # noqa: F405
+DISPATCH_SOURCE = ROOT / "scripts/lib/document_validation.py"
 BINDING = "scalar_formats"
 
 

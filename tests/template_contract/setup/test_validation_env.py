@@ -61,7 +61,7 @@ def _sandbox_works() -> bool:
     try:
         require_limits()
         return ve.isolation_probe()["probe"] == "ok"
-    except Exception:  # noqa: BLE001 - any failure means the host cannot sandbox
+    except Exception:  # any failure means the host cannot sandbox
         return False
 
 

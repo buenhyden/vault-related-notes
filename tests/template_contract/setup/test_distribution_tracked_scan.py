@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts/validation"))
-import workspace_distribution  # noqa: E402
+import workspace_distribution
 
 HOME = "/" + "home/maintainer/"
 

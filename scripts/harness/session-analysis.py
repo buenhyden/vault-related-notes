@@ -52,7 +52,6 @@ from session_analysis_promotion import (
 from session_analysis_effects import report as effects_report
 from session_analysis_support import (
     COST_CAP_USD,
-    LIVE,
     MAX_PATTERNS,
     SYSTEM,
     AnalysisError,
@@ -246,7 +245,7 @@ class Run:
                 stdout=subprocess.PIPE,
                 stderr=subprocess.DEVNULL,
                 start_new_session=True,
-                preexec_fn=_die_with_parent,  # noqa: PLW1509 - no threads here
+                preexec_fn=_die_with_parent,  # no threads here
             )
             try:
                 deadline = time.monotonic() + ATTEMPT_TIMEOUT
@@ -296,7 +295,7 @@ def _finish(db: sqlite3.Connection, run_id: int, state: str, **fields) -> None:
     fields["finished_at"] = _iso(_now())
     sets = ", ".join(f"{k}=?" for k in fields)
     db.execute(
-        f"UPDATE run SET state=?, {sets} WHERE run_id=?",  # nosec B608
+        f"UPDATE run SET state=?, {sets} WHERE run_id=?",  # noqa: S608
         (state, *fields.values(), run_id),
     )
 
@@ -352,7 +351,7 @@ def _leased(db, root: Path, directory: Path, trigger: str, moment: datetime):
         slot = _iso(slot_at)
         marks = ",".join("?" * len(SLOT_DONE))
         done = db.execute(
-            f"SELECT 1 FROM run WHERE trigger='scheduled' AND slot=? AND state IN ({marks})",  # nosec B608
+            f"SELECT 1 FROM run WHERE trigger='scheduled' AND slot=? AND state IN ({marks})",  # noqa: S608
             (slot, *SLOT_DONE),
         ).fetchone()
         if done:
@@ -364,7 +363,7 @@ def _leased(db, root: Path, directory: Path, trigger: str, moment: datetime):
             db.execute("COMMIT")
             return 0, {"state": "duplicate", "slot": slot}
         last = db.execute(
-            f"SELECT MAX(slot) FROM run WHERE trigger='scheduled' AND state IN ({marks})",  # nosec B608
+            f"SELECT MAX(slot) FROM run WHERE trigger='scheduled' AND state IN ({marks})",  # noqa: S608
             SLOT_DONE,
         ).fetchone()[0]
         if last:
@@ -393,7 +392,7 @@ def _leased(db, root: Path, directory: Path, trigger: str, moment: datetime):
     except AnalysisError as error:
         _end(db, job, "failed", f"{error.code}: {error}")
         return 1, {**summary, "state": "failed", "error": error.code}
-    except Exception as error:  # noqa: BLE001 - record any failure, never leave it running
+    except Exception as error:  # record any failure, never leave it running
         _end(db, job, "failed", f"ANALYSIS_INTERNAL: {type(error).__name__}: {error}")
         return 1, {**summary, "state": "failed", "error": "ANALYSIS_INTERNAL"}
     finally:
@@ -461,7 +460,7 @@ def _analyze(db, job: Run, root: Path, directory: Path, slot, summary: dict):
     )
     marks = " OR ".join("error LIKE ?" for _ in POISON)
     failures = db.execute(
-        f"SELECT COUNT(*) FROM run WHERE analysis_key=? AND state='failed' AND ({marks})",  # nosec B608
+        f"SELECT COUNT(*) FROM run WHERE analysis_key=? AND state='failed' AND ({marks})",  # noqa: S608
         (key, *(f"{code}:%" for code in POISON)),
     ).fetchone()[0]
     batches = covered + ([cursor[0]] if cursor else [])
@@ -555,7 +554,7 @@ def status(
         runs = [
             dict(zip(RUN_COLUMNS, r, strict=True))
             for r in db.execute(
-                f"SELECT {', '.join(RUN_COLUMNS)} FROM run ORDER BY run_id DESC LIMIT 10"  # nosec B608
+                f"SELECT {', '.join(RUN_COLUMNS)} FROM run ORDER BY run_id DESC LIMIT 10"  # noqa: S608
             )
         ]
         success = db.execute(
@@ -598,7 +597,7 @@ def notice(cwd: Path) -> str:
         if not (common.parent / capture.CAPTURE_DIR / DB_NAME).is_file():
             return ""
         report = status(cwd, readonly=True)
-    except Exception:  # noqa: BLE001 - a session start must never fail on this
+    except Exception:  # a session start must never fail on this
         return ""
     problems = []
     last = next(
@@ -630,7 +629,7 @@ def candidates(cwd: Path, include_all: bool) -> list[dict]:
         where = "" if include_all else " WHERE decision='pending'"
         out = []
         for row in db.execute(
-            f"SELECT {', '.join(CANDIDATE_COLUMNS)} FROM candidate{where}"  # nosec B608
+            f"SELECT {', '.join(CANDIDATE_COLUMNS)} FROM candidate{where}"  # noqa: S608
             " ORDER BY frequency DESC, candidate_id"
         ):
             item = dict(zip(CANDIDATE_COLUMNS, row, strict=True))

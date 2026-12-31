@@ -400,7 +400,7 @@ def prove_release_projection(root: Path, source_oid: str) -> ReleaseProjectionPr
         return _prove(root.resolve(), source_oid)
     except _ProofError as error:
         return ReleaseProjectionProof(False, error.code, str(error))
-    except Exception as error:  # noqa: BLE001 - fail closed on generator/tool failures
+    except Exception as error:  # fail closed on generator/tool failures
         return ReleaseProjectionProof(
             False, "RELEASE_PROJECTION_UNAVAILABLE", str(error)
         )

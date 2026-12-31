@@ -19,10 +19,10 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts/validation"))
-import cli  # noqa: E402
-import profiles  # noqa: E402
-import validation_impact as impact  # noqa: E402
-import workflow_roles  # noqa: E402
+import cli
+import profiles
+import validation_impact as impact
+import workflow_roles
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()

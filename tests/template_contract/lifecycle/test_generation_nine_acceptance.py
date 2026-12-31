@@ -6,7 +6,7 @@ import unittest
 
 from tests.template_contract.support import generation_nine_fixture as f
 
-import task_evidence  # noqa: E402
+import task_evidence
 
 SHA = "a" * 40
 FAIL = f.result("EVD-0001", SHA, result="FAIL", exit_code="1")

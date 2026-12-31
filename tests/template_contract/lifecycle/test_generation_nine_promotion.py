@@ -8,7 +8,7 @@ from pathlib import Path
 
 from tests.template_contract.support import generation_nine_fixture as f
 
-import plan_promotion  # noqa: E402
+import plan_promotion
 
 TARGET = "`docs/00.workspace/03.process/0007-sdlc.md`"
 

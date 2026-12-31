@@ -16,7 +16,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tests.template_contract.support.diagnostic_emission_support import (  # noqa: F401
+from tests.template_contract.support.diagnostic_emission_support import (
     governed_spec_document,
     ROOT,
     Case,
@@ -29,7 +29,7 @@ from tests.template_contract.support.diagnostic_emission_support import (  # noq
 if str(ROOT / "scripts/validation") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts/validation"))
 
-from scripts.validation import documents as documents_owner  # noqa: E402
+from scripts.validation import documents as documents_owner
 
 SPEC = governed_spec_document()
 STAGE_README = "docs/03.specs/README.md"

@@ -14,8 +14,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import profiles  # noqa: E402
-from validation_impact import ImpactError, select_impact  # noqa: E402
+import profiles
+from validation_impact import ImpactError, select_impact
 
 
 def main(argv: list[str] | None = None) -> int:

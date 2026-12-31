@@ -45,11 +45,11 @@ def _bash_pwd(path: Path) -> str:
 
 
 sys.path.insert(0, str(ROOT / "scripts/validation"))
-import profiles  # noqa: E402
-import repo_metadata  # noqa: E402
-import workflow_roles  # noqa: E402
-import workflow_shape  # noqa: E402
-from tests.template_contract.support.template_scope import template_only  # noqa: E402
+import profiles
+import repo_metadata
+import workflow_roles
+import workflow_shape
+from tests.template_contract.support.template_scope import template_only
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()
@@ -547,7 +547,7 @@ class CiBoundaryTests(unittest.TestCase):
             elif corruption == "shell-replaced":
                 step["shell"] = "bash {0} || true"
             elif corruption == "job-skips":
-                job["env"] = {"SKIP": "zizmor,actionlint,bandit"}
+                job["env"] = {"SKIP": "zizmor,actionlint,ruff-check"}
             elif corruption == "workflow-skips":
                 changed[path]["env"] = {"SKIP": "zizmor"}
             elif corruption == "malformed-checkout":
@@ -2040,9 +2040,9 @@ class StackToolchainTests(unittest.TestCase):
             self.assertEqual([], calls)
 
     def test_python_scanners_follow_the_consuming_role(self) -> None:
-        for purpose, spec in (
-            ("validation", "pip-audit==2.10.1"),
-            ("security", "bandit==1.9.4"),
+        for purpose, specs in (
+            ("validation", ["pip-audit==2.10.1"]),
+            ("security", []),
         ):
             with self.subTest(purpose=purpose), tempfile.TemporaryDirectory() as temp:
                 root = Path(temp)
@@ -2050,7 +2050,11 @@ class StackToolchainTests(unittest.TestCase):
                 result, calls = self.run_installer(root, purpose)
                 self.assertEqual(0, result.returncode, result.stderr)
                 self.assertEqual(
-                    [f"python3|{_bash_pwd(root)}|-m pip install {spec}"], calls
+                    [
+                        f"python3|{_bash_pwd(root)}|-m pip install {spec}"
+                        for spec in specs
+                    ],
+                    calls,
                 )
 
     def test_normal_security_skips_js_install_but_rejects_missing_lockfile(
@@ -2089,7 +2093,7 @@ class StackToolchainTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             (root / "requirements.txt").write_text("example==1.0\n")
-            result, calls = self.run_installer(root, "security", fail=True)
+            result, calls = self.run_installer(root, "validation", fail=True)
             self.assertEqual(71, result.returncode)
             self.assertEqual(1, len(calls))
 

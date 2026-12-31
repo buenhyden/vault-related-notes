@@ -13,7 +13,7 @@ import subprocess
 
 from tests.template_contract.support.current_registry import current_registry
 
-from tests.template_contract.support.workspace_support import *  # noqa: F401,F403
+from tests.template_contract.support.workspace_support import *
 from tests.template_contract.support.workspace_support import (  # noqa: F401
     WorkspacePathTestCase,
     _build_workspace,
