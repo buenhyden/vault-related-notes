@@ -1,6 +1,6 @@
 ---
 title: "Wiki Only Search"
-version: "1.0.1"
+version: "1.0.2"
 type: "governance/workspace-decision"
 status: "active"
 owner: "System Architect"
@@ -53,9 +53,11 @@ The Wiki knows a note only after it is pushed and collected, so an answer can be
 - The plugin reads major version 1 of the API's contract. Another major version stops with a request to update the plugin.
 - One lookup of related notes runs at a time, a changed, renamed or deleted note sends none, and an answer is reused for five minutes at most.
 
+This list states what was chosen. [WS-AD-0003](../01.descriptions/0003-plugin-structure.md) owns the present behavior of each point.
+
 ##### Authority and Effect
 
-The project owner approved the Wiki as a source on 2026-12-30, ordered the removal of Qdrant and Ollama on the same day, and approved the merge after a comparison on real notes. The decision is in effect on `main` and not yet in a release.
+The project owner approved the Wiki as a source on 2026-12-30, ordered the removal of Qdrant and Ollama on the same day, and approved the merge after a comparison on real notes. The maintainers of the Wiki gave the contract of the API on the same day. The decision is in effect on `main` and not yet in a release.
 
 #### Consequences
 
