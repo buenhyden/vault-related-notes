@@ -1,8 +1,8 @@
 ---
 title: "Python Checks"
-version: "0.3.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "Platform Engineer"
 updated: "2026-12-31"
 layer: "specs"
@@ -68,6 +68,10 @@ No blocker is open.
 
 2026-12-31, second independent review: approve. Both blocking findings are resolved; two texts now also name a Ruff that cannot run. The weekly job runs only on a schedule or by hand, so the pull request does not show it.
 
+2026-12-31, hosted CI passed for `fa586a1`, with both contract test groups. After its approval the reviewed text changed in two sentences, which the reviewer had proposed, and in one blank line.
+
+2026-12-31, merge authority: the project owner approved merging pull request 82 into `main` after CI passes again, deleting its branch, and one run of the security workflow on `main`.
+
 #### Verification Evidence
 
 ##### Results
@@ -81,6 +85,11 @@ No blocker is open.
 | EVD-0005 | AC-0002 | WU1 | automated | RED: the new test on the edit check of `9613e0e`; no check for a Python file | Python 3.14, Windows 11 | `python -m unittest tests.template_contract.runtime.test_edit_check_hook` | 1 | FAIL | [Resolution Links](#resolution-links) | true | none |
 | EVD-0006 | AC-0002 | WU1 | automated | GREEN: the same tests on the changed edit check: 6 pass | Python 3.14, Windows 11 | `python -m unittest tests.template_contract.runtime.test_edit_check_hook` | 0 | PASS | [Resolution Links](#resolution-links) | true | EVD-0005 |
 | EVD-0007 | AC-0001 | WU1 | automated | The contract of the hosted workflows | Python 3.14, Windows 11 | `python scripts/validation/delivery.py workflows` | 0 | PASS | [Resolution Links](#resolution-links) | true | none |
+| EVD-0008 | AC-0001 | WU1 | review | Independent review of the change in `fa586a1`: 0 blocking; EVD-0002 resolves EVD-0001, EVD-0004 resolves EVD-0003 | independent read-only code-reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
+| EVD-0009 | AC-0002 | WU1 | review | Independent review of the change in `fa586a1`: 0 blocking; EVD-0006 resolves EVD-0005 | independent read-only code-reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
+| EVD-0010 | AC-0001 | WU1 | automated | ty on all Python files, after Ruff on the changed ones, on PR #82 candidate `fa586a1` | GitHub-hosted Ubuntu, Python 3.14.11 | `pre-commit run ty` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52884235765 | true | none |
+| EVD-0011 | AC-0002 | WU1 | automated | Parallel contract test suite on PR #82 candidate `fa586a1` | GitHub-hosted Ubuntu, Python 3.14.11 | `python3 scripts/qa/contract-shards.py --jobs 4 --part parallel` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52884235578 | true | none |
+| EVD-0012 | AC-0002 | WU1 | automated | Serial contract test suite on PR #82 candidate `fa586a1` | GitHub-hosted Ubuntu, Python 3.14.11 | `python3 scripts/qa/contract-shards.py --jobs 4 --part serial` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52884235578 | true | none |
 
 ##### Resolution Links
 
@@ -88,6 +97,9 @@ No blocker is open.
 - ty also reported a planted unknown name, a missing argument and an unknown module in a test file that gets its names with `import *`.
 - The edit check was run by hand on a Python file with an unused import and an unknown name: exit 2, and the file stayed unchanged.
 - Some contract tests cannot run on Windows. The affected test files gave the same failures on `9613e0e` and on this change, on the same computer. Hosted CI on Linux decides them.
+- `EVD-0002` resolves `EVD-0001` and `EVD-0004` resolves `EVD-0003`: the independent review `EVD-0008` confirmed it.
+- `EVD-0006` resolves `EVD-0005`: the independent review `EVD-0009` confirmed it.
+- `EVD-0010` to `EVD-0012` record the hosted runs. The commit that completes this Task needs its own hosted run before the merge.
 
 #### Acceptance Decision
 
@@ -95,12 +107,12 @@ No blocker is open.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | none | Await independent review and hosted CI | none | Platform Engineer | none |
-| AC-0002 | undecided | pending | none | Await independent review and hosted CI | none | Platform Engineer | none |
+| AC-0001 | accept | accepted | EVD-0002; EVD-0004; EVD-0007; EVD-0008; EVD-0010 | EVD-0002 resolves EVD-0001; EVD-0004 resolves EVD-0003 (independent review EVD-0008); accepted under the project owner's instruction (2026-12-31) | project owner | Platform Engineer | none |
+| AC-0002 | accept | accepted | EVD-0006; EVD-0009; EVD-0011; EVD-0012 | EVD-0006 resolves EVD-0005 (independent review EVD-0009); accepted under the project owner's instruction (2026-12-31) | project owner | Platform Engineer | none |
 
 ##### Remaining Conditions
 
-Independent review, hosted CI and the project owner's approval of the merge are pending.
+No condition blocks completion. The scheduled security job does not run on a pull request; Platform Engineer runs it once on `main` after the merge.
 
 #### Handoff
 
@@ -114,4 +126,4 @@ This Task promotes nothing.
 
 ##### Next Owner
 
-Platform Engineer, for the review and hosted CI; then the project owner, for the merge.
+Platform Engineer, for the merge and the run of the security workflow on `main`.
