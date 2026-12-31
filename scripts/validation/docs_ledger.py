@@ -33,7 +33,7 @@ ROUTER_PROFILES = {"governance:agents-folder", "governance:claude-folder"}
 HEADING = "#### Adopted Contracts"
 EXTENSION_ID = "retention-move-frozen-body:"
 EXTENSION_SENTENCE = (
-    "The `move-frozen-body` mode of Stages 01, 02 and 05 is a conditional extension"
+    "The `move-frozen-body` mode of Stages 01 and 05 is a conditional extension"
 )
 README_RETENTION_SENTENCE = (
     "A standing README, folder `AGENTS.md` router or folder `CLAUDE.md` shim is "

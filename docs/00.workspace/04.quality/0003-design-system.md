@@ -1,10 +1,10 @@
 ---
 title: "Design System Governance"
-version: "3.0.5"
+version: "3.0.6"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-QUA-0003"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -49,7 +49,7 @@ applies.
 | R1 | UI and frontend visual design decisions | `DESIGN.md` at the repository root is the single source of truth for all of them; it is intentionally kept at the workspace root and is not promoted into `docs/99.templates/` [Requirements: Authority] | none | none |
 | R2 | New projects using this repository as a template | They must fill root `DESIGN.md` in place before frontend/mobile/app/UI Stage 03 specs are approved [Requirements: Authority] | `python3 scripts/validation/readiness.py design-initialization` | none |
 | R3 | Frontend, mobile, app, or UI implementation is in scope | The owning Spec must include the registered frontend design contract [Requirements: Authority] | none | each UI-bearing spec contains a topic-specific `Frontend Design Contract` |
-| R4 | A design deviation that cannot be expressed through `DESIGN.md` tokens | It requires an ADR in `docs/02.architecture/02.decisions/` [Requirements: Authority] | none | the ADR |
+| R4 | A design deviation that cannot be expressed through `DESIGN.md` tokens | It requires an ADR in Stage 02 while the deviation is not implemented; once it is, the decision order of the Documentation Protocol names the place [Requirements: Authority] | none | the ADR or the implemented decision |
 | R5 | Frontend Spec Tasks | They must capture evidence that implementation references DESIGN.md token groups [Requirements: Authority] | none | the captured evidence |
 | R6 | Before writing any frontend/mobile/app code | Read `DESIGN.md` [Constraints] | none | none |
 | R7 | `version` or `name` is absent or still `<string>` | Stop immediately; the agent must ask the product owner to define the design system before frontend implementation proceeds [Constraints] | `python3 scripts/validation/readiness.py design-initialization` | none |
@@ -73,7 +73,7 @@ The rule text below is canonical; this table is its index.
 - New projects that use this repository as a template must fill root `DESIGN.md` in place before frontend/mobile/app/UI Stage 03 specs are approved. In this derived `Vault Related Notes` repository, root `DESIGN.md` is initialized and active (`buenhyden/hy.design-system@3.16.3`, `console` / `Operate` mode) with Obsidian host CSS custom properties primary and scoped `--vrn-*` Daylight/Midnight fallbacks.
 - The owning Spec must include the registered frontend design
   contract when frontend, mobile, app, or UI implementation is in scope.
-- Design deviations that cannot be expressed through `DESIGN.md` tokens require an ADR in `docs/02.architecture/02.decisions/`.
+- Design deviations that cannot be expressed through `DESIGN.md` tokens require an ADR in Stage 02 while the deviation is not implemented. Once it is, the decision order in section 2 of the [Documentation Protocol](../03.process/0002-documentation-protocol.md) names the place.
 - Frontend Spec Tasks must capture evidence that implementation
   references DESIGN.md token groups.
 

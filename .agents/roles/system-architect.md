@@ -1,10 +1,10 @@
 ---
 title: "System Architect"
-version: "3.0.3"
+version: "3.0.4"
 type: "governance/role"
 status: "active"
 owner: "Project Maintainers"
-updated: "2026-12-23"
+updated: "2026-12-31"
 scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # System Architect
@@ -24,7 +24,7 @@ Own architecture descriptions, consequential decisions, boundaries, quality attr
 
 #### Outputs
 
-- Architecture descriptions and ADRs with views, allocation, tradeoffs, consequences, and supersession state.
+- Architecture descriptions and decision records with views, tradeoffs and consequences: open designs in Stage 02, the current structure in `docs/00.workspace/02.architecture/`.
 - Change design constraints traceable to requirements and executable acceptance criteria.
 
 #### Allowed Changes
@@ -36,7 +36,7 @@ Own architecture descriptions, consequential decisions, boundaries, quality attr
 #### Prohibited Changes
 
 - Product implementation, infrastructure, and operations procedures without the owning role.
-- Hiding a consequential choice in an architecture description instead of an ADR.
+- Hiding a consequential choice in an architecture description instead of a decision record.
 
 #### Hard Stops
 

@@ -43,7 +43,7 @@ Work outside this folder routes to its own folder router or the root router.
 - State what and how it is verified, not how it is built; structural choices
   go to Stage 02 and execution to the owning Spec Task.
 - Raise `version` and `updated` with every edit. Verification Links owners are
-  derived from the Architecture Description; regenerate them with
+  derived from the current architecture description; regenerate them with
   `scripts/docs/derive-requirement-owners.py`.
 
 ## Boundaries

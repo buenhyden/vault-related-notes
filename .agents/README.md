@@ -1,10 +1,10 @@
 ---
 title: "Agent Governance Hub"
-version: "5.3.5"
+version: "5.3.6"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-23"
+updated: "2026-12-31"
 scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Agent Governance Hub
@@ -120,7 +120,8 @@ context collection, commit-message 경로입니다. 각 문서는 소비자를 �
 ###### Upstream and Downstream
 
 - Requirements (`docs/01.requirements/README.md`)
-- Architecture (`docs/02.architecture/README.md`)
+- Current architecture (`docs/00.workspace/02.architecture/README.md`)
+- Designs not implemented yet (`docs/02.architecture/README.md`)
 
 ###### Policy and Templates
 

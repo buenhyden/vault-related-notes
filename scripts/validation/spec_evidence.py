@@ -30,6 +30,7 @@ from document_projection import _markdown_section, _normalized_task_cell
 from spec_plan_authority import select_contract_generation
 from form_generations import generation7_view
 from task_forecast import forecast_findings
+from task_promotion import AUTHORITY_STAGES
 from task_effective import effective_task, effective_package
 from document_path_binding import (
     _package_structure,
@@ -300,7 +301,7 @@ def validate_task_tdd_evidence() -> list[str]:
 REQUIREMENT_ID = re.compile(r"\bREQ-\d{4}-(?:FR|IF|NFR)-\d{4}\b")
 
 
-AUTHORITY_ID = re.compile(r"\b(?:REQ-\d{4}-(?:FR|IF|NFR)-\d{4}|ADR-\d{4}|AD-\d{4})\b")
+AUTHORITY_ID = re.compile(r"\b(?:REQ-\d{4}-(?:FR|IF|NFR)-\d{4}|(?:WS-)?ADR?-\d{4})\b")
 
 
 DECLARED_REQUIREMENT = re.compile(
@@ -347,11 +348,12 @@ def traceability_table_findings(
             findings.append(f"{rel}: Traceability row needs four cells: {row}")
             continue
         requirement, architecture, acceptance, verification = row[:4]
-        if not re.fullmatch(r"ADR-\d{4}|AD-\d{4}", architecture) or (
+        if not re.fullmatch(r"(?:WS-)?ADR?-\d{4}", architecture) or (
             architecture not in declared
         ):
             findings.append(
-                f"{rel}: Traceability {architecture} is not declared by Stage 02"
+                f"{rel}: Traceability {architecture} is not declared by a design or the "
+                "current architecture"
             )
         for requirement_id in sorted(set(REQUIREMENT_ID.findall(requirement))):
             if (
@@ -389,11 +391,11 @@ def traceability_table_findings(
 
 
 def stage12_declared_identifiers(root: Path | None = None) -> set[str]:
-    """Return every Requirement and Architecture ID declared by Stage 01 and 02."""
+    """Return every Requirement and Architecture ID that a current document declares."""
 
     base = ROOT if root is None else root
     declared: set[str] = set()
-    for stage in ("docs/01.requirements", "docs/02.architecture"):
+    for stage in AUTHORITY_STAGES:
         stage_root = base / stage
         if not stage_root.is_dir():
             continue
@@ -449,11 +451,10 @@ def spec_traceability_findings(
         if not AUTHORITY_ID.search(requirement):
             findings.append(f"{rel}: {identifier} has no Requirement ID")
     criteria = {identifier: requirement for identifier, _result, requirement in rows}
-    findings.extend(
-        traceability_table_findings(
-            rel, text, criteria, declared, docs_relations.disposition_owners(base)
-        )
+    declared, owners = docs_relations.record_authority(
+        spec_path.parent, declared, docs_relations.disposition_owners(base)
     )
+    findings.extend(traceability_table_findings(rel, text, criteria, declared, owners))
     return findings
 
 

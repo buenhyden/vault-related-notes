@@ -37,7 +37,7 @@ MEMBERS = frozenset(
 )
 _CURRENT: ContextVar[DocumentScope | None] = ContextVar("document_scope", default=None)
 IDENTITY = re.compile(
-    r"\b(?:SPEC|REQ|ADR|AD|RUN|GDE|POL|AUD|DATA)-[0-9]{4}(?:-(?:PLAN|TSK|FR|NFR|IF)-[0-9]{4})?\b"
+    r"\b(?:SPEC|REQ|(?:WS-)?ADR?|RUN|GDE|POL|AUD|DATA)-[0-9]{4}(?:-(?:PLAN|TSK|FR|NFR|IF)-[0-9]{4})?\b"
 )
 
 

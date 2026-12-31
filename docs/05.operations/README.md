@@ -1,10 +1,10 @@
 ---
 title: "Operations Hub"
-version: "4.1.4"
+version: "4.1.5"
 type: "common/readme"
 status: "active"
 owner: "Ops Manager"
-updated: "2026-12-23"
+updated: "2026-12-31"
 scope: {"subject": "Vault Related Notes", "layer": "product"}
 ---
 # Operations Hub
@@ -62,10 +62,10 @@ Guide·Runbook과 이 README는 Ops Manager가, Policy와 Incident는 SRE Ops가
 
 ###### Upstream and Downstream
 
-운영상의 학습은 영향을 받은 가장 이른 active Requirement, Architecture Description 또는 ADR, 혹은 [Spec Package](../03.specs/README.md)로 되돌아가며, 변경과 증거는 그 Spec Package가 소유합니다. Requirements, 현재 architecture, change-local 작업은 각자의 stage에 남습니다.
+운영상의 학습은 영향을 받은 가장 이른 active Requirement, 구조 설명 또는 결정 기록, 혹은 [Spec Package](../03.specs/README.md)로 되돌아가며, 변경과 증거는 그 Spec Package가 소유합니다. Requirements, 현재 architecture, change-local 작업은 각자의 stage에 남습니다.
 
 - [Requirements](../01.requirements/README.md)
-- [Architecture](../02.architecture/README.md)
+- [현재 구조](../00.workspace/02.architecture/README.md)
 - [Spec Packages](../03.specs/README.md)
 
 ###### Policy and Templates

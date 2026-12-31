@@ -1,10 +1,10 @@
 ---
 title: "AI Agent Standards"
-version: "6.0.8"
+version: "6.0.9"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-PRJ-0001"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
@@ -97,8 +97,8 @@ owning stage; for Task, Policy, Role and Skill it defers to that vocabulary.
 | Term | Meaning or owning stage |
 | --- | --- |
 | Requirement | Measurable stakeholder outcome or constraint; Stage 01 |
-| Architecture Description | Current system structure and significant boundaries; Stage 02 |
-| Architecture Decision Record (ADR) | A significant architecture choice, its context and consequences; Stage 02 |
+| Architecture Description | System structure and significant boundaries; a design that is not implemented yet in Stage 02, the current structure in Stage 00 `02.architecture` |
+| Architecture Decision Record (ADR) | A significant architecture choice, its context and consequences; `ADR` in Stage 02 while the design is open, `WS-ADR` in Stage 00 `02.architecture` when the decision order of the Documentation Protocol calls for a record of an implemented one |
 | Spec | Approved change scope and acceptance contract; Stage 03 |
 | Plan | Ordered work, dependencies, verification and rollback for one Spec; Stage 03 |
 | Task | Stage 03, within one Plan; meaning in Repository Vocabulary (TERM-TASK) |

@@ -1,10 +1,10 @@
 ---
 title: "Requirements Hub"
-version: "5.0.5"
+version: "5.0.6"
 type: "common/readme"
 status: "active"
 owner: "Product Manager"
-updated: "2026-12-23"
+updated: "2026-12-31"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Requirements Hub
@@ -55,7 +55,8 @@ Architecture 선택, Spec 범위의 설계와 Task, 운영 절차와 과거 이�
 
 ###### Upstream and Downstream
 
-- [Architecture](../02.architecture/README.md)
+- [현재 구조](../00.workspace/02.architecture/README.md)
+- [구현하지 않은 설계](../02.architecture/README.md)
 - [Spec Packages](../03.specs/README.md)
 - [Operations](../05.operations/README.md)
 

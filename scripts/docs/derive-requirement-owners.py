@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Regenerate the Requirement's Verification Links owners from the AD (DOC-09).
 
-The Architecture Description's Requirement Disposition table is the single
-writer; this rewrites only the owners cell of each matching Verification Links row.
+The single writer is the Adoption Boundaries table of the current structure, or the
+Requirement Disposition table of a Stage 02 description that still has it; this rewrites only the owners cell of each matching Verification Links row.
 `scripts/validation/docs_relations.py` reports any remaining drift.
 """
 

@@ -226,6 +226,10 @@ CONTRACT_SOURCES = {
         "2.0.0",
     ): "sha256:e9250731f0cbf78d8bfcd5332785ed2b78cb0bbdd95e7153a8b9da32b2ebe499",
     (
+        "WORKSPACE-DOCUMENT-CORE",
+        "2.1.0",
+    ): "sha256:351c4febc3dbc518bc822eb51763330c62521c36c08fe4872aa01a94e8cef29a",
+    (
         "TemplateDefinition",
         "18.0.0",
     ): "sha256:8b6ad1be5e2647a5806720a006ca14896ed695f33e2d8041dfd542134b0b9f89",
@@ -348,6 +352,11 @@ FORM_PINS = {
         "sha256:5c46742f482da6d3f6227ecb1c63fd2ab8f25ed902f35d2baa8fed1aa63c52c3",
     ),
     "sdlc:architecture-decision": (
+        CORE_FORM,
+        "decision",
+        "sha256:b4a65e0ac747c8590288020bf26f3fc4f4fa1b2aa6ea267bbf0463f79149d208",
+    ),
+    "governance:workspace-decision": (
         CORE_FORM,
         "decision",
         "sha256:b4a65e0ac747c8590288020bf26f3fc4f4fa1b2aa6ea267bbf0463f79149d208",

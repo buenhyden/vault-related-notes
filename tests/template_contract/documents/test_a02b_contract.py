@@ -233,6 +233,15 @@ class A02BContractTests(unittest.TestCase):
         self.repository.write(decision, POLICY.format("PROD-ADR-0001"))
         self.assertRejected("A02B_PREFIX")
 
+    def test_a_workspace_decision_carries_its_file_number(self) -> None:
+        decision = "docs/00.workspace/02.architecture/02.decisions/0001-search.md"
+        self.repository.write(decision, POLICY.format("WS-ADR-0001"))
+        self.assertEqual([], self.repository.findings())
+        for wrong in ("WS-ADR-0002", "WS-AD-0001", "ADR-0001"):
+            with self.subTest(wrong=wrong):
+                self.repository.write(decision, POLICY.format(wrong))
+                self.assertRejected("A02B_PREFIX")
+
     def test_a_valid_archive_record_passes(self) -> None:
         self.repository.write(
             "docs/98.archive/01.superseded/old-policy.md",

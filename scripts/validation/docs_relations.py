@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Check the Requirement's Verification Links owners against the Architecture Description.
+"""Check the Requirement's Verification Links owners against the architecture.
 
-DOC-09 keeps one writer per relation. The Architecture Description's Requirement
-Disposition table writes which current AD and accepted ADRs answer each
-requirement; the Requirement's Verification Links table repeats those rows and
+DOC-09 keeps one writer per relation. One table writes which architecture document
+answers each requirement: the Adoption Boundaries of the current structure (a `WS-AD`),
+or the Requirement Disposition of a Stage 02 description that still has it; the Requirement's Verification Links table repeats those rows and
 derives its Architecture owners column from it with
 `scripts/docs/derive-requirement-owners.py`. This check only reads.
 """
@@ -28,6 +28,8 @@ from document_identity import declared_requirement_ids
 from markdown_links import local_markdown_link_paths
 from document_scope import current_scope, read_text
 from common_relations import semantic_relations
+from policy_paths import moved_design_ids
+from task_promotion import AUTHORITY_STAGES
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()
@@ -37,7 +39,11 @@ REGISTRY = "docs/99.templates/registry.json"
 PROFILES = ("sdlc:requirement", "sdlc:architecture-description")
 REQUIREMENT_HEADING = "### Verification Links"
 ARCHITECTURE_HEADING = "#### Requirement Disposition"
-OWNER_ID = re.compile(r"^(?:AD-\d{4}|ADR-\d{4})$")
+# The current structure (Stage 00) answers requirements under its own heading.
+WORKSPACE_PROFILE = "governance:workspace-architecture"
+WORKSPACE_HEADING = "#### Adoption Boundaries"
+WORKSPACE_ARCHITECTURE = "docs/00.workspace/02.architecture/"
+OWNER_ID = re.compile(r"^(?:WS-)?ADR?-\d{4}$")
 DECLARED_REQUIREMENT = re.compile(
     r"^\s*[-*]\s+\*\*(REQ-\d{4}-(?:FR|IF|NFR)-\d{4})\b", re.MULTILINE
 )
@@ -99,14 +105,27 @@ def _has_heading(text: str, heading: str) -> bool:
     )
 
 
+def _carries_owners(root: Path, description: str) -> bool:
+    text = (root / description).read_text(encoding="utf-8")
+    return _has_heading(text, owner_heading(description))
+
+
+def owner_heading(description: str) -> str:
+    """The heading of the requirement table in this architecture document."""
+
+    if description.startswith(WORKSPACE_ARCHITECTURE):
+        return WORKSPACE_HEADING
+    return ARCHITECTURE_HEADING
+
+
 def relation_documents(
     root: Path = ROOT,
 ) -> tuple[tuple[tuple[str, ...], str, str] | None, str | None]:
-    """Find every current Requirement and the one Architecture Description.
+    """Find every current Requirement and the one architecture document that answers it.
 
     Every current Requirement carries its own Verification Links table; one
-    Architecture Description is the single writer of the Requirement
-    Disposition table. A project without an AD, such as a new derived project
+    architecture document is the single writer of the owners. A `WS-AD` takes part
+    only when it carries Adoption Boundaries. A project without an AD, such as a new derived project
     with a Requirement only, has no relation and is silent; an AD carrying the
     table with no current Requirement has orphaned rows and fails closed. Two ADs carrying the table, or an AD without a
     readable identity, is a problem, so the checks that depend on it fail
@@ -121,7 +140,7 @@ def relation_documents(
         for p in json.loads(registry.read_text(encoding="utf-8")).get("profiles", [])
     }
     documents: list[list[str]] = []
-    for profile_id in PROFILES:
+    for profile_id in (*PROFILES, WORKSPACE_PROFILE):
         current = [
             target
             for target in (profiles.get(profile_id) or {}).get("targets", [])
@@ -135,19 +154,27 @@ def relation_documents(
                 if path.is_file()
             )
         )
-    requirements, descriptions = documents
+    requirements, descriptions, current = documents
+    descriptions += [d for d in current if _carries_owners(root, d)]
     if not descriptions:
+        # Without this, a lost table would end the check in silence.
+        for path in requirements:
+            rows = table((root / path).read_text(encoding="utf-8"), REQUIREMENT_HEADING)
+            if rows and any(
+                OWNER_ID.match(owner.strip())
+                for row in rows[1]
+                for cell in row[1:2]
+                for owner in cell.split(",")
+            ):
+                return None, (
+                    f"{path}: names an architecture owner, but no current "
+                    f"description carries `{WORKSPACE_HEADING}`"
+                )
         return None, None
     if not requirements:
         # Disposition rows answer requirements; with none current they are
         # orphaned (DOC-09). An AD without the table has nothing to answer.
-        carrying = [
-            d
-            for d in descriptions
-            if _has_heading(
-                (root / d).read_text(encoding="utf-8"), ARCHITECTURE_HEADING
-            )
-        ]
+        carrying = [d for d in descriptions if _carries_owners(root, d)]
         return None, (
             f"{carrying[0]}: Requirement Disposition rows answer no current Requirement"
             if carrying
@@ -159,13 +186,7 @@ def relation_documents(
     matches = (
         descriptions
         if len(descriptions) == 1
-        else [
-            d
-            for d in descriptions
-            if _has_heading(
-                (root / d).read_text(encoding="utf-8"), ARCHITECTURE_HEADING
-            )
-        ]
+        else [d for d in descriptions if _carries_owners(root, d)]
     )
     if len(matches) != 1:
         return None, (
@@ -184,6 +205,11 @@ def relation_documents(
         return None, (
             f"{description}: the Architecture Description has no readable artifact_id"
         )
+    status = parsed.fields.get("status")
+    if description.startswith(WORKSPACE_ARCHITECTURE) and (
+        status is None or str(status.value).strip() != "active"
+    ):
+        return None, f"{description}: names requirement owners but is not active"
     return (tuple(requirements), description, str(field.value).strip()), None
 
 
@@ -222,6 +248,10 @@ def current_owners(root: Path) -> set[str]:
         fields = _metadata(path)
         if fields.get("status") == "accepted" and fields.get("artifact_id"):
             owners.add(fields["artifact_id"])
+    for path in (root / WORKSPACE_ARCHITECTURE).glob("0[12].*/0*.md"):
+        fields = _metadata(path)
+        if fields.get("status") == "active" and fields.get("artifact_id"):
+            owners.add(fields["artifact_id"])
     return owners
 
 
@@ -229,7 +259,7 @@ def disposition_rows(root: Path) -> list[list[str]] | None:
     pair = relation_pair(root)
     if pair is None:
         return None
-    parsed = table((root / pair[1]).read_text(encoding="utf-8"), ARCHITECTURE_HEADING)
+    parsed = table((root / pair[1]).read_text(encoding="utf-8"), owner_heading(pair[1]))
     return None if parsed is None else parsed[1]
 
 
@@ -247,6 +277,27 @@ def disposition_owners(root: Path = ROOT) -> dict[str, set[str]] | None:
                     item.strip() for item in row[1].split(",")
                 )
     return owners
+
+
+def record_authority(
+    package: Path, declared: set[str], owners: dict[str, set[str]] | None
+) -> tuple[set[str], dict[str, set[str]] | None]:
+    """The numbers and owners that a Spec Package can cite.
+
+    A finished record, whose Tasks are all closed, keeps a moved design's number;
+    follow it to its owner.
+    """
+
+    states = [
+        _metadata(path).get("status") for path in (package / "01.tasks").glob("*.md")
+    ]
+    if not states or set(states) - {"completed", "cancelled"}:
+        return declared, owners
+    moved = {o: n for o, n in moved_design_ids().items() if n in declared}
+    return declared | set(moved), owners and {
+        requirement: named | {o for o, n in moved.items() if n in named}
+        for requirement, named in owners.items()
+    }
 
 
 # A link to a Spec Package, its Spec or its Plan, or a SPEC or Plan ID, names
@@ -393,7 +444,7 @@ def downstream_findings(root: Path = ROOT) -> list[str]:
             if not OWNER_ID.match(owner) or owner not in current:
                 findings.append(
                     f"{ARCHITECTURE}: Requirement Disposition owner `{owner}` for "
-                    f"{row[0]} is not the current AD or an accepted ADR"
+                    f"{row[0]} is not a current description or an accepted decision"
                 )
     texts = {path: (root / path).read_text(encoding="utf-8") for path in requirements}
     declared_by = {path: declared_requirement_ids(text) for path, text in texts.items()}
@@ -456,7 +507,7 @@ def downstream_findings(root: Path = ROOT) -> list[str]:
 
 
 AUTHORITY_ID = re.compile(
-    r"\b(?:ADR|AD)-\d{4}\b|\bREQ-\d{4}(?:-(?:FR|IF|NFR)-\d{4})?\b"
+    r"\b(?:WS-)?ADR?-\d{4}\b|\bREQ-\d{4}(?:-(?:FR|IF|NFR)-\d{4})?\b"
 )
 STALE_STATUSES = {"superseded", "deprecated"}
 # Sources may contain retained historical citations. Only explicit normative
@@ -576,7 +627,7 @@ def superseded_authorities(root: Path = ROOT) -> set[str]:
     found: set[str] = set()
     archive = root / "docs/98.archive/01.superseded"
     sources = list(archive.rglob("*.md"))
-    for stage in ("docs/01.requirements", "docs/02.architecture"):
+    for stage in AUTHORITY_STAGES:
         sources.extend((root / stage).rglob("*.md"))
     for path in sources:
         text = path.read_text(encoding="utf-8")
@@ -607,7 +658,7 @@ def superseded_reference_findings(root: Path = ROOT) -> list[str]:
         findings.extend(
             _current_authority_findings(spec.relative_to(root), text, stale, spec=True)
         )
-    for stage in ("docs/01.requirements", "docs/02.architecture"):
+    for stage in AUTHORITY_STAGES:
         for path in sorted((root / stage).rglob("*.md")):
             relative = path.relative_to(root)
             scope = current_scope(root)

@@ -1,6 +1,6 @@
 ---
 title: "Template Catalog"
-version: "7.1.10"
+version: "7.2.0"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
@@ -26,8 +26,9 @@ Stage 99는 registry, machine-readable schema, 재사용 가능한 문서 양식
 
 Stage 00 governance 문서는 rules, controls, roles, provider 차이, 재사용
 가능한 절차를 정의합니다; provider adapter는 policy owner가 되지 않습니다.
-Stage 01은 검증 가능한 이해관계자 요구사항을 기록합니다. Stage 02는 현재
-Architecture Description과 지속적인 ADR을 소유합니다. Stage 03은 경계가
+Stage 01은 검증 가능한 이해관계자 요구사항을 기록합니다. Stage 02는 아직
+구현하지 않은 설계의 Architecture Description과 ADR을 소유하고, 구현된 구조와
+결정은 `docs/00.workspace/02.architecture/`가 소유합니다. Stage 03은 경계가
 정해진 Spec Package와 그 하위의 Plan, Task, native contract를 소유합니다.
 Stage 05는 Guide, Operations Policy, Runbook, Incident, Postmortem을
 소유합니다. Stage 90은 non-authoritative한 Audit, Research, Data 증거를
@@ -38,9 +39,9 @@ route record는 metadata-only로 남습니다. Stage 99는 지원되는 모든 f
 현재 양식과 target을 정의하는 것은 이 요약이 아니라 선택된 Registry profile입니다.
 
 P03의 common/local glossary와 workspace architecture·maintenance는
-[Product Architecture](../02.architecture/README.md)의 accepted 결정이
-정한 독립 owner를 path identity로 등록합니다. Workspace view는 제품 AD의
-요구사항 배분 표를 복제하지 않으며, 공통 정의와 로컬 바인딩도 각각 한 양식에만 둡니다.
+독립 owner를 path identity로 등록합니다. Workspace view와 workspace decision은
+파일 번호와 같은 `WS-AD-####`, `WS-ADR-####`를 쓰고, 답하는 요구사항은 번호로만
+적습니다. 공통 정의와 로컬 바인딩도 각각 한 양식에만 둡니다.
 
 ###### Audience
 
@@ -372,8 +373,8 @@ TemplateDefinition, QA-STAGES-1)의 범위는 profile 대신 실제 저장소 �
 | repository-vocabulary | 4.0.1 | adopted | 2026-12-22 | 1 |
 | TemplateDefinition | 18.0.0 | adopted | 2026-11-20 | 2 |
 | QA-STAGES-1 | 1.0.0 | approved | 2026-11-12 | 1 |
-| workspace-document-role-design | 4.0.0 | adopted | 2026-11-17 | 32 |
-| WORKSPACE-DOCUMENT-CORE | 2.0.0 | adopted | 2026-12-23 | 4 |
+| workspace-document-role-design | 4.0.0 | adopted | 2026-11-17 | 33 |
+| WORKSPACE-DOCUMENT-CORE | 2.1.0 | adopted | 2026-12-31 | 4 |
 
 공통 문서 양식을 따르는 역할들은 조건부 H2를 두지 않으며, 이전 조건부 절과 관련 문서 링크는 등록된 H3로 옮깁니다. 검사는 H2와
 H3의 누락, 순서, 중복, 미등록 제목, 빈 내용과 선언된 표의 열 순서를 확인하고,
@@ -534,7 +535,7 @@ Stage 01–03에는 `superseded`, `deprecated`, `retired`, `rejected`, `cancelle
 상태의 문서가 남지 않습니다. 진행 중인 package 안의 `cancelled` Task만 예외입니다
 (`LIFECYCLE_NONCURRENT_STATUS`).
 
-`draft` 시작값을 갖는 17개 일반 작성 profile은 `initial_status: draft`를 명시하며,
+`draft` 시작값을 갖는 일반 작성 profile은 `initial_status: draft`를 명시하며,
 그 값은 등록된 양식의 frontmatter 시작값과 일치해야 합니다. Requirement, Spec, Plan처럼 상태 그래프에 검토 후 `draft` 복귀 전이가
 있어도 처음 작성한 초안의 출처를 보존합니다. status를 선언하지 않는 네 native runtime
 양식에는 이 값을 추측해 넣지 않습니다. `authorized_initial_statuses`는 별도 승인이

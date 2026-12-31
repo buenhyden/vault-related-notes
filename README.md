@@ -1,6 +1,6 @@
 ---
 title: "Vault Related Notes"
-version: "3.9.2"
+version: "3.9.3"
 type: "common/readme"
 status: "active"
 owner: "Project Maintainers"
@@ -137,7 +137,7 @@ npm run check            # 단일 원샷 풀 검증 (lint + typecheck + test:cov
 | `.agents/`, `.claude/`, `.codex/` | 공통 agent governance·role·skill·rule·hook(`.agents/`)과 Claude·Codex provider-native 투영 |
 | `docs/00.workspace/` | 워크스페이스(W) 계층 공통 정책(CI/CD, Git 워크플로우, 문서 프로토콜, 품질·승인 경계), 제어 평면 아키텍처, 환경 준비 정본 |
 | `docs/01.requirements/` | 제품 요구사항 패키지(`0001-project-intake.md`) |
-| `docs/02.architecture/` | 아키텍처 결정 기록(ADR) |
+| `docs/02.architecture/` | 아직 구현하지 않은 설계 |
 | `docs/03.specs/` | Spec Package와 그 안의 Spec, Plan, Task, 검증 증거 (`0042-vault-related-notes-plugin/` 등) |
 | `docs/05.operations/` | 운영 가이드(`01.guides/0003-qa-cicd-workflow.md`), 사건 기록 색인(`04.incidents/`) |
 | `docs/90.references/` | research, audit, data 패키지의 비권위 참고 증거 |
@@ -170,7 +170,8 @@ npm run check            # 단일 원샷 풀 검증 (lint + typecheck + test:cov
 - [Common agent governance](./.agents/README.md)
 - [GitHub repository surface](./.github/repository-surface.md)
 - Requirements hub (`docs/01.requirements/README.md`)
-- Architecture hub (`docs/02.architecture/README.md`)
+- 현재 구조 (`docs/00.workspace/02.architecture/README.md`)
+- 아직 구현하지 않은 설계 (`docs/02.architecture/README.md`)
 - Spec Packages (`docs/03.specs/README.md`)
 - Operations hub (`docs/05.operations/README.md`, QA 및 CI/CD 운영 가이드: `docs/05.operations/01.guides/0003-qa-cicd-workflow.md`)
 - Supporting reference evidence (`docs/90.references/README.md`)
