@@ -1,10 +1,10 @@
 ---
 title: "Vault Related Notes Architecture Description"
-version: "1.3.0"
+version: "1.3.1"
 type: "sdlc/architecture-description"
 status: "active"
 owner: "System Architect"
-updated: "2026-12-30"
+updated: "2026-12-31"
 layer: "architecture"
 artifact_id: "AD-0001"
 scope: {"subject": "Vault Related Notes", "layer": "product"}
@@ -18,6 +18,8 @@ scope: {"subject": "Vault Related Notes", "layer": "product"}
 #### Context and Boundaries
 
 ##### System Boundary
+
+The current document is [Plugin Structure](../../00.workspace/02.architecture/01.descriptions/0003-plugin-structure.md); this text is no longer edited. The owner table below stays in force until this document is deleted.
 
 Vault Related Notes is a desktop-only (`isDesktopOnly: true`) Obsidian (`1.5.0+`) plugin that shows notes related to the open Markdown note, and semantic search, from the Wiki's HTTPS API. This describes the source after `0.9.2`; `0.9.2` itself still reads Qdrant and starts the vault's search CLI.
 
@@ -112,56 +114,10 @@ All external boundaries are narrow, validated, and read-only.
 sends nothing: it clears the cache and takes the note out of the panel.
 `fileState` compares the local file's SHA-256 with the collected one.
 
-<!-- DIAGRAM:START id="plugin-runtime-lifecycle" type="sequence"
-mermaid:
-sequenceDiagram
-    participant V as RelatedView
-    participant O as Obsidian
-    participant P as RelatedNotesPlugin
-    participant W as wiki.ts
-    participant A as Wiki API
-    O->>P: onload()
-    P->>P: DEFAULTS + data.json
-    P->>O: register view/events
-    O->>P: file-open
-    opt 캐시에 결과가 없을 때
-        P->>W: wiki.related()
-        W->>A: POST /v1/related
-        A->>W: results, links
-        W->>P: fileState()
-        W->>P: items, edges
-    end
-    P->>V: render()
-    O->>P: onunload()
--->
-
-![Obsidian이 플러그인을 초기화하고 file-open 이벤트로 Wiki에 물어 패널에 결과를 그린 뒤 onunload로 끝나는 순서](assets/plugin-runtime-lifecycle.svg)
-
-<!-- DIAGRAM:END -->
-
 ###### Plugin Data Pipeline Diagram
 
 The panel and the semantic search use the same connection and exclusions. Both answers pass the
 exclusion check, and a note this vault lacks is hidden, before anything is shown.
-
-<!-- DIAGRAM:START id="plugin-data-pipeline" type="architecture"
-mermaid:
-flowchart LR
-    note["열린 노트<br/>active / pinned"] ==> related["관련 노트 요청<br/>wiki.related"]
-    saved["설정·비밀값<br/>settings / secrets"] ==> config["연결·제외 준비<br/>wikiCall / wikiFilter"]
-    query["검색어<br/>SearchModal"] ==> search["검색 요청<br/>wiki.search"]
-    config ==> related
-    config ==> search
-    related ==> gate["제외·존재 검사<br/>excluded / fileState"]
-    search ==> gate
-    gate ==>|PANEL| shape["정렬·그래프 변환<br/>filterGraph / layout"]
-    gate ==>|SEARCH| output["화면·링크 출력<br/>list / svg / link"]
-    shape ==> output
--->
-
-![열린 노트와 검색어가 연결·제외 설정과 함께 Wiki에 요청되고 제외·존재 검사를 지나 그래프, 목록과 링크로 출력되는 처리 흐름](assets/plugin-data-pipeline.svg)
-
-<!-- DIAGRAM:END -->
 
 ##### Failure and Recovery
 

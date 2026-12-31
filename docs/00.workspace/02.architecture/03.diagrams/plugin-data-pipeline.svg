@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg width="960" height="384" viewBox="0 0 960 384" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" id="plugin-data-pipeline-root">
+<svg data-mermaid="cb3c977dc6cdd5a82b1baf13bcc945727d0cd8374865503cb3fdfad096e20a43" width="960" height="384" viewBox="0 0 960 384" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" id="plugin-data-pipeline-root">
 <title id="title">플러그인 데이터 처리 흐름</title>
 <desc id="desc">열린 노트와 검색어는 연결·제외 설정과 함께 Wiki에 요청되고, 제외와 존재 검사를 지난 결과만 화면과 링크로 나간다.</desc>
 <defs>

@@ -3021,6 +3021,7 @@
         "docs/00.workspace/05.environment/README.md",
         "docs/00.workspace/02.architecture/README.md",
         "docs/00.workspace/02.architecture/01.descriptions/README.md",
+        "docs/00.workspace/02.architecture/02.decisions/README.md",
         "docs/00.workspace/06.maintenance/README.md"
       ],
       "required_keys": [

@@ -1,10 +1,10 @@
 ---
 title: "Wiki Only Search"
-version: "1.0.0"
+version: "1.0.1"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "System Architect"
-updated: "2026-12-30"
+updated: "2026-12-31"
 layer: "architecture"
 artifact_id: "ADR-0032"
 initial_authorization: "SPEC-0072-TSK-0001"
@@ -15,6 +15,8 @@ scope: {"subject": "Vault Related Notes", "layer": "product"}
 ## 내용 계약
 
 ### 입력과 전제
+
+The current document is [Wiki Only Search](../../00.workspace/02.architecture/02.decisions/0001-wiki-only-search.md); this text is no longer edited.
 
 [ADR-0031](0031-wiki-search-source.md) added the Wiki as a second source beside Qdrant so that the two could be compared. The Wiki collects the vault's pushed notes and answers from this computer.
 

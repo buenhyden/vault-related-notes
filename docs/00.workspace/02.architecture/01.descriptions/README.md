@@ -1,6 +1,6 @@
 ---
 title: "Workspace Architecture Descriptions"
-version: "1.2.0"
+version: "1.2.1"
 type: "common/readme"
 status: "active"
 owner: "System Architect"
@@ -17,7 +17,7 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 ##### Purpose
 
-현재 `Vault Related Notes` 파생 워크스페이스의 제어 평면과 플러그인 개발·검증·배포 도구 체인의 구조·흐름·상태 소유자를 설명하는 binding view를 담습니다.
+현재 `Vault Related Notes` 파생 워크스페이스의 제어 평면과 플러그인 개발·검증·배포 도구 체인, 그리고 플러그인의 구조·흐름·상태 소유자를 설명하는 binding view를 담습니다.
 템플릿 유지보수 모드 전용 흐름과 파생 모드 바인딩의 경계를 구분해 표시합니다.
 
 ###### Audience
@@ -43,8 +43,8 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 | Path | Purpose |
 | --- | --- |
 | [0001-workspace-control-plane.md](./0001-workspace-control-plane.md) | 거버넌스·검증·프로바이더·공유 상태 제어 평면 (`WS-AD-0001`) |
-| [0002-plugin-dev-and-delivery-workspace.md](./0002-plugin-dev-and-delivery-workspace.md) | Vault Related Notes 플러그인 개발·QA·CI/CD·BRAT 릴리스 워크스페이스 바인딩과 배포 흐름 다이어그램 (`WS-AD-0002`) |
-| [assets](./assets/) | 다이어그램 SVG; 원본 Mermaid는 삽입한 문서의 `DIAGRAM:START` 주석에 있음 |
+| [0002-plugin-dev-and-delivery-workspace.md](./0002-plugin-dev-and-delivery-workspace.md) | Vault Related Notes 플러그인 개발·QA·CI/CD·BRAT 릴리스 워크스페이스 바인딩 (`WS-AD-0002`) |
+| [0003-plugin-structure.md](./0003-plugin-structure.md) | 플러그인의 구성 요소, 경계, 흐름, 불변 조건과 감수한 위험 (`WS-AD-0003`) |
 
 ##### Owners
 

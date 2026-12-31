@@ -1,6 +1,6 @@
 ---
 title: "Documentation Protocol"
-version: "21.0.1"
+version: "21.1.0"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -128,7 +128,7 @@ follow section 5.
 | R79 | Document verification | Run `python3 scripts/validation/documents.py contracts --mode all`, `python3 scripts/validation/documents.py cross-links`, and `python3 scripts/validation/readiness.py doc-readiness`; confirm each governed path resolves once, active links target current authority, the Archive index, or a former Stage 98 body as a Git-history reference, no redirect, compatibility copy, or unregistered output surface remains, no replaced or withdrawn document remains current authority, Stage 03 holds only packages with unfinished work or completed ones whose retention reason a Task records, and every retained document follows its profile (Verification). | `scripts/validation/documents.py`; `scripts/validation/readiness.py` (Verification) | none |
 | R80 | A governed path the working tree changes against `HEAD` | A changed status moves only along an edge its profile declares; a new document starts at a status no declared edge reaches; a relocated document keeps the lifecycle of its previous path; a path that cannot be paired with exactly one previous path, or resolved to one profile, is reported rather than passed; an edit to a native-format path is not a lifecycle movement (Verification). | `scripts/validation/transitions.py` (Verification) | none |
 | R81 | A narrower profile rule or a Stage 98 Tombstone | A registered profile may define a narrower language, lifecycle, or evidence rule for its artifact family; Stage 98 Tombstones remain exceptional, are reviewed against their Registry profile, and do not create general Archive, redirect, or active-stage link behavior (Exceptions). | manual review | none |
-| R82 | A document shows a diagram, or a change alters what one shows | The Mermaid source in the `DIAGRAM:START` comment is the only source; the change that alters the described flow updates the comment and re-exports the SVG in the same commit, within nine nodes (Authoring and language). | `scripts/validation/documents.py contracts` for the block form; `cross-links` for the SVG, its labels, the node limit and a flowchart's arrow count; manual review that the source matches the code | none |
+| R82 | A document shows a diagram, or a change alters what one shows | The Mermaid source in the `DIAGRAM:START` comment is the only source; the change that alters the described flow updates the comment and re-exports the SVG in the same commit, within nine nodes (Authoring and language). | `scripts/validation/documents.py contracts` for the block form; `cross-links` for the SVG, its folder, section, index entry, digest, labels, the node limit and a flowchart's arrow count; manual review that the source matches the code | none |
 | R83 | A design in `docs/02.architecture/` is implemented or withdrawn | Before the implementing Spec Package completes, its lasting meaning moves to `docs/00.workspace/` as section 2 states and the design leaves the tree; `docs/02.architecture/` keeps only what is not implemented (section 2). | manual review; `scripts/validation/docs_relations.py`, only for the owners of requirements | The Promotion Map of the Plan and the Task record of the move (section 2). |
 
 The rule text below is canonical; this table is its index.
@@ -245,7 +245,8 @@ folder that already carries `####-slug` or `YYYY` keeps its name, and a
 folder is created only when it holds a document. The numbered layout is:
 Stage 00 `01.project`, `02.architecture`, `03.process`, `04.quality`,
 `05.environment` and `06.maintenance`;
-Stage 02 `01.descriptions` and `02.decisions`; each Spec Package
+Stage 02 and the architecture folder of Stage 00 `01.descriptions`,
+`02.decisions` and `03.diagrams`, which holds only SVG files; each Spec Package
 `01.tasks` and `02.contracts`; Stage 05 `01.guides`, `02.policies`,
 `03.runbooks` and `04.incidents`; Stage 90 `01.research`, `02.audits` and
 `03.data`; Stage 98 `01.superseded`, `02.retired`, `03.resolved` and
@@ -734,17 +735,31 @@ receipt; Spec states acceptance and Tasks link verification evidence to it.
   lifecycle check keeps it consistent.
 
 A diagram in a governed document has one source: the Mermaid text in the HTML
-comment directly above its image. The SVG beside it is generated output.
+comment directly above its image. The SVG is generated output.
 
 - The block is a `DIAGRAM:START` comment that carries `id`, `type` and, after a
   `mermaid:` line, the source; then the image; then a `DIAGRAM:END` comment. The
-  `id` is unique kebab-case, and the image is `assets/<id>.svg` in the document's
-  own folder. The document contract check accepts only this form and reports any
-  other HTML comment.
+  `id` is unique kebab-case, and the image is `03.diagrams/<id>.svg` in the
+  architecture folder of the stage. The document contract check accepts only this
+  form and reports any other HTML comment.
 - A diagram and its SVG live in the stage that owns what they show: the
   current structure in `docs/00.workspace/`, an open design in
-  `docs/02.architecture/`. An
-  `assets/` folder holds only SVG files.
+  `docs/02.architecture/`. The `03.diagrams/` folder of its architecture holds
+  all SVG files of the stage and nothing else. It exists from the first diagram on.
+- The `type` says what the diagram shows and so where an architecture document
+  shows it, after the text that says the same and without a heading of its own:
+
+  | `type` | Shows | Current structure | Design |
+  | --- | --- | --- | --- |
+  | `context` | The boundary, users and outside systems | Context | Context and Boundaries |
+  | `architecture` | Parts, folders, layers and dependencies | Structure | Structure |
+  | `process` | Ordered steps, requests and states | Runtime | Normal Flow |
+  | `recovery` | What fails and how it comes back | Runtime | Failure and Recovery |
+
+  A policy shows a diagram beside the rule it draws. A decision shows none; the
+  description of the structure it chose does.
+- The document's owner owns its diagrams. When text and diagram disagree, the text
+  holds. No diagram is needed where text or a table is enough.
 - A diagram has at most nine nodes; split a larger one.
 - The source never contains two hyphens followed by `>`, which would close the
   HTML comment. Use `==>` in a flowchart and `->>` in a sequence diagram.
@@ -752,14 +767,17 @@ comment directly above its image. The SVG beside it is generated output.
 - A change to code, a workflow or a document that alters what a diagram shows
   updates the comment and re-exports the SVG in the same commit, with the
   `diagram-design` Skill (import from Mermaid, then export to SVG). Never edit
-  the SVG alone. When the Skill is unavailable, update the comment and name the
-  stale SVG in the owning Task as a blocker.
+  the SVG alone. When the Skill is unavailable, the change waits and the owning
+  Task names the blocker.
 - `python3 scripts/validation/documents.py cross-links`, which also runs at commit,
-  fails on a missing, unused or repeated SVG, on more than nine nodes, and when
-  the SVG lacks a label of the source. For a flowchart it also fails on a label
-  only the SVG has and on another arrow count. A moved arrow, and a message
-  removed from a sequence diagram, need review.
-- A new or removed diagram also updates the folder README that lists it.
+  fails on a missing, unused or repeated SVG, on a wrong folder or section, on a
+  diagram that the architecture README does not list, on more than nine nodes, and
+  when the SVG lacks a label of the source. For a flowchart it also fails on a
+  label only the SVG has and on another arrow count. After an export, write
+  the SHA-256 of the source to `data-mermaid` on the root element of the SVG; the
+  check fails when the source changed since and prints the value. Whether the
+  drawing is right needs review.
+- A new or removed diagram also updates the table in the architecture README.
 
 ###### 5. Current-only retention and Archive boundary
 

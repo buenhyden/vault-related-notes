@@ -1,6 +1,6 @@
 ---
 title: "Architecture Placement"
-version: "0.1.0"
+version: "0.1.1"
 type: "sdlc/plan"
 status: "approved"
 owner: "System Architect"
@@ -59,7 +59,7 @@ SPEC-0075 is merged.
 | Work Unit | Outcome | Depends On | Owner | Write Scope | Acceptance | Checks |
 | --- | --- | --- | --- | --- | --- | --- |
 | WU1 | The rules, the decision form, the checks and their tests | none | System Architect | the paths under Scope, without the five documents | AC-0001 | SPEC-0076-PLAN-0001-CHK-0001 |
-| WU2 | The baseline description, the decision record, and a note in each of the five documents | WU1 | System Architect | `docs/00.workspace/02.architecture/**`, `docs/01.requirements/**`, `docs/02.architecture/**` | AC-0002 | SPEC-0076-PLAN-0001-CHK-0002 |
+| WU2 | The baseline description, the decision record, a note in each of the five documents, and one folder and one section rule for diagrams | WU1 | System Architect | `docs/00.workspace/02.architecture/**`, `docs/01.requirements/**`, `docs/02.architecture/**`, `docs/00.workspace/03.process/0002-documentation-protocol.md`, `docs/99.templates/registry.json`, `CONTRIBUTING.md`, `scripts/lib/diagram_blocks.py`, `scripts/validation/docs_topology.py` and the tests of the two scripts | AC-0002 | SPEC-0076-PLAN-0001-CHK-0002 |
 | WU3 | The links to the new documents and the deletion of the five documents | WU2 | System Architect | the paths under Scope | AC-0002 | SPEC-0076-PLAN-0001-CHK-0002 |
 
 ##### Work Units
@@ -110,7 +110,7 @@ The baseline description takes the components, boundaries, flows, invariants, tr
 
 After the move, WU3 deletes these documents:
 
-- `docs/02.architecture/01.descriptions/0001-vault-related-notes-architecture.md` and the two diagrams in `docs/02.architecture/01.descriptions/assets/`
+- `docs/02.architecture/01.descriptions/0001-vault-related-notes-architecture.md`; WU2 moved its two diagrams
 - `docs/02.architecture/02.decisions/0029-plugin-build-and-delivery.md`
 - `docs/02.architecture/02.decisions/0030-confirmed-index-update.md`
 - `docs/02.architecture/02.decisions/0031-wiki-search-source.md`
