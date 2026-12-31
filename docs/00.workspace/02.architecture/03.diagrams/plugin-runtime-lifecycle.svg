@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg width="960" height="600" viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" id="plugin-runtime-lifecycle-root">
+<svg data-mermaid="53950d3625408004b696989c438a8d32774a77ecfcf392e097f81f136346f57a" width="960" height="600" viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" id="plugin-runtime-lifecycle-root">
 <title id="title">플러그인 수명주기</title>
 <desc id="desc">Obsidian이 플러그인을 초기화하고 file-open 이벤트가 Wiki 요청과 화면 갱신으로 이어진 뒤 onunload로 끝난다.</desc>
 <defs>

@@ -6,22 +6,28 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from scripts.lib.diagram_blocks import compare, diagram_findings, without_sources
+from scripts.lib.diagram_blocks import (
+    compare,
+    diagram_findings,
+    source_digest,
+    without_sources,
+)
 from scripts.lib.document_projection import _markdown_projection
 
 ROOT = Path(__file__).resolve().parents[3]
 FLOW = 'flowchart LR\n    a["One<br/>x"] ==>|GO| b["Two"]'
 SVG = (
-    '<svg xmlns="http://www.w3.org/2000/svg"><path marker-end="url(#a)"/>'
+    f'<svg xmlns="http://www.w3.org/2000/svg" data-mermaid="{source_digest(FLOW)}">'
+    '<path marker-end="url(#a)"/>'
     "<text>One</text><text>x</text><text>GO</text><text>Two</text></svg>"
 )
-BLOCK = """<!-- DIAGRAM:START id="a-flow" type="sequence"
+BLOCK = """<!-- DIAGRAM:START id="a-flow" type="process"
 mermaid:
 sequenceDiagram
     A->>B: call
 -->
 
-![A calls B](assets/a-flow.svg)
+![A calls B](03.diagrams/a-flow.svg)
 
 <!-- DIAGRAM:END -->"""
 
@@ -40,7 +46,9 @@ class DiagramBlockTests(unittest.TestCase):
         for name, body in {
             "plain comment": "<!-- note -->",
             "comment beside a block": f"{BLOCK}\n\n<!-- note -->",
-            "image of another id": BLOCK.replace("assets/a-flow", "assets/b-flow"),
+            "image of another id": BLOCK.replace(
+                "03.diagrams/a-flow", "03.diagrams/b-flow"
+            ),
             "no source": BLOCK.replace("mermaid:\n", ""),
             "no end": BLOCK.replace("<!-- DIAGRAM:END -->", ""),
             "source closes the comment": BLOCK.replace("A->>B", "A-->>B"),
@@ -56,6 +64,7 @@ class DiagramBlockTests(unittest.TestCase):
         many = "\n".join(f'    n{i}["N{i}"]' for i in range(10))
         for expected, source, svg in (
             ("label missing", FLOW.replace("Two", "Three"), SVG),
+            ("source changed", FLOW.replace("a[", "c["), SVG),
             ("label only", FLOW, SVG.replace("</svg>", "<text>Old</text></svg>")),
             ("1 arrows", FLOW + "\n    b ==> a", SVG),
             ("10 nodes", f"flowchart LR\n{many}", SVG),
@@ -77,9 +86,12 @@ class DiagramBlockTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             folder = root / "docs/02.architecture"
-            (folder / "assets").mkdir(parents=True)
-            (folder / "assets/a-flow.svg").write_bytes(b"\xff\xfe")
-            (folder / "a.md").write_text(BLOCK, encoding="utf-8")
+            (folder / "03.diagrams").mkdir(parents=True)
+            (folder / "03.diagrams/a-flow.svg").write_bytes(b"\xff\xfe")
+            (folder / "README.md").write_text("`a-flow`", encoding="utf-8")
+            (folder / "a.md").write_text(
+                f"##### Normal Flow\n\n{BLOCK}", encoding="utf-8"
+            )
             found = diagram_findings(root)
         self.assertEqual(1, len(found), found)
         self.assertIn("not UTF-8", found[0])
@@ -96,8 +108,8 @@ class DiagramBlockTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             folder = root / "docs/02.architecture"
-            (folder / "assets").mkdir(parents=True)
-            (folder / "assets/unused.svg").write_text(SVG, encoding="utf-8")
+            (folder / "03.diagrams").mkdir(parents=True)
+            (folder / "03.diagrams/unused.svg").write_text(SVG, encoding="utf-8")
             (folder / "a.md").write_text(f"{BLOCK}\n\n{BLOCK}\n", encoding="utf-8")
             (folder / "b.md").write_text(
                 f"````\n```\n```\n{BLOCK}\n````\n", encoding="utf-8"
@@ -106,6 +118,44 @@ class DiagramBlockTests(unittest.TestCase):
         self.assertEqual(2, found.count("SVG is missing"), found)
         self.assertEqual(1, found.count("id used in"), found)
         self.assertEqual(1, found.count("no document shows"), found)
+
+    def test_folder_section_and_index_follow_the_type(self) -> None:
+        source = "sequenceDiagram\n    A->>B: call"
+        svg = (
+            f'<svg xmlns="http://www.w3.org/2000/svg" data-mermaid="'
+            f'{source_digest(source)}"><text>A</text><text>B</text>'
+            "<text>call</text></svg>"
+        )
+        link = BLOCK.replace("](03.", "](../03.")
+        good = f"#### Structure\n\n#### Runtime\n\n##### Search\n\n{link}\n"
+        for expected, name, body, index in (
+            (None, "01.descriptions", good, "`a-flow`"),
+            ("belongs in", "01.descriptions", good.replace("Runtime", "X"), "`a-flow`"),
+            (
+                "unknown type",
+                "01.descriptions",
+                good.replace("process", "x"),
+                "`a-flow`",
+            ),
+            ("not in the architecture README", "01.descriptions", good, ""),
+            (
+                "SVG is not in",
+                "01.descriptions",
+                good.replace("../03.", "03."),
+                "`a-flow`",
+            ),
+            ("a decision shows no", "02.decisions", good, "`a-flow`"),
+        ):
+            with self.subTest(expected), tempfile.TemporaryDirectory() as directory:
+                home = Path(directory) / "docs/00.workspace/02.architecture"
+                (home / name).mkdir(parents=True)
+                (home / "03.diagrams").mkdir()
+                (home / "03.diagrams/a-flow.svg").write_text(svg, encoding="utf-8")
+                (home / "README.md").write_text(index, encoding="utf-8")
+                (home / name / "0001-a.md").write_text(body, encoding="utf-8")
+                found = diagram_findings(Path(directory))
+                self.assertEqual(0 if expected is None else 1, len(found), found)
+                self.assertIn(expected or "", "".join(found))
 
 
 if __name__ == "__main__":

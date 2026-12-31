@@ -1,10 +1,10 @@
 ---
 title: "Plugin Build and Delivery"
-version: "1.3.0"
+version: "1.3.1"
 type: "sdlc/architecture-decision"
 status: "accepted"
 owner: "System Architect"
-updated: "2026-12-30"
+updated: "2026-12-31"
 layer: "architecture"
 artifact_id: "ADR-0029"
 scope: {"subject": "Vault Related Notes", "layer": "product"}
@@ -14,6 +14,8 @@ scope: {"subject": "Vault Related Notes", "layer": "product"}
 ## 내용 계약
 
 ### 입력과 전제
+
+The current document is [Plugin Structure](../../00.workspace/02.architecture/01.descriptions/0003-plugin-structure.md); this text is no longer edited.
 
 [REQ-0001](../../01.requirements/0001-project-intake.md) chose TypeScript, the Obsidian plugin API, npm, Node 26 for build and tests, GitHub Releases installed by BRAT, a read-only Qdrant key and no network beyond the configured Qdrant and the local search CLI.
 

@@ -16,7 +16,7 @@ from document_contracts import (
     load_registry,
     resolve_profile,
 )
-from diagram_blocks import DIAGRAM_ROOTS
+from diagram_blocks import DIAGRAM_FOLDERS
 from docs_scan import (
     DOCUMENT_CONTRACT_REGISTRY,
     ROOT,
@@ -300,22 +300,9 @@ def validate_docs_subfolder_registry() -> list[str]:
         rel = path.relative_to(ROOT).as_posix()
         if any(path_matches_authorized_subfolder(pattern, rel) for pattern in patterns):
             continue
-        # Diagram SVGs sit beside their document (Documentation Protocol R82).
-        if (
-            path.name == "assets"
-            and rel.startswith(DIAGRAM_ROOTS)
-            and (
-                rel.removesuffix("assets") in DIAGRAM_ROOTS
-                or any(
-                    path_matches_authorized_subfolder(
-                        pattern, PurePosixPath(rel).parent.as_posix()
-                    )
-                    for pattern in patterns
-                )
-            )
-            and all(
-                child.suffix == ".svg" and child.is_file() for child in path.iterdir()
-            )
+        # The one folder of diagram SVGs of each stage (Documentation Protocol R82).
+        if rel in DIAGRAM_FOLDERS.values() and all(
+            child.suffix == ".svg" and child.is_file() for child in path.iterdir()
         ):
             continue
         errors.append(

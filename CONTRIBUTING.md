@@ -67,7 +67,7 @@ main                ← product integration & release branch (PR-only merge)
 
 - 새 lifecycle 문서(01, 02, 03, 05, 90)는 `docs/99.templates/registry.json`에서 profile과 form을 먼저 확인해야 합니다.
 - SDLC transitions: [SDLC Gates](docs/00.workspace/03.process/0006-sdlc-gates.md)
-- 다이어그램: 플러그인 수명주기·데이터 흐름·배포 흐름을 바꾸는 변경은 같은 커밋에서 해당 문서의 `DIAGRAM:START` 주석(원본 Mermaid)과 `assets/<id>.svg`를 함께 갱신하세요. SVG만 고치지 않습니다. 배포 흐름은 [워크스페이스 아키텍처](docs/00.workspace/02.architecture/README.md)의 `WS-AD-0002`에, 수명주기와 데이터 처리 흐름은 [제품 아키텍처](docs/02.architecture/README.md)의 `AD-0001`에 있고, 규칙은 문서 프로토콜 R82가 소유합니다.
+- 다이어그램: 플러그인 수명주기·데이터 흐름·배포 흐름을 바꾸는 변경은 같은 커밋에서 해당 문서의 `DIAGRAM:START` 주석(원본 Mermaid)과 `docs/00.workspace/02.architecture/03.diagrams/<id>.svg`를 함께 갱신하세요. SVG의 `data-mermaid`에는 원본의 해시를 적습니다(검사가 값을 알려 줍니다). SVG만 고치지 않습니다. 그림의 목록은 [현재 아키텍처](docs/00.workspace/02.architecture/README.md)에 있고, 규칙은 문서 프로토콜 R82가 소유합니다.
 - 문서 프로토콜: [`docs/00.workspace/03.process/0002-documentation-protocol.md`](docs/00.workspace/03.process/0002-documentation-protocol.md)
 
 ## Governance References

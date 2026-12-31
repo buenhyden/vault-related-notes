@@ -1,6 +1,6 @@
 ---
 title: "Workspace Architecture"
-version: "2.0.0"
+version: "2.0.1"
 type: "common/readme"
 status: "active"
 owner: "System Architect"
@@ -17,7 +17,7 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 ##### Purpose
 
-현재 `Vault Related Notes` 파생 워크스페이스(`workspace_mode: "derived"`)의 거버넌스·검증·에이전트·메모리 제어 평면(`WS-AD-0001`)과 플러그인 개발·QA·CI/CD·BRAT 릴리스 워크스페이스 바인딩(`WS-AD-0002`)을 설명합니다. 구현된 제품의 구조와 결정도 이곳이 소유하며, 작업환경의 설명과는 다른 파일에 적습니다.
+현재 `Vault Related Notes` 파생 워크스페이스(`workspace_mode: "derived"`)의 거버넌스·검증·에이전트·메모리 제어 평면(`WS-AD-0001`)과 플러그인 개발·QA·CI/CD·BRAT 릴리스 워크스페이스 바인딩(`WS-AD-0002`), 플러그인의 구조(`WS-AD-0003`)와 Wiki만 쓰는 검색의 결정(`WS-ADR-0001`)을 설명합니다. 구현된 제품의 구조와 결정도 이곳이 소유하며, 작업환경의 설명과는 다른 파일에 적습니다.
 아직 구현하지 않은 설계는 [설계 허브](../../02.architecture/README.md)에 둡니다.
 
 ###### Audience
@@ -44,6 +44,19 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 | Path | Purpose |
 | --- | --- |
 | [01.descriptions](./01.descriptions/) | 현재 구조와 소유 관계 설명 |
+| [02.decisions](./02.decisions/) | 구현된 결정과 거절한 선택 |
+| [03.diagrams](./03.diagrams/) | `docs/00.workspace/` 문서의 다이어그램 SVG |
+
+###### Diagrams
+
+원본 Mermaid는 그림을 보여 주는 문서의 `DIAGRAM:START` 주석에 있고, 규칙은
+[문서 작성 절차](../03.process/0002-documentation-protocol.md)의 R82가 소유합니다.
+
+| id | 보여 주는 것 | 문서와 절 |
+| --- | --- | --- |
+| `plugin-runtime-lifecycle` | 플러그인 시작부터 관련 노트 표시, 종료까지의 순서 | `WS-AD-0003`, Runtime |
+| `plugin-data-pipeline` | 열린 노트와 검색어가 화면과 링크가 되기까지의 흐름 | `WS-AD-0003`, Runtime |
+| `plugin-delivery-pipeline` | 소스 편집부터 BRAT 설치까지의 배포 흐름 | `WS-AD-0002`, Runtime |
 
 ##### Owners
 
@@ -71,7 +84,7 @@ System Architect가 현재 구조 설명을 소유합니다. 유지 절차는
 
 설명은 `governance:workspace-architecture`(`WS-AD-####`), 결정은
 `governance:workspace-decision`(`WS-ADR-####`) 양식으로 쓰고, 번호는 파일 번호와
-같게 합니다. 결정은 `02.decisions/`에 두며, 이 폴더는 첫 결정과 함께 만듭니다.
+같게 합니다. 결정은 `02.decisions/`에 둡니다.
 제품의 기준선 설명은 `###### Adoption Boundaries` 아래에 요구사항 번호, 소유 문서와
 맡은 구성 요소의 세 칸 표를 둡니다. 요구사항의 소유 검사가 이 표를 읽습니다.
 정책 정의를 복제하지 않고 해당 소유자를 연결합니다.

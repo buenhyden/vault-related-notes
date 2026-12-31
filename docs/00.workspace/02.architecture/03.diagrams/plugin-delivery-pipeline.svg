@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg width="960" height="312" viewBox="0 0 960 312" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="plugin-delivery-pipeline-title plugin-delivery-pipeline-desc" id="plugin-delivery-pipeline-root">
+<svg data-mermaid="5d6c85021833fc0e695c67964ac4008a0572e418e8bc0e34e6350f35a74963ea" width="960" height="312" viewBox="0 0 960 312" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="plugin-delivery-pipeline-title plugin-delivery-pipeline-desc" id="plugin-delivery-pipeline-root">
 <title id="plugin-delivery-pipeline-title">플러그인 배포 흐름</title>
 <desc id="plugin-delivery-pipeline-desc">소스 편집은 로컬 검사, Git 훅과 PR CI를 지나 병합되고, 버전 태그가 릴리스 검증과 BRAT 설치로 이어진다.</desc>
 <defs>

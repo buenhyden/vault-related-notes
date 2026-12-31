@@ -1,6 +1,6 @@
 ---
 title: "Architecture Hub"
-version: "5.0.0"
+version: "5.0.1"
 type: "common/readme"
 status: "active"
 owner: "System Architect"
@@ -39,8 +39,8 @@ Stage 02는 아직 구현하지 않은 설계와 그 결정만 소유합니다. 
 
 | Path | Purpose |
 | --- | --- |
-| [01.descriptions](./01.descriptions/) | 옮길 제품 아키텍처 설명서 (`AD-0001`)와 플러그인 수명주기·데이터 처리 흐름 다이어그램(`assets/`) |
-| [02.decisions](./02.decisions/) | 02.decisions |
+| [01.descriptions](./01.descriptions/) | 삭제를 기다리는 옛 제품 아키텍처 설명서 (`AD-0001`); 현재 문서는 [WS-AD-0003](../00.workspace/02.architecture/01.descriptions/0003-plugin-structure.md) |
+| [02.decisions](./02.decisions/) | 삭제를 기다리는 옛 결정 문서; 현재 문서는 [WS-ADR-0001](../00.workspace/02.architecture/02.decisions/0001-wiki-only-search.md) |
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
 
