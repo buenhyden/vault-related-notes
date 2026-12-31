@@ -28,6 +28,18 @@ class SkillPackageGraphTests(unittest.TestCase):
             self.assertTrue(any("missing.md" in item for item in findings), findings)
             self.assertTrue(any("orphan.md" in item for item in findings), findings)
 
+    def test_example_that_nothing_links_is_found(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            package = Path(directory) / "probe"
+            (package / "examples").mkdir(parents=True)
+            entry = package / "SKILL.md"
+            entry.write_text("[Example](./examples/used.md)\n", encoding="utf-8")
+            (package / "examples/used.md").write_text("Used\n", encoding="utf-8")
+            (package / "examples/orphan.md").write_text("Orphan\n", encoding="utf-8")
+            findings = SKILL_QUALITY.governed_skill_bundle_findings([entry])
+            self.assertEqual(1, len(findings), findings)
+            self.assertIn("orphan.md", findings[0])
+
     def test_reachable_cycle_is_finite_and_not_orphaned(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             package = Path(directory) / "probe"

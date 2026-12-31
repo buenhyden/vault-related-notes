@@ -1,6 +1,6 @@
 ---
 title: "Workspace Maintenance"
-version: "2.3.7"
+version: "2.3.8"
 type: "governance/workspace-maintenance"
 status: "active"
 owner: "Ops Manager"
@@ -205,6 +205,15 @@ its actual target, result and remaining conditions.
    rather than treating an old execution record as operating policy.
    Rebaselining or hiding a record from default reads is not physical erasure.
    A broader cleanup remains with its named owner and approved exact targets.
+
+9. When a session start says that a week passed without a report to the
+   template, follow the Skill `template-feedback`. Only the user switches the
+   reports on or off; `.agents/config/template-feedback.json` notes the choice,
+   the day and the commit of the last report. Registering an issue is an
+   external action. The user's instruction to switch the reports on approves
+   it, not the file: one report a week, to the template's repository that the
+   user names when the report is due, and nothing else. Ask when the
+   instruction is missing or withdrawn.
 
 #### Validation
 

@@ -1,6 +1,6 @@
 ---
 title: "Workspace Control Plane"
-version: "1.1.3"
+version: "1.1.4"
 type: "governance/workspace-architecture"
 status: "active"
 owner: "System Architect"
@@ -51,7 +51,7 @@ measurements, or Task progress.
 | Human and agent workspace policy | Project, process, quality, and environment owners under Stage 00 (`docs/00.workspace/**`) | Governance Architect for its named W-layer policies; Security Engineer owns Data Handling; [SDLC](../../03.process/0007-sdlc.md) Responsibility Layers names each owner and layer |
 | Current workspace architecture | This control-plane view (`WS-AD-0001`) and [WS-AD-0002](0002-plugin-dev-and-delivery-workspace.md) under `docs/00.workspace/02.architecture/01.descriptions/` | System Architect; product requirements stay in Stage 01 |
 | Current workspace maintenance | `docs/00.workspace/06.maintenance/0001-workspace-maintenance.md` | Ops Manager; the linked policy owner retains each operating rule |
-| Common agent execution, enforcement, and machine contracts | `.agents/governance/`, `.agents/config/` (`interaction-policy.json`, `shared-memory-contract.json`, `workspace-runtime-profile.json`), `.agents/roles/`, `.agents/skills/`, and reusable prompt contracts | Canonical A/I owners; provider surfaces route here rather than copying meaning |
+| Common agent execution, enforcement, and machine contracts | `.agents/governance/`, `.agents/config/` (`interaction-policy.json`, `shared-memory-contract.json`, `workspace-runtime-profile.json`; `template-feedback.json` is a record, not a contract), `.agents/roles/`, `.agents/skills/`, and reusable prompt contracts | Canonical A/I owners; provider surfaces route here rather than copying meaning |
 | Native provider metadata | Independent Claude (`.claude/**`), Codex (`.codex/**`), and Antigravity (`.agents/hooks.json`, `.agents/rules/antigravity-workspace.md`, `.agents/agents/code-reviewer.md`) adapters | Provider Support and native source owners; configured output is not runtime observation |
 | Current product and execution records | Stage 01 Requirements, Stage 02 designs that are not implemented yet, Stage 03 Spec Packages, and Stage 05 Operations | Assigned stage roles; the owning Spec Task records execution evidence |
 | Governance validation toolset | Hash lock in `scripts/setup/validation-env.lock`; workspace-owned `.workspace-env/venv` (Python `3.14.11`) and `.workspace-env/node-tools` | [Environment Readiness](../../05.environment/0001-environment-readiness.md) and `scripts/ws.sh` |

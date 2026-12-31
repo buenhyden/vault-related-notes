@@ -134,16 +134,42 @@ class SkillCatalogAgreementTests(unittest.TestCase):
             original = GOVERNED_SKILLS / "ops-sop/SKILL.md"
             text = original.read_text(encoding="utf-8")
             self.assertIn('  status: "active"', text)
-            entry.write_text(
-                text.replace('  status: "active"', '  status: "retired"'),
-                encoding="utf-8",
-            )
             paths = [
                 entry if path == original else path for path in governed_skill_files()
             ]
-            findings = skill_quality.governed_skill_catalog_findings(paths, CATALOG)
-        self.assertEqual(1, len(findings))
-        self.assertIn("retired", findings[0])
+            for status in ("retired", "draft"):
+                with self.subTest(status=status):
+                    entry.write_text(
+                        text.replace('  status: "active"', f'  status: "{status}"'),
+                        encoding="utf-8",
+                    )
+                    findings = skill_quality.governed_skill_catalog_findings(
+                        paths, CATALOG
+                    )
+                    self.assertEqual(1, len(findings))
+                    self.assertIn(f"status is '{status}'", findings[0])
+
+    def test_a_draft_skill_needs_no_catalog_row(self) -> None:
+        """A new Skill starts as a draft, which the catalog may not offer yet."""
+
+        source = (GOVERNED_SKILLS / "ops-sop/SKILL.md").read_text(encoding="utf-8")
+        source = source.replace('name: "ops-sop"', 'name: "new-skill"')
+        with tempfile.TemporaryDirectory() as directory:
+            draft = Path(directory) / "new-skill/SKILL.md"
+            draft.parent.mkdir()
+            paths = [*governed_skill_files(), draft]
+            rows = (("draft", 0), ("in-review", 0), ("active", 1), ("retired", 1))
+            for status, found in rows:
+                with self.subTest(status=status):
+                    draft.write_text(
+                        source.replace('status: "active"', f'status: "{status}"'),
+                        encoding="utf-8",
+                    )
+                    findings = skill_quality.governed_skill_catalog_findings(
+                        paths, CATALOG
+                    )
+                    self.assertEqual(found, len(findings), findings)
+                    self.assertTrue(all("no catalog row" in f for f in findings))
 
     def test_an_unreadable_catalog_is_reported_rather_than_passed(self) -> None:
         findings = skill_quality.governed_skill_catalog_findings(

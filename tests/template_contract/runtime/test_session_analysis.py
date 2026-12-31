@@ -1511,6 +1511,53 @@ class AnalysisTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("Session analysis: last run failed", result.stdout)
 
+    def test_both_providers_session_start_print_the_feedback_notice(self) -> None:
+        root = self.base / "feedback"
+        script = ".agents/skills/template-feedback/scripts/template-feedback.py"
+        record = root / ".agents/config/template-feedback.json"
+        for name in (script, ".claude/hooks/session-start.sh"):
+            (root / name).parent.mkdir(parents=True)
+            shutil.copy2(ROOT / name, root / name)
+        record.parent.mkdir(parents=True)
+        git(root, "init", "-q", "-b", "main")
+        hooks = json.loads((ROOT / ".codex/hooks.json").read_text())["hooks"]
+        codex = [
+            h["command"]
+            for entry in hooks["SessionStart"]
+            for h in entry["hooks"]
+            if "template-feedback.py" in h["command"]
+        ]
+        self.assertEqual(len(codex), 1)
+        env = {**os.environ, "CLAUDE_PROJECT_DIR": str(root)}
+        for enabled in (True, False):
+            record.write_text(
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "enabled": enabled,
+                        "repository": "",
+                        "reported": "2026-01-01",
+                        "commit_id": "0" * 40,
+                    }
+                ),
+                encoding="utf-8",
+            )
+            hook = f'bash "{root}/.claude/hooks/session-start.sh"'
+            for command in (hook, codex[0]):
+                with self.subTest(enabled=enabled, command=command):
+                    result = subprocess.run(
+                        ["bash", "-c", command],
+                        cwd=root,
+                        env=env,
+                        capture_output=True,
+                        text=True,
+                        timeout=30,
+                        check=False,
+                    )
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    lines = result.stdout.count("Template feedback:")
+                    self.assertEqual(lines, int(enabled), result.stdout)
+
     def test_timer_plan_and_removal_work_without_claude(self) -> None:
         base = self.base / "config"
         saved = os.environ.get("XDG_CONFIG_HOME")

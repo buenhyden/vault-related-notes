@@ -1,6 +1,6 @@
 ---
 title: "Codex Runtime Surface"
-version: "3.3.4"
+version: "3.3.5"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
@@ -27,7 +27,7 @@ Codex-native 동작을 변경하는 유지 관리자, 그리고 Codex 런타임 
 
 여기서 관리하는 파일은 이 안내 문서, 네이티브 원본
 [role-projections.json](./role-projections.json), 생성된 `agents/*.toml`,
-native 기억만 끄는 [config.toml](./config.toml), 폴더 router·질문 횟수 제한·세션 수집·요청 intake hook을 두는 [hooks.json](./hooks.json)입니다. 채택 범위와
+native 기억만 끄는 [config.toml](./config.toml), 폴더 router·질문 횟수 제한·수정 뒤 확인·세션 수집·분석과 template-feedback notice·요청 intake hook을 두는 [hooks.json](./hooks.json)입니다. 채택 범위와
 네이티브 역할의 모델·권한 경계는
 [Provider Support Matrix](../.agents/governance/provider-support.md)가 소유합니다.
 루트 `AGENTS.md`에서 공통 거버넌스로 진입하고, 저장소 루트에서 작업 디렉터리까지
@@ -55,7 +55,7 @@ native 기억만 끄는 [config.toml](./config.toml), 폴더 router·질문 횟�
 | [role-projections.json](./role-projections.json) | 모델·effort·권한·Skill 설정과 선택 제한의 단일 네이티브 원본 |
 | [agents/](./agents/) | 정규 역할별 하나의 네이티브 어댑터 |
 | [config.toml](./config.toml) | `[memories]` 생성·사용을 끄는 프로젝트 설정. 다른 key는 검증에서 거부 |
-| [hooks.json](./hooks.json) | 폴더 router, 질문 횟수 제한, `apply_patch` 뒤의 `edit-check.py` 모양·린트 확인, 세션 수집, 분석 notice와 별도 UserPromptSubmit 요청 intake. 사건과 관측 경계는 [Provider Support](../.agents/governance/provider-support.md)가 소유하며 다른 hook은 검증에서 거부 |
+| [hooks.json](./hooks.json) | 폴더 router, 질문 횟수 제한, `apply_patch` 뒤의 `edit-check.py` 모양·린트 확인, 세션 수집, 분석 notice, template-feedback notice와 별도 UserPromptSubmit 요청 intake. 사건과 관측 경계는 [Provider Support](../.agents/governance/provider-support.md)가 소유하며 다른 hook은 검증에서 거부 |
 
 ##### Classification
 
@@ -100,6 +100,9 @@ Codex는 작업 디렉터리 아래의 폴더 `AGENTS.md`를 스스로 읽지 �
 명시적 intake를 사용하며 CLI 관측을 Desktop·SSH·Cloud 성공으로 확대하지 않습니다.
 `SessionStart`의 두 번째 hook은 `scripts/harness/session-analysis.py notice`를 호출해
 예약 분석이 실패·정체·지연됐을 때만 한 줄을 출력합니다(Requirements item 12).
+세 번째 hook은 `template-feedback` Skill의 스크립트를 `notice`로 호출해, 켜져 있고
+마지막 등록에서 7일이 지났을 때, 또는 유효한 결정이 기록되지 않아 사용자에게
+물어야 할 때만 한 줄을 출력합니다.
 Claude 훅은 여기서 결코 재생(replay)되지 않습니다. 가장 가까운 파일의
 지시문 discovery, 프로젝트 신뢰(trust), 계정 모델 액세스, 네이티브
 invocation, 권한 시행은 정적 파싱과는 다른 런타임 증거를 필요로 합니다.

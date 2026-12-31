@@ -681,7 +681,7 @@ CODEX_CONFIG = {"memories": {"generate_memories": False, "use_memories": False}}
 
 
 def validate_codex_hooks(path: Path, errors: list[str]) -> None:
-    """Check the exact adopted router, capture, intake and analysis hooks."""
+    """Check the exact adopted router, capture, intake and notice hooks."""
 
     if not path.is_file() or path.is_symlink():
         errors.append(".codex/hooks.json must exist and run only the adopted hooks")
@@ -694,8 +694,8 @@ def validate_codex_hooks(path: Path, errors: list[str]) -> None:
     if hooks != CODEX_HOOKS:
         errors.append(
             ".codex/hooks.json must configure exactly the shared folder-router "
-            "hooks, question budget, edit check, session capture, native request intake and "
-            "analysis notice"
+            "hooks, question budget, edit check, session capture, native request intake, "
+            "analysis notice and template-feedback notice"
         )
 
 
