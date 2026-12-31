@@ -1,6 +1,6 @@
 ---
 title: "Spec Packages"
-version: "8.0.46"
+version: "8.0.47"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
@@ -22,6 +22,7 @@ Stage 03은 현재 governed된 구현 단위인 Spec Package를 담습니다. �
 선택적인 native interface contract를 함께 유지합니다.
 
 ###### Audience
+
 소유자, 아키텍트, 구현자, 리뷰어, 운영자가 이 stage를 사용해 하나의 경계가 정해진
 변경을 승인하고 검증합니다.
 
@@ -43,40 +44,6 @@ Stage 03은 현재 Spec Package를 담습니다. 각 package는 `spec.md`, `plan
 
 | Path | Purpose |
 | --- | --- |
-| [0042-vault-related-notes-plugin](./0042-vault-related-notes-plugin/) | Vault Related Notes Plugin Migration |
-| [0045-derived-contract-suite](./0045-derived-contract-suite/) | Derived Contract Suite Cleanup |
-| [0046-agent-surface-refresh](./0046-agent-surface-refresh/) | Agent Surface Refresh |
-| [0047-contract-suite-in-ci](./0047-contract-suite-in-ci/) | Contract Suite in CI and Open Policy Conflicts |
-| [0048-hook-portability-and-model-parity](./0048-hook-portability-and-model-parity/) | Hook Portability and Model Parity |
-| [0049-document-form-deduplication](./0049-document-form-deduplication/) | Document Form Deduplication |
-| [0050-one-form-and-one-heading](./0050-one-form-and-one-heading/) | One Form and One Heading |
-| [0051-guard-cmd-quoting](./0051-guard-cmd-quoting/) | Guard Reading of cmd Scripts |
-| [0052-prompt-contract-fit](./0052-prompt-contract-fit/) | Prompt Contracts That Fit Their Use |
-| [0053-question-budget-hook](./0053-question-budget-hook/) | Question Budget Enforced by Hooks |
-| [0054-qa-cicd-optimization](./0054-qa-cicd-optimization/) | QA and CI/CD Without Gaps or Repeats |
-| [0055-commit-stage-and-bundle-coverage](./0055-commit-stage-and-bundle-coverage/) | Faster Commit Checks and Bundle Coverage |
-| [0056-dead-foreign-leases](./0056-dead-foreign-leases/) | Dead Leases of Lost Workspaces |
-| [0057-plugin-view-coverage](./0057-plugin-view-coverage/) | Tested Plugin Views |
-| [0058-settings-diagnostics](./0058-settings-diagnostics/) | Settings That Show Real Failures |
-| [0059-panel-response-size](./0059-panel-response-size/) | Smaller Panel Responses |
-| [0060-python-314-toolchain](./0060-python-314-toolchain/) | Python 3.14 and Current Tools |
-| [0061-index-from-settings](./0061-index-from-settings/) | Index Update from the Settings |
-| [0062-design-system-and-ux-hardening](./0062-design-system-and-ux-hardening/) | Design System Alignment and Plugin UX Hardening |
-| [0063-search-ux-a11y-and-guide-activation](./0063-search-ux-a11y-and-guide-activation/) | Search Modal UX, Graph Accessibility, Similarity Threshold, and QA Guide Activation |
-| [0064-graph-and-panel-enhancements](./0064-graph-and-panel-enhancements/) | Graph View Upgrade and Panel Discovery Workflow Enhancements |
-| [0065-workspace-and-architecture-refresh](./0065-workspace-and-architecture-refresh/) | Workspace Governance Refresh and Dual-Layer Architecture Documentation |
-| [0066-exclusion-sync-and-diagrams](./0066-exclusion-sync-and-diagrams/) | Search CLI Exclusion Sync and Governed Diagrams |
-| [0067-theme-contrast](./0067-theme-contrast/) | Theme Contrast and 0.9.0 |
-| [0068-active-button-text](./0068-active-button-text/) | Active Button Text and 0.9.1 |
-| [0069-personal-bundle-separators](./0069-personal-bundle-separators/) | Personal Bundle Separators and 0.9.2 |
-| [0070-visible-hidden-characters](./0070-visible-hidden-characters/) | Visible Hidden Characters |
-| [0071-wiki-search-source](./0071-wiki-search-source/) | Wiki Search Source |
-| [0072-wiki-only-search](./0072-wiki-only-search/) | Wiki Only Search |
-| [0073-remove-unused-tools](./0073-remove-unused-tools/) | Remove Unused Tools |
-| [0074-oxfmt-and-edit-check](./0074-oxfmt-and-edit-check/) | Oxfmt and Edit Check |
-| [0075-python-checks](./0075-python-checks/) | Python Checks |
-| [0076-architecture-placement](./0076-architecture-placement/) | Architecture Placement |
-| [0077-template-feedback](./0077-template-feedback/) | Template Feedback |
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
 

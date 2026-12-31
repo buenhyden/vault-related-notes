@@ -1,6 +1,6 @@
 ---
 title: "Vault Related Notes"
-version: "3.9.4"
+version: "3.9.5"
 type: "common/readme"
 status: "active"
 owner: "Project Maintainers"
@@ -96,16 +96,16 @@ npm run dev              # esbuild 개발 번들 감시(watch) 모드
 npm run format           # oxfmt (TS/JS/CSS/JSON 모양 자동 정리)
 npm run lint             # oxfmt --check + oxlint --deny-warnings (pre-commit 자동 실행)
 npm run typecheck        # tsc --noEmit (TypeScript 7 타입 검사, pre-push 자동 실행)
-npm run test:unit        # 순수 단위 시험 (코어 + PR 트리아지, 빌드 없음, pre-push 자동 실행)
+npm run test:unit        # 순수 단위 시험 (core.ts + wiki.ts + PR 트리아지, 빌드 없음, pre-push 자동 실행)
 npm run test:integration # esbuild 번들 후 main.js 통합 시험
 npm run build            # typecheck 후 esbuild로 프로덕션 main.js 번들
 npm test                 # build:bundle + tests/application/ 전체(단위 + 통합)
-npm run test:coverage    # build:bundle + LCOV 커버리지 측정 (기준: src/core.ts 90%, 번들 main.js는 package.json의 coverageFloors)
-npm run check            # 단일 원샷 풀 검증 (lint + typecheck + test:coverage, 중복 실행 없음)
+npm run test:coverage    # build:bundle + LCOV 커버리지 측정 (기준: src/core.ts 90%, src/wiki.ts 90%, main.js 95%)
+npm run check            # 단일 원샷 풀 검증 (lint + typecheck + test:coverage + 로컬 커버리지 바닥값 검증)
 ```
 
-- **거버넌스·CI/CD 검증**: 저장소 문서·계약·워크플로우 검사는 `bash scripts/ws.sh validate`(또는 변경 범위 기준 `bash scripts/ws.sh validate --profile changed --base HEAD --stage author`)로 실행합니다. PR CI(`main` 대상)에서는 앱 및 `.github/scripts/` 영향 변경에 한해 `pre-commit` job이 정적 검증(`lint`, `typecheck`)을, `test-coverage` job이 단일 빌드·테스트·커버리지 검증을 담당합니다. `contract-tests` job은 모든 PR에서 저장소 계약 테스트 전체를 실행합니다. 상세 절차는 Stage 05 운영 가이드(`docs/05.operations/01.guides/0003-qa-cicd-workflow.md`)와 [Workspace commands](./scripts/README.md)를 따릅니다.
-- **플러그인 릴리스**: `manifest.json`과 `package.json`의 `version`을 동일하게 올려 `main`에 병합한 뒤, `v` 접두사 없는 동일 버전 태그(예: `0.5.2`)를 push합니다. 이 저장소의 유일한 릴리스 워크플로우인 `.github/workflows/plugin-release.yml`이 `main` 조상 여부·버전 일치·`lint-format`·`npm run lint`·`npm run typecheck`·`npm test`를 무캐시 클린 환경에서 검증한 뒤 `main.js`, `manifest.json`, `styles.css` 세 자산을 Draft GitHub Release에 올려 바이트 대조 후 공개합니다.
+- **거버넌스·CI/CD 검증**: 저장소 문서·계약·워크플로우 검사는 `bash scripts/ws.sh validate`(또는 변경 범위 기준 `bash scripts/ws.sh validate --profile changed --base HEAD --stage author`)로 실행합니다. PR CI(`main` 대상)에서는 앱 및 `.github/scripts/` 영향 변경에 한해 `ci-global.yml`의 `pre-commit` job이 정적 검증(`lint`, `typecheck`)을, `test-coverage` job이 단일 빌드·테스트·커버리지 검증을 담당합니다. 거버넌스·템플릿·워크플로우·스크립트 경로를 변경하는 PR에서는 `ci-template-contracts.yml`의 `contract-tests` job이 저장소 계약 테스트 전체를 실행합니다. 상세 절차는 Stage 05 운영 가이드(`docs/05.operations/01.guides/0003-qa-cicd-workflow.md`)와 [Workspace commands](./scripts/README.md)를 따릅니다.
+- **플러그인 릴리스**: `manifest.json`과 `package.json`의 `version`을 동일하게 올려 `main`에 병합한 뒤, `v` 접두사 없는 동일 버전 태그(예: `0.5.2`)를 push합니다. 이 저장소의 유일한 릴리스 워크플로우인 `.github/workflows/plugin-release.yml`이 Protected `environment: release` 경계 아래 `main` 조상 여부·버전 일치·`lint-format`·`npm run lint`·`npm run typecheck`·`npm test`를 무캐시 클린 환경에서 검증한 뒤 `main.js`, `manifest.json`, `styles.css` 세 자산을 Draft GitHub Release에 올려 바이트 대조 후 공개합니다.
 
 ###### Troubleshoot
 
@@ -131,14 +131,14 @@ npm run check            # 단일 원샷 풀 검증 (lint + typecheck + test:cov
 | `manifest.json`, `styles.css` | Obsidian 플러그인 manifest(`0.9.2`)와 패널 스타일시트(릴리스 자산; `main.js`는 빌드 산출물로 gitignore) |
 | `package.json`, `package-lock.json`, `tsconfig.json`, `.oxfmtrc.json`, `esbuild.config.mjs`, `.node-version`, `.python-version` | Node 26 npm 스크립트, 의존성 잠금(`esbuild`, `typescript`, `oxlint`, `oxfmt`, `obsidian`), 번들·타입·모양 설정, Node·Python 버전 고정 |
 | `.pre-commit-config.yaml`, `.cz.toml`, `.yamllint`, `.markdownlint-cli2.yaml`, `.ruff.toml`, `ty.toml`, `.shellcheckrc`, `.gitleaks.toml` | 로컬·CI 린트, 포맷, 시크릿 스캔, 커밋 컨벤션 설정 |
-| `.github/` | 활성 GitHub Actions 워크플로우 6종(`ci-global`, `ci-security`, `pr-lint`, `plugin-release`, `labeler`, `stale`), PR 트리아지 헬퍼(`scripts/triage-pr-review.mjs`), `CODEOWNERS`, `labeler.yml`, PR/Issue 양식, `repository-surface.md` |
+| `.github/` | 활성 GitHub Actions 워크플로우 7종(`ci-global`, `ci-template-contracts`, `ci-security`, `pr-lint`, `plugin-release`, `labeler`, `stale`), PR 트리아지·커버리지 헬퍼(`scripts/triage-pr-review.mjs`, `scripts/check-coverage-local.mjs`), `CODEOWNERS`, `labeler.yml`, PR/Issue 양식, `repository-surface.md` |
 | `scripts/` | `ws.sh` 통합 진입점과 `validation/`, `qa/`, `setup/`, `docs/`, `harness/`, `lib/` 자동화 스크립트 |
 | `AGENTS.md`, `CLAUDE.md`, 폴더별 `AGENTS.md` | 모든 AI provider용 루트 라우터 및 폴더별 역할 라우트 |
 | `.agents/`, `.claude/`, `.codex/` | 공통 agent governance·role·skill·rule·hook(`.agents/`)과 Claude·Codex provider-native 투영 |
 | `docs/00.workspace/` | 워크스페이스(W) 계층 공통 정책(CI/CD, Git 워크플로우, 문서 프로토콜, 품질·승인 경계), 제어 평면 아키텍처, 환경 준비 정본 |
 | `docs/01.requirements/` | 제품 요구사항 패키지(`0001-project-intake.md`) |
 | `docs/02.architecture/` | 아직 구현하지 않은 설계 |
-| `docs/03.specs/` | Spec Package와 그 안의 Spec, Plan, Task, 검증 증거 (`0042-vault-related-notes-plugin/` 등) |
+| `docs/03.specs/` | 열린 Spec Package(Spec, Plan, Task, 검증 증거); 완료된 패키지는 승격 확인 후 `git-history-only` 정책으로 은퇴 |
 | `docs/05.operations/` | 운영 가이드(`01.guides/0003-qa-cicd-workflow.md`), 사건 기록 색인(`04.incidents/`) |
 | `docs/90.references/` | research, audit, data 패키지의 비권위 참고 증거 |
 | `docs/98.archive/` | 공식 `deprecated` 문서 보관 및 disposition catalog; 이전 본문은 Git 이력으로 복구 |

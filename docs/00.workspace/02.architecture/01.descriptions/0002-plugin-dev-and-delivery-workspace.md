@@ -1,6 +1,6 @@
 ---
 title: "Plugin Development and Delivery Workspace"
-version: "1.1.10"
+version: "1.1.11"
 type: "governance/workspace-architecture"
 status: "active"
 owner: "System Architect"
@@ -48,7 +48,7 @@ of the plugin in [WS-AD-0003](0003-plugin-structure.md), and records no live run
 | Plugin unit and integration tests | `tests/application/` (`core.unit.test.mjs`, `plugin.integration.test.mjs`, `plugin.view.integration.test.mjs`, `wiki.unit.test.mjs`, `plugin.wiki.integration.test.mjs`, `plugin-harness.mjs`, `fixtures/exclusion-contract.json`) | Frontend Engineer; `tests/application/README.md` and `tests/application/triage-pr-review.unit.test.mjs` are owned by QA Inspector |
 | Repository contract tests | `tests/template_contract/**` executed via `scripts/qa/contract-shards.py` | QA Inspector |
 | Local Git hooks | `.pre-commit-config.yaml`, `.cz.toml`, `.gitmessage`, `scripts/harness/install-push-guard.sh`, `scripts/harness/git-hooks/pre-push`, `scripts/harness/protected-branch-push.py` | Governance Architect and Platform Engineer |
-| GitHub Actions CI/CD & PR governance | `.github/workflows/` (`ci-global.yml`, `ci-security.yml`, `pr-lint.yml`, `labeler.yml`, `stale.yml`, `plugin-release.yml`), `.github/scripts/triage-pr-review.mjs`, `.github/checks/check-coverage.sh`, `.github/CODEOWNERS`, `.github/labeler.yml`, `.github/PULL_REQUEST_TEMPLATE.md` | Infra DevOps and Governance Architect (`repository-surface.md` indexes the GitHub surface) |
+| GitHub Actions CI/CD & PR governance | `.github/workflows/` (`ci-global.yml`, `ci-template-contracts.yml`, `ci-security.yml`, `pr-lint.yml`, `labeler.yml`, `stale.yml`, `plugin-release.yml`), `.github/scripts/triage-pr-review.mjs`, `.github/scripts/check-coverage-local.mjs`, `.github/checks/check-coverage.sh`, `.github/CODEOWNERS`, `.github/labeler.yml`, `.github/PULL_REQUEST_TEMPLATE.md` | Infra DevOps and Governance Architect (`repository-surface.md` indexes the GitHub surface) |
 | Generated local build and coverage artifacts | `main.js` (gitignored production bundle), `coverage/lcov.info` (gitignored coverage output) | Creating build/test command; never committed to `main`, published only as release assets by `plugin-release.yml` |
 
 ##### Components and Flows
@@ -56,10 +56,10 @@ of the plugin in [WS-AD-0003](0003-plugin-structure.md), and records no live run
 The development loop separates fast zero-build static/unit feedback from single-pass
 bundle-and-coverage verification:
 
-1. **Authoring & Static Checks**: `npm run lint` (`oxfmt --check .`, then `oxlint --deny-warnings src tests/application esbuild.config.mjs .github/scripts`), `npm run typecheck` (`tsc --noEmit`), and `npm run test:unit` (Node 26 native TypeScript stripping against `src/core.ts` and `.github/scripts/triage-pr-review.mjs`).
-2. **Bundling & Integration Coverage**: `npm run build:bundle` (`node esbuild.config.mjs production`) compiles `src/main.ts`, `src/core.ts` and `src/wiki.ts` into `main.js` (the modules that stay outside the bundle are in [WS-AD-0003](0003-plugin-structure.md)). `npm run test:coverage` builds once, executes all `tests/application/` suites under `node --test --experimental-test-coverage`, and writes `coverage/lcov.info`. `npm run check` runs `lint` + `typecheck` + `test:coverage` in one non-redundant pass, and `.github/checks/check-coverage.sh` enforces `>= 90%` line coverage on `src/core.ts` and `coverageFloors["main.js"] = 90`.
-3. **PR Triage & Quality Gates**: opening or updating a PR against `main` triggers path-based checks in `ci-global.yml`, security checks in `ci-security.yml`, Conventional Commit PR title validation in `pr-lint.yml`, and trusted-base size/high-risk labeling in `labeler.yml` via `.github/scripts/triage-pr-review.mjs`.
-4. **Release Publication**: after bumping `manifest.json`, `package.json`, `package-lock.json`, `README.md`, and `CHANGELOG.md` on `main`, pushing a matching numeric Git tag (e.g. `0.9.2`, no `v` prefix) triggers `.github/workflows/plugin-release.yml`, which verifies `main` ancestry, version parity, `lint-format`, `oxfmt --check`, `oxlint`, `tsc`, and `npm test` in a clean checkout before uploading `main.js`, `manifest.json`, and `styles.css` to a Draft Release, comparing the uploaded files byte for byte (a mismatch would reach BRAT users), and publishing for BRAT.
+1. **Authoring & Static Checks**: `npm run lint` (`oxfmt --check .`, then `oxlint --deny-warnings src tests/application esbuild.config.mjs .github/scripts`), `npm run typecheck` (`tsc --noEmit`), and `npm run test:unit` (Node 26 native TypeScript stripping against `src/core.ts`, `src/wiki.ts`, and `.github/scripts/triage-pr-review.mjs`).
+2. **Bundling & Integration Coverage**: `npm run build:bundle` (`node esbuild.config.mjs production`) compiles `src/main.ts`, `src/core.ts` and `src/wiki.ts` into `main.js` (the modules that stay outside the bundle are in [WS-AD-0003](0003-plugin-structure.md)). `npm run test:coverage` builds once, executes all `tests/application/` suites under `node --test --experimental-test-coverage`, and writes `coverage/lcov.info`. `npm run check` runs `lint` + `typecheck` + `test:coverage` + `.github/scripts/check-coverage-local.mjs` in one non-redundant pass, matching `.github/checks/check-coverage.sh` (`>= 90%` line coverage on `src/core.ts` and `coverageFloors` `main.js: 95`, `src/wiki.ts: 90`).
+3. **PR Triage & Quality Gates**: opening or updating a PR against `main` triggers path-based checks in `ci-global.yml`, governance/script/workflow-scoped contract tests in `ci-template-contracts.yml`, security checks in `ci-security.yml`, Conventional Commit PR title validation in `pr-lint.yml`, and trusted-base size/high-risk labeling in `labeler.yml` via `.github/scripts/triage-pr-review.mjs`.
+4. **Release Publication**: after bumping `manifest.json`, `package.json`, `package-lock.json`, `README.md`, and `CHANGELOG.md` on `main`, pushing a matching numeric Git tag (e.g. `0.9.2`, no `v` prefix) triggers `.github/workflows/plugin-release.yml` under GitHub Actions `environment: release`, which verifies `main` ancestry, version parity, `lint-format`, `oxfmt --check`, `oxlint`, `tsc`, and `npm test` in a clean checkout before uploading `main.js`, `manifest.json`, and `styles.css` to a Draft Release, comparing the uploaded files byte for byte (a mismatch would reach BRAT users), and publishing for BRAT.
 
 #### Runtime
 
@@ -67,11 +67,11 @@ bundle-and-coverage verification:
 
 | Stage | Trigger / Command | Checks Executed | Failure Boundary |
 | --- | --- | --- | --- |
-| Local development | `npm run dev` / `npm run check` | Watch build or single-pass `oxfmt --check`, `oxlint`, `tsc --noEmit`, `esbuild`, `node:test`, LCOV coverage | Blocks local readiness until 0 lint warnings, 0 type errors, 100% passing tests, and `>= 90%` floors |
+| Local development | `npm run dev` / `npm run check` | Watch build or single-pass `oxfmt --check`, `oxlint`, `tsc --noEmit`, `esbuild`, `node:test`, LCOV coverage + `check-coverage-local.mjs` | Blocks local readiness until 0 lint warnings, 0 type errors, 100% passing tests, and `src/core.ts >= 90%`, `src/wiki.ts >= 90%`, `main.js >= 95%` floors |
 | Commit hook (`pre-commit`, `commit-msg`) | `git commit` | `plugin-lint` (`oxfmt --check`, `oxlint`), `ruff-check` and `ty` (Python), `markdownlint-cli2`, `check-json`, `gitleaks`, `validate-docs-schema` (`--stage commit`), Commitizen & merge/revert exception check | Blocks commit; `doc-readiness` and full `lifecycle-corpus` defer to PR |
 | Push hook (`pre-push`) | `git push` | `protected-branch-push.py` (refuses direct push to `main`), `plugin-pre-push` (`typecheck` + `test:unit`) | Blocks push before touching remote refs |
-| PR CI (`main`) | Pull request to `main` | `ci-global.yml` (`pre-commit` incl. `lint`/`typecheck`, `test-coverage` when app/`.github/scripts/` touched, 2-shard `contract-tests`, `ci-result`), `ci-security.yml` (`gitleaks`, `zizmor`, `actionlint`, `ruff-check`, `ty`), `pr-lint.yml`, `labeler.yml` | Blocks merge until all required checks pass |
-| Release tag (`[0-9]+.[0-9]+.[0-9]+`) | `git push origin <semver>` | `plugin-release.yml` clean-room verification, Draft Release asset upload, byte verification, publish | Aborts publication on ancestry, version, check, or asset mismatch |
+| PR CI (`main`) | Pull request to `main` | `ci-global.yml` (`pre-commit` incl. `lint`/`typecheck`, `test-coverage` when app/`.github/scripts/` touched, `ci-result`), path-scoped `ci-template-contracts.yml` (2-shard `contract-tests` on governance/script/workflow PRs), `ci-security.yml` (`gitleaks`, `zizmor`, `actionlint`, `ruff-check`, `ty`), `pr-lint.yml`, `labeler.yml` | Blocks merge until all required checks pass |
+| Release tag (`[0-9]+.[0-9]+.[0-9]+`) | `git push origin <semver>` | `plugin-release.yml` (`environment: release`) clean-room verification, Draft Release asset upload, byte verification, publish | Aborts publication on ancestry, version, check, or asset mismatch |
 
 From an edit to the installed plugin, the steps run in this order, and a failed CI sends the change back to the edit:
 
@@ -102,7 +102,7 @@ isolated inside the control plane described by [WS-AD-0001](0001-workspace-contr
 
 ##### Provider and CI Binding
 
-All 6 active GitHub Actions workflows run on GitHub-hosted `ubuntu-latest` runners with
+All 7 active GitHub Actions workflows run on GitHub-hosted `ubuntu-latest` runners with
 `npm ci --ignore-scripts` and pinned Node (`26.15.1`) / Python (`3.14.11`) runtimes.
 `labeler.yml` checks out the trusted base SHA with `persist-credentials: false` before
 running `.github/scripts/triage-pr-review.mjs` so fork or unreviewed PR code cannot

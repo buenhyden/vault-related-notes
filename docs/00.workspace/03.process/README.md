@@ -1,10 +1,10 @@
 ---
 title: "Workspace Process Policies"
-version: "2.0.5"
+version: "2.0.6"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
-updated: "2026-12-30"
+updated: "2026-12-31"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Workspace Process Policies
@@ -21,6 +21,7 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 사람과 에이전트가 함께 지키는 워크스페이스(W) 계층 정책입니다.
 
 ###### Audience
+
 워크스페이스 정책을 찾거나 바꾸는 사람과 에이전트.
 
 ###### Inputs and Outputs
@@ -30,8 +31,9 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 ##### Excluded Responsibilities
 
-에이전트 실행(A)과 실행 강제(I) 규칙은 `.agents/governance/`에, 제품 요구와
-구조는 Stage 01·02에, 운영 절차는 Stage 05에, 문서 형식은 Stage 99에, 실행
+에이전트 실행(A)과 실행 강제(I) 규칙은 `.agents/governance/`에, 제품 요구는
+Stage 01에, 아직 구현하지 않은 설계는 Stage 02에(현재 구현된 구조는
+`docs/00.workspace/02.architecture/`에), 운영 절차는 Stage 05에, 문서 형식은 Stage 99에, 실행
 상태는 현재의 Spec Package에 속합니다.
 
 #### Current Contents

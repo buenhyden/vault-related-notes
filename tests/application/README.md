@@ -1,6 +1,6 @@
 ---
 title: "Application Test Surface"
-version: "1.8.1"
+version: "1.8.2"
 type: "common/readme"
 status: "active"
 owner: "QA Inspector"
@@ -23,12 +23,14 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 `pre-push`가 `tsc --noEmit` + 순수 단위 테스트(`test:unit`)를 실행하며, CI에서는 `pre-commit` 잡의
 `verify-application`이 정적 검사(`npm run lint`, `npm run typecheck`)를, `test-coverage` 잡이
 `npm run test:coverage`와 커버리지 기준 검사를 단 한 번 실행해 중복 테스트를 방지합니다.
-기준은 두 가지입니다. `src/core.ts`는 90%이고, `src/main.ts`는 Obsidian 스텁과 가짜 DOM에서 빌드된
-번들 `main.js`로 재며 `package.json`의 `coverageFloors`가 바닥값을 정합니다. 번들에는 `core.ts`
+기준은 세 가지입니다. `src/core.ts`는 90%이고, `src/wiki.ts`(90%)와 Obsidian 스텁·가짜 DOM에서
+빌드된 번들 `main.js`(95%)는 `package.json`의 `coverageFloors`가 바닥값을 정하며, 로컬 `npm run check`도
+`.github/scripts/check-coverage-local.mjs`로 같은 기준을 강제합니다. 번들에는 `core.ts`와 `wiki.ts`
 코드도 들어 있으므로 `main.js` 수치는 `main.ts`만의 값이 아닙니다. 테스트를 추가해 수치가 오르면
 바닥값도 함께 올립니다.
 
 ###### Audience
+
 애플리케이션 동작을 추가하는 파생 프로젝트 관리자, 그리고 어떤 테스트가 재사용 가능한
 템플릿을 검증하는지 파생 애플리케이션을 검증하는지 판단하는 에이전트.
 
@@ -54,7 +56,7 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 | [triage-pr-review.unit.test.mjs](./triage-pr-review.unit.test.mjs) | 빌드 없이 `.github/scripts/triage-pr-review.mjs`를 직접 로드해 PR 크기 분류(lockfile 제외), 고위험 표면·이름 변경 감지, Job Summary 렌더링 및 `labeler.yml` trusted-base 체크아웃 경계를 검증하는 순수 단위 테스트(`npm run test:unit`) |
 | [plugin.integration.test.mjs](./plugin.integration.test.mjs) | 빌드된 `main.js`와 Obsidian 스텁 환경에서 번들 로딩, `onload`와 옛 설정·비밀값 정리, 설정 탭, `fileState`, `SearchModal`, `RelatedView` 동작을 검증하는 격리 통합 테스트(`npm run test:integration`) |
 | [plugin.view.integration.test.mjs](./plugin.view.integration.test.mjs) | 같은 번들의 목록·그래프 화면, 노드 끌기·확대·이동, 명령, 메뉴, 링크 복사, 검색 창, 설정 저장, 종료 처리를 가짜 DOM에서 검증하는 통합 테스트(`npm run test:integration`). 실제 화면 배치는 검증하지 않습니다 |
-| [wiki.unit.test.mjs](./wiki.unit.test.mjs) | 빌드 없이 `src/wiki.ts`를 직접 로드해 Wiki API의 요청, 제외 규칙, 상태별 안내, 오류와 제한 시간을 가짜 응답으로 검증하는 단위 테스트 |
+| [wiki.unit.test.mjs](./wiki.unit.test.mjs) | 빌드 없이 `src/wiki.ts`를 직접 로드해 Wiki API의 요청, 제외 규칙, 검색(`wiki.search`), 상태별 안내, 오류와 제한 시간을 가짜 응답으로 검증하는 단위 테스트(`npm run test:unit`) |
 | [plugin.wiki.integration.test.mjs](./plugin.wiki.integration.test.mjs) | 빌드된 `main.js`에서 패널, 검색 창, 설정과 Wiki 요청 횟수를 가짜 응답으로 검증하는 통합 테스트 |
 | [plugin-harness.mjs](./plugin-harness.mjs) | 통합 테스트 공용 번들 로더, Obsidian 스텁, 가짜 DOM과 가짜 Wiki 응답 |
 | [fixtures](./fixtures/) | 고정된 blog-data 제외 규칙 합성 픽스처 |
@@ -83,7 +85,7 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 플러그인 소스(`src/`), `.github/scripts/`, 또는 소비 계약이 바뀌면 `core.unit.test.mjs`,
 `triage-pr-review.unit.test.mjs`, `plugin.integration.test.mjs`, `plugin.view.integration.test.mjs`, `wiki.unit.test.mjs`, `plugin.wiki.integration.test.mjs`, `fixtures/`를 함께 갱신하고
 개발 중에는 `npm run test:unit` / `npm run test:integration`을, PR 전에는 중복 없는 단일 원샷
-`npm run check`(`lint` + `typecheck` + `test:coverage`)로 검증합니다.
+`npm run check`(`lint` + `typecheck` + `test:coverage` + `check-coverage-local.mjs`)로 검증합니다.
 
 #### Related Documents
 

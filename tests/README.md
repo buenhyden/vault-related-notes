@@ -1,6 +1,6 @@
 ---
 title: "Project Test Surface"
-version: "1.1.9"
+version: "1.1.10"
 type: "common/readme"
 status: "active"
 owner: "QA Inspector"
@@ -21,6 +21,7 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 소유하는 테스트로부터 분리합니다. 이 저장소는 계약 스위트(suite)와 Obsidian 플러그인 애플리케이션 테스트를 함께 유지합니다.
 
 ###### Audience
+
 테스트를 배치하는 파생 프로젝트의 관리자, 그리고 실패한 검사가 어느 트리에 속하는지
 판단하는 에이전트.
 
@@ -52,7 +53,7 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
 | [template_contract](./template_contract/) | active — 거버넌스·문서·런타임·딜리버리 계약 테스트 |
-| [application](./application/) | active — Vault Related Notes Obsidian 플러그인 단위(`core.unit.test.mjs`, `triage-pr-review.unit.test.mjs`) 및 번들 통합(`plugin.integration.test.mjs`, `plugin.view.integration.test.mjs`) 테스트 |
+| [application](./application/) | active — Vault Related Notes Obsidian 플러그인 단위(`core.unit.test.mjs`, `wiki.unit.test.mjs`, `triage-pr-review.unit.test.mjs`) 및 번들 통합(`plugin.integration.test.mjs`, `plugin.view.integration.test.mjs`, `plugin.wiki.integration.test.mjs`) 테스트 |
 
 ##### Classification
 
@@ -65,7 +66,7 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 애플리케이션 테스트를 실행 가능하게 만드는 스택 매니페스트와 함께 `application/`
 아래에 추가하고, `.github/checks/prepare-coverage.sh`가 커버리지 검사가 읽는
 아티팩트를 산출하도록 둡니다. 이 파생 저장소의 계약 테스트는 Linux나 WSL에서
-`python3 scripts/qa/contract-shards.py`로 실행하며, CI의 `contract-tests` 작업도 같은
+`python3 scripts/qa/contract-shards.py`로 실행하며, 거버넌스·템플릿·워크플로우·스크립트 경로를 바꾸는 PR에서 `ci-template-contracts.yml`의 `contract-tests` 작업도 같은
 명령을 `--part parallel`과 `--part serial`로 나누어 두 runner에서 씁니다. `template-feedback` Skill의 시험은 Skill 폴더에 있고 단독 실행 runner가 따로 실행합니다. 템플릿 모드에서는 `contract-tests` 리프(leaf)가 실행합니다.
 AI 에이전트의 검사 선택과 기록 절차는 [AGENTS.md](./AGENTS.md)가 안내합니다.
 
