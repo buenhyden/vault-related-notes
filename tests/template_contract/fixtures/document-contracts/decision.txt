@@ -1,3 +1,4 @@
+A sample for tests, not a document of this repository; the reader drops this line.
 ---
 title: "Sample Decision"
 version: "1.0.0"

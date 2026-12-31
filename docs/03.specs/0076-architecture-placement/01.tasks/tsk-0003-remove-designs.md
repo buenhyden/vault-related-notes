@@ -1,6 +1,6 @@
 ---
 title: "Removal of the Implemented Designs"
-version: "0.3.0"
+version: "0.3.1"
 type: "sdlc/task"
 status: "in-progress"
 owner: "System Architect"
@@ -54,6 +54,8 @@ System Architect owns the change; the project owner accepts the work.
 2026-12-31, not moved: the search command, its settings and output format, the Qdrant client and the steps of the index update, because the code is gone; the lists of functions, commands and interface features, because the code, `DESIGN.md` and `README.md` show them; the review and version history, because Git keeps it; the test and coverage figures, because `package.json` and `WS-AD-0002` state them.
 
 2026-12-31, comparison before the deletion: the independent reader found one valid sentence that no current document had, that the token goes into the request header only. It is in `WS-AD-0003` now. The reader also asked for three corrections of the Spec, the Plan and this record; they are made. `REQ-0001` still names the developer console for messages, although the code does not use it. That wording is older than this change and stays for its owner.
+
+2026-12-31, first hosted run of PR #85: three contract tests failed. Two counted the new sample decision of the tests as an ungoverned document; it is a text file now. One took its index row from the emptied Stage 02 and takes it from Stage 05 now. The selection of tests that ran before the commit did not hold these three.
 
 ###### Removed Documents
 
