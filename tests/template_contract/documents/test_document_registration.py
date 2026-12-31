@@ -36,6 +36,7 @@ UNGOVERNED_BY_CONTRACT: dict[str, str] = {
     "docs/90.references/AGENTS.md": "scripts/validation/root_router_contracts.py",
     "docs/99.templates/AGENTS.md": "scripts/validation/root_router_contracts.py",
     "scripts/AGENTS.md": "scripts/validation/root_router_contracts.py",
+    "src/AGENTS.md": "scripts/validation/root_router_contracts.py",
     "tests/AGENTS.md": "scripts/validation/root_router_contracts.py",
     "CONTRIBUTING.md": "scripts/validation/repo_metadata.py",
     "DESIGN.md": "scripts/validation/repo_metadata.py",

@@ -91,7 +91,7 @@ def is_link_source(path: str) -> bool:
     return path.endswith(".md") and (
         len(parts) == 1
         or parts[0] in {"docs", ".agents", ".claude", ".codex"}
-        or path in {"scripts/AGENTS.md", "tests/AGENTS.md"}
+        or path in {"scripts/AGENTS.md", "src/AGENTS.md", "tests/AGENTS.md"}
     )
 
 

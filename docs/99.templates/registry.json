@@ -3412,6 +3412,7 @@
         ".claude/README.md",
         ".codex/README.md",
         ".agents/evaluations/README.md",
+        "src/README.md",
         "tests/application/README.md",
         "tests/README.md"
       ],
@@ -7413,6 +7414,7 @@
       },
       "targets": [
         ".claude/agents/*.md",
+        ".claude/rules/*.md",
         ".agents/agents/*.md",
         ".agents/rules/*.md"
       ],
@@ -8132,6 +8134,7 @@
         "docs/90.references/AGENTS.md",
         "docs/99.templates/AGENTS.md",
         "scripts/AGENTS.md",
+        "src/AGENTS.md",
         "tests/AGENTS.md"
       ],
       "required_keys": [],
@@ -8543,6 +8546,7 @@
         "docs/90.references/CLAUDE.md",
         "docs/99.templates/CLAUDE.md",
         "scripts/CLAUDE.md",
+        "src/CLAUDE.md",
         "tests/CLAUDE.md"
       ],
       "required_keys": [],

@@ -12,6 +12,7 @@ the map is never chained. New records name the current path.
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -168,27 +169,34 @@ _TASKS = re.compile(r"^(docs/03\.specs/\d{4}-[a-z0-9-]+/)tasks/")
 MOVED_FILES[f"{WORKSPACE_POLICY_ROOT}01.project/vocabulary.md"] = (
     ".agents/knowledge/glossary.md"
 )
+
+
 # Implemented designs whose meaning moved out of Stage 02 (Documentation Protocol
-# section 2). A finished Spec Package keeps the number it was written with, and its
-# Promotion receipts keep the path.
+# section 2). Repository-specific relocations live in `.agents/config/project-binding.json`
+# so shared template libraries stay project-neutral; a finished Spec Package keeps the
+# number it was written with, and its Promotion receipts keep the path.
 # `former_paths` leaves these out: the current document is new, not the old file.
-MOVED_DESIGNS: dict[str, str] = {
-    "docs/02.architecture/01.descriptions/0001-vault-related-notes-architecture.md": (
-        "docs/00.workspace/02.architecture/01.descriptions/0003-plugin-structure.md"
-    ),
-    "docs/02.architecture/02.decisions/0029-plugin-build-and-delivery.md": (
-        "docs/00.workspace/02.architecture/01.descriptions/0003-plugin-structure.md"
-    ),
-    "docs/02.architecture/02.decisions/0030-confirmed-index-update.md": (
-        "docs/00.workspace/02.architecture/02.decisions/0001-wiki-only-search.md"
-    ),
-    "docs/02.architecture/02.decisions/0031-wiki-search-source.md": (
-        "docs/00.workspace/02.architecture/02.decisions/0001-wiki-only-search.md"
-    ),
-    "docs/02.architecture/02.decisions/0032-wiki-only-search.md": (
-        "docs/00.workspace/02.architecture/02.decisions/0001-wiki-only-search.md"
-    ),
-}
+def _load_moved_designs() -> dict[str, str]:
+    binding = (
+        Path(__file__).resolve().parents[2] / ".agents/config/project-binding.json"
+    )
+    if not binding.is_file():
+        return {}
+    try:
+        data = json.loads(binding.read_text(encoding="utf-8"))
+    except OSError, ValueError:
+        return {}
+    moved = (data.get("policy_paths") or {}).get("moved_designs")
+    if not isinstance(moved, dict):
+        return {}
+    return {
+        str(old): str(new)
+        for old, new in moved.items()
+        if isinstance(old, str) and isinstance(new, str)
+    }
+
+
+MOVED_DESIGNS: dict[str, str] = _load_moved_designs()
 _DESIGN = re.compile(
     r"docs/(00\.workspace/)?02\.architecture/"
     r"(?:01\.(descriptions)|02\.decisions)/(\d{4})-[^/]+\.md"

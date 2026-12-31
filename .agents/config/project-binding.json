@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "project_key": "vault-related-notes",
+  "private_path_env_var": "WORKSPACE_PRIVATE_PATH",
+  "edit_check": {
+    "oxlint_paths": ["src/", "tests/application/", ".github/scripts/", "esbuild.config.mjs"]
+  },
+  "policy_paths": {
+    "moved_designs": {
+      "docs/02.architecture/01.descriptions/0001-vault-related-notes-architecture.md": "docs/00.workspace/02.architecture/01.descriptions/0003-plugin-structure.md",
+      "docs/02.architecture/02.decisions/0029-plugin-build-and-delivery.md": "docs/00.workspace/02.architecture/01.descriptions/0003-plugin-structure.md",
+      "docs/02.architecture/02.decisions/0030-confirmed-index-update.md": "docs/00.workspace/02.architecture/02.decisions/0001-wiki-only-search.md",
+      "docs/02.architecture/02.decisions/0031-wiki-search-source.md": "docs/00.workspace/02.architecture/02.decisions/0001-wiki-only-search.md",
+      "docs/02.architecture/02.decisions/0032-wiki-only-search.md": "docs/00.workspace/02.architecture/02.decisions/0001-wiki-only-search.md"
+    }
+  }
+}

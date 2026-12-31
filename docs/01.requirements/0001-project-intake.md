@@ -1,6 +1,6 @@
 ---
 title: "Project Initialization Intake"
-version: "1.7.2"
+version: "1.8.0"
 type: "sdlc/requirement"
 status: "approved"
 owner: "Product Manager"
@@ -51,7 +51,9 @@ Problem: the Obsidian plugin vault-related-notes 0.4.0 lives inside the blog-dat
 | --- | --- | --- |
 | Stack | app=Obsidian desktop plugin, language=TypeScript, framework=Obsidian plugin API, runtime=Obsidian desktop (Electron); Node 26 for build and tests, package manager=npm, database=not selected; reads the Wiki's API | System Architect |
 | Integration | external services=The Wiki API at the address the user sets, read-only; no child process and no other network access. | System Architect |
-| Delivery | deployment=GitHub Releases installed by BRAT, CI=GitHub Actions, release=Tagged GitHub Releases with main.js, manifest.json and styles.css | Delivery Lead |
+| Delivery | deployment=GitHub Releases installed by BRAT, CI=GitHub Actions (`ci-global.yml` for plugin/doc PRs, `ci-template-contracts.yml` for governance/script/workflow PRs), release=Tagged GitHub Releases (`environment: release`) with main.js, manifest.json and styles.css | Infra DevOps |
+| Approval Boundaries (R9) | Derived `.claude/settings.json` allow-list confirmed and narrowed on 2026-12-31 under `0001-approval-boundaries.md` R9: retain work-branch Git/PR delivery (`git commit`, `git push`, `gh pr *`, `gh workflow`, `gh run`) in `allow`; remove template-only `scripts/setup/versioned-release.py` and `dev` branch rules; move release publication (`git tag`, `gh release`) to `ask`; keep forced merges (`gh pr merge --admin`) and direct pushes to `main` in `deny`. | Product Manager |
+| Agent Autonomy & HITL | Risk-tiered autonomy following OWASP Agentic Top 10 least-agency and NIST AI RMF human oversight: agents may inspect, edit scoped plugin/test/doc files, run local format/lint/tests, and commit on topic branches autonomously. Prohibited autonomous actions: direct push to `main`, `gh pr merge --admin`, secret/credential access or commits, runtime dependency additions, unapproved `git tag`/`gh release`/external deployments. HITL escalation triggers: 2 consecutive identical-hash failures in verification/Stop loops, scope or trust-boundary expansion, ambiguous requirements, secret-scan or security-policy violation, or any protected action under `0001-approval-boundaries.md`. | Product Manager |
 | Implementation paths | One writer, Frontend Engineer: `src/**`, `styles.css`, `manifest.json`, `package.json`, `package-lock.json`, `tsconfig.json`, `esbuild.config.mjs` | Product Manager |
 | Implementation-test paths | One writer, Frontend Engineer: `tests/application/**` except `tests/application/README.md` and `tests/application/triage-pr-review.unit.test.mjs` | Product Manager |
 | Independent verification paths | One writer, QA Inspector: `tests/application/README.md`, `tests/application/triage-pr-review.unit.test.mjs` and every path under `tests/` outside `tests/application/` | Product Manager |

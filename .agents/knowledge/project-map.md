@@ -1,6 +1,6 @@
 ---
 title: "Project Map"
-version: "2.0.10"
+version: "2.0.11"
 type: "governance/knowledge"
 status: "active"
 owner: "Governance Architect"
@@ -83,14 +83,26 @@ is ignored transient support and is never authority.
 | Current document profiles, relations, links and lifecycle; unknown scope expands within the selected stage | `bash scripts/ws.sh validate --profile changed --base HEAD --stage author` |
 | The complete applicable current-surface profile | `bash scripts/ws.sh validate --profile full` |
 | Adapter drift without writing | `python3 scripts/harness/render-provider-projections.py --check` |
-| The contract suite that CI runs on every pull request | `python3 scripts/qa/contract-shards.py` in a Linux or WSL login shell |
+| The contract suite CI runs on governance, template, workflow, and script PRs | `python3 scripts/qa/contract-shards.py` in a Linux or WSL login shell |
 | One focused runtime family | `python3 scripts/validation/runtime.py <contracts\|harness-contract\|skill-quality\|doc-governance>` |
 
 The full profile composes the registered current-surface checks; it does not
 run the application test suite or the separate authoring regression profile.
-Run `npm test` for the plugin's build and application tests when required.
+Run `npm run check` (or `npm run test:unit` for fast pure-logic checks) for the
+plugin's build, tests, and LCOV coverage floors (`src/core.ts >= 90%`,
+`src/wiki.ts >= 90%`, `main.js >= 95%`).
 Select affected regressions under Git Workflow; a derived workspace may report
 template-maintenance regression as not applicable rather than passed.
+
+##### Repository runtime notes
+
+- Activate the main worktree's `.workspace-env/venv` before committing: the hooks require PyYAML and other pinned validation packages. On Windows the venv has no `python3` binary, so place a `python3` shim invoking `.workspace-env/venv/Scripts/python.exe` first on `PATH` before committing or pushing.
+- While a commit hook runs, do not modify files, branches, worktrees, or refs in any worktree of this repository; the validator rejects a mutated working state.
+- Governance, workflow, script, and template contract changes trigger `.github/workflows/ci-template-contracts.yml`; reproduce the full contract suite locally via `python3 scripts/qa/contract-shards.py` on Linux or WSL in a login shell.
+- Never hand-edit generated projections under `.claude/agents/`, `.claude/skills/`, or `.codex/agents/`; update the canonical source and run `python3 scripts/harness/render-provider-projections.py --write`.
+- Plugin source is `src/core.ts`, `src/wiki.ts`, and `src/main.ts` (routed by `src/AGENTS.md`); `npm run check` runs Oxfmt, Oxlint, TypeScript, esbuild, unit/integration tests, and `.github/scripts/check-coverage-local.mjs` (Node 26+).
+- Repository-specific script overlays (`oxlint_paths`, `moved_designs`) live in `.agents/config/project-binding.json`.
+- A PreToolUse hook that exits 1 does not block a tool call; after editing `.claude/hooks/**`, test it with a sample JSON payload on stdin and verify the emitted `permissionDecision`.
 
 #### Maintenance
 

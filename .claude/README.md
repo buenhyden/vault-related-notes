@@ -1,6 +1,6 @@
 ---
 title: "Claude Runtime Surface"
-version: "2.3.5"
+version: "2.3.6"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
@@ -22,6 +22,7 @@ scope: {"subject": "Vault Related Notes provider support", "layer": "provider"}
 entrypoint를 담고 있습니다.
 
 ###### Audience
+
 Claude-native 동작을 변경하는 유지 관리자, 그리고 Claude 런타임 메타데이터에서
 공통 authority로 가는 로컬 경로를 해석(resolve)하는 에이전트.
 
@@ -55,6 +56,7 @@ projected(투영) 됩니다. Skill은 명시적인 사용자 invocation을 요�
 | [settings.json](./settings.json) | Claude-native 권한(파괴적 명령·secret 파일 거부, Git 전달 상시 위임과 그 제외 범위는 [Approval Boundaries](../docs/00.workspace/04.quality/0001-approval-boundaries.md), 집행 한계는 [Provider Support](../.agents/governance/provider-support.md), bypass 모드 비활성화), lifecycle wiring, native auto memory 비활성화 |
 | [hooks/](./hooks/) | 세션 시작과 Git 전달 가드. 별도 UserPromptSubmit intake와 기존 수집, `AskUserQuestion`의 질문 횟수 제한, `Edit`·`Write` 뒤의 `edit-check.py` 모양·린트 확인은 공용 scripts를 호출합니다. 사건과 관측 경계는 [Provider Support](../.agents/governance/provider-support.md)가 소유하며 폴더 router는 CLAUDE.md import로 전달합니다. |
 | [agents/](./agents/) | 정규 역할별 하나의 네이티브 어댑터 |
+| [rules/](./rules/) | 경로 범위별 Claude 규칙(`obsidian-plugin.md`) |
 | [skills/](./skills/) | 공통 Skill을 읽는 explicit-call entrypoint |
 
 ##### Classification

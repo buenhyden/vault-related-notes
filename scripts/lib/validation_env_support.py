@@ -263,7 +263,7 @@ def _windows_private_dir(path: Path) -> Path:
     script = r"""
 $ErrorActionPreference = 'Stop'
 try {
-  $path = [IO.Path]::GetFullPath($env:VRN_PRIVATE_PATH)
+  $path = [IO.Path]::GetFullPath($env:WORKSPACE_PRIVATE_PATH)
   $parent = [IO.Directory]::GetParent($path)
   if ($null -eq $parent) { throw 'missing parent' }
   while ($null -ne $parent) {
@@ -299,7 +299,7 @@ try {
                 "-EncodedCommand",
                 command,
             ],
-            env={**os.environ, "VRN_PRIVATE_PATH": str(path.absolute())},
+            env={**os.environ, "WORKSPACE_PRIVATE_PATH": str(path.absolute())},
             capture_output=True,
             timeout=30,
             check=False,

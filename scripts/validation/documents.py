@@ -424,7 +424,7 @@ def _execute(
 
 
 CROSS_LINK_SOURCE_ROOTS = (".agents", ".claude", ".codex", "docs")
-CROSS_LINK_ROUTER_FILES = ("scripts/AGENTS.md", "tests/AGENTS.md")
+CROSS_LINK_ROUTER_FILES = ("scripts/AGENTS.md", "src/AGENTS.md", "tests/AGENTS.md")
 
 
 def _link_repository_root() -> Path:

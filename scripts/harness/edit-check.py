@@ -19,8 +19,33 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-# The paths that `npm run lint` gives to Oxlint.
-LINTED = ("src/", "tests/application/", ".github/scripts/", "esbuild.config.mjs")
+PROJECT_BINDING_REL = Path(".agents/config/project-binding.json")
+# Default fallback when a temporary test fixture has no project-binding.json.
+DEFAULT_LINTED = (
+    "src/",
+    "tests/application/",
+    ".github/scripts/",
+    "esbuild.config.mjs",
+)
+
+
+def load_linted_paths(root: Path = ROOT) -> tuple[str, ...]:
+    """Read repository-scoped Oxlint paths from the project overlay config."""
+    for base in (root, ROOT):
+        binding = base / PROJECT_BINDING_REL
+        if not binding.is_file():
+            continue
+        try:
+            data = json.loads(binding.read_text(encoding="utf-8"))
+        except OSError, ValueError:
+            continue
+        paths = (data.get("edit_check") or {}).get("oxlint_paths")
+        if isinstance(paths, list) and all(isinstance(item, str) for item in paths):
+            return tuple(paths)
+    return DEFAULT_LINTED
+
+
+LINTED = load_linted_paths(ROOT)
 CODE = {".ts", ".mts", ".cts", ".js", ".mjs", ".cjs"}
 SHAPED = CODE | {".css", ".json"}
 PATCHED = re.compile(r"^\*\*\* (?:Add File|Update File|Move to): (.+)$", re.M)
