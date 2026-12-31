@@ -1,8 +1,8 @@
 ---
 title: "Current Plugin Structure"
-version: "0.3.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "System Architect"
 updated: "2026-12-31"
 layer: "specs"
@@ -54,6 +54,10 @@ System Architect owns the change; the project owner accepts the work.
 
 2026-12-31, first comparison: an independent reader asked for changes. One lost reason (the lowest similarity of the Wiki is not the earlier one), the incomplete list of what starts a lookup, wrong test names as evidence, two wrong sentences in the policy, a rewritten evidence row and 20 smaller findings are corrected.
 
+2026-12-31, second comparison: one required correction, the reason why the connection check does not wake the embedding model, is applied in the reader's words, on which the approval depended. After it, two link forms changed because `doc-readiness` refused them: the architecture README names the documents of its diagrams by number, and the description links the requirements folder instead of the file. The reader did not see these two then; the final review, EVD-0009, checked them.
+
+2026-12-31, hosted CI passed for `80068d0`, with both contract test groups.
+
 ##### Blockers and Decisions
 
 SPEC-0076-TSK-0001 was merged first, in pull request 83.
@@ -71,11 +75,16 @@ SPEC-0076-TSK-0001 was merged first, in pull request 83.
 | EVD-0003 | AC-0002 | WU2 | automated | GREEN: the same tests on this change | Python 3.14, Windows 11 | `python -m unittest tests.template_contract.documents.test_diagram_blocks` | 0 | PASS | [Resolution Links](#resolution-links) | true | EVD-0002 |
 | EVD-0004 | AC-0002 | WU2 | automated | The repository's own diagrams, and every link | Python 3.14, Windows 11 | `python scripts/validation/documents.py cross-links` | 0 | PASS | [Resolution Links](#resolution-links) | true | none |
 | EVD-0005 | AC-0002 | WU2 | automated | Every governed document | Python 3.14, Windows 11 | `python scripts/validation/documents.py contracts --mode all` | 0 | PASS | [Resolution Links](#resolution-links) | true | none |
+| EVD-0006 | AC-0002 | WU2 | review | Independent comparison of the five documents, the new documents and the code, two rounds: 0 blocking left | independent read-only code-reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | EVD-0001 |
+| EVD-0007 | AC-0002 | WU2 | automated | Parallel contract test suite on PR #84 candidate `80068d0` | GitHub-hosted Ubuntu, Python 3.14.11 | `python3 scripts/qa/contract-shards.py --jobs 4 --part parallel` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52905914751 | true | none |
+| EVD-0008 | AC-0002 | WU2 | automated | Serial contract test suite on PR #84 candidate `80068d0` | GitHub-hosted Ubuntu, Python 3.14.11 | `python3 scripts/qa/contract-shards.py --jobs 4 --part serial` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52905914751 | true | none |
+| EVD-0009 | AC-0002 | WU2 | review | Final independent review of `80068d0` with the completion text of this Task: approved, 0 blocking | independent read-only code-reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
 
 ##### Resolution Links
 
 - EVD-0003 resolves EVD-0002.
-- EVD-0001 stands for the independent comparison; its result gets a new row when it is finished.
+- EVD-0006 resolves EVD-0001: the independent review compared the documents. The final independent review, EVD-0009, confirmed by reading that EVD-0003 resolves EVD-0002 and that EVD-0006 answers EVD-0001.
+- EVD-0007 and EVD-0008 record the hosted runs. The commit that completes this Task needs its own hosted run before the merge.
 
 #### Acceptance Decision
 
@@ -83,11 +92,11 @@ SPEC-0076-TSK-0001 was merged first, in pull request 83.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0002 | undecided | pending | none | Await independent review and hosted CI | none | System Architect | none |
+| AC-0002 | accept | accepted | EVD-0003; EVD-0004; EVD-0005; EVD-0006; EVD-0007; EVD-0008; EVD-0009 | The part of WU2 only: EVD-0003 resolves EVD-0002 and EVD-0006 resolves EVD-0001 (final independent review EVD-0009); SPEC-0076-TSK-0003 decides on the deletion; accepted under the project owner's instruction (2026-12-31) | project owner | System Architect | none |
 
 ##### Remaining Conditions
 
-Independent review and hosted CI are pending.
+No condition blocks completion. SPEC-0076-TSK-0003 moves the owner table and deletes the five documents.
 
 #### Handoff
 
@@ -97,4 +106,4 @@ This Task promotes nothing; SPEC-0076-TSK-0003 owns the promotion.
 
 ##### Next Owner
 
-System Architect, for the review and hosted CI.
+System Architect, for the merge and SPEC-0076-TSK-0003.
