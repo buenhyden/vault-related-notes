@@ -1,6 +1,6 @@
 ---
 title: "Governed Skills Catalog"
-version: "3.0.5"
+version: "3.0.6"
 type: "common/readme"
 status: "active"
 owner: "Governance Architect"
@@ -52,6 +52,9 @@ Skill은 SDLC Gate가 아닙니다.
 | [ci-quality-check](./ci-quality-check/) | 품질 검사를 진단하고 단계별 실제 실행 증거 확인 |
 | [git-flow-pr-policy](./git-flow-pr-policy/) | 현재 Git·pull request 규칙을 변경에 적용 |
 | [governance-audit](./governance-audit/) | 거버넌스 표면을 조사하고 실행 가능한 처분 도출 |
+| [obsidian-plugin-build-and-release](./obsidian-plugin-build-and-release/) | Obsidian 플러그인 번들·버전 정합성 검증 및 BRAT 릴리스 준비 |
+| [obsidian-plugin-testing](./obsidian-plugin-testing/) | Node 26 단위·통합 테스트와 LCOV 커버리지 바닥값 검증 |
+| [obsidian-ui-and-theme](./obsidian-ui-and-theme/) | Obsidian 호스트 변수 우선 테마·DESIGN.md 토큰·WCAG 접근성 UI 구현 |
 | [ops-sop](./ops-sop/) | Stage 05 규칙에 맞는 운영 문서 작성 |
 | [repo-bootstrap](./repo-bootstrap/) | 템플릿에서 복제한 프로젝트 초기화 |
 | [research-brief](./research-brief/) | 구현 전 범위를 좁힌 조사와 권고 도출 |
@@ -60,6 +63,7 @@ Skill은 SDLC Gate가 아닙니다.
 | [skill-package-conformance](./skill-package-conformance/) | 리소스 완결성과 준비된 package의 정확한 보존 확인 |
 | [spec-driven-sdlc](./spec-driven-sdlc/) | 하나의 Spec Package를 작성·실행·검증·종결 |
 | [template-feedback](./template-feedback/) | 템플릿에서 고친 점을 매주 템플릿 저장소의 이슈로 등록 |
+| [wiki-api-client-contract](./wiki-api-client-contract/) | 읽기 전용 Wiki API v1 클라이언트·계약 헤더·비밀 격리 구현 및 검증 |
 
 ##### Owners
 

@@ -3,9 +3,9 @@ name: "obsidian-plugin-testing"
 description: "Write and run Node 26 unit tests, bundled integration tests, and LCOV coverage floor checks for the Vault Related Notes Obsidian plugin. Use when adding plugin tests, raising coverage on src/core.ts, src/wiki.ts, or main.js, or diagnosing npm run check failures."
 metadata:
   title: "Obsidian Plugin Testing"
-  version: "0.2.0"
+  version: "1.0.0"
   type: "governance/skill"
-  status: "in-review"
+  status: "active"
   owner: "Frontend Engineer"
   updated: "2026-12-31"
 ---

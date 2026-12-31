@@ -3,9 +3,9 @@ name: "wiki-api-client-contract"
 description: "Implement or review read-only Wiki HTTPS API client behavior in src/wiki.ts and its SecretStorage wiring in src/main.ts. Use when changing /v1/related, /v1/search, connection checks, Wiki-Contract header validation, exclusion rules, or error sanitization."
 metadata:
   title: "Wiki API Client Contract"
-  version: "0.2.0"
+  version: "1.0.0"
   type: "governance/skill"
-  status: "in-review"
+  status: "active"
   owner: "Frontend Engineer"
   updated: "2026-12-31"
 ---

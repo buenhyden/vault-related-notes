@@ -1,8 +1,8 @@
 ---
 title: "Obsidian Theme and Accessibility Tokens"
-version: "0.2.0"
+version: "1.0.0"
 type: "governance/skill-reference"
-status: "in-review"
+status: "active"
 owner: "Frontend Engineer"
 updated: "2026-12-31"
 scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
