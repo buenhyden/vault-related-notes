@@ -1,6 +1,6 @@
 ---
 title: "Wiki Only Search"
-version: "1.0.0"
+version: "1.0.1"
 type: "governance/workspace-decision"
 status: "active"
 owner: "System Architect"
@@ -67,4 +67,4 @@ A user without access to the Wiki stays on `0.9.2`. Going back from a later vers
 
 A change that adds another outside address, a child process, an environment variable or a write key changes this decision first. `core.unit.test.mjs`, `wiki.unit.test.mjs` and `plugin.wiki.integration.test.mjs` in `tests/application/` show it applied. Look again when the API changes its major version or the plugin has to work without the Wiki.
 
-It answers `REQ-0001-FR-0007`, `REQ-0001-NFR-0001` and `REQ-0001-NFR-0002`, and takes the place of `ADR-0031` and `ADR-0032`. `ADR-0030`, the index update, was withdrawn by `ADR-0032`.
+It answers `REQ-0001-FR-0007`, `REQ-0001-NFR-0001` and `REQ-0001-NFR-0002`, withdraws `REQ-0001-FR-0004` and `REQ-0001-FR-0006`, and takes the place of `ADR-0031` and `ADR-0032`. `ADR-0030`, the index update, was withdrawn by `ADR-0032`.

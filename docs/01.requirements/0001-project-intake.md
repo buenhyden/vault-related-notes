@@ -1,6 +1,6 @@
 ---
 title: "Project Initialization Intake"
-version: "1.7.1"
+version: "1.7.2"
 type: "sdlc/requirement"
 status: "approved"
 owner: "Product Manager"
@@ -67,9 +67,9 @@ Problem: the Obsidian plugin vault-related-notes 0.4.0 lives inside the blog-dat
 | REQ-0001-FR-0001 | Preserve reviewed intake before downstream authoring. | Bootstrap inputs | AC-001 | must |
 | REQ-0001-FR-0002 | Keep the display and link behaviour of blog-data vault-related-notes 0.4.0: the related-notes panel (list and graph), the semantic search modal, copying related links, exclusion patterns with the vault search CLI's meaning, and settings with SecretStorage for the credential. The notes come from the Wiki (REQ-0001-FR-0007). | Migration without behaviour change | AC-003 | must |
 | REQ-0001-FR-0003 | Use registered profiles for every downstream governed record. | Document registry | AC-002 | must |
-| REQ-0001-FR-0004 | Withdrawn on 2026-12-30 by ADR-0032: the plugin starts no search CLI, so it offers no `검색 CLI 경로` setting. | The Wiki replaced the CLI | AC-004 | must |
+| REQ-0001-FR-0004 | Withdrawn on 2026-12-30 by the decision that is now WS-ADR-0001: the plugin starts no search CLI, so it offers no `검색 CLI 경로` setting. | The Wiki replaced the CLI | AC-004 | must |
 | REQ-0001-FR-0005 | A pushed version tag publishes a GitHub Release carrying `main.js`, `manifest.json` and `styles.css`, and the README explains installation and updates through BRAT. | Install and update without copying files | AC-005 | must |
-| REQ-0001-FR-0006 | Withdrawn on 2026-12-30 by ADR-0032: the plugin offers no index update; the Wiki collects pushed notes itself. | The Wiki replaced the index | AC-006 | must |
+| REQ-0001-FR-0006 | Withdrawn on 2026-12-30 by the decision that is now WS-ADR-0001: the plugin offers no index update; the Wiki collects pushed notes itself. | The Wiki replaced the index | AC-006 | must |
 | REQ-0001-FR-0007 | Take related notes and semantic search from the Wiki's API, and from nothing else. | Move the vault's search to the Wiki | AC-007 | must |
 
 No concrete interface is declared in this intake. A functional or quality requirement owns each interface need and connects its contract through interface_refs; no separate IF requirement identity is issued. Concrete interface artifacts belong to the implementing Spec Package.
@@ -101,11 +101,8 @@ The Product Manager judges each condition against the bootstrap output and the r
 No separate intake file was supplied.
 
 - [Requirements Guide](README.md)
-- [AD-0001](../02.architecture/01.descriptions/0001-vault-related-notes-architecture.md): current product architecture description and Requirement Disposition owner for Vault Related Notes
-- [ADR-0029](../02.architecture/02.decisions/0029-plugin-build-and-delivery.md): the accepted build and delivery decision behind the Stack and Delivery constraints
-- [ADR-0030](../02.architecture/02.decisions/0030-confirmed-index-update.md): the earlier decision for the index update, withdrawn by ADR-0032
-- [ADR-0031](../02.architecture/02.decisions/0031-wiki-search-source.md): the accepted decision behind the Wiki source
-- [ADR-0032](../02.architecture/02.decisions/0032-wiki-only-search.md): the accepted decision to use the Wiki alone
+- [WS-AD-0003](../00.workspace/02.architecture/01.descriptions/0003-plugin-structure.md): the current structure of the plugin and the owners of these requirements
+- [WS-ADR-0001](../00.workspace/02.architecture/02.decisions/0001-wiki-only-search.md): the decision to use the Wiki alone, and the withdrawal of the index update
 - [Project Initialization Intake Policy](../00.workspace/03.process/0005-project-initialization-intake.md)
 - [Template Document Lifecycle](../00.workspace/03.process/0008-template-document-lifecycle.md)
 - [Requirement Package Form](../99.templates/02.templates/01.requirements/requirement-package.template.md)
@@ -114,13 +111,13 @@ No separate intake file was supplied.
 
 | Requirement | Architecture Owners | Success measure |
 | --- | --- | --- |
-| `REQ-0001-FR-0001` | AD-0001 | Acceptance criterion `AC-001`: reviewed intake is preserved |
-| `REQ-0001-FR-0002` | AD-0001, ADR-0029 | Acceptance criterion `AC-003`: related-notes panel (list and graph), semantic search, link copy/insert, exclusion patterns, and SecretStorage tests pass |
-| `REQ-0001-FR-0003` | AD-0001 | Acceptance criterion `AC-002`: derived validation passes with registered profiles |
-| `REQ-0001-FR-0004` | AD-0001, ADR-0032 | Acceptance criterion `AC-004`: no setting names a CLI and no child process starts |
-| `REQ-0001-FR-0005` | AD-0001, ADR-0029 | Acceptance criterion `AC-005`: a tagged release carries `main.js`, `manifest.json`, and `styles.css` for BRAT |
-| `REQ-0001-FR-0006` | AD-0001, ADR-0032 | Acceptance criterion `AC-006`: no command or button updates an index |
-| `REQ-0001-FR-0007` | AD-0001, ADR-0031, ADR-0032 | Acceptance criterion `AC-007`: Wiki source tests pass |
-| `REQ-0001-NFR-0001` | AD-0001, ADR-0029, ADR-0031, ADR-0032 | Security review and read-only token / no child process / zero background write checks pass |
-| `REQ-0001-NFR-0002` | AD-0001, ADR-0029, ADR-0031, ADR-0032 | Data review confirms read-only Wiki consumption and zero secrets or note bodies in `data.json` |
-| `REQ-0001-NFR-0003` | AD-0001, ADR-0029 | Derived validation confirms Obsidian notice/console observability, zero telemetry, and desktop-only runtime |
+| `REQ-0001-FR-0001` | WS-AD-0003 | Acceptance criterion `AC-001`: reviewed intake is preserved |
+| `REQ-0001-FR-0002` | WS-AD-0003 | Acceptance criterion `AC-003`: related-notes panel (list and graph), semantic search, link copy/insert, exclusion patterns, and SecretStorage tests pass |
+| `REQ-0001-FR-0003` | WS-AD-0003 | Acceptance criterion `AC-002`: derived validation passes with registered profiles |
+| `REQ-0001-FR-0004` | WS-AD-0003, WS-ADR-0001 | Acceptance criterion `AC-004`: no setting names a CLI and no child process starts |
+| `REQ-0001-FR-0005` | WS-AD-0003 | Acceptance criterion `AC-005`: a tagged release carries `main.js`, `manifest.json`, and `styles.css` for BRAT |
+| `REQ-0001-FR-0006` | WS-AD-0003, WS-ADR-0001 | Acceptance criterion `AC-006`: no command or button updates an index |
+| `REQ-0001-FR-0007` | WS-AD-0003, WS-ADR-0001 | Acceptance criterion `AC-007`: Wiki source tests pass |
+| `REQ-0001-NFR-0001` | WS-AD-0003, WS-ADR-0001 | Security review and read-only token / no child process / zero background write checks pass |
+| `REQ-0001-NFR-0002` | WS-AD-0003, WS-ADR-0001 | Data review confirms read-only Wiki consumption and zero secrets or note bodies in `data.json` |
+| `REQ-0001-NFR-0003` | WS-AD-0003 | Derived validation confirms Obsidian notice/console observability, zero telemetry, and desktop-only runtime |

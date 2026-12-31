@@ -81,7 +81,7 @@ class PolicyRelocationTests(unittest.TestCase):
         old = "docs/02.architecture/02.decisions/0029-build.md"
         new = "docs/00.workspace/02.architecture/01.descriptions/0003-plugin.md"
         task = "docs/03.specs/0001-x/01.tasks/tsk-0001-x.md"
-        with mock.patch.dict(policy_paths.MOVED_DESIGNS, {old: new}):
+        with mock.patch.dict(policy_paths.MOVED_DESIGNS, {old: new}, clear=True):
             self.assertEqual(f"{new}#a", policy_paths.current_path(f"{old}#a"))
             self.assertEqual(
                 {"ADR-0029": "WS-AD-0003"}, policy_paths.moved_design_ids()

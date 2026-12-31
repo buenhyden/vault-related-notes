@@ -31,8 +31,11 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-DECISIONS = ROOT / "docs/02.architecture/02.decisions"
-DECISION_ID = re.compile(r"\bADR-(\d{4})\b")
+# Each decision folder with the state of a decision in effect and its number's prefix.
+DECISIONS = (
+    ("docs/02.architecture/02.decisions", "accepted", "ADR"),
+    ("docs/00.workspace/02.architecture/02.decisions", "active", "WS-ADR"),
+)
 DECLARED_STATUS = re.compile(r'^status:\s*"?([A-Za-z-]+)"?\s*$', re.MULTILINE)
 
 # A stage index lists every file in its directory, so naming a decision there is
@@ -51,6 +54,7 @@ INDEX_EXCLUSIONS = (
 AUTHORITY_ROOTS = (
     "docs/01.requirements",
     "docs/02.architecture/01.descriptions",
+    "docs/00.workspace/02.architecture/01.descriptions",
 )
 
 # Each package the common authority root must carry, mapped to the vocabulary a
@@ -84,10 +88,10 @@ def accepted_decisions() -> dict[str, Path]:
     """Return accepted decision identifiers mapped to their own body."""
 
     found: dict[str, Path] = {}
-    for path in sorted(DECISIONS.glob("[0-9][0-9][0-9][0-9]-*.md")):
-        if declared_status(path) != "accepted":
-            continue
-        found[f"ADR-{path.name[:4]}"] = path
+    for folder, status, prefix in DECISIONS:
+        for path in sorted((ROOT / folder).glob("[0-9][0-9][0-9][0-9]-*.md")):
+            if declared_status(path) == status:
+                found[f"{prefix}-{path.name[:4]}"] = path
     return found
 
 
@@ -115,7 +119,10 @@ class DecisionReachabilityTests(unittest.TestCase):
             citing = [
                 path.relative_to(ROOT).as_posix()
                 for path in documents
-                if path != own_body and identifier in path.read_text(encoding="utf-8")
+                if path != own_body
+                and re.search(
+                    rf"(?<![\w-]){identifier}\b", path.read_text(encoding="utf-8")
+                )
             ]
             if not citing:
                 unreachable.append(identifier)

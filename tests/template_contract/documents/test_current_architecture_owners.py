@@ -137,7 +137,8 @@ class CurrentArchitectureOwnerTests(unittest.TestCase):
         self.assertTrue(self.spec("WS-ADR-0002", "ready"))
 
     def test_only_a_finished_spec_keeps_the_number_of_a_moved_design(self) -> None:
-        self.assertTrue(self.spec("ADR-0031", "completed"))
+        with mock.patch.dict(policy_paths.MOVED_DESIGNS, clear=True):
+            self.assertTrue(self.spec("ADR-0031", "completed"))
         old = "docs/02.architecture/02.decisions/0031-search.md"
         with mock.patch.dict(policy_paths.MOVED_DESIGNS, {old: WS_ADR}):
             self.assertEqual([], self.spec("ADR-0031", "completed"))

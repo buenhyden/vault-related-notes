@@ -1,6 +1,6 @@
 ---
 title: "Architecture Placement"
-version: "0.1.1"
+version: "0.1.2"
 type: "sdlc/plan"
 status: "approved"
 owner: "System Architect"
@@ -31,7 +31,7 @@ The current structure and the open designs have one folder each, and the five im
 
 - Each work unit is one pull request with its own Task, an independent review and hosted CI, and they merge in order.
 - The code and the settings decide whether a statement is implemented.
-- The text of finished Spec Packages does not change; only links do.
+- The text and the links of finished Spec Packages do not change; `scripts/lib/policy_paths.py` maps the former paths.
 - Each of the five documents is on `main` with a note that names its current document before it is deleted.
 
 ###### Risks and Mitigations

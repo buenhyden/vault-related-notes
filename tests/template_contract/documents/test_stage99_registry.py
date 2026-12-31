@@ -176,8 +176,8 @@ class Stage99RegistryTests(unittest.TestCase):
     def test_lowered_issued_high_water_is_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             data = json.loads(json.dumps(self.registry_data))
-            # ADR-0024 is a current artifact, so ADR 23 falls below it.
-            data["identity_controls"]["issued_high_water"]["ADR"] = 23
+            # SPEC-0076 is a current artifact, so SPEC 1 falls below it.
+            data["identity_controls"]["issued_high_water"]["SPEC"] = 1
             path = Path(directory) / "registry.json"
             path.write_text(json.dumps(data), encoding="utf-8")
 

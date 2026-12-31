@@ -21,7 +21,10 @@ from tests.template_contract.support.diagnostic_emission_support import (
     ROOT,
     edit_role_document,
 )
-from tests.template_contract.support.template_scope import first_document
+from tests.template_contract.support.template_scope import (
+    SAMPLE_DECISION,
+    SAMPLE_DECISION_TEXT,
+)
 
 SPEC = governed_spec_document()
 SPEC_TEMPLATE = "docs/99.templates/02.templates/03.specs/spec.template.md"
@@ -136,8 +139,8 @@ CASES = {
     "DOC_MISSING_SUPERSEDED_BY": Case(
         "document",
         lambda: (
-            first_document("docs/02.architecture/02.decisions"),
-            document(first_document("docs/02.architecture/02.decisions")).replace(
+            SAMPLE_DECISION,
+            SAMPLE_DECISION_TEXT.replace(
                 'status: "accepted"', 'status: "superseded"', 1
             ),
         ),

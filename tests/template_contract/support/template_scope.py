@@ -13,6 +13,14 @@ if str(ROOT) not in sys.path:
 
 from scripts.lib.project_template_identity import load_identity
 
+# A valid decision for tests; Stage 02 holds only designs that are not implemented yet.
+SAMPLE_DECISION = "docs/02.architecture/02.decisions/0001-sample.md"
+SAMPLE_DECISION_TEXT = (
+    (ROOT / "tests/template_contract/fixtures/document-contracts/decision.txt")
+    .read_text(encoding="utf-8")
+    .partition("\n")[2]
+)
+
 
 def template_only(needs: str, *, root: Path = ROOT) -> Callable:
     """Skip a test or class in a derived workspace, stating what it needs.

@@ -595,26 +595,24 @@ class ReleasePreviewTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory) / "fixture"
             copy_workspace(root)
-            readme = root / "docs/02.architecture/README.md"
+            readme = root / "docs/05.operations/README.md"
             text = readme.read_text(encoding="utf-8")
-            row = re.search(
-                r"^\| \[02\.decisions\]\(\./02\.decisions/\) \|.*$", text, re.M
-            )
+            row = re.search(r"^\| \[01\.guides\]\(\./01\.guides/\) \|.*$", text, re.M)
             self.assertIsNotNone(row)
             readme.write_text(
                 text.replace(
                     row.group(0),
-                    "| [02.decisions](./02.decisions/) | SUMMARY_SENTINEL |",
+                    "| [01.guides](./01.guides/) | SUMMARY_SENTINEL |",
                 ),
                 encoding="utf-8",
             )
             result = run(
-                ["bash", "scripts/docs/update-doc-readme-index.sh", "02.architecture"],
+                ["bash", "scripts/docs/update-doc-readme-index.sh", "05.operations"],
                 cwd=root,
             )
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertIn(
-                "| [02.decisions](./02.decisions/) | SUMMARY_SENTINEL |",
+                "| [01.guides](./01.guides/) | SUMMARY_SENTINEL |",
                 readme.read_text(encoding="utf-8"),
             )
 
