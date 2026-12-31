@@ -1,6 +1,6 @@
 ---
 title: "Documentation Protocol"
-version: "21.0.0"
+version: "21.0.1"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -187,7 +187,8 @@ the floor, starting at `floor + 1`; each new owner document and the matching
 Registry increase form one atomic logical change. Lower unused numbers and
 gaps are never reusable. Unproved increases, gaps and decreases fail validation.
 Plan, Task, evidence-member and other component IDs compose their owner and do
-not advance this map.
+not advance this map. A `WS-` number follows its file number and has no entry in
+the map; review checks that no issued one is used again.
 
 A numbering generation in Stage 99 `identity_controls.numbering_generations`
 renumbers its owner prefixes exactly once from 0001. Its migration table maps

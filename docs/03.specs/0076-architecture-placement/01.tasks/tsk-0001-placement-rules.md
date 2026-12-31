@@ -1,8 +1,8 @@
 ---
 title: "Architecture Placement Rules"
-version: "0.3.0"
+version: "1.0.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "System Architect"
 updated: "2026-12-31"
 layer: "specs"
@@ -62,6 +62,12 @@ System Architect owns the change; the project owner accepts the work.
 
 No blocker is open.
 
+2026-12-31, review: the first review asked for three corrections (a lost table that names `AD` owners, an owner description that is not active, and the Promotion rows of this package). They and the minor findings are corrected, and the second review approved. One function then moved to `docs_relations.py` because of the line limit for scripts; the reviewer approved that too.
+
+2026-12-31, correction: hosted CI failed on `ee02fe0`, because the Registry required the number of a workspace architecture document and did not declare it as its identity. `7d1f186` declares it, and the reviewer approved it with three minor findings. The commit that completes this Task corrects the two sentences that they name. The third concerns the release script of a template repository, which stops in this repository before that step; it is left as it is.
+
+2026-12-31, hosted CI passed for `7d1f186`, with both contract test groups.
+
 #### Verification Evidence
 
 ##### Results
@@ -74,11 +80,16 @@ No blocker is open.
 | EVD-0004 | AC-0001 | WU1 | automated | GREEN: the same tests on this change | Python 3.14, Windows 11 | `python -m unittest tests.template_contract.documents.test_a02b_contract` | 0 | PASS | [Resolution Links](#resolution-links) | true | EVD-0003 |
 | EVD-0005 | AC-0001 | WU1 | automated | Every governed document | Python 3.14, Windows 11 | `python scripts/validation/documents.py contracts --mode all` | 0 | PASS | [Resolution Links](#resolution-links) | true | none |
 | EVD-0006 | AC-0001 | WU1 | automated | The owners of every requirement | Python 3.14, Windows 11 | `python scripts/validation/docs_relations.py` | 0 | PASS | [Resolution Links](#resolution-links) | true | none |
+| EVD-0007 | AC-0001 | WU1 | review | Independent review of the change in `7d1f186`: 0 blocking; EVD-0002 resolves EVD-0001, EVD-0004 resolves EVD-0003 | independent read-only code-reviewer | review | n/a | PASS | [Resolution Links](#resolution-links) | true | none |
+| EVD-0008 | AC-0001 | WU1 | automated | Parallel contract test suite on PR #83 candidate `7d1f186` | GitHub-hosted Ubuntu, Python 3.14.11 | `python3 scripts/qa/contract-shards.py --jobs 4 --part parallel` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52900653896 | true | none |
+| EVD-0009 | AC-0001 | WU1 | automated | Serial contract test suite on PR #83 candidate `7d1f186` | GitHub-hosted Ubuntu, Python 3.14.11 | `python3 scripts/qa/contract-shards.py --jobs 4 --part serial` | 0 | PASS | https://github.com/buenhyden/vault-related-notes/actions/runs/52900653896 | true | none |
 
 ##### Resolution Links
 
 - EVD-0002 resolves EVD-0001, and EVD-0004 resolves EVD-0003.
 - Some contract tests cannot run on Windows. The affected test files gave the same failures on `991dd3e` and on this change, on the same computer. Hosted CI on Linux decides them.
+- `EVD-0002` resolves `EVD-0001` and `EVD-0004` resolves `EVD-0003`: the independent review `EVD-0007` confirmed it.
+- `EVD-0008` and `EVD-0009` record the hosted runs. The commit that completes this Task needs its own hosted run before the merge.
 
 #### Acceptance Decision
 
@@ -86,11 +97,11 @@ No blocker is open.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | none | Await independent review and hosted CI | none | System Architect | none |
+| AC-0001 | accept | accepted | EVD-0002; EVD-0004; EVD-0005; EVD-0006; EVD-0007; EVD-0008; EVD-0009 | EVD-0002 resolves EVD-0001; EVD-0004 resolves EVD-0003 (independent review EVD-0007); accepted under the project owner's instruction (2026-12-31) | project owner | System Architect | none |
 
 ##### Remaining Conditions
 
-Independent review and hosted CI are pending.
+No condition blocks completion. SPEC-0076-TSK-0002 writes the new documents.
 
 #### Handoff
 
@@ -100,4 +111,4 @@ This Task promotes nothing; SPEC-0076-TSK-0003 owns the promotion.
 
 ##### Next Owner
 
-System Architect, for the review and hosted CI.
+System Architect, for the merge and SPEC-0076-TSK-0002.

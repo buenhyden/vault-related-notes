@@ -1,6 +1,6 @@
 ---
 title: "Template Catalog"
-version: "7.2.1"
+version: "7.2.2"
 type: "common/readme"
 status: "active"
 owner: "Docs Governance"
@@ -38,9 +38,9 @@ superseded, retired, resolved, Tombstone의 네 가지 non-current disposition�
 route record는 metadata-only로 남습니다. Stage 99는 지원되는 모든 family가 사용하는 등록된 양식을 제공합니다.
 현재 양식과 target을 정의하는 것은 이 요약이 아니라 선택된 Registry profile입니다.
 
-P03의 common/local glossary와 workspace architecture·maintenance는
-독립 owner를 path identity로 등록합니다. Workspace view와 workspace decision은
-파일 번호와 같은 `WS-AD-####`, `WS-ADR-####`를 쓰고, 답하는 요구사항은 번호로만
+P03의 common/local glossary와 workspace maintenance는 독립 owner를 path identity로
+등록합니다. Workspace view와 workspace decision은 파일 번호와 같은 `WS-AD-####`,
+`WS-ADR-####`를 artifact identity로 등록하고, 답하는 요구사항은 번호로만
 적습니다. 공통 정의와 로컬 바인딩도 각각 한 양식에만 둡니다.
 
 ###### Audience
