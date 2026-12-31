@@ -1,5 +1,5 @@
 ---
-version: "1.1.1"
+version: "1.1.2"
 name: "Vault Related Notes"
 description: "Obsidian desktop plugin showing related notes and semantic search from a read-only Wiki API."
 source_design_system: "buenhyden/hy.design-system@3.16.3 (console archetype, operate surface mode, compact density)"
@@ -98,7 +98,7 @@ components:
 
 Single source of truth for visual tokens, typography, layout density, and interaction accessibility in **Vault Related Notes**.
 
-This file derives its semantic tokens and UX constraints from `buenhyden/hy.design-system` (`v3.16.3`, `console` archetype, `Operate` surface mode, `compact` density) while respecting **ADR-0029** (public Obsidian desktop plugin, zero external runtime npm dependencies) by keeping Obsidian host CSS custom properties first and supplying `--vrn-*` `console` tokens as deterministic fallbacks.
+This file derives its semantic tokens and UX constraints from `buenhyden/hy.design-system` (`v3.16.3`, `console` archetype, `Operate` surface mode, `compact` density) while respecting **WS-AD-0003** (public Obsidian desktop plugin, zero external runtime npm dependencies) by keeping Obsidian host CSS custom properties first and supplying `--vrn-*` `console` tokens as deterministic fallbacks.
 
 ## Brand & Style
 
@@ -173,12 +173,12 @@ Flat hairline-inset hierarchy inside Obsidian panes:
 
 - **Do** keep Obsidian host CSS variables first and use `--vrn-*` `hy.design-system` `console` tokens as fallbacks. The one exception is text on accent fills (see Colors).
 - **Do** preserve keyboard focus rings (`:focus-visible`), `aria-label` on icon-only buttons and SVG nodes, and `@media (prefers-reduced-motion: reduce)`.
-- **Don't** add `@buenhyden/design-tokens` or `@buenhyden/design-system` as runtime dependencies in this public Obsidian plugin (`ADR-0029`).
+- **Don't** add `@buenhyden/design-tokens` or `@buenhyden/design-system` as runtime dependencies in this public Obsidian plugin (`WS-AD-0003`).
 - **Don't** hardcode raw color literals inside CSS rules outside the scoped `--vrn-*` fallback token declarations, and don't convey state by hue alone.
 
 ## Related Documents
 
 - **Frontend Role**: `.agents/roles/frontend-engineer.md`
 - **Design System Policy**: `docs/00.workspace/04.quality/0003-design-system.md`
-- **Architecture Hub**: `docs/02.architecture/README.md`
+- **Architecture Hub**: `docs/00.workspace/02.architecture/README.md`
 - **Spec Packages Hub**: `docs/03.specs/README.md`

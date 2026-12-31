@@ -1,6 +1,6 @@
 ---
 title: "Plugin Structure"
-version: "1.0.0"
+version: "1.0.1"
 type: "governance/workspace-architecture"
 status: "active"
 owner: "System Architect"
@@ -27,7 +27,7 @@ This describes the source on `main`. The release `0.9.2` is older: it still read
 
 Maintainers, reviewers, operators and AI agents who change the plugin. How the plugin is built, checked and released is in [Plugin Development and Delivery Workspace](0002-plugin-dev-and-delivery-workspace.md); what it must do is in `REQ-0001` in the [requirements](../../../01.requirements/README.md); how it looks is in the root `DESIGN.md`.
 
-This description takes the place of `AD-0001` and `ADR-0029`. Until these are removed, the table in `AD-0001` names the owner of each requirement.
+This description took the place of the former `AD-0001` and `ADR-0029`.
 
 Outside the plugin:
 
@@ -36,6 +36,21 @@ Outside the plugin:
 - **GitHub Releases and BRAT** deliver `main.js`, `manifest.json` and `styles.css`.
 
 Terms: a note is *collected* when the Wiki has read its pushed version. A *spoke* joins the open note to a related note. A *peer edge* joins two related notes that are closer to each other than the open note is to its best match.
+
+###### Adoption Boundaries
+
+| Requirement | Owners | Component |
+| --- | --- | --- |
+| `REQ-0001-FR-0001` | WS-AD-0003 | The reviewed intake is the baseline of the plugin's scope |
+| `REQ-0001-FR-0002` | WS-AD-0003 | Panel, graph, search window, exclusion rule, links and settings (`src/core.ts`, `src/main.ts`, `styles.css`) |
+| `REQ-0001-FR-0003` | WS-AD-0003 | Governed records resolve through the Stage 99 Registry |
+| `REQ-0001-FR-0004` | WS-AD-0003, WS-ADR-0001 | Withdrawn: no search CLI is started, so no path setting exists |
+| `REQ-0001-FR-0005` | WS-AD-0003 | The release workflow (`.github/workflows/plugin-release.yml`) |
+| `REQ-0001-FR-0006` | WS-AD-0003, WS-ADR-0001 | Withdrawn: the plugin updates no index |
+| `REQ-0001-FR-0007` | WS-AD-0003, WS-ADR-0001 | Wiki client (`src/wiki.ts`) for the panel and the search |
+| `REQ-0001-NFR-0001` | WS-AD-0003, WS-ADR-0001 | Read-only token in `SecretStorage`, no child process, no environment variable, no write to the vault in the background |
+| `REQ-0001-NFR-0002` | WS-AD-0003, WS-ADR-0001 | Answers stay in memory; `data.json` holds no note content and no secret |
+| `REQ-0001-NFR-0003` | WS-AD-0003 | Messages inside Obsidian only, no telemetry, desktop only |
 
 #### Structure
 
@@ -65,7 +80,7 @@ The Frontend Engineer owns all four parts.
 ###### Invariants
 
 - The Wiki is the only outside address, over HTTPS. The plugin starts no program and reads no environment variable ([WS-ADR-0001](../02.decisions/0001-wiki-only-search.md)).
-- A lookup or search carries the path of the open note or the search text, the project name, the exclusions and limits. It never carries note text.
+- A lookup or search carries the path of the open note or the search text, the project name, the exclusions and limits. It never carries note text. The token goes into the request header only.
 - The personal bundle `R-Personal-Briefing` is excluded whatever the settings say: in the request, and again in the answer. An open note that is excluded is not sent.
 - Every row of an answer passes the vault path check, the exclusion rule and the check that the file exists here before it is shown.
 - The plugin never writes a note file. It inserts a link only into an open editor in source mode that shows the same note; otherwise it copies the link and says so. Adding the link to the file in the background was rejected, because it could change a pinned note or one in reading mode by accident.

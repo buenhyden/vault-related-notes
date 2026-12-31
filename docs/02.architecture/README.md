@@ -1,6 +1,6 @@
 ---
 title: "Architecture Hub"
-version: "5.0.1"
+version: "5.0.2"
 type: "common/readme"
 status: "active"
 owner: "System Architect"
@@ -27,20 +27,16 @@ Stage 02는 아직 구현하지 않은 설계와 그 결정만 소유합니다. 
 
 구현된 제품의 구조와 작업환경의 구조는 [Workspace Architecture](../00.workspace/02.architecture/README.md)가, 유지 절차는 [Workspace Maintenance](../00.workspace/06.maintenance/README.md)가 소유합니다.
 
-아래 문서들은 이 구분을 정하기 전에 쓴 것이며 이미 구현되어 있습니다. [SPEC-0076](../03.specs/0076-architecture-placement/spec.md)이 내용을 옮기고 지웁니다.
-
 #### Current Contents
 
 ##### Paths
 
-현재 하위 컬렉션은 아래 Documents 표가 나열합니다.
+지금은 구현을 기다리는 설계가 없습니다. 설계를 쓸 때 구조 설명은 `01.descriptions/`, 결정은 `02.decisions/` 폴더를 만들어 넣습니다.
 
 ###### Documents
 
 | Path | Purpose |
 | --- | --- |
-| [01.descriptions](./01.descriptions/) | 삭제를 기다리는 옛 제품 아키텍처 설명서 (`AD-0001`); 현재 문서는 [WS-AD-0003](../00.workspace/02.architecture/01.descriptions/0003-plugin-structure.md) |
-| [02.decisions](./02.decisions/) | 삭제를 기다리는 옛 결정 문서; 현재 문서는 [WS-ADR-0001](../00.workspace/02.architecture/02.decisions/0001-wiki-only-search.md) |
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
 
@@ -66,7 +62,7 @@ Stage 02는 아직 구현하지 않은 설계와 그 결정만 소유합니다. 
 
 ###### Policy and Templates
 
-개별 구조 설명과 결정은 위 Documents 표의 해당 컬렉션에서 찾습니다. 작성 절차와 양식은 다음 정본을 따릅니다.
+작성 절차와 양식은 다음 정본을 따릅니다.
 
 - [문서 작성 절차](../00.workspace/03.process/0002-documentation-protocol.md)
 - [문서 양식 안내](../99.templates/README.md)

@@ -21,7 +21,11 @@ from scripts.lib.document_contracts import (
     parse_frontmatter,
 )
 from scripts.lib.document_identity import resolve_document_identity
-from tests.template_contract.support.template_scope import first_document, template_only
+from tests.template_contract.support.template_scope import (
+    SAMPLE_DECISION,
+    SAMPLE_DECISION_TEXT,
+    template_only,
+)
 
 # scripts/ and tests/ trees whose contents its scans read (scripts/lib/test_impact.py).
 SOURCE_TREES = ()
@@ -63,13 +67,9 @@ def registered_adr_paths(registry_data: dict[str, object]) -> set[str]:
 
 
 def lifecycle_document(
-    path: Path, registry: object
+    relative: str, text: str, registry: object
 ) -> document_lifecycle.LifecycleDocument:
-    relative = path.relative_to(ROOT).as_posix()
-    parsed, diagnostics = parse_frontmatter(
-        path.read_text(encoding="utf-8"),
-        path=relative,
-    )
+    parsed, diagnostics = parse_frontmatter(text, path=relative)
     if parsed is None or diagnostics:
         raise AssertionError(diagnostics)
     identity, identity_diagnostics = resolve_document_identity(
@@ -123,11 +123,11 @@ class ArchitectureContractTests(unittest.TestCase):
         The Registry no longer enumerates the bodies, so this asserts the
         property the enumeration used to imply: nothing sits in `decisions/`
         that the registered form does not admit, and every admitted body
-        declares a status the decision lifecycle allows.
+        declares a status the decision lifecycle allows. The log is empty when
+        every decision is implemented.
         """
         present = {path.name for path in (STAGE02 / "02.decisions").glob("*.md")}
         self.assertEqual(self.registered_decisions, present)
-        self.assertTrue(present)
         allowed = set(
             next(
                 item
@@ -150,7 +150,11 @@ class ArchitectureContractTests(unittest.TestCase):
 
     def test_current_adrs_form_a_clean_lifecycle_snapshot(self) -> None:
         documents = tuple(
-            lifecycle_document(STAGE02 / "02.decisions" / name, self.registry)
+            lifecycle_document(
+                f"docs/02.architecture/02.decisions/{name}",
+                (STAGE02 / "02.decisions" / name).read_text(encoding="utf-8"),
+                self.registry,
+            )
             for name in sorted(self.registered_decisions)
         )
         self.assertEqual(
@@ -165,8 +169,7 @@ class ArchitectureContractTests(unittest.TestCase):
 
     def test_missing_supersession_target_is_still_rejected(self) -> None:
         current = lifecycle_document(
-            ROOT / first_document("docs/02.architecture/02.decisions"),
-            self.registry,
+            SAMPLE_DECISION, SAMPLE_DECISION_TEXT, self.registry
         )
         mutated = replace(
             current,

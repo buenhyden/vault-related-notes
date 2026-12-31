@@ -38,10 +38,10 @@ class ValidationInvocationReuseTests(unittest.TestCase):
             calls.append("history")
             return original_command_parse(*args, **kwargs)
 
-        # Stage 03 may be empty, so use the newest tracked current ADR.
+        # Stages 02 and 03 may be empty, so use the newest tracked Requirement.
         path = max(
             subprocess.run(
-                ["git", "ls-files", "docs/02.architecture/02.decisions/[0-9]*.md"],
+                ["git", "ls-files", "docs/01.requirements/[0-9]*.md"],
                 cwd=ROOT,
                 text=True,
                 capture_output=True,

@@ -1,6 +1,6 @@
 ---
 title: "Architecture Placement"
-version: "0.1.0"
+version: "0.1.1"
 type: "sdlc/spec"
 status: "approved"
 owner: "System Architect"
@@ -42,7 +42,7 @@ Contributors, the Claude and Codex agents, and the checks that read architecture
 ##### Out of Scope
 
 - The code of the plugin, which does not change.
-- The text of finished Spec Packages; only their links change.
+- The text and the links of finished Spec Packages.
 - The rules of other repositories.
 
 #### Behavior Contract
@@ -83,5 +83,5 @@ The document checks report an owner that is not current, two descriptions that b
 
 | Requirement ID | Architecture ID | Acceptance ID | Verification ID |
 | --- | --- | --- | --- |
-| REQ-0001-FR-0003 | AD-0001 | AC-0001 | SPEC-0076-VER-0001 |
-| REQ-0001-FR-0003 | AD-0001 | AC-0002 | SPEC-0076-VER-0002 |
+| REQ-0001-FR-0003 | WS-AD-0003 | AC-0001 | SPEC-0076-VER-0001 |
+| REQ-0001-FR-0003 | WS-AD-0003 | AC-0002 | SPEC-0076-VER-0002 |

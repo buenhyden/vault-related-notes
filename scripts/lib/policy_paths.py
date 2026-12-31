@@ -172,7 +172,23 @@ MOVED_FILES[f"{WORKSPACE_POLICY_ROOT}01.project/vocabulary.md"] = (
 # section 2). A finished Spec Package keeps the number it was written with, and its
 # Promotion receipts keep the path.
 # `former_paths` leaves these out: the current document is new, not the old file.
-MOVED_DESIGNS: dict[str, str] = {}
+MOVED_DESIGNS: dict[str, str] = {
+    "docs/02.architecture/01.descriptions/0001-vault-related-notes-architecture.md": (
+        "docs/00.workspace/02.architecture/01.descriptions/0003-plugin-structure.md"
+    ),
+    "docs/02.architecture/02.decisions/0029-plugin-build-and-delivery.md": (
+        "docs/00.workspace/02.architecture/01.descriptions/0003-plugin-structure.md"
+    ),
+    "docs/02.architecture/02.decisions/0030-confirmed-index-update.md": (
+        "docs/00.workspace/02.architecture/02.decisions/0001-wiki-only-search.md"
+    ),
+    "docs/02.architecture/02.decisions/0031-wiki-search-source.md": (
+        "docs/00.workspace/02.architecture/02.decisions/0001-wiki-only-search.md"
+    ),
+    "docs/02.architecture/02.decisions/0032-wiki-only-search.md": (
+        "docs/00.workspace/02.architecture/02.decisions/0001-wiki-only-search.md"
+    ),
+}
 _DESIGN = re.compile(
     r"docs/(00\.workspace/)?02\.architecture/"
     r"(?:01\.(descriptions)|02\.decisions)/(\d{4})-[^/]+\.md"

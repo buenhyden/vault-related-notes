@@ -1,6 +1,6 @@
 ---
 title: "Documentation Protocol"
-version: "21.1.0"
+version: "21.1.1"
 type: "governance/rule"
 status: "active"
 owner: "Governance Architect"
@@ -470,9 +470,9 @@ rejected choice needs only the last two. The Plan lists the move and the deletio
 in its Promotion Map. The new text is written for its new place under a new
 number; an issued number is never used again. Someone who did not write it
 compares both texts. Current documents, code, tests and settings then point to
-the new document, a finished Spec Package changes only its links, and the design
-is deleted. `scripts/lib/policy_paths.py` maps the former path and number, so
-that finished records stay readable. The Task records the former path and commit,
+the new document, and the design is deleted. A finished Spec Package keeps its
+text and its links: `scripts/lib/policy_paths.py` maps the former path and
+number, and the checks read them there. The Task records the former path and commit,
 the new documents, and what did not move and why. The approval of the Plan that
 lists a deletion covers that deletion, and the design is on `main` before it is
 deleted.

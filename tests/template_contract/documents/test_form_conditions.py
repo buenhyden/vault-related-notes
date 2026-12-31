@@ -19,10 +19,12 @@ from scripts.lib.document_contracts import load_registry
 from tests.template_contract.documents.test_form_contract import current_document
 from scripts.lib.document_validation import validate_document
 from scripts.lib.registry_profile_parsing import Rejection, profile_from_data
-from tests.template_contract.support.template_scope import first_document
+from tests.template_contract.support.template_scope import (
+    SAMPLE_DECISION as ADR,
+    SAMPLE_DECISION_TEXT,
+)
 
 REGISTRY = ROOT / "docs/99.templates/registry.json"
-ADR = first_document("docs/02.architecture/02.decisions")
 FOLLOW_UP = "##### Follow-up\n"
 CONDITION = {
     "section_id": "decision.consequences.2",
@@ -65,7 +67,7 @@ class FormConditionTests(unittest.TestCase):
             ),
         )
         cls.adr = current_document(
-            (ROOT / ADR).read_text(encoding="utf-8"), "sdlc:architecture-decision", ADR
+            SAMPLE_DECISION_TEXT, "sdlc:architecture-decision", ADR
         )
         cls.adr = re.sub(r"(?m)^supersede[^\n]*\n", "", cls.adr)
         cls.adr = re.sub(
