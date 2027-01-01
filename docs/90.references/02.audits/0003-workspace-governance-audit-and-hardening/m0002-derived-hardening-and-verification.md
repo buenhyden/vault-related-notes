@@ -1,8 +1,8 @@
 ---
 title: "2단계 파생 저장소 경화 구현 및 검증 결과"
-version: "0.1.0"
+version: "0.2.0"
 type: "reference/audit"
-status: "draft"
+status: "in-review"
 owner: "Technical Writer"
 updated: "2027-01-01"
 layer: "references"

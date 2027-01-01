@@ -1,8 +1,8 @@
 ---
 title: "1단계 워크스페이스 66개 항목 및 18개 제약 전수 감사"
-version: "0.1.0"
+version: "0.2.0"
 type: "reference/audit"
-status: "draft"
+status: "in-review"
 owner: "Technical Writer"
 updated: "2027-01-01"
 layer: "references"
