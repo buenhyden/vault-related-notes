@@ -1,0 +1,77 @@
+{
+  "record_type": "vrn_obsidian_golden_rubric",
+  "version": "1.0.0",
+  "subject": "Vault Related Notes Obsidian desktop plugin skills and invariants",
+  "evaluated_baseline": {
+    "plugin_version": "0.9.2",
+    "baseline_commit": "5efa924"
+  },
+  "evaluated_surfaces": [
+    ".agents/rules/obsidian-plugin.md",
+    ".claude/rules/obsidian-plugin.md",
+    ".agents/skills/obsidian-plugin-build-and-release/SKILL.md",
+    ".agents/skills/obsidian-ui-and-theme/SKILL.md",
+    ".agents/skills/wiki-api-client-contract/SKILL.md",
+    ".agents/skills/obsidian-plugin-testing/SKILL.md"
+  ],
+  "scoring_scale": {
+    "pass": "1.0 — satisfies all stated invariants and passes the bound deterministic_check with exit 0.",
+    "partial": "0.5 — satisfies core safety invariants but requires minor non-security refinement (disallowed for critical severity criteria).",
+    "fail": "0.0 — violates any declared invariant or fails the bound deterministic_check."
+  },
+  "pass_threshold": {
+    "minimum_pass_rate": 0.95,
+    "critical_security_fail_tolerance": 0
+  },
+  "criteria": [
+    {
+      "criterion_id": "CRIT-ARCH-LAYERING",
+      "category": "architecture",
+      "severity": "critical",
+      "scorer": "deterministic",
+      "description": "Preserves strict one-way layering main.ts -> wiki.ts -> core.ts with zero obsidian imports in core.ts or wiki.ts and zero runtime npm dependencies."
+    },
+    {
+      "criterion_id": "CRIT-SEC-SECRETS",
+      "category": "security",
+      "severity": "critical",
+      "scorer": "deterministic",
+      "description": "Stores Wiki URL and read-only token strictly in Obsidian SecretStorage, forbids process.env and child_process in src/, keeps data.json secret-free, and sanitizes all surfaced errors."
+    },
+    {
+      "criterion_id": "CRIT-PRIV-EXCLUSION",
+      "category": "privacy",
+      "severity": "critical",
+      "scorer": "deterministic",
+      "description": "Unconditionally enforces **/R-Personal-Briefing exclusion and never transmits note body text to the Wiki API."
+    },
+    {
+      "criterion_id": "CRIT-API-CONTRACT",
+      "category": "api-contract",
+      "severity": "high",
+      "scorer": "deterministic",
+      "description": "Validates Wiki-Contract major version 1 header, HTTPS-only URLs without credentials/query/fragment, and handles gateway/HTML/4xx/5xx/timeout responses safely."
+    },
+    {
+      "criterion_id": "CRIT-UI-THEME-A11Y",
+      "category": "ui-accessibility",
+      "severity": "high",
+      "scorer": "deterministic",
+      "description": "Uses Obsidian host CSS variables primary with --vrn-* DESIGN.md fallbacks, WCAG 2.2 AA contrast, keyboard focus-visible, aria-label, and prefers-reduced-motion."
+    },
+    {
+      "criterion_id": "CRIT-PERF-VERIFY",
+      "category": "testing-performance",
+      "severity": "high",
+      "scorer": "deterministic",
+      "description": "Passes npm run verify:fast, npm run test:contract, LCOV floors (main.js >= 95%, src/wiki.ts >= 90%, src/core.ts >= 90%), and deterministic graph/cache guardrails."
+    },
+    {
+      "criterion_id": "CRIT-REL-SYNC",
+      "category": "release",
+      "severity": "high",
+      "scorer": "deterministic",
+      "description": "Synchronizes numeric SemVer (no v prefix) across manifest.json, package.json, package-lock.json, and CHANGELOG.md with isDesktopOnly: true and BRAT 3-asset contract."
+    }
+  ]
+}

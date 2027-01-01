@@ -1,10 +1,10 @@
 ---
 title: "Evaluation Surface"
-version: "2.0.5"
+version: "2.0.6"
 type: "common/readme"
 status: "active"
 owner: "Agent Evaluator"
-updated: "2026-12-23"
+updated: "2027-01-01"
 scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Evaluation Surface
@@ -55,7 +55,8 @@ scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 
 | Path | Purpose |
 | --- | --- |
-| None | 직접 하위 문서가 없습니다. |
+| [vrn-obsidian-golden-rubric-1.0.0.json](./vrn-obsidian-golden-rubric-1.0.0.json) | Vault Related Notes Obsidian 플러그인 도메인 스킬·보안·접근성·성능 불변량 채점 루브릭 (`v1.0.0`) |
+| [vrn-obsidian-golden-dataset-1.0.0.json](./vrn-obsidian-golden-dataset-1.0.0.json) | Obsidian 플러그인 20개 골든 평가 사례 데이터셋 (`VRN-EVAL-01`~`VRN-EVAL-20`, 루브릭 SHA-256 연동) |
 
 ##### Classification
 

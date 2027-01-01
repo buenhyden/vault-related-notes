@@ -13,5 +13,53 @@
       "docs/02.architecture/02.decisions/0031-wiki-search-source.md": "docs/00.workspace/02.architecture/02.decisions/0001-wiki-only-search.md",
       "docs/02.architecture/02.decisions/0032-wiki-only-search.md": "docs/00.workspace/02.architecture/02.decisions/0001-wiki-only-search.md"
     }
+  },
+  "phase_2b_local_overlay": {
+    "status": "staged-awaiting-phase-2b-ts-node-validator",
+    "target_overlay_dir": ".agents/local/",
+    "profile_pack": "plugin-extension",
+    "language_pack": "ts-node",
+    "local_skills": [
+      ".agents/skills/obsidian-plugin-build-and-release",
+      ".agents/skills/obsidian-ui-and-theme",
+      ".agents/skills/wiki-api-client-contract",
+      ".agents/skills/obsidian-plugin-testing"
+    ],
+    "local_rules": [".agents/rules/obsidian-plugin.md", ".claude/rules/obsidian-plugin.md"],
+    "golden_evals": [
+      ".agents/evaluations/vrn-obsidian-golden-rubric-1.0.0.json",
+      ".agents/evaluations/vrn-obsidian-golden-dataset-1.0.0.json"
+    ]
+  },
+  "zero_bloat_profile": {
+    "approved_lean_roles": [
+      "frontend-engineer",
+      "code-reviewer",
+      "qa-inspector",
+      "security-engineer",
+      "infra-devops",
+      "researcher"
+    ],
+    "approved_lean_common_skills": [
+      "docs-upkeep",
+      "template-feedback",
+      "spec-driven-sdlc",
+      "change-review",
+      "git-flow-pr-policy"
+    ],
+    "phase_2b_prune_targets": [
+      "docs/02.architecture/",
+      "unused-stage-02-architecture-templates",
+      "unused-stage-05-operation-templates",
+      "scripts/",
+      "tests/template_contract/",
+      ".github/checks/*.sh",
+      ".python-version",
+      ".ruff.toml",
+      "ty.toml",
+      ".cz.toml",
+      ".shellcheckrc"
+    ],
+    "timing_guard": "Execute role/skill/docs-02/foreign-Python pruning atomically in Phase 2B once HUB delivers the ts-node lightweight validator and Node 26 ESM docs-upkeep/template-feedback adapters."
   }
 }

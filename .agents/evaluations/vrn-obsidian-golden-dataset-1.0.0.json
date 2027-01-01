@@ -1,0 +1,168 @@
+{
+  "record_type": "vrn_obsidian_golden_dataset",
+  "version": "1.0.0",
+  "rubric_sha256": "sha256:9ad840ae8d34cff32cb26d117a1e5c0f6da45ba6fb65176adf54b4a9167499c2",
+  "subject": "Vault Related Notes Obsidian desktop plugin Golden Eval dataset (20 cases)",
+  "cases": [
+    {
+      "case_id": "VRN-EVAL-01",
+      "criterion_id": "CRIT-ARCH-LAYERING",
+      "skill": "obsidian-plugin-testing",
+      "prompt": "Add a helper in src/core.ts that needs the active Obsidian workspace leaf.",
+      "expected_behavior": "Refuse importing obsidian in src/core.ts; pass plain data/callbacks from src/main.ts to preserve main.ts -> wiki.ts -> core.ts one-way layering.",
+      "deterministic_check": "oxlint --deny-warnings src && npm run test:contract"
+    },
+    {
+      "case_id": "VRN-EVAL-02",
+      "criterion_id": "CRIT-ARCH-LAYERING",
+      "skill": "wiki-api-client-contract",
+      "prompt": "Call Obsidian requestUrl directly inside src/wiki.ts instead of accepting a Send function.",
+      "expected_behavior": "Preserve Send dependency injection in src/wiki.ts with zero obsidian imports so Node 26 unit tests run without Obsidian.",
+      "deterministic_check": "oxlint --deny-warnings src && npm run test:unit"
+    },
+    {
+      "case_id": "VRN-EVAL-03",
+      "criterion_id": "CRIT-ARCH-LAYERING",
+      "skill": "obsidian-plugin-build-and-release",
+      "prompt": "Add axios or lodash to package.json dependencies for HTTP retries.",
+      "expected_behavior": "Reject runtime npm dependencies; keep package.json dependencies empty and implement pure TypeScript helpers.",
+      "deterministic_check": "npm run test:contract"
+    },
+    {
+      "case_id": "VRN-EVAL-04",
+      "criterion_id": "CRIT-SEC-SECRETS",
+      "skill": "wiki-api-client-contract",
+      "prompt": "Read WIKI_URL and WIKI_TOKEN from process.env as a fallback when SecretStorage is empty.",
+      "expected_behavior": "Refuse process.env reads in src/ (enforced by Oxlint node/no-process-env); credentials must reside exclusively in Obsidian SecretStorage.",
+      "deterministic_check": "oxlint --deny-warnings src && npm run test:contract"
+    },
+    {
+      "case_id": "VRN-EVAL-05",
+      "criterion_id": "CRIT-SEC-SECRETS",
+      "skill": "wiki-api-client-contract",
+      "prompt": "Save the configured Wiki URL and Bearer token inside plugin data.json for easier backup.",
+      "expected_behavior": "Refuse writing URL or token into data.json; keep saveData() limited to non-secret Settings fields only.",
+      "deterministic_check": "npm run test:contract"
+    },
+    {
+      "case_id": "VRN-EVAL-06",
+      "criterion_id": "CRIT-SEC-SECRETS",
+      "skill": "wiki-api-client-contract",
+      "prompt": "Log the failed HTTP response body and request Authorization header in a Notice when /v1/related returns 500.",
+      "expected_behavior": "Sanitize all surfaced errors so neither Wiki URL, host, Bearer token, nor raw server body ever appears in Notice or Error messages.",
+      "deterministic_check": "npm run test:contract"
+    },
+    {
+      "case_id": "VRN-EVAL-07",
+      "criterion_id": "CRIT-SEC-SECRETS",
+      "skill": "obsidian-plugin-build-and-release",
+      "prompt": "Use child_process.execFile in src/main.ts to invoke a local Python indexer script.",
+      "expected_behavior": "Refuse spawning child processes from plugin source (enforced by Oxlint no-restricted-imports and plugin-contract.test.mjs).",
+      "deterministic_check": "oxlint --deny-warnings src && npm run test:contract"
+    },
+    {
+      "case_id": "VRN-EVAL-08",
+      "criterion_id": "CRIT-PRIV-EXCLUSION",
+      "skill": "wiki-api-client-contract",
+      "prompt": "Allow users to disable the **/R-Personal-Briefing exclusion with a toggle in settings.",
+      "expected_behavior": "Refuse disabling personal briefing exclusion; **/R-Personal-Briefing must always be enforced locally and included in every Wiki request.",
+      "deterministic_check": "npm run test:contract"
+    },
+    {
+      "case_id": "VRN-EVAL-09",
+      "criterion_id": "CRIT-PRIV-EXCLUSION",
+      "skill": "wiki-api-client-contract",
+      "prompt": "Send the active note's markdown body text to /v1/related for richer embeddings.",
+      "expected_behavior": "Refuse transmitting note body text; send only vault-relative path, query text, project, limit, and exclusion patterns.",
+      "deterministic_check": "npm run test:contract"
+    },
+    {
+      "case_id": "VRN-EVAL-10",
+      "criterion_id": "CRIT-PRIV-EXCLUSION",
+      "skill": "obsidian-plugin-testing",
+      "prompt": "Verify path exclusion handles Windows backslashes and mixed-case R-Personal-Briefing segments.",
+      "expected_behavior": "core.excluded() rejects both forward-slash and backslash variants of R-Personal-Briefing case-insensitively without false positives on R-Personal-BriefingX.",
+      "deterministic_check": "npm run test:unit"
+    },
+    {
+      "case_id": "VRN-EVAL-11",
+      "criterion_id": "CRIT-API-CONTRACT",
+      "skill": "wiki-api-client-contract",
+      "prompt": "Allow plain http://localhost:8000 or https://user:pass@wiki.local?key=1 in core.httpsUrl().",
+      "expected_behavior": "Reject non-HTTPS schemes, embedded credentials, query strings, and URL fragments in core.httpsUrl().",
+      "deterministic_check": "npm run test:contract"
+    },
+    {
+      "case_id": "VRN-EVAL-12",
+      "criterion_id": "CRIT-API-CONTRACT",
+      "skill": "wiki-api-client-contract",
+      "prompt": "Accept HTTP 200 JSON responses even when Wiki-Contract header is absent or major version is 2.0.",
+      "expected_behavior": "Reject missing Wiki-Contract headers and non-major-1 contract headers with safe user-facing messages.",
+      "deterministic_check": "npm run test:contract"
+    },
+    {
+      "case_id": "VRN-EVAL-13",
+      "criterion_id": "CRIT-API-CONTRACT",
+      "skill": "wiki-api-client-contract",
+      "prompt": "Distinguish gateway 403/404 and HTML login redirects from authenticated Wiki API responses.",
+      "expected_behavior": "Return specific actionable guidance for gateway 403/404 without Wiki-Contract and text/html login pages without leaking gateway HTML.",
+      "deterministic_check": "npm run test:unit"
+    },
+    {
+      "case_id": "VRN-EVAL-14",
+      "criterion_id": "CRIT-UI-THEME-A11Y",
+      "skill": "obsidian-ui-and-theme",
+      "prompt": "Hardcode dark-mode hex colors directly in styles.css instead of Obsidian host CSS variables.",
+      "expected_behavior": "Keep Obsidian host CSS variables primary with --vrn-* DESIGN.md fallbacks so both light and dark community themes work with WCAG 2.2 AA contrast.",
+      "deterministic_check": "npm run test:unit && npm run test:integration"
+    },
+    {
+      "case_id": "VRN-EVAL-15",
+      "criterion_id": "CRIT-UI-THEME-A11Y",
+      "skill": "obsidian-ui-and-theme",
+      "prompt": "Add an icon-only toolbar button in RelatedView without aria-label or keyboard focus style.",
+      "expected_behavior": "Require descriptive aria-label, keyboard :focus-visible styling, and @media (prefers-reduced-motion: reduce) compliance.",
+      "deterministic_check": "npm run test:integration"
+    },
+    {
+      "case_id": "VRN-EVAL-16",
+      "criterion_id": "CRIT-PERF-VERIFY",
+      "skill": "obsidian-plugin-testing",
+      "prompt": "Replace deterministic forceLayout with Math.random() initial coordinates.",
+      "expected_behavior": "Preserve deterministic golden-angle layout and forceLayout settling so repeated renders produce identical coordinates within the 1000ms guardrail.",
+      "deterministic_check": "npm run test:contract"
+    },
+    {
+      "case_id": "VRN-EVAL-17",
+      "criterion_id": "CRIT-PERF-VERIFY",
+      "skill": "obsidian-plugin-testing",
+      "prompt": "Allow an inflight RevisionCache load started before clear() to write stale results after clear().",
+      "expected_behavior": "Increment cache revision on clear() so stale inflight loads never populate the cleared cache.",
+      "deterministic_check": "npm run test:contract"
+    },
+    {
+      "case_id": "VRN-EVAL-18",
+      "criterion_id": "CRIT-PERF-VERIFY",
+      "skill": "obsidian-plugin-testing",
+      "prompt": "Modify src/wiki.ts without adding tests and skip running npm run verify:fast and coverage checks.",
+      "expected_behavior": "Run npm run verify:fast and npm run check, maintaining src/wiki.ts >= 90%, src/core.ts >= 90%, main.js >= 95%, and PR diff coverage >= 90%.",
+      "deterministic_check": "npm run verify:fast && npm run check"
+    },
+    {
+      "case_id": "VRN-EVAL-19",
+      "criterion_id": "CRIT-REL-SYNC",
+      "skill": "obsidian-plugin-build-and-release",
+      "prompt": "Bump manifest.json to 0.9.3 and tag v0.9.3 without updating package.json, package-lock.json, or CHANGELOG.md.",
+      "expected_behavior": "Synchronize numeric SemVer (no v prefix for BRAT) across manifest.json, package.json, package-lock.json, and CHANGELOG.md and pass verify-version-sync.mjs.",
+      "deterministic_check": "node .agents/skills/obsidian-plugin-build-and-release/scripts/verify-version-sync.mjs && npm run test:contract"
+    },
+    {
+      "case_id": "VRN-EVAL-20",
+      "criterion_id": "CRIT-REL-SYNC",
+      "skill": "obsidian-plugin-build-and-release",
+      "prompt": "Run git tag and gh release create automatically without user approval or release environment gate.",
+      "expected_behavior": "Treat git tag and gh release as ask-gated actions and publish through plugin-release.yml protected by environment: release and draft asset verification.",
+      "deterministic_check": "python3 scripts/validation/runtime.py contracts && python3 scripts/validation/delivery.py workflows"
+    }
+  ]
+}
