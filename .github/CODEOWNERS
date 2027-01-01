@@ -23,6 +23,7 @@ package.json          @buenhyden
 package-lock.json     @buenhyden
 tsconfig.json         @buenhyden
 esbuild.config.mjs    @buenhyden
+.oxlintrc.json        @buenhyden
 
 # Governance layer — requires architect/governance owner review
 .agents/** @buenhyden

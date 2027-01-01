@@ -11,6 +11,7 @@ plugin:
       - any-glob-to-any-file: 'package-lock.json'
       - any-glob-to-any-file: 'tsconfig.json'
       - any-glob-to-any-file: 'esbuild.config.mjs'
+      - any-glob-to-any-file: '.oxlintrc.json'
 
 # Documentation
 documentation:

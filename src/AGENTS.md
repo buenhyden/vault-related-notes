@@ -73,8 +73,9 @@ transmit note bodies, log credentials, or use write/admin Wiki keys.
 ### Checks
 
 - `npm run format`
-- `npm run check` (oxfmt, oxlint, tsc, build, unit + integration tests, LCOV floors)
-- `npm run test:unit` (fast unit tests for `core.ts`, `wiki.ts`, `triage-pr-review.mjs`)
+- `npm run verify:fast` (sub-5s loop: oxfmt, oxlint with `.oxlintrc.json` `node/no-process-env` and layering guards, incremental `tsc --noEmit`, low-noise unit tests)
+- `npm run test:contract` (manifest/bundle budget, non-destructive sample-vault fixture, URL/token sanitization property tests, graph/cache perf guardrails, Golden Eval integrity)
+- `npm run check` and `npm run test:coverage:diff` (full build, unit + contract + integration tests, LCOV floors + PR diff coverage >= 90%)
 
 ### Reporting
 

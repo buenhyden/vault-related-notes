@@ -124,6 +124,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Materialize full checkout
@@ -178,6 +179,17 @@ jobs:
           # in package.json (main.js: 95, src/wiki.ts: 90); a repository variable overrides it.
           COVERAGE_THRESHOLD: ${{ vars.COVERAGE_THRESHOLD || '90' }}
         run: bash .github/checks/check-coverage.sh "${COVERAGE_FILE:-coverage/coverage.xml}"
+
+      - name: Enforce PR diff coverage
+        id: diff_coverage
+        if: ${{ needs.pre-commit.outputs.application_required == 'true' }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          DIFF_COVERAGE_THRESHOLD: ${{ vars.DIFF_COVERAGE_THRESHOLD || '90' }}
+        run: |
+          set -euo pipefail
+          [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo 'PR base SHA is required.' >&2; exit 1; }
+          node .github/scripts/check-diff-coverage.mjs --base "$BASE_SHA" --head HEAD
 
       - name: Summarize coverage evidence
         if: ${{ always() }}

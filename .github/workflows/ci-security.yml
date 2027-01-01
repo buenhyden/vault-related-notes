@@ -99,16 +99,27 @@ jobs:
           pre-commit run ruff-check "${scope[@]}"
           pre-commit run ty "${scope[@]}"
 
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+
+      - name: Run npm high-severity security audit
+        id: npm_audit
+        run: npm audit --audit-level=high
+
       - name: Summarize security evidence
         if: ${{ always() }}
         env:
           STATIC_RESULT: ${{ steps.static_scan.outcome }}
           SCAN_RESULT: ${{ steps.secret_scan.outcome }}
           ARTIFACT_RESULT: ${{ steps.report_artifact.outcome }}
+          NPM_AUDIT_RESULT: ${{ steps.npm_audit.outcome }}
         run: |
           set -euo pipefail
-          printf 'Gitleaks scan: %s\nRedacted report artifact: %s\nFile, workflow and Python scan: %s\n' "$SCAN_RESULT" "$ARTIFACT_RESULT" "$STATIC_RESULT" >> "$GITHUB_STEP_SUMMARY"
-          [[ "$SCAN_RESULT" == success && "$ARTIFACT_RESULT" == success && "$STATIC_RESULT" == success ]]
+          printf 'Gitleaks scan: %s\nRedacted report artifact: %s\n' "$SCAN_RESULT" "$ARTIFACT_RESULT" >> "$GITHUB_STEP_SUMMARY"
+          printf 'File, workflow and Python scan: %s\nnpm high-severity audit: %s\n' "$STATIC_RESULT" "$NPM_AUDIT_RESULT" >> "$GITHUB_STEP_SUMMARY"
+          [[ "$SCAN_RESULT" == success && "$ARTIFACT_RESULT" == success && "$STATIC_RESULT" == success && "$NPM_AUDIT_RESULT" == success ]]
 
   security-deep:
     if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
