@@ -1,8 +1,8 @@
 ---
 title: "2027.01 Full Edition 네이티브 언어·슬림화·하네스 전수 델타 감사"
-version: "0.2.0"
+version: "1.0.0"
 type: "reference/audit"
-status: "in-review"
+status: "published"
 owner: "Technical Writer"
 updated: "2027-01-01"
 layer: "references"
