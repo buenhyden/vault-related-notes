@@ -41,6 +41,7 @@ test("isHighRiskPath flags plugin security, supply-chain, CI, and governance sur
     "package-lock.json",
     "esbuild.config.mjs",
     ".pre-commit-config.yaml",
+    ".oxlintrc.json",
     ".gitleaks.toml",
     ".gitleaksignore",
     ".ruff.toml",

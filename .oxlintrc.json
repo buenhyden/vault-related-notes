@@ -1,0 +1,51 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "node"],
+  "overrides": [
+    {
+      "files": ["src/**/*.ts"],
+      "rules": {
+        "node/no-process-env": "error",
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "child_process",
+                "message": "Obsidian plugin source must never spawn child processes."
+              },
+              {
+                "name": "node:child_process",
+                "message": "Obsidian plugin source must never spawn child processes."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/core.ts", "src/wiki.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "obsidian",
+                "message": "Keep src/core.ts and src/wiki.ts free of obsidian imports so Node 26 unit tests run directly."
+              },
+              {
+                "name": "child_process",
+                "message": "Obsidian plugin source must never spawn child processes."
+              },
+              {
+                "name": "node:child_process",
+                "message": "Obsidian plugin source must never spawn child processes."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -20,6 +20,7 @@ const HIGH_RISK_EXACT = new Set([
   "package-lock.json",
   "esbuild.config.mjs",
   ".pre-commit-config.yaml",
+  ".oxlintrc.json",
   ".gitleaks.toml",
   ".gitleaksignore",
   ".ruff.toml",
