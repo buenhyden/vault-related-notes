@@ -1,6 +1,6 @@
 ---
 title: "워크스페이스 거버넌스 전수 감사 및 파생 저장소 경화"
-version: "0.1.0"
+version: "0.1.1"
 type: "reference/audit-pack"
 status: "draft"
 owner: "Technical Writer"
@@ -23,6 +23,7 @@ scope: {"subject": "Vault Related Notes reference evidence", "layer": "reference
 - **대상 출처 및 기준 리비전**:
   - 1단계 전수 감사 기준 커밋: `main` (`c01266d`, 2026-12-31, 읽기 전용 점검)
   - 2단계 파생 경화 반영 브랜치: `feat/vrn-derived-hardening` (`62b3c3d` → `8796e1e` → `b5807d9` → `e808280` → `18b47da` → `18ca582`, 2026-12-31)
+  - 3단계 2027.01 Full Edition 네이티브 언어·슬림화·하네스 전수 델타 감사 기준 커밋: `feat/vrn-derived-hardening` (`4be0eef`, 2027-01-01, Spoke 모드 읽기 전용 실측)
 - **수집 방법**: 저장소 전체 파일·스크립트·워크플로우·계약 테스트·문서 레지스트리 직접 실측(정적 읽기 및 `npm run check`·`ruff`·`yamllint`·`markdownlint-cli2`·`documents.py`·`runtime.py`·`delivery.py`·`readiness.py`·`transitions.py`·`unittest`·`pre-commit`/`commit-msg` 실행 관측)과 외부 표준(OWASP Agentic Top 10, NIST AI RMF, Claude/Codex/Antigravity 공식 문서, Spec-Anchored SDD, Testing Trophy, Diátaxis/arc42/MADR, GitHub Dependabot 공식 문서) 교차 비교.
 
 #### Scope
@@ -37,7 +38,8 @@ scope: {"subject": "Vault Related Notes reference evidence", "layer": "reference
 
 - **관측 사실(1단계 전수 감사)**: 3개 제품 소스(`src/core.ts`, `src/wiki.ts`, `src/main.ts`, 80.3KB) 대비 거버넌스·계약 표면(Stage 00+`.agents` 25정책 586규칙 중 63.1% 비강제, 완료 Spec 34건 100% 미제거 적체, 218개 계약 테스트 모듈의 매 PR 전량 실행, `registry.json` 25,752줄)이 과밀했고, `src/wiki.ts`의 `test:unit`/PR 고위험 트리아지 누락·Windows POSIX 하네스 실패·Antigravity `hooks.json` CWD 버그·`REQ-0001` R9 기록 누락·유령 역할 `"Delivery Lead"` 등 P0 10건이 확인되었습니다.
 - **관측 사실(2단계 파생 경화)**: `D1-A`~`D4-A`·`R1`~`R3` 확정 기준에 따라 저장소 특이 범위 6개 커밋을 구현·검증하여 `src/wiki.ts` 라인 커버리지 `86.01% → 100.00%`, `main.js` `97.54%`(floor 95%), `src/core.ts` `98.63%`(threshold 90%), `ci-template-contracts.yml` 경로 분리, `plugin-release.yml` `environment: release` 선언, `.claude/settings.json` `dev`/템플릿 잔재 제거 및 `git tag`/`gh release` `ask` 전환, `src/` 폴더 라우터·경로 스코프 규칙·Obsidian 도메인 스킬 4종(공급자 투영 8건)·`.agents/config/project-binding.json` 오버레이 분리·완료 Spec 34건 은퇴·로컬 중복 환경 정리를 완료했습니다.
-- **해석 및 후속 과제**: 파생 저장소의 즉각적 테스트 사각·CI 과부하·권한 과잉·문서 적체는 해소되었으나, Windows POSIX 하네스 이식·공통 Stop 훅 자가치유·`## 내용 계약` 2단 외피 폐지·`docs_links.py` `pull_request.paths` glob 오탐·`repository-vocabulary-4.0.1.json` 문구 중립화 등 공통 코어 과제는 `Project-Template` 2차 브리프 동기화가 필요합니다.
+- **관측 사실(3단계 2027.01 Full Edition 델타 감사)**: 전체 819개 추적 파일 중 제품 코드는 `src/` `.ts` 3파일(`0.37%`)·`tests/application/` 10파일인 반면, 외래 Python(`.py` 421건, `51.4%`)과 Bash(`.sh` 26건, `3.2%`), 18역할·18스킬·`tests/template_contract/` 247파일이 잔존하며, 3대 폴더(`.workspace-tmp`/`.workspace-memory`/`.workspace-sessions`) 미구축, `interaction-policy.json` 5문항 제한·`RETIRED_ROOTS`의 `GEMINI.md`/`.agent` 차단·`provider-support.md` `.claude/rules` 불일치·`docs/02.architecture/` 잔존·`test_provider_neutral_boundary.py` 과거 모델 `gpt-5.6-sol` 등 24건(`FND-0201`~`FND-0224`)의 격차·상충 및 Zero-Bloat 프루닝 대상을 확정했습니다.
+- **해석 및 후속 과제**: 파생 저장소의 즉각적 테스트 사각·CI 과부하·권한 과잉·문서 적체는 2단계에서 해소되었으나, 2027.01 Full Edition의 전 계층 TypeScript/Node 26 ESM 네이티브 전환·Zero-Bloat 프루닝·3대 폴더·2027.01.01 4계층 모델×Effort·`docs/02.architecture/` 폐지·8필드 Header/6상태 Lifecycle 전환은 `Project-Template` Hub(`192.168.0.13`)와 `herdr` 패킷으로 정렬한 뒤 일괄 실행해야 합니다.
 
 ###### Documents
 
@@ -45,6 +47,7 @@ scope: {"subject": "Vault Related Notes reference evidence", "layer": "reference
 | --- | --- |
 | [m0001-full-workspace-audit.md](./m0001-full-workspace-audit.md) | 1단계 66개 항목·18개 제약 전수 감사 결과, P0 Top 10, 공통 vs 파생 분리 및 외부 표준 조사 기록 |
 | [m0002-derived-hardening-and-verification.md](./m0002-derived-hardening-and-verification.md) | 2단계 파생 저장소 경화 구현(6커밋), 검증 결과 매트릭스(PASS/NOT_RUN), 잔여 사항 및 Project-Template 제안 4건 |
+| [m0003-antigravity-2027-01-full-edition-delta-audit.md](./m0003-antigravity-2027-01-full-edition-delta-audit.md) | 3단계 Antigravity 2027.01 Full Edition 124개 항목·18개 제약 전수 델타 감사, 네이티브 스택·외래 런타임·Zero-Bloat 프루닝 목록 및 Hub 전달 패킷 근거 |
 
 #### Verification
 
