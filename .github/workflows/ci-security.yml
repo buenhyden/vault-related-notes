@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   security-audit:
-    name: Secret scan, allowlist check & npm high-severity audit
+    name: Local security and secret checks
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
