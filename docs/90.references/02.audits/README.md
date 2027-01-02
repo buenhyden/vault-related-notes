@@ -1,10 +1,10 @@
 ---
 title: "Audits Index"
-version: "1.0.6"
+version: "1.0.7"
 type: "common/readme"
 status: "active"
 owner: "Technical Writer"
-updated: "2027-01-01"
+updated: "2027-01-02"
 scope: {"subject": "Vault Related Notes reference evidence", "layer": "reference"}
 ---
 # Audits Index
@@ -46,6 +46,7 @@ Audit 패키지가 없으면 Documents 표에는 빈 상태 행 하나만 남습
 | Path | Purpose |
 | --- | --- |
 | [0003-workspace-governance-audit-and-hardening](./0003-workspace-governance-audit-and-hardening/) | 워크스페이스 거버넌스 전수 감사 및 파생 저장소 경화 |
+| [0004-four-layer-zero-trust-reverification](./0004-four-layer-zero-trust-reverification/) | 2027.01 4중 제로트러스트 재검사 및 고자율·3폴더·주기적 전환 감사 |
 
 ##### Owners
 
