@@ -13,7 +13,7 @@ jobs:
   lint-pr:
     name: lint-pr
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     permissions:
       contents: read
     steps:
@@ -21,30 +21,41 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          if [ -z "$BASE_SHA" ]; then
-            echo "Pull request base SHA is required." >&2
-            exit 1
-          fi
+          [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "Pull request base SHA is required." >&2; exit 1; }
 
-      - name: Checkout canonical commit schema
+      - name: Checkout native Node validator from trusted base
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.base.sha }}
-          sparse-checkout: .cz.toml
+          sparse-checkout: |
+            .node-version
+            .github/scripts/validate-workspace.mjs
+            .github/scripts/secret-scan.mjs
+            .github/scripts/verify-fast.mjs
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Set up Node 26
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          python-version: '3.14.11'
-          cache: pip
-          cache-dependency-path: .cz.toml
-
-      - name: Install Commitizen
-        run: python3 -m pip install commitizen==4.21.2
+          node-version-file: .node-version
 
       - name: Check pull request title
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
-        run: cz --config .cz.toml check --message "$PR_TITLE" --allowed-prefixes
+        run: |
+          set -euo pipefail
+          if [ -f .github/scripts/validate-workspace.mjs ]; then
+            node .github/scripts/validate-workspace.mjs --pr-title "$PR_TITLE"
+          else
+            # Trusted fallback when base branch predates Phase 2B Node validator cutover.
+            node -e '
+              const title = String(process.env.PR_TITLE || "").trim();
+              const re = /^(?:feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(?:\([a-z0-9._\/-]+\))?!?: .{1,100}$/u;
+              if (!re.test(title)) {
+                process.stderr.write(`PR TITLE FAILED: "${title}" must match Conventional Commits grammar.\n`);
+                process.exit(2);
+              }
+              process.stdout.write("PR TITLE PASSED (base fallback)\n");
+            '
+          fi

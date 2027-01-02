@@ -16,6 +16,7 @@ jobs:
     name: Build, test and publish the plugin
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    environment: release
     permissions:
       contents: write
     steps:
@@ -25,16 +26,11 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Set up Node
+      - name: Set up Node 26
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
           package-manager-cache: false
-
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version-file: .python-version
 
       - name: Check the tag is on main
         run: |
@@ -56,26 +52,18 @@ jobs:
             exit 1
           }
 
-      - name: Install publication lint and format tools
-        run: bash .github/checks/install-validation-toolchain.sh --lint-format
-
-      - name: Check lint and format before publication
+      - name: Install, verify, build, test, and validate BRAT assets
         run: |
           set -euo pipefail
           [[ "$(git rev-parse --verify 'HEAD^{commit}')" == "$GITHUB_SHA" ]] || {
             echo "Checkout does not match the release candidate." >&2
             exit 1
           }
-          BASE_SHA="$(git rev-parse --verify 'HEAD^')"
-          bash scripts/ws.sh validate --profile lint-format --base "$BASE_SHA"
-
-      - name: Install, lint, typecheck, build and test
-        run: |
-          set -euo pipefail
           npm ci --ignore-scripts
-          npm run lint
-          npm run typecheck
-          npm test
+          npm run verify:fast -- --strict-clean
+          npm run check
+          npm run test:contract
+          node .agents/local/skills/obsidian-plugin-build-and-release/scripts/verify-version-sync.mjs
 
       - name: Publish the release
         env:

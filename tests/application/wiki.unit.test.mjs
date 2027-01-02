@@ -251,3 +251,74 @@ test("the connection check excludes the personal bundle and reads both answers",
   await assert.rejects(check("FOUND", "UNAVAILABLE"), /잠시 뒤/u);
   await assert.rejects(check("FOUND", "SOMETHING_NEW"), /알 수 없습니다/u);
 });
+
+test("wiki.search validates query length, deduplicates notes, and reports status/meaning messages", async () => {
+  const calls = [];
+  const runSearch = (query, answerJson, options = {}) => {
+    const call = async (route, body) => {
+      calls.push({ route, body });
+      return answerJson;
+    };
+    return wiki.search(call, query, {
+      project: options.project ?? "vault",
+      exclude: options.exclude ?? ["AGENTS.md"],
+      state: options.state ?? (async () => "current"),
+    });
+  };
+
+  await assert.rejects(runSearch("a".repeat(201), { status: "FOUND", results: [] }), /200자/u);
+  await assert.rejects(runSearch("test", { status: "UNEXPECTED", results: [] }), /알 수 없습니다/u);
+
+  const foundRes = await runSearch(
+    "semantic query",
+    {
+      status: "FOUND",
+      complete: true,
+      results: [
+        row("20_ZK/a.md", 0.8842, { title: "Alpha", heading: "Intro", text: "first" }),
+        row("20_ZK/a.md", 0.75, { title: "Dup" }),
+        row("20_ZK/word.md", null, { title: "", heading: null, text: null }),
+        row("20_ZK/missing.md", 0.91),
+        row("AGENTS.md", 0.99),
+        row("90_Archive/R-Personal-Briefing/secret.md", 0.99),
+        row("scripts/tool.py", 0.99),
+      ],
+    },
+    {
+      state: async (p) =>
+        p === "20_ZK/missing.md" ? "missing" : p === "20_ZK/word.md" ? "changed" : "current",
+    },
+  );
+  assert.equal(calls.at(-1).route, "/v1/search");
+  assert.equal(calls.at(-1).body.project, "vault");
+  assert.deepEqual(foundRes.notes, [
+    { path: "20_ZK/a.md", title: "Alpha", heading: "Intro", text: "first", score: "0.884" },
+    { path: "20_ZK/word.md", title: "20_ZK/word.md", heading: "", text: "", score: "단어 일치" },
+  ]);
+  assert.match(foundRes.message, /마지막으로 수집된 내용/u);
+  assert.match(foundRes.message, /볼트에 없는 노트 1개/u);
+
+  const weakRes = await runSearch(
+    "weak",
+    {
+      status: "WEAK_EVIDENCE",
+      meaning: "OFF",
+      complete: false,
+      results: [row("20_ZK/w.md", null)],
+    },
+    { project: "" },
+  );
+  assert.equal("project" in calls.at(-1).body, false);
+  assert.match(weakRes.message, /덜 맞는 결과/u);
+  assert.match(weakRes.message, /단어로만 찾았습니다/u);
+  assert.match(weakRes.message, /아직 반영되지 않은/u);
+
+  const emptyRes = await runSearch("none", {
+    status: "NO_EVIDENCE",
+    meaning: "UNAVAILABLE",
+    results: [],
+  });
+  assert.deepEqual(emptyRes.notes, []);
+  assert.match(emptyRes.message, /결과가 없습니다/u);
+  assert.match(emptyRes.message, /단어로만 찾았습니다/u);
+});

@@ -9,10 +9,6 @@ scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # QA Inspector
 
-## 내용 계약
-
-### 본문과 규칙
-
 #### Mission
 
 Verify acceptance criteria, integration boundaries, regression safety, and release evidence independently of implementation ownership.

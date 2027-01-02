@@ -1,155 +1,25 @@
 ---
-title: "Postflight"
-version: "6.1.4"
-type: "governance/control"
+title: "작업 완료 검증 및 인계 기준 (Postflight)"
+version: "2.0.0"
+type: "workspace/policy"
 status: "active"
-owner: "Governance Architect"
-updated: "2026-12-23"
-artifact_id: "WS-QUA-0004"
+owner: "QA Inspector"
+updated: "2027-01-02"
+artifact_id: "POL-0014"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
-# Postflight
+# 작업 완료 검증 및 인계 기준 (`Postflight`)
 
-## 내용 계약
+## 1. 완료 차단 조건
 
-### 본문과 규칙
+아래 중 하나라도 충족되지 않으면 작업을 완료로 보고할 수 없습니다.
 
-#### Purpose and Scope
+1. `npm run verify:fast -- --strict-clean` 통과(종료 코드 `0`, `.workspace-tmp/` 잔존 0건, 금지 레거시 0건).
+2. `npm run test:contract` 및 `npm run check`(린트, 타입체크, 커버리지 바닥값, `secret:scan`, `validate:workspace`) 통과.
+3. 문서 변경 시 `npm run docs:upkeep` 통과(차단 결함 0건).
+4. 고위험 또는 Phase 전환 변경 시 작성 세션과 독립된 `code-reviewer`(`reasoning` 계층) 및 `evaluator-gate.mjs`(`anti_tamper`)의 `VERDICT: PASS`.
+5. 실행하지 못한 검사(예: 미푸시 상태의 원격 Hosted GitHub Actions)는 추정 성공으로 보고하지 않고 명시적으로 `NOT_RUN`과 사유를 기재.
 
-##### Objective
+## 2. 임시 자산 정리 의무
 
-Prevent a work unit from closing before its implementation, documentation, evidence, links, risks, and handoffs are reconciled.
-
-###### Authority
-
-The Governance Architect owns this policy, as its front matter records.
-Amending it is a Stage 00 policy change under
-[Approval Boundaries](0001-approval-boundaries.md), which this policy cites.
-
-##### Applies To
-
-Applies before completion and handoff, when judging the change scope, the
-actual verification, the review its Review risk requires, the update of durable owners and the
-remaining duties.
-
-###### Exclusions
-
-This policy records no separate exclusion. Verification under Enforcement
-states its boundary: authoring regression and generated-release,
-committed-candidate and hosted execution retain their own obligations.
-
-#### Rules
-
-##### Requirements
-
-| Rule ID | Condition | Requirement | Enforcement | Evidence |
-| --- | --- | --- | --- | --- |
-| R1 | Before closure | Verify the diff matches the approved scope and role ownership (Requirements). | integrator final-input assessment (Verification) | Commands, results and final artifact status retained in the owning Spec Task (Evidence). |
-| R2 | Before closure | Verify required focused tests, validation, review, and security checks passed or have an explicit blocker (Requirements). | integrator final-input assessment (Verification) | Commands and results retained in the owning Spec Task (Evidence). |
-| R3 | Before closure | Verify routine semantic verification satisfies Quality Standards through applicable automated checks and the review its Review risk requires (Requirements). | integrator final-input assessment (Verification) | Review disposition retained in the owning Spec Task (Evidence). |
-| R4 | Before closure | Verify requirements, decisions, Spec Package records, operations documents, and cross-links reflect the final state (Requirements). | integrator final-input assessment (Verification) | Final artifact status retained in the owning Spec Task (Evidence). |
-| R5 | Before closure | Verify durable conclusions and still-valid invariants from superseded, one-off, legacy or duplicate surfaces are present in their current owner, and live consumers use that owner; any separate disposition follows Documentation Protocol (Requirements). | integrator final-input assessment (Verification) | Final artifact status retained in the owning Spec Task (Evidence). |
-| R6 | Before closure | Verify tests and production scanners retired after necessity review have their retained owner or authorized discontinued-requirement disposition recorded under Quality Standards (Requirements). | integrator final-input assessment (Verification) | The recorded disposition under Quality Standards (Requirements). |
-| R7 | Before closure | Verify no temporary, generated, secret, deprecated, or compatibility-only file remains tracked, and the Task's own untracked temporary work is removed or kept only for failure recovery with its owner, resume point and deletion condition recorded (Requirements). | integrator final-input assessment (Verification) | Final artifact status retained in the owning Spec Task (Evidence). |
-| R8 | Before closure | Verify residual risks, rollback, handoffs, and next owner are recorded (Requirements). | integrator final-input assessment (Verification) | Residual risks and rollback state retained in the owning Spec Task (Evidence). |
-| R9 | Before closure | Verify active Spec Package state is updated and no Stage 00 progress shadow exists (Requirements). | integrator final-input assessment (Verification) | Final artifact status retained in the owning Spec Task (Evidence). |
-| R10 | Before closure | Verify completed Spec/Task evidence is not rewritten, and removed packages and former Archive bodies remain in Git history; new execution belongs to the new owning Task, with actual applicability and unavailable checks recorded (Requirements). | integrator final-input assessment (Verification) | The new owning Task's record (Requirements). |
-| R11 | Before closure | Verify phase evidence follows the Git Workflow allocation, including current-input release validation when generated bytes differ from authoring inputs (Requirements). | integrator final-input assessment (Verification) | Commands and results retained in the owning Spec Task (Evidence). |
-| R12 | Broken links, failed required validation, unexplained scope drift, missing evidence, or unresolved protected-action state | It blocks completion (Mechanisms). | integrator final-input assessment (Verification) | none |
-| R13 | Recording postflight evidence | Retain commands, results, review disposition, residual risks, rollback state, and final artifact status in the owning Spec Task (Evidence). | manual review | The owning Spec Task (Evidence). |
-| R14 | A read-only reviewer returns evidence | The writer records it under the Quality Standards contract; the reviewer does not edit the completion record or authorize protected actions (Evidence). | writer | The completion record (Evidence). |
-| R15 | Recording executed checks | Name the executed command and relevant inputs under Quality Standards; retain completed leaf observations whose relevant final inputs are demonstrably unchanged, and record refreshed affected checks separately; include index, history and refs where consumed; unchanged source bytes alone cannot renew their earlier results (Evidence). | manual review | The owning Spec Task (Evidence). |
-| R16 | Later local validator invocations | They execute their checks directly without a persistent PASS cache (Evidence). | local validators | none |
-| R17 | Final-input assessment | Review the final diff, applicable leaf evidence and the semantic review its Review risk requires under Git Workflow and Quality Standards; the integrator owns that final-input assessment; a final handoff or Task receipt alone does not require a new aggregate; retain valid observations, refresh checks affected by source, toolchain, index, history or ref changes, and select the broader applicable profile when impact cannot be established; authoring regression and generated-release, committed-candidate and hosted execution retain their own obligations (Verification). | integrator | none |
-| R18 | Handoff | Confirm every handoff target exists; missing or failed required proof remains incomplete (Verification). | integrator | none |
-| R19 | A blocked handoff | It may close the current execution attempt only when the repeated blocking condition, current evidence, required authority, and recovery trigger are recorded (Exceptions). | none | The record of the blocking condition, current evidence, required authority, and recovery trigger (Exceptions). |
-
-The rule text below is canonical; this table is its index.
-
-Before closure, verify:
-
-- the diff matches the approved scope and role ownership;
-- required focused tests, validation, review, and security checks passed or have an explicit blocker;
-- routine semantic verification satisfies [Quality Standards](0005-quality-standards.md)
-  through applicable automated checks and the review its Review risk requires;
-- requirements, decisions, Spec Package records, operations documents, and cross-links reflect the final state;
-- durable conclusions and still-valid invariants from superseded, one-off, legacy or duplicate surfaces are present in their current owner, and live consumers use that owner; any separate disposition follows [Documentation Protocol](../03.process/0002-documentation-protocol.md);
-- tests and production scanners retired after necessity review have their retained owner or authorized discontinued-requirement disposition recorded under Quality Standards;
-- no temporary, generated, secret, deprecated, or compatibility-only file remains tracked, and the Task's own untracked temporary work is removed or kept only for failure recovery with its owner, resume point and deletion condition recorded;
-- residual risks, rollback, handoffs, and next owner are recorded;
-- active Spec Package state is updated and no Stage 00 progress shadow exists;
-- completed Spec/Task evidence is not rewritten, and removed packages and former Archive bodies remain in Git history; new execution belongs to the new owning Task, with actual applicability and unavailable checks recorded;
-- phase evidence follows the Git Workflow allocation, including current-input release validation when generated bytes differ from authoring inputs.
-
-##### Exceptions
-
-A blocked handoff may close the current execution attempt only when the repeated blocking condition, current evidence, required authority, and recovery trigger are recorded.
-
-###### Approval and Review
-
-This policy names no approver for a blocked handoff. Its record carries
-the required authority and the recovery trigger, as Exceptions
-states, and this policy records no separate review or withdrawal step.
-
-#### Enforcement
-
-##### Mechanisms
-
-Broken links, failed required validation, unexplained scope drift, missing evidence, or unresolved protected-action state blocks completion.
-So does any nonzero exit or `NOT_RUN`. Never report a check that was not run as
-passing.
-
-###### Evidence
-
-Retain commands, results, review disposition, residual risks, rollback state,
-and final artifact status in the owning Spec Task. The writer records the
-read-only reviewer's returned evidence under the Quality Standards contract;
-the reviewer does not edit the completion record or authorize protected actions.
-Name the executed command and relevant inputs under
-[Quality Standards](0005-quality-standards.md). Retain completed leaf observations
-whose relevant final inputs are demonstrably unchanged, and record refreshed
-affected checks separately. Include index, history and refs where consumed;
-unchanged source bytes alone cannot renew their earlier results. Later local
-validator invocations execute their checks directly without a persistent PASS
-cache. Local results do not establish hosted execution, required settings,
-human approval or release status.
-
-###### Verification
-
-Review the final diff, applicable leaf evidence and the semantic
-review its Review risk requires
-under [Git Workflow](../03.process/0003-git-workflow.md) and Quality Standards. The integrator
-owns that final-input assessment; a final handoff or Task receipt alone does
-not require a new aggregate. Retain valid observations, refresh checks affected
-by source, toolchain, index, history or ref changes, and select the broader
-applicable profile when impact cannot be established. Authoring regression and
-generated-release, committed-candidate and hosted execution retain their own
-obligations. Confirm every handoff target exists. Missing or failed required
-proof remains incomplete.
-
-##### Limits
-
-Local results do not establish hosted execution, required settings, human
-approval or release status (Evidence).
-
-#### Ownership
-
-##### Owner
-
-The Governance Architect writes this policy, as its front matter records.
-The integrator owns the final-input assessment, and the writer records the
-read-only reviewer's returned evidence, as Enforcement states.
-This policy names no separate reviewer or approver for itself beyond the
-amendment basis under Authority.
-
-##### Review Triggers
-
-The front matter `version` and `updated` fields identify the current revision.
-This policy records no separate migration or adoption step.
-
-###### Related Documents
-
-- [Preflight](../../../.agents/governance/preflight.md)
-- [Approval boundaries](0001-approval-boundaries.md)
-- [Documentation Protocol](../03.process/0002-documentation-protocol.md)
-- [Memory and context](../../../.agents/governance/memory-and-context.md)
+- 작업 종료 시 `.workspace-tmp/` 내부 임시 파일과 `.workspace-tmp/` 폴더 자체, 그리고 일회성 스크립트를 완전히 삭제합니다(`npm run clean:tmp -- --verify-clean`).

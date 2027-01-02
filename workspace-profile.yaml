@@ -1,0 +1,81 @@
+schema_version: "2027.01.3"
+template_hub: "Project-Template"
+repository:
+  name: "vault-related-notes"
+  host: "windows-spoke"
+  role_purpose: "plugin-extension"
+  native_languages: ["typescript", "javascript-esm"]
+  frameworks_engines: ["obsidian-api-1.16", "node-26-esm", "esbuild", "oxlint", "oxfmt"]
+
+agent_layout_constraints:
+  allowed_directories: [".agents", ".claude", ".codex"]
+  forbidden_legacy_directories:
+    - ".agent"
+    - ".gemini"
+    - ".cursor"
+    - ".windsurf"
+    - ".workspace"
+    - "docs/02.architecture"
+  allowed_instruction_files: ["AGENTS.md", "CLAUDE.md"]
+  forbidden_instruction_files:
+    - "GEMINI.md"
+    - "AGENTS.override.md"
+    - "CLAUDE.local.md"
+    - "CODEX.md"
+
+runtime_directories:
+  temporary_root: ".workspace-tmp"
+  delete_temporary_folder_on_stop: true
+  memory_root: ".workspace-memory"
+  sessions_root: ".workspace-sessions"
+  worktree_root: ".worktrees"
+
+autonomy_policy:
+  minimize_approvals: true
+  autonomous_git_ops: ["commit", "push", "pr", "review", "guarded-merge"]
+  require_approval_only_for:
+    - "untracked-or-bulk-file-delete"
+    - "guardrail-self-modification"
+    - "release-tag-or-production-irreversible-mutation"
+  hard_deny:
+    - "secrets-access"
+    - "rm-rf-destructive"
+    - "git-force-push"
+    - "protected-branch-direct-push-or-admin-merge"
+    - "db-drop"
+
+security_update_policy:
+  security_min_severities: ["high", "critical"]
+  security_automerge: false
+  routine_cooldown_days:
+    default: 7
+    major: 14
+
+periodic_request_codification:
+  cadence: "weekly"
+  min_recurrence_threshold: 2
+  stale_rule_prune_days: 30
+  analyzer_script: ".github/scripts/request-codification-review.mjs"
+
+activated_packs:
+  roles:
+    - "frontend-engineer"
+    - "code-reviewer"
+    - "qa-inspector"
+    - "security-engineer"
+    - "infra-devops"
+    - "researcher"
+  common_skills:
+    - "docs-upkeep"
+    - "template-feedback"
+    - "request-codification-review"
+    - "spec-driven-sdlc"
+    - "change-review"
+    - "git-flow-pr-policy"
+  local_specific_path: ".agents/local/"
+  local_skills:
+    - "obsidian-plugin-build-and-release"
+    - "obsidian-plugin-testing"
+    - "obsidian-ui-and-theme"
+    - "wiki-api-client-contract"
+  pruned_unused_packs_verified: true

@@ -22,7 +22,7 @@ without introducing a second planning or completion workflow.
 ### When Not to Use
 
 Derived-project initialization belongs to
-[Repo Bootstrap](../repo-bootstrap/SKILL.md), not to this package lifecycle.
+[Repo Bootstrap](../docs-upkeep/SKILL.md), not to this package lifecycle.
 
 ## Procedure
 
@@ -141,11 +141,10 @@ Quality Standards to retained evidence.
 
 | Question | Command |
 | --- | --- |
-| Does each direct `parent_ids` chain resolve Plan to Spec and Task to Plan with matching identity/path? | `python3 scripts/validation/documents.py contracts --mode all` |
-| What are the parent authority, Task execution and completion diagnostics? | `python3 scripts/validation/documents.py execution --spec <spec-path> --format text` |
-| Does each Task carry its required evidence, and is the package complete, traceable, and listed by its navigation-only Stage 03 index? | `python3 scripts/validation/readiness.py doc-readiness` |
-| Is a narrower Task-evidence diagnostic needed instead of the owning readiness check? | `python3 scripts/validation/readiness.py tdd-coverage --fail-on-missing` |
-| Is complete current-surface verification needed because impact cannot be bounded? | `bash scripts/ws.sh validate` |
+| Does the workspace pass frontmatter, link, atomic 8-field `tasks.md`, and 2B-R1 layout checks? | `npm run validate:workspace` |
+| Does the fast development loop pass (<5s)? | `npm run verify:fast` |
+| Does documentation hygiene pass (`docs-upkeep`)? | `npm run docs:upkeep` |
+| Does the full local quality gate (lint, typecheck, coverage floors, secret scan, workspace validation) pass? | `npm run check` |
 
 `doc-readiness` owns the shared Task evidence-reader observation; its standalone
 diagnostic is not a second mandatory check. Preserve the execution view and

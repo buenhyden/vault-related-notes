@@ -1,84 +1,8 @@
 # AGENTS.md
 
-> Agent route for repository tests.
+> Agent route for tests (`tests/`).
 
-## Scope
-
-### Allowed Scope
-
-`tests/` holds the template contract tests that verify scripts and governed
-documents, grouped by area under `tests/template_contract/`, and the plugin
-unit and integration tests under `tests/application/`. Agents add and
-maintain them. The owning role is named under Instruction Precedence.
-
-#### Non-goals
-
-Work outside this folder routes to its own folder router or the root router.
-
-### Instruction Precedence
-
-- Owner: [QA Inspector](../.agents/roles/qa-inspector.md); the plugin tests that
-  [the intake Requirement](../docs/01.requirements/README.md)
-  assigns belong to [Frontend Engineer](../.agents/roles/frontend-engineer.md)
-- Procedure: [CI Quality Check](../.agents/skills/ci-quality-check/SKILL.md) and
-  [Quality Standards](../docs/00.workspace/04.quality/0005-quality-standards.md)
-- Claude: [agent](../.claude/agents/qa-inspector.md) and
-  [Skill](../.claude/skills/ci-quality-check/SKILL.md)
-- Codex: [agent](../.codex/agents/qa-inspector.toml)
-
-## Workflow
-
-### Intake
-
-- Observe a failing test before the fix that makes it pass; never weaken an
-  assertion to pass.
-- Fixtures are synthetic and bounded; never read a live Spec Package or freeze
-  counts, hook bodies, branches or SHAs.
-- A module that scans or copies repository directories, or reads files named
-  by data such as the Registry, declares `SOURCE_TREES`, the
-  `scripts/` and `tests/` trees whose file contents it reads, so the author
-  route can select it (`scripts/lib/test_impact.py`); omit it when unsure.
-- A module that writes, renames or deletes a file in the checkout while it runs
-  declares `MUTATES_LIVE_TREE = True`, so the parallel contract runner
-  (`scripts/qa/contract-shards.py`) runs it alone. A module that reserves the
-  host-wide execution pool declares `USES_HOST_CAPACITY = True` for the same
-  reason.
-
-### Execution
-
-Put a contract test beside its area as
-`tests/template_contract/<area>/test_*.py`, and a plugin test under
-`tests/application/`.
-
-## Boundaries
-
-### Authority
-
-The Hard Stops and Handoffs of [QA
-Inspector](../.agents/roles/qa-inspector.md#hard-stops) state when work in this
-folder stops and where it escalates; [Approval
-Boundaries](../docs/00.workspace/04.quality/0001-approval-boundaries.md) states when a
-protected operation stops for new authorization;
-[Postflight](../docs/00.workspace/04.quality/0004-postflight.md) states what blocks completion.
-
-### Secrets and External Effects
-
-[Approval Boundaries](../docs/00.workspace/04.quality/0001-approval-boundaries.md) names the
-protected actions and the approval each needs.
-
-## Verification
-
-### Checks
-
-- `python3 -m unittest tests.template_contract.<area>.<module>`
-- `python3 scripts/qa/contract-shards.py` (whole contract suite; Linux or WSL)
-
-### Reporting
-
-Record results, checks not run and acceptance in the owning Spec Task under
-[Postflight](../docs/00.workspace/04.quality/0004-postflight.md).
-
-#### Handoff
-
-Before handoff, run the selected checks and record the commands, results and
-any check not run, with its reason, in the owning Task.
+- **Owner**: [QA Inspector](../.agents/roles/qa-inspector.md) (reviewed by [Code Reviewer](../.agents/roles/code-reviewer.md))
+- **Procedures**: [Obsidian Plugin Testing](../.agents/local/skills/obsidian-plugin-testing/SKILL.md)
+- **Scope**: 100% Node 26 ESM tests under `tests/application/`.
+- **Verification**: `npm run verify:fast && npm run test:contract && npm run check`

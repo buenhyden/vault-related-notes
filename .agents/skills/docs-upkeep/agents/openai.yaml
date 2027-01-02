@@ -1,0 +1,5 @@
+interface:
+  display_name: "Docs Upkeep (doc-hygiene-auditor)"
+  short_description: "Audit and repair documentation hygiene across docs/ and routers using Node 26 ESM"
+policy:
+  allow_implicit_invocation: false

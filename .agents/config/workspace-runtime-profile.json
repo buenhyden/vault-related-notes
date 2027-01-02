@@ -1,25 +1,28 @@
 {
-  "profile_version": "2.0.0",
+  "profile_version": "3.0.0",
+  "schema_version": "2027.01.3",
   "workspace_key": "vault-related-notes",
   "workspace_mode": "derived",
+  "profile_pack": "plugin-extension",
+  "language_pack": "ts-node",
   "shared_memory_contract": ".agents/config/shared-memory-contract.json",
   "interaction_policy": ".agents/config/interaction-policy.json",
+  "harness_routing": ".agents/config/harness-routing.json",
+  "secret_scan_allowlist": ".agents/config/secret-scan-allowlist.json",
   "roots": {
+    "temporary_root": ".workspace-tmp",
     "memory_root": ".workspace-memory",
-    "temporary_root": ".workspace/**",
-    "worktree_root": ".worktrees",
-    "legacy_capture_root": ".workspace-capture"
+    "sessions_root": ".workspace-sessions",
+    "worktree_root": ".worktrees"
   },
   "adapters": {
-    "memory_store": "scripts/harness/memory-store.py",
-    "session_capture": "scripts/harness/session-capture.py",
-    "session_analysis": "scripts/harness/session-analysis.py",
-    "question_budget": "scripts/lib/question_budget.py",
-    "parallel_dispatch": "scripts/harness/parallel-dispatch.py"
-  },
-  "runtime_state_files": {
-    "question_ledger": ".workspace/diagnostics/hooks/question-ledger",
-    "dispatch_leases": ".workspace-memory/runtime/dispatch-leases.json",
-    "task_forecast": ".workspace-memory/runtime/task-forecast.json"
+    "hook_runtime": ".github/scripts/hook-runtime.mjs",
+    "verify_fast": ".github/scripts/verify-fast.mjs",
+    "validate_workspace": ".github/scripts/validate-workspace.mjs",
+    "clean_workspace_tmp": ".github/scripts/clean-workspace-tmp.mjs",
+    "guarded_merge_check": ".github/scripts/guarded-merge-check.mjs",
+    "secret_scan": ".github/scripts/secret-scan.mjs",
+    "evaluator_gate": ".github/scripts/evaluator-gate.mjs",
+    "request_codification_review": ".github/scripts/request-codification-review.mjs"
   }
 }

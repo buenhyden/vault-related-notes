@@ -100,7 +100,7 @@ Audit는 기준과 관찰된 증거를 소유하고, Research는 질문과 근�
 
 Research 갱신은 출처 식별, 조회 일자, 증거 등급, 한계, 요구사항, 패키지 인벤토리, 교차 링크를 하나의 트랜잭션으로 갱신합니다.
 
-양식은 Registry의 reference profile(`reference:audit-pack`, `reference:audit`, `reference:research-pack`, `reference:research`, `reference:data-pack`, `reference:data`)에서 고릅니다. 작성 후 `python3 scripts/validation/documents.py contracts --mode paths --path <file>`로 파일을 검증하고, `python3 scripts/validation/readiness.py doc-readiness`를 실행합니다. Documents 표는 `bash scripts/docs/update-doc-readme-index.sh 90.references/<family>`로 갱신하며 손으로 고치지 않습니다.
+양식은 Registry의 reference profile(`reference:audit-pack`, `reference:audit`, `reference:research-pack`, `reference:research`, `reference:data-pack`, `reference:data`)에서 고릅니다. 작성 후 `npm run validate:workspace contracts --mode paths --path <file>`로 파일을 검증하고, `npm run validate:workspace doc-readiness`를 실행합니다. Documents 표는 `bash scripts/docs/update-doc-readme-index.sh 90.references/<family>`로 갱신하며 손으로 고치지 않습니다.
 
 ###### Transition and Exit
 

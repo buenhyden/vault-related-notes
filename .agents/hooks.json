@@ -6,36 +6,72 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 scripts/harness/runtime-guard.py pre-tool-use",
+            "command": "node .github/scripts/hook-runtime.mjs pre-tool-use --provider antigravity",
             "timeout": 15
           }
         ]
-      },
+      }
+    ],
+    "PostToolUse": [
       {
-        "matcher": "ask_question",
+        "matcher": "*",
         "hooks": [
           {
             "type": "command",
-            "command": "python3 scripts/harness/runtime-guard.py question --provider antigravity",
+            "command": "node .github/scripts/hook-runtime.mjs post-tool-use --provider antigravity",
             "timeout": 15
           }
         ]
       }
     ]
   },
-  "session-capture": {
+  "session-lifecycle": {
     "SessionStart": [
       {
-        "type": "command",
-        "command": "python3 scripts/harness/session-capture.py hook --provider antigravity",
-        "timeout": 15
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .github/scripts/hook-runtime.mjs session-start --provider antigravity",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .github/scripts/hook-runtime.mjs user-prompt-submit --provider antigravity",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .github/scripts/hook-runtime.mjs pre-compact --provider antigravity",
+            "timeout": 15
+          }
+        ]
       }
     ],
     "Stop": [
       {
-        "type": "command",
-        "command": "python3 scripts/harness/session-capture.py hook --provider antigravity",
-        "timeout": 15
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .github/scripts/hook-runtime.mjs stop --provider antigravity",
+            "timeout": 15
+          }
+        ]
       }
     ]
   }

@@ -1,75 +1,54 @@
-# Python
-__pycache__/
-*.py[cod]
-*.egg-info/
-.venv/
-venv/
-.pyvenv
-.ruff_cache/
-
-# Node.js/TypeScript/JavaScript
+# Node.js / TypeScript / JavaScript
 node_modules/
 dist/
 build/
 *.log
 .env
-.env.local
-.env.production
+.env.*
+!.env.example
 secrets/
+*.pem
+*.key
 npm-debug.log
 
-# Testing
+# Testing & Coverage
 coverage/
-tests/.tmp_validate_docs/
 tests/.tmp*/
-tests/tmp*/
-tests/_tmp_*/
-tests/_tmp_*
+tests/_tmp*/
 
-# IDE
+# IDE & OS
 .vscode/
 .idea/
 .DS_Store
 *.swp
 *.swo
 *.sublime-*
-
-# Universal
 *.tmp
 Thumbs.db
 
-# Project-specific
-uploads/
-.history/
-
+# Local provider overrides & non-authoritative agent caches
 .claude/settings.local.json
 .claude/*.local.md
-# Unversioned provider subagent memory. A machine-local exclude does not reach
-# a fresh clone or a derived project, so it is named here.
 **/.claude/agent-memory-local/
 **/.claude/agent-memory/
-
-# Transient per-request workspace directory (Q12/D16; never tracked, no README tracking exceptions)
-/.workspace/**
-
-# Git worktrees
-.worktrees/
-
-# Local agent-tool caches. These sit beside the tracked tree and are not
-# repository content. Naming them here rather than in a machine-local exclude
-# keeps a fresh clone from reporting them as untracked, which the document
-# registration contract reads as an unregistered document.
 .gstack/
 /.superpowers/
 /.impeccable/
 /sessions/
-
 .agent-work/
+.history/
+uploads/
 
-# Shared memory store and session capture runtime (never tracked or exported)
+# 3-Folder Agent Runtime (never tracked; .workspace-tmp/ is deleted incl. folder on Stop)
+/.workspace-tmp/
 /.workspace-memory/
-/.workspace-capture/
+/.workspace-sessions/
+/.worktrees/
+
+# Local optional environment caches
 /.workspace-env/
+/.venv/
+/.ruff_cache/
 
 # Plugin build output (published only as a release asset)
 /main.js

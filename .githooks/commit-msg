@@ -1,0 +1,12 @@
+#!/usr/bin/env node
+import { spawnSync } from "node:child_process";
+import path from "node:path";
+
+const repoRoot = path.resolve(import.meta.dirname, "..");
+const validator = path.join(repoRoot, ".github", "scripts", "validate-workspace.mjs");
+const msgFile = process.argv[2] || "";
+const res = spawnSync(process.execPath, [validator, "--commit-msg", msgFile], {
+  cwd: repoRoot,
+  stdio: "inherit",
+});
+process.exit(res.status || (res.error ? 1 : 0));

@@ -1,116 +1,17 @@
 ---
-title: "Project Map"
-version: "2.0.10"
+title: "Vault Related Notes Project Map"
+version: "2.0.0"
 type: "governance/knowledge"
 status: "active"
-owner: "Governance Architect"
-updated: "2026-12-31"
-scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
+owner: "Frontend Engineer"
+updated: "2027-01-02"
 ---
-# Project Map
+# Vault Related Notes Project Map
 
-## 내용 계약
-
-### 본문과 규칙
-
-#### Purpose
-
-Let a reader find the owner of a concern without searching the tree, by naming
-the one place each kind of question is answered and the route that reaches it.
-
-#### Scope
-
-Covers the top-level surfaces a session actually reads or changes, the
-validation and generation routes between them, and the direction each route
-runs. Excludes rule content, role behavior, document form, and any statement
-about the state of current work.
-
-#### Entries
-
-##### What this repository is
-
-An Obsidian desktop plugin that shows related notes and semantic search from a
-read-only Wiki API. Its application is TypeScript, built and
-tested with Node.js; Python and Bash maintain the workspace governance and checks.
-
-##### Where a concern is answered
-
-| Question | Owner | Route |
-| --- | --- | --- |
-| What may I do without asking? | [Approval Boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md) | Read before the next state-changing action |
-| What must I read to start? | [Bootstrap](../governance/bootstrap.md) | Read at session entry and on role change |
-| Which role am I? | [Roles](../roles/README.md) | Select one primary role |
-| How does work move? | [SDLC](../../docs/00.workspace/03.process/0007-sdlc.md) and [SDLC Gates](../../docs/00.workspace/03.process/0006-sdlc-gates.md) | Three transitions, no fourth |
-| Which layer owns this rule, and what record does my change need? | [SDLC](../../docs/00.workspace/03.process/0007-sdlc.md) Responsibility Layers and Proportional Records | One layer per policy; a typo fix needs no Spec Package |
-| What does a version value mean, and when does it change? | [Versioning](../../docs/00.workspace/03.process/0009-versioning.md) | One field, rule and producer per versioned object |
-| What shape must this document have? | Stage 99 Registry (`docs/99.templates/registry.json`) | Resolve the profile, copy its template |
-| How do I run this procedure? | [Skills](../skills/README.md) | Read the selected `SKILL.md` before executing |
-| What is the current work? | Spec Packages (`docs/03.specs/README.md`) | The owning Tasks; query their package through `documents.py execution` |
-| What did we decide, and why? | Workspace architecture (`docs/00.workspace/02.architecture/README.md`); an open design in `docs/02.architecture/README.md` | The policy that owns the control, a line of a description, or one decision record |
-| Where does a reviewed fact belong? | [Memory and Context](../governance/memory-and-context.md) and [Common Knowledge](./README.md) | Keep its existing owner; common knowledge holds only reviewed facts without one, with source evidence in Stage 90 when needed |
-| What does a provider actually support? | [Provider Support Matrix](../governance/provider-support.md) | Product support, adoption, and evidence kept separate |
-| Which model may a role use? | [Model Policy](../governance/model-policy.md) | Abstract class intent and routes to native model sources |
-| What is enforced versus advised? | [Budget and Context](../governance/budget-and-context.md) | An enforced row names its mechanism |
-| How do I branch, commit, open or merge a pull request? | [Git Workflow](../../docs/00.workspace/03.process/0003-git-workflow.md) | Read before a Git action |
-| What evidence completes work? | [Quality Standards](../../docs/00.workspace/04.quality/0005-quality-standards.md) and [Postflight](../../docs/00.workspace/04.quality/0004-postflight.md) | Review risk first, then final-input evidence |
-| How do I handle secrets or private data? | [Data Handling](../../docs/00.workspace/04.quality/0002-data-handling.md) | Read before touching real values |
-| How do I prepare or repair the environment? | [Environment Readiness](../../docs/00.workspace/05.environment/0001-environment-readiness.md) | Setup steps and tool versions |
-| What does CI run? | [CI/CD Workflow](../../docs/00.workspace/03.process/0001-ci-cd-workflow.md) | Checks and workflow security |
-| How do I run work in parallel? | [Role Activation](../governance/role-activation.md) | Delegation and worker bounds |
-| How do I hand off between runtimes? | [Agent Handoff](../prompts/agent-handoff.md) | Derived from the owning Task |
-
-##### How the surfaces connect
-
-Common authority under `.agents/` is provider-neutral, except the Antigravity
-native projections `.agents/hooks.json`, `.agents/rules/**` and
-`.agents/agents/**`, which are maintained by hand. `.claude/**` and
-`.codex/**` hold provider-owned native sources and generated adapters. Adapters
-combine the common role/class manifest, each native source and registered
-Stage 99 forms through
-`scripts/harness/render-provider-projections.py`. Change the owning common or native source and
-regenerate; a rendered adapter is never the place to make a change.
-
-`scripts/validation/**` owns read-only checks and execution queries, including the read-only `sync-status` preview. `scripts/qa/**` may format and may write
-evidence. `scripts/harness/**` coordinates execution.
-`tests/template_contract/**` holds the executable contract tests. `.workspace/**`
-is ignored transient support and is never authority.
-
-##### Which route verifies what
-
-| Need | Route |
-| --- | --- |
-| Prerequisite status without installing | `bash scripts/ws.sh setup` |
-| Current document profiles, relations, links and lifecycle; unknown scope expands within the selected stage | `bash scripts/ws.sh validate --profile changed --base HEAD --stage author` |
-| The complete applicable current-surface profile | `bash scripts/ws.sh validate --profile full` |
-| Adapter drift without writing | `python3 scripts/harness/render-provider-projections.py --check` |
-| The contract suite that CI runs on every pull request | `python3 scripts/qa/contract-shards.py` in a Linux or WSL login shell |
-| One focused runtime family | `python3 scripts/validation/runtime.py <contracts\|harness-contract\|skill-quality\|doc-governance>` |
-
-The full profile composes the registered current-surface checks; it does not
-run the application test suite or the separate authoring regression profile.
-Run `npm test` for the plugin's build and application tests when required.
-Select affected regressions under Git Workflow; a derived workspace may report
-template-maintenance regression as not applicable rather than passed.
-
-#### Maintenance
-
-The Governance Architect owns this map. An entry is added only when a reader
-would otherwise search for the owner, and is removed in the same change that
-moves or retires its target, so a stale row cannot outlive what it points at.
-
-Map rows record structure, never Task state or a duplicate rule. Keep a fact
-at an existing owner; only the knowledge admission rule permits a separately
-identified reviewed fact in Entries. No fact record is needed merely to keep
-this navigation map populated.
-
-A reader who finds this map disagreeing with a named document follows the
-document and reports the map as defective. That report is a change to this file,
-not an exception to the document.
-
-#### Related Documents
-
-- [Common Knowledge Index](./README.md)
-- [Repository Vocabulary](./glossary.md)
-- [Agent Governance Hub](../README.md)
-- [Scripts Inventory](../../scripts/README.md)
-- [Repository README](../../README.md)
+- **Product Runtime (`src/`, `styles.css`, `esbuild.config.mjs`, `manifest.json`)**:
+  - `src/core.ts` — Pure domain helpers (HTTPS URL check, exclusions, vault Markdown filter, graph force layout, `RevisionCache`); NEVER imports `obsidian`, `child_process`, or `process.env`.
+  - `src/wiki.ts` — Read-only Wiki HTTPS API v1 client (`/v1/related`, `/v1/search`, `Wiki-Contract: 1.x`, mandatory `**/R-Personal-Briefing`, error sanitization); NEVER imports `obsidian`.
+  - `src/main.ts` — Obsidian `Plugin`, `RelatedView`, `SearchModal`, `SettingTab`, and `SecretStorage` wiring; bundles via `esbuild.config.mjs` to `main.js` (`<= 150 KiB`, `0` runtime dependencies).
+- **Tests (`tests/application/`)**: Node 26 `node:test` unit, contract (`plugin-contract.test.mjs`), integration, and LCOV coverage (`main.js >= 95%`, `src/wiki.ts >= 90%`, `src/core.ts >= 90%`).
+- **Native Harness (`.github/scripts/`, `.githooks/`, `.agents/`)**: 100% Node 26 ESM validators, hook runtime, secret scan, `anti_tamper` evaluator gate, weekly codifier, and `.agents/local/` Obsidian overlay.
+- **Human Policies & Architecture (`docs/00.workspace/`)**: Korean-first policies, nested architecture (`docs/00.workspace/02.architecture/{01.descriptions,02.decisions,03.diagrams}`), Stage 05 guides (`docs/05.operations/`), Stage 90 audits (`docs/90.references/`), Stage 99 templates (`docs/99.templates/`).

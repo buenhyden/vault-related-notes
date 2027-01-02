@@ -1,0 +1,88 @@
+{
+  "schema_version": 2,
+  "project_key": "vault-related-notes",
+  "private_path_env_var": "WORKSPACE_PRIVATE_PATH",
+  "edit_check": {
+    "oxlint_paths": ["src/", "tests/application/", ".github/scripts/", "esbuild.config.mjs"]
+  },
+  "local_overlay": {
+    "status": "active",
+    "overlay_dir": ".agents/local/",
+    "profile_pack": "plugin-extension",
+    "language_pack": "ts-node",
+    "local_skills": [
+      ".agents/local/skills/obsidian-plugin-build-and-release",
+      ".agents/local/skills/obsidian-plugin-testing",
+      ".agents/local/skills/obsidian-ui-and-theme",
+      ".agents/local/skills/wiki-api-client-contract"
+    ],
+    "local_rules": [".agents/local/rules/obsidian-plugin.md", ".claude/rules/obsidian-plugin.md"],
+    "golden_evals": [
+      ".agents/local/evaluations/vrn-obsidian-golden-rubric-1.0.0.json",
+      ".agents/local/evaluations/vrn-obsidian-golden-dataset-1.0.0.json"
+    ]
+  },
+  "agent_layout_constraints": {
+    "allowed_directories": [".agents", ".claude", ".codex"],
+    "forbidden_legacy_directories": [
+      ".agent",
+      ".gemini",
+      ".cursor",
+      ".windsurf",
+      ".workspace",
+      "docs/02.architecture"
+    ],
+    "allowed_instruction_files": ["AGENTS.md", "CLAUDE.md"],
+    "forbidden_instruction_files": [
+      "GEMINI.md",
+      "AGENTS.override.md",
+      "CLAUDE.local.md",
+      "CODEX.md"
+    ]
+  },
+  "autonomy_policy": {
+    "minimize_approvals": true,
+    "autonomous_git_ops": ["commit", "push", "pr", "review", "guarded-merge"],
+    "require_approval_only_for": [
+      "untracked-or-bulk-file-delete",
+      "guardrail-self-modification",
+      "release-tag-or-production-irreversible-mutation"
+    ],
+    "hard_deny": [
+      "secrets-access",
+      "rm-rf-destructive",
+      "git-force-push",
+      "protected-branch-direct-push-or-admin-merge",
+      "db-drop"
+    ]
+  },
+  "security_update_policy": {
+    "security_min_severities": ["high", "critical"],
+    "security_automerge": false
+  },
+  "periodic_request_codification": {
+    "cadence": "weekly",
+    "min_recurrence_threshold": 2,
+    "stale_rule_prune_days": 30,
+    "analyzer_script": ".github/scripts/request-codification-review.mjs"
+  },
+  "zero_bloat_profile": {
+    "approved_lean_roles": [
+      "frontend-engineer",
+      "code-reviewer",
+      "qa-inspector",
+      "security-engineer",
+      "infra-devops",
+      "researcher"
+    ],
+    "approved_lean_common_skills": [
+      "docs-upkeep",
+      "template-feedback",
+      "request-codification-review",
+      "spec-driven-sdlc",
+      "change-review",
+      "git-flow-pr-policy"
+    ],
+    "pruned_foreign_python_bash": true
+  }
+}

@@ -1,0 +1,28 @@
+#!/usr/bin/env node
+import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+const repoRoot = path.resolve(import.meta.dirname, "..");
+let stdin = "";
+if (!process.stdin.isTTY) {
+  try {
+    stdin = readFileSync(0, "utf8");
+  } catch {
+    stdin = "";
+  }
+}
+for (const line of stdin.split(/\r?\n/u)) {
+  const parts = line.trim().split(/\s+/u);
+  const remoteRef = parts[2] || "";
+  if (remoteRef === "refs/heads/main" || remoteRef === "refs/heads/dev") {
+    process.stderr.write(
+      `BLOCKED: direct push to protected branch ${remoteRef} is prohibited. Push a feature branch and open a PR.\n`,
+    );
+    process.exit(2);
+  }
+}
+
+const verifyFast = path.join(repoRoot, ".github", "scripts", "verify-fast.mjs");
+const res = spawnSync(process.execPath, [verifyFast], { cwd: repoRoot, stdio: "inherit" });
+process.exit(res.status || (res.error ? 1 : 0));

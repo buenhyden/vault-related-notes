@@ -1,0 +1,5 @@
+interface:
+  display_name: "Request Codification Review"
+  short_description: "Weekly review turning recurring requests into 0-token guards, skills, or rules"
+policy:
+  allow_implicit_invocation: false

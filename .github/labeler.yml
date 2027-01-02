@@ -3,48 +3,40 @@
 # Plugin source, build, and application tests
 plugin:
   - changed-files:
-      - any-glob-to-any-file: 'src/**'
-      - any-glob-to-any-file: 'tests/application/**'
-      - any-glob-to-any-file: 'manifest.json'
-      - any-glob-to-any-file: 'styles.css'
-      - any-glob-to-any-file: 'package.json'
-      - any-glob-to-any-file: 'package-lock.json'
-      - any-glob-to-any-file: 'tsconfig.json'
-      - any-glob-to-any-file: 'esbuild.config.mjs'
+      - any-glob-to-any-file: "src/**"
+      - any-glob-to-any-file: "tests/application/**"
+      - any-glob-to-any-file: "manifest.json"
+      - any-glob-to-any-file: "styles.css"
+      - any-glob-to-any-file: "package.json"
+      - any-glob-to-any-file: "package-lock.json"
+      - any-glob-to-any-file: "tsconfig.json"
+      - any-glob-to-any-file: "esbuild.config.mjs"
+      - any-glob-to-any-file: ".oxlintrc.json"
 
 # Documentation
 documentation:
   - changed-files:
-      - any-glob-to-any-file: 'docs/**'
-      - any-glob-to-any-file: '*.md'
+      - any-glob-to-any-file: "docs/**"
+      - any-glob-to-any-file: "*.md"
 
 # Agent & Governance
 governance:
   - changed-files:
-      - any-glob-to-any-file: '.agents/**'
-      - any-glob-to-any-file: '.claude/**'
-      - any-glob-to-any-file: '.codex/**'
-      - any-glob-to-any-file: 'AGENTS.md'
-      - any-glob-to-any-file: 'CLAUDE.md'
+      - any-glob-to-any-file: ".agents/**"
+      - any-glob-to-any-file: ".claude/**"
+      - any-glob-to-any-file: ".codex/**"
+      - any-glob-to-any-file: "AGENTS.md"
+      - any-glob-to-any-file: "CLAUDE.md"
+      - any-glob-to-any-file: "workspace-profile.yaml"
 
-# CI/CD, Git hooks & GitHub metadata
+# CI/CD, Native Git hooks & GitHub metadata
 cicd:
   - changed-files:
-      - any-glob-to-any-file: '.github/**'
-      - any-glob-to-any-file: '.pre-commit-config.yaml'
+      - any-glob-to-any-file: ".github/**"
+      - any-glob-to-any-file: ".githooks/**"
 
-# Script automation
-scripts:
-  - changed-files:
-      - any-glob-to-any-file: 'scripts/**'
-
-# Template contract tests
-tests:
-  - changed-files:
-      - any-glob-to-any-file: 'tests/template_contract/**'
-
-# Template content
+# Template content & Design System
 template:
   - changed-files:
-      - any-glob-to-any-file: 'docs/99.templates/**'
-      - any-glob-to-any-file: 'DESIGN.md'
+      - any-glob-to-any-file: "docs/99.templates/**"
+      - any-glob-to-any-file: "DESIGN.md"

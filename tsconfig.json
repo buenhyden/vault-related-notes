@@ -6,6 +6,8 @@
     "lib": ["ES2025", "DOM", "DOM.Iterable"],
     "types": ["node"],
     "strict": true,
+    "incremental": true,
+    "tsBuildInfoFile": "node_modules/.cache/tsc/tsconfig.tsbuildinfo",
     "noEmit": true,
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true,

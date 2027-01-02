@@ -1,4 +1,7 @@
 # Dependabot keeps the pinned GitHub Actions and the plugin's npm packages current.
+# Policy R1: Routine version updates observe the 7-14 day cooldown below, while
+# high/critical security advisories (CVSS >= 7.0) bypass cooldown immediately via
+# GitHub Dependabot Security Updates with manual review (`automerge: false`).
 version: 2
 updates:
   # GitHub Actions

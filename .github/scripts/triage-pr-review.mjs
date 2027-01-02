@@ -13,16 +13,16 @@ const SIZE_IGNORED_FILES = new Set(["package-lock.json"]);
 
 const HIGH_RISK_EXACT = new Set([
   "src/core.ts",
+  "src/wiki.ts",
   "src/main.ts",
   "manifest.json",
   "package.json",
   "package-lock.json",
   "esbuild.config.mjs",
-  ".pre-commit-config.yaml",
+  "workspace-profile.yaml",
+  ".oxlintrc.json",
   ".gitleaks.toml",
   ".gitleaksignore",
-  ".ruff.toml",
-  "ty.toml",
   ".agents/hooks.json",
   ".github/SECURITY.md",
   ".github/zizmor.yml",
@@ -32,17 +32,20 @@ const HIGH_RISK_EXACT = new Set([
 
 const HIGH_RISK_PREFIXES = [
   ".agents/governance/",
+  ".agents/roles/",
+  ".agents/skills/",
+  ".agents/local/",
   ".agents/rules/",
   ".agents/agents/",
   ".agents/config/",
   ".claude/",
   ".codex/",
+  ".githooks/",
   "docs/00.workspace/03.process/",
   "docs/00.workspace/04.quality/",
+  "docs/99.templates/",
   ".github/workflows/",
-  ".github/checks/",
   ".github/scripts/",
-  "scripts/harness/",
 ];
 
 export function classifySize(effectiveLines) {

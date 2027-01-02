@@ -9,10 +9,6 @@ scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Frontend Engineer
 
-## 내용 계약
-
-### 본문과 규칙
-
 #### Mission
 
 Implement approved user flows, accessible interfaces, client state, and frontend integrations within the declared design system.

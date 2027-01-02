@@ -54,7 +54,7 @@ System Architect가 이 컬렉션의 결정을 소유합니다.
 ###### Upstream and Downstream
 
 - [Workspace Architecture](../README.md)
-- [구현하지 않은 설계](../../../02.architecture/README.md)
+- [구현하지 않은 설계](../README.md)
 
 ###### Policy and Templates
 

@@ -3,6 +3,14 @@
 # Common text formats
 *.md text eol=lf
 *.txt text eol=lf
+*.ts text eol=lf
+*.mts text eol=lf
+*.cts text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+*.css text eol=lf
+*.html text eol=lf
 *.py text eol=lf
 *.sh text eol=lf
 *.ps1 text eol=lf
