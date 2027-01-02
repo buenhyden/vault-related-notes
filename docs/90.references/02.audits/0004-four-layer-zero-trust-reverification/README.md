@@ -1,8 +1,8 @@
 ---
 title: "2027.01 4중 제로트러스트 재검사 및 고자율·3폴더·주기적 전환 감사"
-version: "0.2.0"
+version: "1.0.0"
 type: "reference/audit-pack"
-status: "in-review"
+status: "published"
 owner: "Technical Writer"
 updated: "2027-01-02"
 layer: "references"
