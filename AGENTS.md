@@ -1,58 +1,41 @@
 # AGENTS.md
 
-> Common agent entrypoint for every provider.
+> Common vendor-neutral agent entrypoint for Antigravity, Claude, and Codex (`schema_version: 2027.01.3`).
 
-`Vault Related Notes` is an Obsidian desktop plugin that shows related notes and semantic search from a read-only Wiki API.
+`Vault Related Notes` is a read-only Obsidian desktop plugin (`isDesktopOnly: true`, TypeScript 7.1, Node 26 ESM, 0 runtime dependencies, `main.js <= 150 KiB`) that displays related notes and semantic search results from a read-only Wiki HTTPS API.
 
-## Scope
+## Layout & Policy Boundaries (2B-R1)
 
-### Allowed Scope
+- **Allowed AI directories (strict 3-dir limit)**: `.agents/` (common SSOT + `.agents/local/` repo overlay), `.claude/`, `.codex/`. Forbidden: `.agent/`, `.gemini/`, `.cursor/`, `.windsurf/`, `.workspace/`, top-level `docs/02.architecture/`.
+- **Allowed instruction Markdown files (strict 2-file limit)**: `AGENTS.md`, `CLAUDE.md`. Forbidden: `GEMINI.md`, `AGENTS.override.md`, `CLAUDE.local.md`, `CODEX.md`.
+- **3-Folder Runtime**: `.workspace-tmp/` (deleted including the folder on Stop/completion), `.workspace-memory/` (shared memory SSOT), `.workspace-sessions/{id}/briefs/RB-YYYYMMDD-SEQ.md` (unlimited per-request clarification briefs + `otel-trace.jsonl`).
+- **Workspace Profile**: [workspace-profile.yaml](./workspace-profile.yaml) (`plugin-extension` + `ts-node`, 100% TypeScript / Node 26 ESM, 0 foreign Python/Bash scripts).
 
-This router covers the whole repository for every provider. The selected canonical role, applicable work record and approval boundaries set who may write and where.
+## Instruction Precedence & Routing
 
-#### Non-goals
+- Load [bootstrap](.agents/governance/bootstrap.md), check [approval boundaries](docs/00.workspace/04.quality/0001-approval-boundaries.md), and select one of the 6 active [canonical roles](.agents/roles/README.md).
+- Select an applicable [common skill](.agents/skills/README.md) or [local Obsidian skill](.agents/local/README.md) and read its `SKILL.md` before use.
+- Check 2027.01.01 4-tier routing, bounded Stop self-healing (`<=2` retries, failure-hash halt, `<=15s`), `anti_tamper` evaluator gate, and 4-axis budgets in [harness-routing.json](.agents/config/harness-routing.json).
+- Before editing inside a subdirectory (`src/`, `tests/`, `docs/`), read the closest folder `AGENTS.md`.
+- Provider-specific adapters live in [Claude surface](.claude/README.md) and [Codex surface](.codex/README.md).
 
-This router states no policy of its own; policy meaning, procedures and provider differences stay with the owners under Instruction Precedence.
+## High-Autonomy Security & Merge Rules
 
-### Instruction Precedence
+- **Auto-Allow**: Routine read/edit/test/format/lint, feature branches & `.worktrees/`, `git commit`, non-force `git push`, `gh pr create`/`edit`/`review`, `.workspace-tmp/` cleanup, scoped Git-tracked `git rm`, and 4-gate **Guarded Autonomous Merge** (`verify:fast` PASS + independent evaluator `VERDICT: PASS` + CI PASS + 0 conflicts).
+- **Require Approval (Hold)**: Guardrail self-modification, untracked/out-of-scope/bulk (>10) non-temp deletions, `git reset --hard` / `git clean` / `git remote` / `gh repo edit`, release tags (`git tag`, `gh release`), and irreversible production/external mutations.
+- **Hard Deny (exit 2)**: Secret/credential access (`.env*` except `.env.example`, `secrets/**`, `*.pem`, `*.key`, `~/.ssh`, `~/.aws`), destructive `rm -rf` / `Remove-Item`, `git push --force`, `--no-verify`, direct push/deletion on `main`/`dev`, `gh pr merge --admin`, DB `DROP`/`TRUNCATE`.
 
-- Load [bootstrap](.agents/governance/bootstrap.md), check [approval boundaries](docs/00.workspace/04.quality/0001-approval-boundaries.md), and select a [canonical role](.agents/roles/README.md).
-- Resolve document identity and forms through the Stage 99 registry (`docs/99.templates/registry.json`).
-- Select an applicable procedure from the [common Skill catalog](.agents/skills/README.md) and read its linked `SKILL.md` before using it; bootstrap keeps this reading separate from native Skill invocation.
-- Provider differences, including native delegation syntax, live in the [Claude surface](.claude/README.md) and the [Codex surface](.codex/README.md).
-- Precedence and edition: the current user instruction and applicable repository instructions govern; Stage 00 owns policy and Stage 99 owns forms ([Standards](docs/00.workspace/01.project/0001-standards.md#1-authority-and-precedence)). A source's current edition is its front matter `version`; a Registry form is bound by its `contract_version`.
+## Native Commands (100% Node 26 ESM)
 
-## Workflow
+| Purpose | Command |
+| --- | --- |
+| Fast dev loop (<5s, layout exit-2 + oxfmt + oxlint + incremental tsc + unit) | `npm run verify:fast` |
+| Strict clean check (fails exit 2 if `.workspace-tmp/` remains) | `npm run verify:fast -- --strict-clean` |
+| Full local quality gate (lint + typecheck + coverage floors + secret scan + workspace validation) | `npm run check` |
+| Plugin contract & Golden Eval suite | `npm run test:contract` |
+| PR diff coverage & high-severity security audit | `npm run test:coverage:diff` / `npm run audit:high` |
+| Doc hygiene audit (`docs-upkeep` / `doc-hygiene-auditor`) | `npm run docs:upkeep` |
+| Periodic weekly request codification review | `npm run harness:codify` |
+| Install native Node Git hooks (`.githooks/`) | `npm run hooks:install` |
 
-### Intake
-
-Obligations here are pointers to the sources above and the closest folder `AGENTS.md`.
-
-### Execution
-
-- Work within the authorized scope and use the record required by the SDLC Proportional Records table.
-- Before working inside a folder, read the closest folder `AGENTS.md` on its path when one exists; it names that folder's owning role, procedure and provider projections.
-
-## Boundaries
-
-### Authority
-
-Approval boundaries state when a protected operation stops for new authorization, and postflight states what blocks completion. On a conflict or failure, stop only the affected mutation and record the blocker, current evidence, required authority and recovery trigger in the applicable work record.
-
-### Secrets and External Effects
-
-A state-changing action outside the approved scope stops for user approval; a passing check never authorizes it.
-
-## Verification
-
-### Checks
-
-Run from the repository root in the environment [Environment Readiness](docs/00.workspace/05.environment/0001-environment-readiness.md) prepares. At commit, the installed pre-commit hook runs the changed-path selection of `scripts/validation/cli.py` (`python3 scripts/validation/cli.py --profile changed --base HEAD --stage commit`); run it directly only where `bash scripts/ws.sh setup` reports that hook inactive, not again before a hooked commit; at a final handoff with unresolved impact, `bash scripts/ws.sh validate`. Exit 0 passes; any other exit or `NOT_RUN` is a failure that blocks completion under [postflight](docs/00.workspace/04.quality/0004-postflight.md). Folder routers add their folder's commands under the same rule.
-
-### Reporting
-
-Record actual results, checks not run and acceptance in the applicable work record, as postflight requires.
-
-#### Handoff
-
-The owning Spec Task records status, blockers, approvals and evidence when one is required; otherwise use the record specified by Proportional Records. Memory, chat and summaries do not replace that record.
+Exit `0` passes; any non-zero exit or `NOT_RUN` blocks completion under [postflight](docs/00.workspace/04.quality/0004-postflight.md).

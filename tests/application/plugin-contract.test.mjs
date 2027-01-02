@@ -493,7 +493,7 @@ describe("Contract 4: Indexing, cache/debounce invalidation, and graph-render pe
 
 describe("Contract 5: Obsidian Golden Eval rubric and dataset integrity", () => {
   it("verifies frozen Golden Eval rubric + dataset SHA-256 link and >= 15 cases", () => {
-    const evalDir = path.join(repoRoot, ".agents", "evaluations");
+    const evalDir = path.join(repoRoot, ".agents", "local", "evaluations");
     const rubricPath = path.join(evalDir, "vrn-obsidian-golden-rubric-1.0.0.json");
     const datasetPath = path.join(evalDir, "vrn-obsidian-golden-dataset-1.0.0.json");
     assert.ok(existsSync(rubricPath), "Golden rubric JSON must exist");

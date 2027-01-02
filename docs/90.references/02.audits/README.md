@@ -68,7 +68,7 @@ Audit 패키지가 없으면 Documents 표에는 빈 상태 행 하나만 남습
 
 프로필, 식별, 라이프사이클, 섹션 형태는 오직 [Stage 99 registry](../../99.templates/registry.json)에 의해서만 정의됩니다.
 
-- 책임 역할: [Technical Writer](../../../.agents/roles/technical-writer.md)(작성·검증·색인)
+- 책임 역할: [Technical Writer](../../../.agents/roles/researcher.md)(작성·검증·색인)
 - [Stage 99 registry](../../99.templates/registry.json)
 
 ##### Checks

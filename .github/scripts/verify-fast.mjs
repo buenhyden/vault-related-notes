@@ -213,6 +213,7 @@ function main(argv) {
         "tests/application/check-diff-coverage.unit.test.mjs",
         "tests/application/guarded-merge-check.unit.test.mjs",
         "tests/application/request-codification-review.unit.test.mjs",
+        "tests/application/phase2b-harness.unit.test.mjs",
       ],
     },
   ];

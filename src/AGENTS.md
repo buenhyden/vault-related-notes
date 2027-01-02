@@ -12,17 +12,17 @@ plugin behavior here under the owning role named in Instruction Precedence.
 
 #### Non-goals
 
-Work outside `src/` (such as `tests/template_contract/`, `.github/`, or Stage
+Work outside `src/` (such as `tests/application/`, `.github/`, or Stage
 00 policies) routes to its own folder router or the root router.
 
 ### Instruction Precedence
 
 - Owner: [Frontend Engineer](../.agents/roles/frontend-engineer.md)
 - Procedures:
-  [Obsidian Plugin Build and Release](../.agents/skills/obsidian-plugin-build-and-release/SKILL.md),
-  [Obsidian UI and Theme](../.agents/skills/obsidian-ui-and-theme/SKILL.md),
-  [Wiki API Client Contract](../.agents/skills/wiki-api-client-contract/SKILL.md),
-  [Obsidian Plugin Testing](../.agents/skills/obsidian-plugin-testing/SKILL.md),
+  [Obsidian Plugin Build and Release](../.agents/local/skills/obsidian-plugin-build-and-release/SKILL.md),
+  [Obsidian UI and Theme](../.agents/local/skills/obsidian-ui-and-theme/SKILL.md),
+  [Wiki API Client Contract](../.agents/local/skills/wiki-api-client-contract/SKILL.md),
+  [Obsidian Plugin Testing](../.agents/local/skills/obsidian-plugin-testing/SKILL.md),
   [Design System](../DESIGN.md), and
   [Plugin Structure](../docs/00.workspace/02.architecture/01.descriptions/0003-plugin-structure.md)
 - Claude: [agent](../.claude/agents/frontend-engineer.md) and Skills

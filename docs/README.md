@@ -1,122 +1,29 @@
 ---
-title: "Documentation Hub Index"
-version: "3.0.5"
+title: "Vault Related Notes Documentation Hub"
+version: "2.0.0"
 type: "common/readme"
 status: "active"
-owner: "Docs Governance"
-updated: "2026-12-31"
-scope: {"subject": "Vault Related Notes", "layer": "workspace"}
+owner: "Frontend Engineer"
+updated: "2027-01-02"
+scope: {"subject": "Vault Related Notes", "layer": "docs"}
 ---
-# Documentation Hub Index
+# Vault Related Notes Documentation Hub
 
-## 내용 계약
+이 문서는 `Vault Related Notes` 저장소의 문서 계층을 안내합니다. 최상위 `docs/02.architecture/`는 Phase 2B에서 영구 폐지되었으며 전역 워크스페이스 아키텍처는 `docs/00.workspace/02.architecture/`에, 기능 단위 기술 설계는 `docs/03.specs/{묶음}/design.md`에 위치합니다.
 
-### 본문과 규칙
+## Documentation Stages
 
-#### Responsibility
+| Stage | Path | Language | Responsibility |
+| --- | --- | --- | --- |
+| Stage 00 | [00.workspace/README.md](./00.workspace/README.md) | 한글 기본 (D2-A) | 워크스페이스 거버넌스, 전역 아키텍처(`02.architecture/`), 개발·CI/CD·Git·SDLC 프로세스, 품질·승인·보안 정책, 환경·유지보수 |
+| Stage 01 | [01.requirements/README.md](./01.requirements/README.md) | 한글 기본 | 제품 요구사항 및 자율성·HITL 기준 (`REQ-0001`) |
+| Stage 03 | [03.specs/README.md](./03.specs/README.md) | 한글 기본 | 활성 변경 Spec / Design(`design.md`) / Plan / 8필드 원자 `tasks.md` 패키지 (완료된 Spec은 R2 `git-history-only` 정책으로 은퇴) |
+| Stage 05 | [05.operations/README.md](./05.operations/README.md) | 한글 기본 | 플러그인 QA·CI/CD 운영 가이드 (`GDE-0003`) |
+| Stage 90 | [90.references/README.md](./90.references/README.md) | 한글 기본 | 감사 기록 (`AUD-0001`~`AUD-0004`) 및 외부/기술 참고 증적 |
+| Stage 98 | [98.archive/README.md](./98.archive/README.md) | 동결 보관 (R2) | 감사 보관용 은퇴 문서 (최소 4필드 + 시크릿 스캔만 적용) |
+| Stage 99 | [99.templates/README.md](./99.templates/README.md) | 표준 형식 | 문서 스키마, 레지스트리(`registry.json`), 활성 SDLC·감사 템플릿 |
 
-##### Purpose
+## Verification
 
-`docs/`는 이 workspace의 정책, SDLC evidence, 비권위 참고 자료, archive catalog,
-문서 양식을 연결하는 canonical documentation hub입니다. 각 stage README는 해당 폴더의
-목적과 direct member를 안내하고, 세부 규칙은 Stage 00 또는 Stage 99 catalog가
-소유합니다.
-
-###### Audience
-- 요구사항부터 운영까지 문서 chain을 만드는 product·engineering·operations 담당자
-- document contract와 cross-link를 유지하는 documentation maintainer
-- 현재 stage와 필요한 upstream evidence를 판단하는 AI agents
-
-###### Inputs and Outputs
-
-이 hub는 stage topology와 package navigation을 제공합니다. 사람과 agent가
-공유하는 workspace 정책·현재 구조·유지는 `00.workspace`, 공통 agent 실행
-규약은 저장소 루트의 `.agents/`, 제품 요구·구조·실행·운영은 `01`, `02`, `03`, `05`, 참고 자료는 `90`,
-비현재 증거와 disposition catalog는 `98.archive`,
-reusable form과 registry catalog는 `99.templates`에 둡니다.
-
-##### Excluded Responsibilities
-
-세부 규칙의 정본은 Stage 00 또는 Stage 99 catalog입니다.
-
-#### Current Contents
-
-##### Paths
-
-아래 Documents 표는 이 hub 아래의 직접 stage 디렉터리를 나열합니다.
-
-###### Documents
-
-| Path | Purpose |
-| --- | --- |
-| [00.workspace](./00.workspace/) | Workspace Governance |
-| [01.requirements](./01.requirements/) | Requirements Hub |
-| [02.architecture](./02.architecture/) | Architecture Hub |
-| [03.specs](./03.specs/) | Spec Packages |
-| [05.operations](./05.operations/) | Operations Hub |
-| [90.references](./90.references/) | References Hub |
-| [98.archive](./98.archive/) | Central Archive Index |
-| [99.templates](./99.templates/) | Template Catalog |
-
-###### Classification
-
-stage 디렉터리의 하위 구분은 아래 Roles 트리가 보여 줍니다.
-
-###### Roles
-
-```text
-docs/
-├── 00.workspace/         # shared workspace policy, the current architecture and maintenance
-├── 01.requirements/      # product requirements
-├── 02.architecture/      # designs that are not implemented yet
-├── 03.specs/             # Spec Packages with Plans, Tasks, and optional native contracts
-├── 05.operations/        # guides, incident packages, policies, runbooks
-├── 90.references/        # research, audits, and data evidence
-├── 98.archive/           # non-current evidence and disposition catalog
-└── 99.templates/         # registry, catalog, reusable forms
-```
-
-##### Owners
-
-각 문서의 세부 승인 상태와 책임자는 해당 문서 frontmatter가 나타냅니다.
-
-#### Usage
-
-##### Entry Points
-
-###### Upstream and Downstream
-
-상위 연결은 저장소 개요이고, 실행 가능한 검사 명령은 Workspace commands가 안내합니다.
-
-- [Repository overview](../README.md)
-- [Workspace commands](../scripts/README.md)
-
-###### Policy and Templates
-
-현행 규범은 Common Agent Governance와 Documentation Protocol이, 공통 양식의 목록과 해석은 Template Catalog가 소유합니다.
-
-- [Common Agent Governance](../.agents/README.md)
-- [Documentation Protocol](00.workspace/03.process/0002-documentation-protocol.md)
-- [Template Catalog](./99.templates/README.md)
-
-##### Checks
-
-###### Create and Review
-
-작업자는 현재 stage README와 upstream 문서를 먼저 확인하고, 새 문서는
-[Document Contract Registry](./99.templates/registry.json)가 지정한
-profile과 template으로 생성합니다. `01.requirements → 02.architecture → 03.specs →
-05.operations` 순서를 따르며, reference나 archive는 active authority를
-대체하지 않습니다.
-
-README index 갱신 범위와 문서 언어는
-[Documentation Protocol](00.workspace/03.process/0002-documentation-protocol.md)이 정합니다.
-변경 뒤에는 `bash scripts/ws.sh validate`로 metadata, section, cross-link,
-lifecycle 검사를 확인합니다.
-
-###### Transition and Exit
-
-완료된 Spec Package는 별도 제거 승인 전까지 Stage 03에 두며, 제거 후에는 Git
-이력이 보관합니다. [Archive catalog](./98.archive/README.md)는 disposition
-디렉터리를 안내하고, 보존 방식은 Registry의 `retention_mode`가 소유합니다.
-이전 원문은 새 문서 양식에 맞추어 다시 쓰지 않습니다.
+- 문서 위생 검사 (`docs-upkeep` / `doc-hygiene-auditor`): `npm run docs:upkeep`
+- 전체 워크스페이스·링크·프론트매터·언어 검증: `npm run validate:workspace`

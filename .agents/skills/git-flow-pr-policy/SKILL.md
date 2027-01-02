@@ -20,7 +20,7 @@ Apply the current Git and pull-request rules to a concrete change without
 restating them. Use this Skill when preparing a commit or pull request, auditing
 branch or commit history against policy, or diagnosing a rejected commit
 message, pull-request title or target branch. Other CI failures belong to
-[CI Quality Check](../ci-quality-check/SKILL.md).
+[CI Quality Check](../change-review/SKILL.md).
 
 ### When Not to Use
 
@@ -81,7 +81,7 @@ those actions.
 - [Approval Boundaries](../../../docs/00.workspace/04.quality/0001-approval-boundaries.md)
 - [Quality Standards](../../../docs/00.workspace/04.quality/0005-quality-standards.md)
 - [Commit Message Contract](../../prompts/commit-message.md)
-- [Git Commit](../../roles/git-commit.md)
+- [Git Commit](../../roles/infra-devops.md)
 
 ### Failure Handling
 
@@ -126,7 +126,7 @@ different questions, and the first one passing is not evidence for the second.
 | Question | Command |
 | --- | --- |
 | Does a synthetic ordinary message pass the configured grammar? | `pre-commit run commitizen --hook-stage commit-msg --commit-msg-filename <file>` |
-| Will a real commit be checked at all on this clone? | `bash scripts/ws.sh setup` |
+| Will a real commit be checked at all on this clone? | `npm run hooks:install` |
 
 The first exits 0 on a conforming message and 1 otherwise; run it on a message
 you expect to fail as well, because a run that only ever passes has not shown
@@ -136,7 +136,7 @@ whether or not the hook is installed, so on a clone where `commit-msg` was
 never installed every drafted message passes here while every real commit goes
 unchecked. A `commit-msg` disposition reported absent means exactly that.
 
-Read the pinned hook version from `.pre-commit-config.yaml` rather than from
+Read the pinned hook version from `.githooks/commit-msg` rather than from
 this Skill; the version is the configuration's to state.
 
 ### Limits

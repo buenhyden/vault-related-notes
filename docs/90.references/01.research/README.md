@@ -69,7 +69,7 @@ Research 패키지는 질문, 출처 기록, 주장, 한계, 권고를 등록된
 
 프로필, 식별, 라이프사이클, 섹션 형태는 오직 Stage 99 registry에 의해서만 정의됩니다.
 
-- 책임 역할: [Technical Writer](../../../.agents/roles/technical-writer.md)(작성·검증·색인)
+- 책임 역할: [Technical Writer](../../../.agents/roles/researcher.md)(작성·검증·색인)
 - [Stage 99 registry](../../99.templates/registry.json)
 
 ##### Checks

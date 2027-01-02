@@ -1,165 +1,22 @@
 ---
-title: "Design System Governance"
-version: "3.0.6"
-type: "governance/rule"
+title: "디자인 시스템 및 UI 접근성 정책"
+version: "2.0.0"
+type: "workspace/policy"
 status: "active"
-owner: "Governance Architect"
-updated: "2026-12-31"
-artifact_id: "WS-QUA-0003"
+owner: "Frontend Engineer"
+updated: "2027-01-02"
+artifact_id: "POL-0013"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
-# Design System Governance
+# 디자인 시스템 및 UI 접근성 정책
 
-## 내용 계약
+## 1. 호스트 테마 우선 및 폴백 토큰
 
-### 본문과 규칙
+- 시각 토큰과 컴포넌트 규격의 정본은 루트 [DESIGN.md](../../../DESIGN.md)와 `.agents/local/skills/obsidian-ui-and-theme/`입니다.
+- `styles.css`는 Obsidian 호스트 CSS 변수(`--background-*`, `--text-*`, `--interactive-accent` 등)를 최우선 사용하고, 호스트 변수가 없는 환경에서만 `--vrn-*` 콘솔 폴백 토큰을 적용합니다.
 
-#### Purpose and Scope
+## 2. 접근성 기준 (WCAG 2.2 AA)
 
-##### Objective
-
-Makes root `DESIGN.md` the authority for UI tokens, components, accessibility, responsive behavior, and visual constraints that frontend, mobile, and app specifications must consume.
-
-This rule defines the frontend/mobile/app design-system check for AI agents.
-
-###### Authority
-
-Governance Architect owns this policy, as its front matter records. This policy
-cites no separate basis for amending it. Any Stage 00 policy change still
-falls under the first row of the [Approval Boundaries](0001-approval-boundaries.md)
-Surface or action table.
-
-##### Applies To
-
-Applies to `DESIGN.md`, UI-bearing Spec Packages,
-frontend/mobile/app implementation, generated visual assets, and the design or
-accessibility evidence used to approve those changes.
-
-###### Exclusions
-
-This policy records no exclusion: its scope statement names only where it
-applies.
-
-#### Rules
-
-##### Requirements
-
-| Rule ID | Condition | Requirement | Enforcement | Evidence |
-| --- | --- | --- | --- | --- |
-| R1 | UI and frontend visual design decisions | `DESIGN.md` at the repository root is the single source of truth for all of them; it is intentionally kept at the workspace root and is not promoted into `docs/99.templates/` [Requirements: Authority] | none | none |
-| R2 | New projects using this repository as a template | They must fill root `DESIGN.md` in place before frontend/mobile/app/UI Stage 03 specs are approved [Requirements: Authority] | `python3 scripts/validation/readiness.py design-initialization` | none |
-| R3 | Frontend, mobile, app, or UI implementation is in scope | The owning Spec must include the registered frontend design contract [Requirements: Authority] | none | each UI-bearing spec contains a topic-specific `Frontend Design Contract` |
-| R4 | A design deviation that cannot be expressed through `DESIGN.md` tokens | It requires an ADR in Stage 02 while the deviation is not implemented; once it is, the decision order of the Documentation Protocol names the place [Requirements: Authority] | none | the ADR or the implemented decision |
-| R5 | Frontend Spec Tasks | They must capture evidence that implementation references DESIGN.md token groups [Requirements: Authority] | none | the captured evidence |
-| R6 | Before writing any frontend/mobile/app code | Read `DESIGN.md` [Constraints] | none | none |
-| R7 | `version` or `name` is absent or still `<string>` | Stop immediately; the agent must ask the product owner to define the design system before frontend implementation proceeds [Constraints] | `python3 scripts/validation/readiness.py design-initialization` | none |
-| R8 | Frontend code | It must reference tokens from `DESIGN.md` for colors, typography, spacing, radius, and component styling and states [Token Requirements] | none | none |
-| R9 | Hardcoded visual values | They are forbidden unless an ADR records the exception and the feature spec links that ADR [Token Requirements] | none | the ADR and the feature spec link |
-| R10 | Frontend specs | They must record the `DESIGN.md` link using `../../../DESIGN.md` from the feature spec package, design system readiness status, token groups used by the feature, new reusable components introduced, and token deviations or the absence of deviations [Spec Contract] | none | the spec record |
-| R11 | Design-system templates | Do not create a design-system template under `docs/99.templates/`; root `DESIGN.md` is the fill-in-place source for project-specific design systems [Update Rules] | none | none |
-| R12 | New component token groups | Add them to `DESIGN.md` before closing implementation tasks [Update Rules] | none | none |
-| R13 | A breaking design-system change | Bump the design system version [Update Rules] | none | none |
-| R14 | Frontend work is complete | Record implementation evidence in the owning Spec Task [Update Rules] | none | the owning Spec Task record |
-| R15 | Creating or approving frontend/mobile/app Stage 03 Specs | Keep DESIGN.md initialized before doing so [Update Rules] | `python3 scripts/validation/readiness.py design-initialization` | none |
-| R16 | Changed components | Retain visual, responsive, and accessibility evidence [Verification] | none | visual, responsive, and accessibility evidence |
-| R17 | A project with no user-interface surface | Design System checks may be recorded as not applicable when the scope evidence says so; a shipped interface cannot waive its accessibility and token-consistency obligations through that classification [Exceptions] | none | the scope evidence |
-
-The rule text below is canonical; this table is its index.
-
-###### Authority
-
-- `DESIGN.md` at the repository root is the single source of truth for all UI and frontend visual design decisions.
-- `DESIGN.md` is intentionally kept at the workspace root and is not promoted into `docs/99.templates/`.
-- New projects that use this repository as a template must fill root `DESIGN.md` in place before frontend/mobile/app/UI Stage 03 specs are approved. In this derived `Vault Related Notes` repository, root `DESIGN.md` is initialized and active (`buenhyden/hy.design-system@3.16.3`, `console` / `Operate` mode) with Obsidian host CSS custom properties primary and scoped `--vrn-*` Daylight/Midnight fallbacks.
-- The owning Spec must include the registered frontend design
-  contract when frontend, mobile, app, or UI implementation is in scope.
-- Design deviations that cannot be expressed through `DESIGN.md` tokens require an ADR in Stage 02 while the deviation is not implemented. Once it is, the decision order in section 2 of the [Documentation Protocol](../03.process/0002-documentation-protocol.md) names the place.
-- Frontend Spec Tasks must capture evidence that implementation
-  references DESIGN.md token groups.
-
-###### Constraints
-
-Before writing any frontend/mobile/app code, read `DESIGN.md`.
-
-Stop immediately when either condition is true:
-
-- `version` is absent or still `<string>`
-- `name` is absent or still `<string>`
-
-The agent must ask the product owner to define the design system before frontend implementation proceeds.
-
-###### Token Requirements
-
-Frontend code must reference tokens from `DESIGN.md` for:
-
-- colors
-- typography
-- spacing
-- radius
-- component styling and states
-
-Hardcoded visual values outside scoped `DESIGN.md`-backed fallback token blocks (such as `.vrn-view` `--vrn-*` declarations) are forbidden unless an ADR records the exception and the feature spec links that ADR.
-
-###### Spec Contract
-
-Frontend specs must record:
-
-- `DESIGN.md` link using `../../../DESIGN.md` from the feature spec package
-- design system readiness status
-- token groups used by the feature
-- new reusable components introduced
-- token deviations or the absence of deviations
-
-###### Update Rules
-
-- Do not create a design-system template under `docs/99.templates/`; root `DESIGN.md` is the fill-in-place source for project-specific design systems.
-- Add new component token groups to `DESIGN.md` before closing implementation tasks.
-- Bump the design system version when a breaking design-system change is introduced.
-- Record implementation evidence in the owning Spec Task after
-  frontend work is complete.
-- Keep DESIGN.md initialized before creating or approving frontend/mobile/app Stage 03 Specs.
-
-##### Exceptions
-
-Design System checks may be recorded as not applicable for a project with no
-user-interface surface when the scope evidence says so. A shipped interface
-cannot waive its accessibility and token-consistency obligations through that
-classification.
-
-###### Approval and Review
-
-This policy records no separate approver for the not-applicable
-classification. A hardcoded visual value needs an ADR that records the
-exception and that the feature spec links, as Token Requirements states.
-
-#### Enforcement
-
-##### Mechanisms
-
-###### Verification
-
-Run `python3 scripts/validation/readiness.py design-initialization`, confirm each UI-bearing spec contains a topic-specific `Frontend Design Contract`, and retain visual, responsive, and accessibility evidence for changed components. Follow [Quality Standards](0005-quality-standards.md) and [Postflight](0004-postflight.md) for final-input evidence and any broader verification needed before handoff.
-
-##### Limits
-
-This policy names no automated mechanism for rules without a named mechanism
-in Mechanisms.
-
-#### Ownership
-
-##### Owner
-
-Governance Architect writes this policy, as its front matter records. This
-policy records no separate reviewer or approver.
-
-##### Review Triggers
-
-The front matter `version` and `updated` fields identify this
-policy's current revision. This policy records no separate migration or adoption step.
-
-###### Related Documents
-
-- [Agent Governance](../../../.agents/README.md)
-- [Documentation Protocol](../03.process/0002-documentation-protocol.md)
-- [Quality Standards](0005-quality-standards.md)
-- [SDLC Gates](../03.process/0006-sdlc-gates.md)
+- 텍스트 대비 `4.5:1` 이상, 비텍스트 UI 요소 대비 `3:1` 이상을 유지합니다.
+- 버튼·셀렉트·범례 칩 등 인터랙티브 타깃은 최소 `24px` 높이를 보장하고(WCAG 2.5.8), 색상만으로 상태를 전달하지 않고 텍스트 배지·선 스타일(실선/점선)·ARIA 레이블을 병행합니다.
+- 키보드 포커스 이동·Esc 닫기·명확한 포커스 링(`focus-visible`)을 유지합니다.

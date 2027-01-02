@@ -9,10 +9,6 @@ scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Code Reviewer
 
-## 내용 계약
-
-### 본문과 규칙
-
 #### Mission
 
 Provide an independent, read-only pre-merge verdict on correctness, security, performance, governance, and missing tests.

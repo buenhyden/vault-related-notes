@@ -1,40 +1,37 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "project_key": "vault-related-notes",
   "private_path_env_var": "WORKSPACE_PRIVATE_PATH",
   "edit_check": {
     "oxlint_paths": ["src/", "tests/application/", ".github/scripts/", "esbuild.config.mjs"]
   },
-  "policy_paths": {
-    "moved_designs": {
-      "docs/02.architecture/01.descriptions/0001-vault-related-notes-architecture.md": "docs/00.workspace/02.architecture/01.descriptions/0003-plugin-structure.md",
-      "docs/02.architecture/02.decisions/0029-plugin-build-and-delivery.md": "docs/00.workspace/02.architecture/01.descriptions/0003-plugin-structure.md",
-      "docs/02.architecture/02.decisions/0030-confirmed-index-update.md": "docs/00.workspace/02.architecture/02.decisions/0001-wiki-only-search.md",
-      "docs/02.architecture/02.decisions/0031-wiki-search-source.md": "docs/00.workspace/02.architecture/02.decisions/0001-wiki-only-search.md",
-      "docs/02.architecture/02.decisions/0032-wiki-only-search.md": "docs/00.workspace/02.architecture/02.decisions/0001-wiki-only-search.md"
-    }
-  },
-  "phase_2b_local_overlay": {
-    "status": "staged-awaiting-phase-2b-ts-node-validator",
-    "target_overlay_dir": ".agents/local/",
+  "local_overlay": {
+    "status": "active",
+    "overlay_dir": ".agents/local/",
     "profile_pack": "plugin-extension",
     "language_pack": "ts-node",
     "local_skills": [
-      ".agents/skills/obsidian-plugin-build-and-release",
-      ".agents/skills/obsidian-ui-and-theme",
-      ".agents/skills/wiki-api-client-contract",
-      ".agents/skills/obsidian-plugin-testing"
+      ".agents/local/skills/obsidian-plugin-build-and-release",
+      ".agents/local/skills/obsidian-plugin-testing",
+      ".agents/local/skills/obsidian-ui-and-theme",
+      ".agents/local/skills/wiki-api-client-contract"
     ],
-    "local_rules": [".agents/rules/obsidian-plugin.md", ".claude/rules/obsidian-plugin.md"],
+    "local_rules": [".agents/local/rules/obsidian-plugin.md", ".claude/rules/obsidian-plugin.md"],
     "golden_evals": [
-      ".agents/evaluations/vrn-obsidian-golden-rubric-1.0.0.json",
-      ".agents/evaluations/vrn-obsidian-golden-dataset-1.0.0.json"
+      ".agents/local/evaluations/vrn-obsidian-golden-rubric-1.0.0.json",
+      ".agents/local/evaluations/vrn-obsidian-golden-dataset-1.0.0.json"
     ]
   },
   "agent_layout_constraints": {
     "allowed_directories": [".agents", ".claude", ".codex"],
-    "forbidden_legacy_directories": [".agent", ".gemini", ".cursor", ".windsurf"],
-    "phase_2b_retired_directories": ["docs/02.architecture", ".workspace/**"],
+    "forbidden_legacy_directories": [
+      ".agent",
+      ".gemini",
+      ".cursor",
+      ".windsurf",
+      ".workspace",
+      "docs/02.architecture"
+    ],
     "allowed_instruction_files": ["AGENTS.md", "CLAUDE.md"],
     "forbidden_instruction_files": [
       "GEMINI.md",
@@ -59,6 +56,10 @@
       "db-drop"
     ]
   },
+  "security_update_policy": {
+    "security_min_severities": ["high", "critical"],
+    "security_automerge": false
+  },
   "periodic_request_codification": {
     "cadence": "weekly",
     "min_recurrence_threshold": 2,
@@ -77,23 +78,11 @@
     "approved_lean_common_skills": [
       "docs-upkeep",
       "template-feedback",
+      "request-codification-review",
       "spec-driven-sdlc",
       "change-review",
       "git-flow-pr-policy"
     ],
-    "phase_2b_prune_targets": [
-      "docs/02.architecture/",
-      "unused-stage-02-architecture-templates",
-      "unused-stage-05-operation-templates",
-      "scripts/",
-      "tests/template_contract/",
-      ".github/checks/*.sh",
-      ".python-version",
-      ".ruff.toml",
-      "ty.toml",
-      ".cz.toml",
-      ".shellcheckrc"
-    ],
-    "timing_guard": "Execute role/skill/docs-02/foreign-Python pruning atomically in Phase 2B once HUB delivers the ts-node lightweight validator and Node 26 ESM docs-upkeep/template-feedback adapters."
+    "pruned_foreign_python_bash": true
   }
 }

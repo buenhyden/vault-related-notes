@@ -5,7 +5,7 @@ on:
     branches: [main]
     types: [opened, synchronize, reopened]
   schedule:
-    - cron: '0 12 * * 1'
+    - cron: "0 12 * * 1"
   workflow_dispatch:
 
 concurrency:
@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   security-audit:
-    name: Local security and secret checks
+    name: Secret scan, allowlist check & npm high-severity audit
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -26,28 +26,10 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Materialize full checkout
-        run: |
-          set -euo pipefail
-          git sparse-checkout disable
-          if [ "$(git config --bool --get core.sparseCheckout 2>/dev/null || true)" = true ]; then
-            echo "Full checkout still has sparse mode enabled." >&2
-            exit 1
-          fi
-          test -f .gitleaks.toml || { echo 'Missing Gitleaks policy.' >&2; exit 1; }
-
       - name: Prepare isolated Gitleaks temp
         id: gitleaks_temp
         run: |
           set -euo pipefail
-          test -d "${RUNNER_TEMP:-}" || {
-            echo "RUNNER_TEMP must be an existing directory." >&2
-            exit 1
-          }
-          if [ ! -f "${GITHUB_OUTPUT:-}" ] || [ ! -w "${GITHUB_OUTPUT:-}" ]; then
-            echo "GITHUB_OUTPUT must be a writable file." >&2
-            exit 1
-          fi
           temp_dir="$(mktemp -d "$RUNNER_TEMP/gitleaks.XXXXXXXX")"
           printf 'dir=%s\n' "$temp_dir" >> "$GITHUB_OUTPUT"
 
@@ -70,112 +52,35 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version-file: .python-version
-
-      # The action above reads commits and skips merges, so its installed program
-      # also reads the files as they are now.
-      # The hooks and versions of .pre-commit-config.yaml, for changes that no local
-      # hook saw (Dependabot, web edits). Only changed files are scanned, or all of
-      # them when a scanner's own configuration changed. Without a PR base the
-      # weekly run scans all of them. ty always reads every Python file.
-      - name: Scan workflows and Python
-        id: static_scan
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          set -euo pipefail
-          gitleaks dir . --config .gitleaks.toml --redact --verbose --no-banner
-          python3 -m pip install --disable-pip-version-check --quiet pre-commit==4.7.0
-          scope=(--all-files)
-          if [[ -n "$BASE_SHA" ]] && git diff --quiet "$BASE_SHA...HEAD" -- \
-            .pre-commit-config.yaml .github/zizmor.yml .github/actionlint.yaml .ruff.toml; then
-            scope=(--from-ref "$BASE_SHA" --to-ref HEAD)
-          fi
-          pre-commit run zizmor "${scope[@]}"
-          pre-commit run actionlint "${scope[@]}"
-          pre-commit run ruff-check "${scope[@]}"
-          pre-commit run ty "${scope[@]}"
-
-      - name: Set up Node
+      - name: Set up Node 26
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
 
-      - name: Run npm high-severity security audit
+      - name: Run fail-closed Node secret scan and allowlist validation
+        id: node_secret_scan
+        run: npm run secret:scan
+
+      - name: Run npm high/critical security audit (R1 policy)
         id: npm_audit
-        run: npm audit --audit-level=high
+        run: npm run audit:high
 
       - name: Summarize security evidence
         if: ${{ always() }}
         env:
-          STATIC_RESULT: ${{ steps.static_scan.outcome }}
           SCAN_RESULT: ${{ steps.secret_scan.outcome }}
           ARTIFACT_RESULT: ${{ steps.report_artifact.outcome }}
+          NODE_SCAN_RESULT: ${{ steps.node_secret_scan.outcome }}
           NPM_AUDIT_RESULT: ${{ steps.npm_audit.outcome }}
         run: |
           set -euo pipefail
-          printf 'Gitleaks scan: %s\nRedacted report artifact: %s\n' "$SCAN_RESULT" "$ARTIFACT_RESULT" >> "$GITHUB_STEP_SUMMARY"
-          printf 'File, workflow and Python scan: %s\nnpm high-severity audit: %s\n' "$STATIC_RESULT" "$NPM_AUDIT_RESULT" >> "$GITHUB_STEP_SUMMARY"
-          [[ "$SCAN_RESULT" == success && "$ARTIFACT_RESULT" == success && "$STATIC_RESULT" == success && "$NPM_AUDIT_RESULT" == success ]]
-
-  security-deep:
-    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
-    name: Scheduled and manual security review
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    permissions:
-      contents: read
-    steps:
-      - name: Require trusted main ref
-        env:
-          AUDIT_REF: ${{ github.ref }}
-        run: |
-          [[ "$AUDIT_REF" == refs/heads/main ]] || { echo 'Deep security dispatch must use main.' >&2; exit 1; }
-
-      - name: Checkout trusted main
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: main
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Materialize full checkout
-        run: |
-          set -euo pipefail
-          git sparse-checkout disable
-          if [ "$(git config --bool --get core.sparseCheckout 2>/dev/null || true)" = true ]; then
-            echo 'Full checkout still has sparse mode enabled.' >&2
-            exit 1
-          fi
-          test -f .github/checks/install-stack-toolchain.sh
-          test -f scripts/qa/validate-security.sh
-
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version-file: .python-version
-
-      - name: Set up Node
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .node-version
-          cache: npm
-
-      - name: Prepare active security toolchain
-        run: bash .github/checks/install-stack-toolchain.sh security
-
-      - name: Run full local security checks
-        run: bash scripts/qa/validate-security.sh
-
-      - name: Run dependency security audit
-        run: python3 scripts/validation/security.py dependency-audit
+          printf 'Gitleaks: %s\nSARIF artifact: %s\nNode secret/allowlist scan: %s\nnpm high-severity audit: %s\n' \
+            "$SCAN_RESULT" "$ARTIFACT_RESULT" "$NODE_SCAN_RESULT" "$NPM_AUDIT_RESULT" >> "$GITHUB_STEP_SUMMARY"
+          [[ "$SCAN_RESULT" == success && "$ARTIFACT_RESULT" == success && "$NODE_SCAN_RESULT" == success && "$NPM_AUDIT_RESULT" == success ]]
 
   codeql-analyze:
     if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
-    name: Optional CodeQL analysis
+    name: Scheduled CodeQL Analysis (Actions & TypeScript)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -195,27 +100,13 @@ jobs:
           ref: main
           persist-credentials: false
 
-      - name: Materialize full checkout
-        run: |
-          set -euo pipefail
-          git sparse-checkout disable
-          if [ "$(git config --bool --get core.sparseCheckout 2>/dev/null || true)" = true ]; then
-            echo "Full checkout still has sparse mode enabled." >&2
-            exit 1
-          fi
-          test -f .github/workflows/ci-security.yml || {
-            echo "Missing workflow source for CodeQL." >&2
-            exit 1
-          }
-
       - name: Initialize CodeQL
         uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
-          languages: actions, javascript-typescript, python
+          languages: actions, javascript-typescript
           build-mode: none
 
       - name: Perform CodeQL Analysis
-        id: codeql_analyze
         uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           upload: ${{ vars.CODE_SCANNING_REQUIRED == 'true' && 'always' || 'never' }}

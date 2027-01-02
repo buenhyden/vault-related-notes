@@ -1,1 +1,0 @@
-"""Workspace analyzer contract tests."""

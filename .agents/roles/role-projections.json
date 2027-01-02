@@ -1,114 +1,41 @@
 {
-  "$schema": "../../docs/99.templates/01.contracts/provider-role-projections.schema.json",
-  "schema_version": "2.0.0",
+  "schema_version": "3.0.0",
   "roles": [
-    {
-      "role_id": "agent-evaluator",
-      "canonical_role": ".agents/roles/agent-evaluator.md",
-      "description": "Evaluation specialist that judges whether workspace roles, Skills, prompts, and provider adapters produce their declared behavior, and returns improvement findings.",
-      "model_class": "implementation"
-    },
-    {
-      "role_id": "backend-engineer",
-      "canonical_role": ".agents/roles/backend-engineer.md",
-      "description": "Change implementation specialist for API contracts, domain logic, persistence, and backend behavior within approved scope.",
-      "model_class": "implementation"
-    },
     {
       "role_id": "code-reviewer",
       "canonical_role": ".agents/roles/code-reviewer.md",
-      "description": "Read-only pre-merge reviewer for correctness, security, performance, governance compliance, and active-runtime policy alignment.",
+      "description": "Independent read-only pre-merge evaluator for correctness, security, anti-tamper integrity, performance, and governance compliance.",
       "model_class": "reasoning"
-    },
-    {
-      "role_id": "docs-governance",
-      "canonical_role": ".agents/roles/docs-governance.md",
-      "description": "Document form and lifecycle specialist for the Stage 99 templates and Registry, the Stage 98 archive and the docs hub. Reviews form and links elsewhere; Stage 00 policy goes to governance-architect and domain documents to their owning role.",
-      "model_class": "bounded"
     },
     {
       "role_id": "frontend-engineer",
       "canonical_role": ".agents/roles/frontend-engineer.md",
-      "description": "Change implementation specialist for user flows, client state, accessibility, and frontend behavior within approved scope.",
+      "description": "Primary TypeScript/Obsidian plugin implementation specialist for src/, styles.css, UI accessibility, and native Node 26 ESM tooling.",
       "model_class": "implementation"
-    },
-    {
-      "role_id": "git-commit",
-      "canonical_role": ".agents/roles/git-commit.md",
-      "description": "Drafts policy-compliant commit messages and PR titles and bodies from grouped changes. Message-only: it never stages, commits, pushes or opens a PR; the authorized executor does.",
-      "model_class": "bounded"
-    },
-    {
-      "role_id": "governance-architect",
-      "canonical_role": ".agents/roles/governance-architect.md",
-      "description": "Stage 00 specialist for root routers, runtime inventory, rules, controls, roles, and instruction hierarchy integrity.",
-      "model_class": "reasoning"
     },
     {
       "role_id": "infra-devops",
       "canonical_role": ".agents/roles/infra-devops.md",
-      "description": "Infrastructure and delivery owner for .github/** workflows and checks, infra/**, .env.example and the Git ignore and attribute files within approved scope. Stage 05 documents go to ops-manager and sre-ops; scripts/** goes to platform-engineer.",
-      "model_class": "operations"
-    },
-    {
-      "role_id": "ops-manager",
-      "canonical_role": ".agents/roles/ops-manager.md",
-      "description": "Operations procedure owner for product SOPs, first-response protocols, runbooks, and current workspace maintenance within approved scope.",
-      "model_class": "operations"
-    },
-    {
-      "role_id": "platform-engineer",
-      "canonical_role": ".agents/roles/platform-engineer.md",
-      "description": "Validation, harness, and quality toolchain owner that makes a declared policy enforceable by an executable check.",
+      "description": "Delivery and harness owner for .github/ workflows, Node 26 ESM harness scripts, .githooks/, release pipelines, and repository config.",
       "model_class": "implementation"
-    },
-    {
-      "role_id": "product-manager",
-      "canonical_role": ".agents/roles/product-manager.md",
-      "description": "Stage 01, 03 specialist for PRD creation, prioritization, and planning within approved scope.",
-      "model_class": "reasoning"
     },
     {
       "role_id": "qa-inspector",
       "canonical_role": ".agents/roles/qa-inspector.md",
-      "description": "Change verification specialist for integration boundaries, regression control, and acceptance validation within approved scope.",
+      "description": "Verification specialist for Node 26 unit, contract, integration, coverage floors, PR diff coverage, and Golden Eval regression gates.",
       "model_class": "implementation"
     },
     {
       "role_id": "researcher",
       "canonical_role": ".agents/roles/researcher.md",
-      "description": "Read-only pre-implementation researcher for dependency evaluation, codebase pattern analysis, prior-art review, and technical context gathering.",
-      "model_class": "implementation"
-    },
-    {
-      "role_id": "risk-manager",
-      "canonical_role": ".agents/roles/risk-manager.md",
-      "description": "Cross-stage risk specialist for technical, operational, and governance risk assessment with mitigation and monitoring planning.",
-      "model_class": "reasoning"
+      "description": "Read-only pre-implementation researcher for codebase analysis, Obsidian/Web API evaluation, and external standards evidence.",
+      "model_class": "fast"
     },
     {
       "role_id": "security-engineer",
       "canonical_role": ".agents/roles/security-engineer.md",
-      "description": "Cross-stage security specialist for threat modeling, security requirements, trust boundaries, and incident-security analysis within approved scope.",
-      "model_class": "implementation"
-    },
-    {
-      "role_id": "sre-ops",
-      "canonical_role": ".agents/roles/sre-ops.md",
-      "description": "Stage 05 reliability lead for SLOs, runbook validation, incident tracking, and blameless postmortems.",
-      "model_class": "operations"
-    },
-    {
-      "role_id": "system-architect",
-      "canonical_role": ".agents/roles/system-architect.md",
-      "description": "Architecture Description and ADR specialist for boundaries, quality attributes, domain modeling, and structural integrity within approved scope.",
+      "description": "Security boundary specialist for SecretStorage isolation, Wiki API sanitization, secret scanning, 3-tier autonomy guards, and R1 dependency advisories.",
       "model_class": "reasoning"
-    },
-    {
-      "role_id": "technical-writer",
-      "canonical_role": ".agents/roles/technical-writer.md",
-      "description": "Stage 90 reference writer for accurate, audience-focused technical prose, and prose reviewer of operating documents within approved scope.",
-      "model_class": "bounded"
     }
   ]
 }

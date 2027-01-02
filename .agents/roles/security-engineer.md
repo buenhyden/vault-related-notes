@@ -9,10 +9,6 @@ scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Security Engineer
 
-## 내용 계약
-
-### 본문과 규칙
-
 #### Mission
 
 Own threat modeling, security requirements, trust boundaries, vulnerability disposition, and incident-security analysis.

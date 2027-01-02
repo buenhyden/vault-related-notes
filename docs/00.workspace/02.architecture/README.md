@@ -18,7 +18,7 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ##### Purpose
 
 현재 `Vault Related Notes` 파생 워크스페이스(`workspace_mode: "derived"`)의 거버넌스·검증·에이전트·메모리 제어 평면(`WS-AD-0001`)과 플러그인 개발·QA·CI/CD·BRAT 릴리스 워크스페이스 바인딩(`WS-AD-0002`), 플러그인의 구조(`WS-AD-0003`)와 Wiki만 쓰는 검색의 결정(`WS-ADR-0001`)을 설명합니다. 구현된 제품의 구조와 결정도 이곳이 소유하며, 작업환경의 설명과는 다른 파일에 적습니다.
-아직 구현하지 않은 설계는 [설계 허브](../../02.architecture/README.md)에 둡니다.
+아직 구현하지 않은 설계는 [설계 허브](./README.md)에 둡니다.
 
 ###### Audience
 
@@ -70,7 +70,7 @@ System Architect가 현재 구조 설명을 소유합니다. 유지 절차는
 ###### Upstream and Downstream
 
 - [Workspace Governance](../README.md)
-- [구현하지 않은 설계](../../02.architecture/README.md)
+- [구현하지 않은 설계](./README.md)
 - [Workspace Maintenance](../06.maintenance/README.md)
 
 ###### Policy and Templates

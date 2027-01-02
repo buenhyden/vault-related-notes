@@ -9,10 +9,6 @@ scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Researcher
 
-## 내용 계약
-
-### 본문과 규칙
-
 #### Mission
 
 Gather read-only, source-attributed evidence for requirements, architecture, dependency, and prior-art decisions.

@@ -17,7 +17,7 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 
 ##### Purpose
 
-개발 환경 준비·도구·격리 검증 환경의 기준을 담습니다. 정확한 명령 목록은 [스크립트 안내](../../../scripts/README.md)가 소유합니다.
+개발 환경 준비·도구·격리 검증 환경의 기준을 담습니다. 정확한 명령 목록은 [스크립트 안내](../../../.github/repository-surface.md)가 소유합니다.
 사람과 에이전트가 함께 지키는 워크스페이스(W) 계층 정책입니다.
 
 ###### Audience
@@ -75,7 +75,7 @@ SDLC의 Responsibility Layers가 정합니다.
 ###### Create and Review
 
 정책을 추가하기 전에, 어떤 현재의 소유자도 그 규칙을 흡수할 수 없음을
-증명합니다. 공통 점검에는 `bash scripts/ws.sh validate`를 사용합니다.
+증명합니다. 공통 점검에는 `npm run validate:workspace`를 사용합니다.
 
 ###### Transition and Exit
 

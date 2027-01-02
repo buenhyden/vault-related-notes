@@ -15,6 +15,9 @@ const GUARDRAIL_FILES_LOWER = new Set([
   ".gitleaks.toml",
   ".gitleaksignore",
   ".pre-commit-config.yaml",
+  "workspace-profile.yaml",
+  ".agents/config/secret-scan-allowlist.json",
+  ".agents/config/harness-routing.json",
   ".claude/settings.json",
   ".codex/hooks.json",
   ".agents/hooks.json",
@@ -24,10 +27,19 @@ const GUARDRAIL_FILES_LOWER = new Set([
   ".github/scripts/guarded-merge-check.mjs",
   ".github/scripts/check-coverage-local.mjs",
   ".github/scripts/check-diff-coverage.mjs",
+  ".github/scripts/secret-scan.mjs",
+  ".github/scripts/evaluator-gate.mjs",
+  ".github/scripts/hook-runtime.mjs",
+  ".github/scripts/validate-workspace.mjs",
   "docs/00.workspace/04.quality/0001-approval-boundaries.md",
 ]);
 
-const GUARDRAIL_PREFIXES_LOWER = [".claude/hooks/", "scripts/harness/", ".github/workflows/"];
+const GUARDRAIL_PREFIXES_LOWER = [
+  ".githooks/",
+  ".claude/hooks/",
+  "scripts/harness/",
+  ".github/workflows/",
+];
 
 const ROUTINE_ACTIONS = new Set([
   "read",

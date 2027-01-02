@@ -1,14 +1,14 @@
 {
   "contract_id": "WORKSPACE-INTERACTION-POLICY",
-  "schema_version": "2.0.0",
-  "scope": "task",
-  "max_questions_per_task": 5,
-  "count_question_items_not_calls": true,
-  "plain_text_bypass": false,
-  "on_store_failure": "block_affected_mutations_and_question_emission",
-  "inherits_across": ["parent", "child", "resume", "provider_change", "worktree_handoff"],
-  "task_key": ["workspace_id", "generation", "task_id"],
-  "emission_states": ["reserved", "emitted", "answered", "unknown", "confirmed_not_emitted"],
-  "budget_occupying_states": ["reserved", "emitted", "answered", "unknown"],
-  "providers": ["codex", "claude", "antigravity"]
+  "schema_version": "3.0.0",
+  "clarification_mode": "unlimited-per-request",
+  "max_questions_per_task": null,
+  "request_brief_pattern": ".workspace-sessions/{session_id}/briefs/RB-YYYYMMDD-SEQ.md",
+  "risk_tiers": {
+    "Tier 0": "Read-only exploration and analysis; fully autonomous.",
+    "Tier 1": "Low-risk local edits, tests, commit, non-force push, and PR draft after verify:fast.",
+    "Tier 2": "High-impact code/doc/CI changes; autonomous commit, push, PR, review, and Guarded Autonomous Merge after verify:fast + independent evaluator PASS + CI PASS + 0 conflicts.",
+    "Tier 3": "Irreversible production/external ops, release tags, guardrail self-modification, or unrecoverable/bulk file deletion; create verifiable draft and hold for explicit user approval."
+  },
+  "providers": ["antigravity", "claude", "codex"]
 }

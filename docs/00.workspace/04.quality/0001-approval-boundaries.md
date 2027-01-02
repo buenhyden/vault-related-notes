@@ -1,225 +1,32 @@
 ---
-title: "Approval Boundaries"
-version: "5.0.5"
-type: "governance/control"
+title: "승인 경계 및 3분류 고자율 보안·삭제 통제"
+version: "3.0.0"
+type: "workspace/policy"
 status: "active"
-owner: "Governance Architect"
-updated: "2026-12-30"
-artifact_id: "WS-QUA-0001"
+owner: "Security Engineer"
+updated: "2027-01-02"
+artifact_id: "POL-0011"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
-# Approval Boundaries
+# 승인 경계 및 3분류 고자율 보안·삭제 통제 (`Approval Boundaries`)
 
-## 내용 계약
+외부 보안 표준(OWASP Top 10 for Agentic Applications `ASI01`~`ASI10`, NIST AI RMF, GitOps 최소 권한 모델)에 기반해 모든 에이전트 작업을 **3분류(`Auto-Allow` / `Require Approval` / `Hard Deny`)**로 통제하며, `.github/scripts/guarded-merge-check.mjs`와 `.github/scripts/hook-runtime.mjs`가 이를 결정론적으로 강제합니다(`R1`, `R5`, `R6`, `R9`, `R10`, `R12`, `R17`, `R24`).
 
-### 본문과 규칙
+## 1. `Auto-Allow` (무승인 고자율 실행)
 
-#### Purpose and Scope
+- 저장소 탐색·파일 생성·편집·포매팅·린트·빌드·테스트(`verify:fast`, `test:contract`, `check`, `docs:upkeep`, `audit:high`).
+- 피처 브랜치·`.worktrees/` 운용, `git commit`, 비강제 `git push`, `gh pr create`/`edit`/`review`.
+- 작업 종료 시 `.workspace-tmp/` 내부 파일 및 디렉터리 자체 자동 삭제(`clean-workspace-tmp.mjs`), 및 선언된 `Allowed Touch Paths` 내 Git 추적 리팩터링 `git rm`.
+- **Guarded Autonomous Merge**: `verify:fast` PASS + 독립 검수(`code-reviewer` + `anti_tamper`) `VERDICT: PASS` + 원격 CI 필수 체크 PASS + 충돌 `0`건을 모두 만족하고 `--admin` 없이 실행하는 PR 병합.
 
-##### Objective
+## 2. `Require Approval` (훅 실행 보류 `Hold` + 사용자 명시적 승인 필수)
 
-Define the protected actions that need human authorization before mutation and
-the single exception record used when a permitted check must be deferred.
+- **가드레일 자기 약화 (`R5`)**: `.oxlintrc.json`, `.gitleaks.toml`, `.agents/config/secret-scan-allowlist.json`, `.claude/settings.json`, `.codex/hooks.json`, `.agents/hooks.json`, `.github/workflows/**`, `.github/scripts/{verify-fast,guarded-merge-check,check-coverage-local,check-diff-coverage,secret-scan,evaluator-gate}.mjs`, 본 승인 경계 문서 자체의 변경.
+- **위험 파일 삭제**: Git 미추적 복구 불가 원본 삭제, 선언 범위 외 삭제, 단일 작업 10개 초과 비임시 파일 일괄 삭제, 절대 경로/`../` 탈출 변경.
+- **파괴적 로컬/원격 변경 (`R12`)**: 일반 작업 브랜치 `git reset --hard`, `git clean`, `git remote` 변경, `gh repo edit`, 원격 비보호 브랜치 삭제(`git push -d`), 릴리스 태그(`git tag`, `gh release`), 프로덕션·외부 비가역 변경.
 
-###### Authority
+## 3. `Hard Deny` (즉시 거부 — 승인으로도 우회 불가, exit code `2`)
 
-The Governance Architect owns this policy, as its front matter records.
-Amending it is a Stage 00 policy change, so the first row of the
-Surface or action table and the explicit-amendment rule below that table apply.
-
-##### Applies To
-
-Applies to protected actions: changes to Stage 00 and Stage 99 contracts, Git
-delivery, external systems, executable components, real data and credentials. The owner
-who compares the current user instruction with the exact target enforces it.
-
-###### Exclusions
-
-This policy records no separate exclusion. The Requirements state its
-boundary with other owners: real protected values remain subject to
-[Data Handling](0002-data-handling.md), and routine review follows
-[Quality Standards](0005-quality-standards.md).
-
-#### Rules
-
-##### Requirements
-
-| Rule ID | Condition | Requirement | Enforcement | Evidence |
-| --- | --- | --- | --- | --- |
-| R1 | Stage 00 policy, roles, provider routes, or Stage 99 contracts | Default inspect and propose; approval is required before changing authority, lifecycle, form, runtime route, permission, hook, or model selection [Requirements] | the executing owner's comparison (Enforcement) | the owning Spec Task record (Evidence) |
-| R2 | Git and remote collaboration | Default inspect and draft; approval is required before staging, committing, pushing, opening/merging a PR, publishing, tagging, or changing remote settings [Requirements] | the executing owner's comparison (Enforcement) | the owning Spec Task record, or a PR body when no Spec exists for a trivial approved Git action (Evidence) |
-| R3 | External systems or paid resources | Default inspect; approval is required before creating, updating, deleting, dispatching, messaging, or spending [Requirements] | the executing owner's comparison (Enforcement) | the owning Spec Task record (Evidence) |
-| R4 | Dependencies and executable AI components | Default inspect; approval is required before adding, enabling, upgrading, or repointing a dependency, model, MCP server, Skill, or agent runtime [Requirements] | the executing owner's comparison (Enforcement) | the owning Spec Task record (Evidence) |
-| R5 | Destructive local action | Default diagnose; approval is required before deleting, overwriting, or irreversibly transforming material data [Requirements] | the executing owner's comparison (Enforcement) | the owning Spec Task record (Evidence) |
-| R6 | Secrets, credentials, and private data | Default do not access or expose; approval is required before any read, write, copy, transmission, or commit unless the user explicitly authorizes a necessary secure workflow [Requirements] | the executing owner's comparison (Enforcement) | the owning Spec Task record (Evidence) |
-| R7 | Git delivery by agents working under an owning Task in this repository | The user's instruction of 2026-11-14, not this record, an allow rule or a passing check, is the approval; it covers commit and the staging for it, push to a work branch, PR create and view, review (including an approving review of another author's PR), merge under Git Workflow section 4, and dispatch of the release producer and workflows with observation of their runs; where the settings allow more than this scope, the scope governs [Requirements] | none (agent conduct; the settings are a permission surface, not the scope) | the Evidence record (the owning Task or PR body) for each action |
-| R8 | Withdrawal or narrowing of the Git delegation | The agent stops and asks at once, and this record and the settings are corrected in the same change [Requirements] | none | none |
-| R9 | A derived project's shipped allow list | It is a default permission surface, not consent; that project's user confirms or narrows it at intake [Requirements] | none | none |
-| R10 | A forced merge (`gh pr merge --admin`) or a direct push to `main` (or `dev` in template mode) | The user excluded both; both fall under the no-exception rule for protected-branch bypass [Requirements] | PreToolUse guard and Claude settings (plain forms); native pre-push hook, once linked (pushes to `main` or `dev`) | none |
-| R11 | Force push and remote-history deletion | They stay agent conduct rules in Git Workflow section 4 [Requirements] | none | none |
-| R12 | Remote changes, `git reset --hard`, `git clean`, repository edits, and merged remote branches | Remote changes (`git remote`), `git reset --hard`, `git clean` and repository edits (`gh repo edit`) still need per-action approval; a merged remote branch is deleted only under Git Workflow section 4 [Requirements] | manual review | none |
-| R13 | Approval for a Spec or Plan | It authorizes only its stated scope, not later scope expansion, a new protected action, or an external side effect that was not named [Requirements] | none | none |
-| R14 | Applying approval | Apply approval to the actual operation, not words in its content; scoped, reversible authoring of ordinary documents, redacted examples, synthetic input, and secret-free metadata may proceed under the existing user instruction and the assigned writing role; describing a secret read, live command, remote write, or destructive step does not authorize performing it; real protected values remain subject to Data Handling, including scanning [Requirements] | none | none |
-| R15 | An explicit request to amend a policy | It authorizes the bounded corrective edit, and the policy being repaired must not permanently veto that edit; update its affected consumers under the same scope; it creates no general permission to change policy later and cannot override a provider sandbox or native refusal [Requirements] | none | none |
-| R16 | Historical approvals and document corrections | Historical approvals, quotations, review verdicts, and authored metadata grant no current execution authority; route document corrections from a read-only reviewer to an assigned writer; routine review follows Quality Standards without duplicate human approval [Requirements] | manual review | none |
-| R17 | Before a protected action | Record the exact target, reason, risk, recoverability, approving instruction, and smallest safe action; stop and seek new authorization when target or risk expands; provider adapters and Skills cannot weaken this control [Mechanisms] | manual review | the recorded target, reason, risk, recoverability, approving instruction and smallest safe action |
-| R18 | Immediately before a protected operation | The executing owner compares the authenticated current user instruction with the actor, operation, exact subject, relevant revision or candidate state, and scope recorded in the owning Task, and confirms that approval has not been withdrawn and that no input or risk has expanded; a prior instruction still covering these inputs needs no repeat approval; a missing, mismatched, or withdrawn instruction blocks that operation while independent safe work continues [Mechanisms] | manual review (the executing owner's comparison) | none |
-| R19 | No automated authenticated route exists | Retain the operator comparison and its named attestor instead of generating an approval from a passing check [Mechanisms] | manual review | the named attestor |
-| R20 | Recording a protected action | The owning Spec Task records authorization, before-state reference, command or mutation, validation result, rollback route, and post-action outcome; a PR body may carry the record when no Spec exists for a trivial approved Git action, and that exception does not authorize archive disposition or replace its Task and historical-source contract under Documentation Protocol [Evidence] | none | the owning Spec Task or PR body record |
-| R21 | Reviewing a protected action | Review the action against the Surface or action table and confirm that authorization predates the mutation, target and scope match, required evidence exists, and rollback remains executable [Verification] | manual review | none |
-| R22 | Deferring a check | Only a permitted check or an actual technical/resource requirement may be deferred; work deadlines, session time budgets and verification-reserve approvals need no exception; before use the record identifies the governing rule, accountable owner, approver, rationale, compensating control, expiry, and return condition; there is no retroactive approval and no exception for secret exposure, protected-branch bypass, unscoped destructive action, or falsified evidence [Exceptions] | manual review | the exception record |
-| R23 | An incident | It may start without a Spec only to contain immediate harm; create the corrective Spec as soon as containment permits [Exceptions] | none | the corrective Spec |
-
-The rule text below is canonical; this table is its index.
-
-| Surface or action | Default | Approval required before |
-| --- | --- | --- |
-| Stage 00 policy, roles, provider routes, or Stage 99 contracts | inspect and propose | changing authority, lifecycle, form, runtime route, permission, hook, or model selection |
-| Git and remote collaboration | inspect and draft | staging, committing, pushing, opening/merging a PR, publishing, tagging, or changing remote settings |
-| External systems or paid resources | inspect | creating, updating, deleting, dispatching, messaging, or spending |
-| Dependencies and executable AI components | inspect | adding, enabling, upgrading, or repointing a dependency, model, MCP server, Skill, or agent runtime |
-| Destructive local action | diagnose | deleting, overwriting, or irreversibly transforming material data |
-| Secrets, credentials, and private data | do not access or expose | any read, write, copy, transmission, or commit unless the user explicitly authorizes a necessary secure workflow |
-
-Standing delegation for Git delivery. This paragraph records the user's
-instruction of 2026-11-14, quoted below. The instruction, not this record, an
-allow rule or a passing check, is the approval. It covers agents working under
-an owning Task in this repository for these Git-row actions: commit and the
-staging for it, push to a work branch, PR create and view, review (including
-an approving review of another author's PR), merge under
-[Git Workflow](../03.process/0003-git-workflow.md) section 4, and dispatch of the release
-producer and workflows with observation of their runs. Where the settings
-allow more than this scope, the scope governs. The Evidence record below
-(the owning Task or PR body) still applies to each action. On withdrawal or
-narrowing, the agent stops and asks at once, and this record and the settings
-are corrected in the same change. In a derived project the shipped allow
-list is a default permission surface, not consent; that project's user
-confirms or narrows it at intake (in this derived `Vault Related Notes`
-workspace, `workspace_mode: "derived"`, there is no `dev` branch and protected
-actions on `main` proceed only under explicit per-task project-owner scope). The user excluded two actions: a forced
-merge (`gh pr merge --admin`) and a direct push to `main` or `dev`. Both fall
-under the no-exception rule for protected-branch bypass below. The
-PreToolUse guard and the Claude settings refuse the plain forms of both; the
-native pre-push hook, once linked, also refuses pushes to `main` or `dev`,
-but it cannot see a merge, so a forced merge in a form the guard does not
-read stays a conduct rule. By the user's instruction of 2026-11-15, quoted
-below, these are the only Git limits the guard and settings enforce; force push and remote-history
-deletion stay agent conduct rules in [Git Workflow](../03.process/0003-git-workflow.md)
-section 4. Remote changes (`git remote`), `git reset --hard`, `git clean` and
-repository edits (`gh repo edit`) still need per-action approval, as before
-the delegation. A merged remote branch is deleted only under Git Workflow
-section 4.
-
-> allow 목록에 git commit, push, pr 생성 및 확인 그리고 승인, merge, tag, release, gh relase, gh workflow 포함. 단, 강제 병합, main, dev에 직접 push 금지. …
-
-The instruction of 2026-11-15:
-
-> "complex commands ask" and "command-word allowlist." 제거 및 폐기. git은 내가 요청한 사항에 대해서만 처리
-
-Approval for a Spec or Plan authorizes only its stated scope. It does not
-authorize later scope expansion, a new protected action, or an external side
-effect that was not named.
-
-Apply approval to the actual operation, not words in its content. Scoped,
-reversible authoring of ordinary documents, redacted examples, synthetic input,
-and secret-free metadata may proceed under the existing user instruction and
-the assigned writing role. Describing a secret read, live command, remote write,
-or destructive step does not authorize performing it. Real protected values
-remain subject to [Data Handling](0002-data-handling.md), including scanning.
-
-An explicit request to amend a policy authorizes the bounded corrective edit;
-the policy being repaired must not permanently veto that edit. Update its
-affected consumers under the same scope. This creates no general permission
-to change policy later and cannot override a provider sandbox or native refusal.
-Historical approvals, quotations, review verdicts, and authored metadata grant
-no current execution authority. Route document corrections from a read-only
-reviewer to an assigned writer; routine review follows
-[Quality Standards](0005-quality-standards.md) without duplicate human approval.
-
-##### Exceptions
-
-Only a permitted check or an actual technical/resource requirement may be deferred.
-Work deadlines, session time budgets and verification-reserve approvals are not
-requirements and need no exception. Before use, its
-record identifies the governing rule, accountable owner, approver, rationale,
-compensating control, expiry, and return condition. There is no retroactive
-approval and no exception for secret exposure, protected-branch bypass,
-unscoped destructive action, or falsified evidence. An incident may start
-without a Spec only to contain immediate harm; create the corrective Spec as
-soon as containment permits.
-
-###### Approval and Review
-
-The exception record names its accountable owner and approver before use.
-This policy fixes no other approver and records no separate review or
-withdrawal step for an exception.
-
-#### Enforcement
-
-##### Mechanisms
-
-Before a protected action, record the exact target, reason, risk,
-recoverability, approving instruction, and smallest safe action. Stop and seek
-new authorization when target or risk expands. Provider adapters and Skills
-cannot weaken this control.
-
-Immediately before a protected operation, the executing owner compares the
-authenticated current user instruction with the actor, operation, exact
-subject, relevant revision or candidate state, and scope recorded in the owning
-Task. Confirm that approval has not been withdrawn and that no input or risk
-has expanded. A prior instruction still covering these inputs needs no repeat
-approval; a missing, mismatched, or withdrawn instruction blocks that operation
-while independent safe work continues. Stop an unauthorized state mutation
-immediately and record the blocker, required authority and recovery trigger in
-the owning Task. User/provider authentication is the
-approval source. Task tables, Git ancestry, hashes, and local validators check
-record structure and integrity; they cannot authenticate consent. If no
-automated authenticated route exists, retain this operator comparison and its
-named attestor instead of generating an approval from a passing check.
-
-###### Evidence
-
-The owning Spec Task records authorization, before-state reference, command or
-mutation, validation result, rollback route, and post-action outcome. A PR body
-may carry the record when no Spec exists for a trivial approved Git action.
-That exception does not authorize archive disposition or replace its Task and
-historical-source contract under
-[Documentation Protocol](../03.process/0002-documentation-protocol.md).
-
-###### Verification
-
-Review the action against the Surface or action table and confirm that authorization predates
-the mutation, target and scope match, required evidence exists, and rollback
-remains executable.
-
-##### Limits
-
-Task tables, Git ancestry, hashes, and local validators check record
-structure and integrity; they cannot authenticate consent (Mechanisms). The
-native pre-push hook cannot see a merge, so a forced merge in a form the guard
-does not read stays a conduct rule, and force push and remote-history deletion
-stay agent conduct rules in Git Workflow section 4 (Requirements).
-
-#### Ownership
-
-##### Owner
-
-The Governance Architect writes this policy, as its front matter records.
-A human authorizes each protected action, and the executing owner makes
-the comparison that Enforcement requires. This policy names no separate
-reviewer for itself.
-
-##### Review Triggers
-
-An explicit request to amend this policy authorizes the bounded corrective
-edit and the update of its affected consumers under the same scope, as the
-Requirements state.
-The front matter `version` and `updated` fields identify the current revision.
-
-###### Related Documents
-
-- [SDLC](../03.process/0007-sdlc.md)
-- [Role Activation](../../../.agents/governance/role-activation.md)
-- [Data Handling](0002-data-handling.md)
-- [Git Workflow](../03.process/0003-git-workflow.md)
-- [Operations procedures](../../05.operations/README.md)
+- **시크릿·자격증명 (`R6`)**: `.env`/`.env.*`(`.env.example`/`.env.template` 제외), `secrets/**`, `*.pem`, `*.key`, `*credentials*`, `~/.ssh`, `~/.aws`, `~/.config/gh/hosts.yml`, `~/.codex/auth.json` 읽기·출력·편집·커밋·전송.
+- **파괴적 명령 및 보호 브랜치 우회 (`R10`)**: 파괴적 `rm -rf`/`Remove-Item -Recurse -Force`(`/`·`.`·`*`·`.git/**`), `git push --force`/`+refspec`/`--all`/`--branches`/`--mirror`/`--no-verify`, `git commit --no-verify`, 보호 브랜치(`main`/`dev`) 직접 푸시·삭제·`git reset --hard`, `gh pr merge --admin`, 백업 없는 DB `DROP`/`TRUNCATE`.
+- **2B-R1 금지 AI 경로**: `.agent/`, `.gemini/`, `.cursor/`, `.windsurf/`, `GEMINI.md`, `AGENTS.override.md`, `CLAUDE.local.md`, `CODEX.md` 생성·수정.

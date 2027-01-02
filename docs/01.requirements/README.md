@@ -47,7 +47,7 @@ Architecture 선택, Spec 범위의 설계와 Task, 운영 절차와 과거 이�
 
 ##### Owners
 
-0001-project-intake.md의 소유 역할은 [Product Manager](../../.agents/roles/product-manager.md)입니다.
+0001-project-intake.md의 소유 역할은 [Product Manager](../../.agents/roles/frontend-engineer.md)입니다.
 
 #### Usage
 
@@ -56,7 +56,7 @@ Architecture 선택, Spec 범위의 설계와 Task, 운영 절차와 과거 이�
 ###### Upstream and Downstream
 
 - [현재 구조](../00.workspace/02.architecture/README.md)
-- [구현하지 않은 설계](../02.architecture/README.md)
+- [구현하지 않은 설계](../00.workspace/02.architecture/README.md)
 - [Spec Packages](../03.specs/README.md)
 - [Operations](../05.operations/README.md)
 

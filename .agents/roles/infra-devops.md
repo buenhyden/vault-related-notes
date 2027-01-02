@@ -9,10 +9,6 @@ scope: {"subject": "Vault Related Notes agent execution", "layer": "agent"}
 ---
 # Infra DevOps
 
-## 내용 계약
-
-### 본문과 규칙
-
 #### Mission
 
 Own approved infrastructure, CI/CD, deployment, and operational-readiness changes with a tested rollback path.

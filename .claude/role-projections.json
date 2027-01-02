@@ -1,85 +1,22 @@
 {
-  "$schema": "../docs/99.templates/01.contracts/claude-role-projections.schema.json",
-  "schema_version": "1.0.0",
+  "schema_version": "3.0.0",
   "provider": "claude",
   "model_selection": "configured",
-  "templates": {
-    "role": "docs/99.templates/02.templates/92.runtime/claude-agent.template.md",
-    "skill": "docs/99.templates/02.templates/92.runtime/claude-skill.template.md"
-  },
   "classes": {
-    "reasoning": { "model": "opus", "effort": "high" },
-    "operations": { "model": "sonnet", "effort": "high" },
-    "implementation": { "model": "sonnet", "effort": "high" },
-    "bounded": { "model": "haiku", "effort": "high" }
+    "frontier_escalation": { "model": "fable-5.2", "effort": "max" },
+    "reasoning": { "model": "opus-5.6", "effort": "high" },
+    "implementation": { "model": "sonnet-5.6", "effort": "medium" },
+    "fast": { "model": "haiku-5.5", "effort": "low" }
   },
   "role_overrides": {
-    "agent-evaluator": {
-      "tools": ["Read", "Grep", "Glob", "Bash", "Write", "Edit"]
-    },
-    "backend-engineer": {
-      "tools": ["Read", "Grep", "Glob", "Bash", "Write", "Edit"]
-    },
-    "code-reviewer": {
-      "tools": ["Read", "Grep", "Glob"]
-    },
-    "docs-governance": {
-      "tools": ["Read", "Grep", "Glob", "Bash", "Write", "Edit"]
-    },
-    "frontend-engineer": {
-      "tools": ["Read", "Grep", "Glob", "Bash", "Write", "Edit"]
-    },
-    "git-commit": {
-      "tools": ["Read", "Grep", "Glob", "Bash"]
-    },
-    "governance-architect": {
-      "tools": ["Read", "Grep", "Glob", "Bash", "Write", "Edit"]
-    },
-    "infra-devops": {
-      "tools": ["Read", "Grep", "Glob", "Bash", "Write", "Edit"]
-    },
-    "ops-manager": {
-      "tools": ["Read", "Grep", "Glob", "Bash", "Write", "Edit"]
-    },
-    "platform-engineer": {
-      "tools": ["Read", "Grep", "Glob", "Bash", "Write", "Edit"]
-    },
-    "product-manager": {
-      "tools": ["Read", "Grep", "Glob", "Bash", "Write", "Edit"]
-    },
-    "qa-inspector": {
-      "tools": ["Read", "Grep", "Glob", "Bash", "Write", "Edit"]
-    },
-    "researcher": {
-      "tools": ["Read", "Grep", "Glob", "WebFetch", "WebSearch"]
-    },
-    "risk-manager": {
-      "tools": ["Read", "Grep", "Glob", "Bash", "Write", "Edit"]
-    },
-    "security-engineer": {
-      "tools": ["Read", "Grep", "Glob", "Bash", "Write", "Edit"]
-    },
-    "sre-ops": {
-      "tools": ["Read", "Grep", "Glob", "Bash", "Write", "Edit"]
-    },
-    "system-architect": {
-      "tools": ["Read", "Grep", "Glob", "Bash", "Write", "Edit"]
-    },
-    "technical-writer": {
-      "tools": ["Read", "Grep", "Glob", "Bash", "Write", "Edit"]
-    }
+    "code-reviewer": { "tools": ["Read", "Grep", "Glob"] },
+    "frontend-engineer": { "tools": ["Read", "Grep", "Glob", "Bash", "Write", "Edit"] },
+    "infra-devops": { "tools": ["Read", "Grep", "Glob", "Bash", "Write", "Edit"] },
+    "qa-inspector": { "tools": ["Read", "Grep", "Glob", "Bash", "Write", "Edit"] },
+    "researcher": { "tools": ["Read", "Grep", "Glob", "WebFetch", "WebSearch"] },
+    "security-engineer": { "tools": ["Read", "Grep", "Glob", "Bash", "Write", "Edit"] }
   },
   "skill_policy": {
     "disable_model_invocation": true
-  },
-  "model_policy": {
-    "eligible_alternatives": {
-      "reasoning": [],
-      "operations": [],
-      "implementation": [],
-      "bounded": []
-    },
-    "excluded_models": [],
-    "usage_restrictions": {}
   }
 }

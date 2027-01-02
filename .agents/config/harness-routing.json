@@ -1,0 +1,62 @@
+{
+  "schema_version": "2027.01.3",
+  "effective_date": "2027-01-01",
+  "tiers": {
+    "frontier_escalation": {
+      "purpose": "2-strike identical-failure escalation, architecture arbitration, high-risk red-teaming",
+      "antigravity": { "model": "Carbon", "effort": "high" },
+      "claude": { "model": "Fable 5.2", "effort": "max" },
+      "codex": { "model": "GPT-6.3 Astra", "effort": "xhigh" }
+    },
+    "reasoning": {
+      "purpose": "System design, spec conflict resolution, independent code/security review",
+      "antigravity": { "model": "Neon", "effort": "high" },
+      "claude": { "model": "Opus 5.6", "effort": "high" },
+      "codex": { "model": "GPT-6.2 Sol", "effort": "high" }
+    },
+    "implementation": {
+      "purpose": "Atomic task implementation, refactoring, native hooks, tests, CI workflows",
+      "antigravity": { "model": "Helium", "effort": "medium" },
+      "claude": { "model": "Sonnet 5.6", "effort": "medium" },
+      "codex": { "model": "GPT-6.1 Terra", "effort": "medium" }
+    },
+    "fast": {
+      "purpose": "Read-only exploration, doc hygiene scanning, unit test drafts, lint fixes",
+      "antigravity": { "model": "Hydrogen", "effort": "low" },
+      "claude": { "model": "Haiku 5.5", "effort": "low" },
+      "codex": { "model": "GPT-6 Luna", "effort": "low" }
+    }
+  },
+  "two_strike_escalation": {
+    "enabled": true,
+    "identical_failure_threshold": 2,
+    "escalate_to_tier": "frontier_escalation"
+  },
+  "bounded_stop_self_healing": {
+    "max_retries": 2,
+    "failure_hash_halt": true,
+    "timeout_sec": 15,
+    "guard_flags": ["stop_hook_active", "continuationActive"],
+    "verify_command": "npm run verify:fast"
+  },
+  "anti_tamper": {
+    "enabled": true,
+    "evaluator_script": ".github/scripts/evaluator-gate.mjs",
+    "independent_evaluator_tier": "reasoning"
+  },
+  "otel_trace": {
+    "enabled": true,
+    "format": "jsonl",
+    "path_template": ".workspace-sessions/{session_id}/otel-trace.jsonl"
+  },
+  "concurrency": {
+    "max_parallel_agents": 4,
+    "worktree_isolation": true
+  },
+  "budgets": {
+    "max_steps": 60,
+    "max_wall_time_sec": 1800,
+    "max_tokens": 400000,
+    "max_cost_usd": 15.0
+  }
+}

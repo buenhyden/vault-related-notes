@@ -83,7 +83,7 @@ SDLC의 Responsibility Layers가 정합니다.
 ###### Create and Review
 
 정책을 추가하기 전에, 어떤 현재의 소유자도 그 규칙을 흡수할 수 없음을
-증명합니다. 공통 점검에는 `bash scripts/ws.sh validate`를 사용합니다.
+증명합니다. 공통 점검에는 `npm run validate:workspace`를 사용합니다.
 
 ###### Transition and Exit
 

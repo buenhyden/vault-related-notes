@@ -1,1 +1,0 @@
-"""Diagnostic emission contract tests."""
