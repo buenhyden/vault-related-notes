@@ -1,10 +1,10 @@
 ---
 title: "Project Test Surface"
-version: "1.1.11"
+version: "1.1.12"
 type: "common/readme"
 status: "active"
 owner: "QA Inspector"
-updated: "2027-01-01"
+updated: "2027-01-02"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Project Test Surface
@@ -53,7 +53,7 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 | [AGENTS.md](./AGENTS.md) | AI 에이전트용 폴더 라우트 |
 | [CLAUDE.md](./CLAUDE.md) | Claude가 같은 폴더의 `AGENTS.md`를 읽게 하는 import |
 | [template_contract](./template_contract/) | active — 거버넌스·문서·런타임·딜리버리 계약 테스트 |
-| [application](./application/) | active — Vault Related Notes Obsidian 플러그인 단위(`core.unit.test.mjs`, `wiki.unit.test.mjs`, `triage-pr-review.unit.test.mjs`, `check-diff-coverage.unit.test.mjs`), 계약(`plugin-contract.test.mjs`) 및 번들 통합(`plugin.integration.test.mjs`, `plugin.view.integration.test.mjs`, `plugin.wiki.integration.test.mjs`) 테스트 |
+| [application](./application/) | active — Vault Related Notes Obsidian 플러그인 단위(`core.unit.test.mjs`, `wiki.unit.test.mjs`, `triage-pr-review.unit.test.mjs`, `check-diff-coverage.unit.test.mjs`, `guarded-merge-check.unit.test.mjs`, `request-codification-review.unit.test.mjs`), 계약(`plugin-contract.test.mjs`) 및 번들 통합(`plugin.integration.test.mjs`, `plugin.view.integration.test.mjs`, `plugin.wiki.integration.test.mjs`) 테스트 |
 
 ##### Classification
 

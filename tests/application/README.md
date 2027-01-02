@@ -1,10 +1,10 @@
 ---
 title: "Application Test Surface"
-version: "1.8.3"
+version: "1.8.4"
 type: "common/readme"
 status: "active"
 owner: "QA Inspector"
-updated: "2027-01-01"
+updated: "2027-01-02"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # Application Test Surface
@@ -56,7 +56,9 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 | [core.unit.test.mjs](./core.unit.test.mjs) | 빌드 없이 `src/core.ts`를 직접 로드해 HTTPS 주소 검사, 제외 규칙, 볼트 경로 검사(`isVaultMarkdownPath`), 필터·정렬, `manifest.json`↔`package.json` 버전 동기화, 레이아웃, 캐시 최신성을 검증하는 순수 단위 테스트(`npm run test:unit`) |
 | [triage-pr-review.unit.test.mjs](./triage-pr-review.unit.test.mjs) | 빌드 없이 `.github/scripts/triage-pr-review.mjs`를 직접 로드해 PR 크기 분류(lockfile 제외), 고위험 표면·이름 변경 감지, Job Summary 렌더링 및 `labeler.yml` trusted-base 체크아웃 경계를 검증하는 순수 단위 테스트(`npm run test:unit`) |
 | [check-diff-coverage.unit.test.mjs](./check-diff-coverage.unit.test.mjs) | 빌드 없이 `.github/scripts/check-diff-coverage.mjs`를 직접 로드해 unified diff 변경 줄 파싱, LCOV `DA:` 매칭, PR 변경 라인 커버리지 판정과 비적용(0줄) 처리를 검증하는 순수 단위 테스트(`npm run test:unit`) |
-| [plugin-contract.test.mjs](./plugin-contract.test.mjs) | 매니페스트·버전·런타임 무의존성·번들 크기·`.oxlintrc.json` `node/no-process-env` 음성 대조, 샘플 볼트 비파괴·`**/R-Personal-Briefing`·본문 비전송·`SecretStorage` 격리, `src/wiki.ts` URL/토큰 경계·속성 검사, 그래프/캐시 성능 가드레일 및 20개 골든 평가 데이터셋 무결성을 검증하는 계약 테스트(`npm run test:contract`) |
+| [guarded-merge-check.unit.test.mjs](./guarded-merge-check.unit.test.mjs) | 빌드 없이 `.github/scripts/guarded-merge-check.mjs`를 직접 로드해 3분류 고자율/보안/삭제 매트릭스(`auto-allow`·`require-approval`·`hard-deny`)와 4대 자율 병합 게이트를 검증하는 순수 단위 테스트(`npm run test:unit`) |
+| [request-codification-review.unit.test.mjs](./request-codification-review.unit.test.mjs) | 빌드 없이 `.github/scripts/request-codification-review.mjs`를 직접 로드해 주기적(`weekly`) 요청→0토큰 가드·기존 스킬 병합·규칙 전환 및 30일 미사용 규칙 탐지를 검증하는 순수 단위 테스트(`npm run test:unit`) |
+| [plugin-contract.test.mjs](./plugin-contract.test.mjs) | 매니페스트·버전·런타임 무의존성·번들 크기·`.oxlintrc.json` `node/no-process-env` 음성 대조, 3폴더/2파일 레거시 AI 레이아웃 가드 종료 코드 `2` 검증, 샘플 볼트 비파괴·`**/R-Personal-Briefing`·본문 비전송·`SecretStorage` 격리, `src/wiki.ts` URL/토큰 경계·속성 검사, 그래프/캐시 성능 가드레일 및 20개 골든 평가 데이터셋 무결성을 검증하는 계약 테스트(`npm run test:contract`) |
 | [plugin.integration.test.mjs](./plugin.integration.test.mjs) | 빌드된 `main.js`와 Obsidian 스텁 환경에서 번들 로딩, `onload`와 옛 설정·비밀값 정리, 설정 탭, `fileState`, `SearchModal`, `RelatedView` 동작을 검증하는 격리 통합 테스트(`npm run test:integration`) |
 | [plugin.view.integration.test.mjs](./plugin.view.integration.test.mjs) | 같은 번들의 목록·그래프 화면, 노드 끌기·확대·이동, 명령, 메뉴, 링크 복사, 검색 창, 설정 저장, 종료 처리를 가짜 DOM에서 검증하는 통합 테스트(`npm run test:integration`). 실제 화면 배치는 검증하지 않습니다 |
 | [wiki.unit.test.mjs](./wiki.unit.test.mjs) | 빌드 없이 `src/wiki.ts`를 직접 로드해 Wiki API의 요청, 제외 규칙, 검색(`wiki.search`), 상태별 안내, 오류와 제한 시간을 가짜 응답으로 검증하는 단위 테스트(`npm run test:unit`) |
@@ -86,7 +88,7 @@ scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ##### Change and Retirement
 
 플러그인 소스(`src/`), `.github/scripts/`, 또는 소비 계약이 바뀌면 `core.unit.test.mjs`,
-`triage-pr-review.unit.test.mjs`, `check-diff-coverage.unit.test.mjs`, `plugin-contract.test.mjs`, `plugin.integration.test.mjs`, `plugin.view.integration.test.mjs`, `wiki.unit.test.mjs`, `plugin.wiki.integration.test.mjs`, `fixtures/`를 함께 갱신하고
+`triage-pr-review.unit.test.mjs`, `check-diff-coverage.unit.test.mjs`, `guarded-merge-check.unit.test.mjs`, `request-codification-review.unit.test.mjs`, `plugin-contract.test.mjs`, `plugin.integration.test.mjs`, `plugin.view.integration.test.mjs`, `wiki.unit.test.mjs`, `plugin.wiki.integration.test.mjs`, `fixtures/`를 함께 갱신하고
 개발 중에는 5초 미만 고속 루프 `npm run verify:fast`와 `npm run test:contract` / `npm run test:integration`을, PR 전에는 중복 없는 단일 원샷
 `npm run check`(`lint` + `typecheck` + `test:coverage` + `check-coverage-local.mjs`) 및 `npm run test:coverage:diff`로 검증합니다.
 

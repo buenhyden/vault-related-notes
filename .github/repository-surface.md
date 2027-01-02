@@ -1,10 +1,10 @@
 ---
 title: "GitHub Repository Surface"
-version: "1.5.12"
+version: "1.5.13"
 type: "common/readme"
 status: "active"
 owner: "Infra DevOps"
-updated: "2027-01-01"
+updated: "2027-01-02"
 scope: {"subject": "Vault Related Notes", "layer": "workspace"}
 ---
 # GitHub Repository Surface
@@ -52,7 +52,7 @@ issue 및 PR form은 협업 입력을 제공합니다. 아래 Documents 표는 �
 | --- | --- |
 | `workflows/` | CI/CD·보안·릴리스·저장소 자동화 job |
 | `checks/` | coverage 준비와 활성 스택의 프로젝트 선언 기준을 검사하는 quality-check helper |
-| `scripts/` | 생성·트리아지·초고속 검증·로컬/PR Diff 커버리지 판정 로직을 YAML 밖에 두기 위한 workflow helper(`triage-pr-review.mjs`, `verify-fast.mjs`, `check-coverage-local.mjs`, `check-diff-coverage.mjs` 등) |
+| `scripts/` | 생성·트리아지·초고속 검증·로컬/PR Diff 커버리지·고자율 병합 가드·주기적 요청 전환 분석 로직을 YAML 밖에 두기 위한 workflow helper(`triage-pr-review.mjs`, `verify-fast.mjs`, `check-coverage-local.mjs`, `check-diff-coverage.mjs`, `guarded-merge-check.mjs`, `request-codification-review.mjs` 등) |
 | `ISSUE_TEMPLATE/` | 구조화된 bug 및 feature request form |
 | [PULL_REQUEST_TEMPLATE.md](./PULL_REQUEST_TEMPLATE.md) | PR 추적성, Code Review Focus(위험 등급·보안 불변량), validation evidence, risk checklist |
 | [CODEOWNERS](./CODEOWNERS) | 플러그인 제품·거버넌스·인프라 경로별 코드 소유자(`@buenhyden`) 매핑; 팀 확장 시 `require_code_owner_reviews`와 함께 소유자를 분리합니다 |

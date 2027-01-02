@@ -31,6 +31,40 @@
       ".agents/evaluations/vrn-obsidian-golden-dataset-1.0.0.json"
     ]
   },
+  "agent_layout_constraints": {
+    "allowed_directories": [".agents", ".claude", ".codex"],
+    "forbidden_legacy_directories": [".agent", ".gemini", ".cursor", ".windsurf"],
+    "phase_2b_retired_directories": ["docs/02.architecture", ".workspace/**"],
+    "allowed_instruction_files": ["AGENTS.md", "CLAUDE.md"],
+    "forbidden_instruction_files": [
+      "GEMINI.md",
+      "AGENTS.override.md",
+      "CLAUDE.local.md",
+      "CODEX.md"
+    ]
+  },
+  "autonomy_policy": {
+    "minimize_approvals": true,
+    "autonomous_git_ops": ["commit", "push", "pr", "review", "guarded-merge"],
+    "require_approval_only_for": [
+      "untracked-or-bulk-file-delete",
+      "guardrail-self-modification",
+      "release-tag-or-production-irreversible-mutation"
+    ],
+    "hard_deny": [
+      "secrets-access",
+      "rm-rf-destructive",
+      "git-force-push",
+      "protected-branch-direct-push-or-admin-merge",
+      "db-drop"
+    ]
+  },
+  "periodic_request_codification": {
+    "cadence": "weekly",
+    "min_recurrence_threshold": 2,
+    "stale_rule_prune_days": 30,
+    "analyzer_script": ".github/scripts/request-codification-review.mjs"
+  },
   "zero_bloat_profile": {
     "approved_lean_roles": [
       "frontend-engineer",

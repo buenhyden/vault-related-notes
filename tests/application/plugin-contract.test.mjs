@@ -20,6 +20,7 @@ import { performance } from "node:perf_hooks";
 import { describe, it } from "node:test";
 import { core, RevisionCache } from "../../src/core.ts";
 import { wiki } from "../../src/wiki.ts";
+import { checkAgentLayout } from "../../.github/scripts/verify-fast.mjs";
 import { bundlePath, loadBuiltPlugin, repoRoot, serveWiki, wikiRow } from "./plugin-harness.mjs";
 
 const MAX_BUNDLE_BYTES = 150 * 1024;
@@ -135,6 +136,42 @@ describe("Contract 1: Manifest, version sync, zero runtime deps, bundle budget, 
         });
         assert.notEqual(res.status, 0, `Oxlint must fail on seeded violation ${probe.rel}`);
         assert.match(`${res.stdout}\n${res.stderr}`, probe.pattern);
+      }
+    } finally {
+      rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects forbidden legacy AI directories (.agent/), case-folded files (Gemini.md), and invalid --root with exit code 2", () => {
+    const clean = checkAgentLayout(repoRoot);
+    assert.equal(clean.ok, true, `Repo layout must be clean: ${clean.violations.join("; ")}`);
+
+    const verifyFastScript = path.join(repoRoot, ".github", "scripts", "verify-fast.mjs");
+    const tmpDir = mkdtempSync(path.join(os.tmpdir(), "vrn-layout-probe-"));
+    try {
+      mkdirSync(path.join(tmpDir, ".Agent"), { recursive: true });
+      mkdirSync(path.join(tmpDir, ".workspace-tmp"), { recursive: true });
+      mkdirSync(path.join(tmpDir, "docs", "GEMINI.md"), { recursive: true });
+      writeFileSync(path.join(tmpDir, "Gemini.md"), "# forbidden\n", "utf8");
+      const bad = checkAgentLayout(tmpDir, { strictClean: true });
+      assert.equal(bad.ok, false);
+      assert.ok(bad.violations.some((v) => v.toLowerCase().includes(".agent/")));
+      assert.ok(bad.violations.some((v) => v.toLowerCase().includes("gemini.md")));
+      assert.ok(bad.violations.some((v) => v.includes("docs/GEMINI.md")));
+      assert.ok(bad.violations.some((v) => v.includes(".workspace-tmp/")));
+
+      // End-to-end CLI exit code 2 probes (violations, nonexistent --root, missing --layout-only, malformed flag).
+      for (const args of [
+        ["--root", tmpDir, "--strict-clean", "--layout-only"],
+        ["--root", path.join(tmpDir, "does-not-exist"), "--layout-only"],
+        ["--root", tmpDir],
+        ["--root", "--layout-only"],
+      ]) {
+        const cli = spawnSync(process.execPath, [verifyFastScript, ...args], {
+          cwd: repoRoot,
+          encoding: "utf8",
+        });
+        assert.equal(cli.status, 2, `Expected CLI exit code 2 for ${JSON.stringify(args)}`);
       }
     } finally {
       rmSync(tmpDir, { recursive: true, force: true });
